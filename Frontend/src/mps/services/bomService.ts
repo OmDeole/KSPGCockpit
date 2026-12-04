@@ -9,6 +9,8 @@ export interface BOMLineDTO {
   id: number;
   fg_code: string;
   fg_description: string;   // read-only, from BOMFGHeader
+  mini_factory?: string;    // read-only, from BOMFGHeader
+  line?: string;            // read-only, from BOMFGHeader
   component_code: string;
   component_description: string; // read-only, from RMPMComponentMaster
   category: 'RM' | 'PM';       // read-only, from RMPMComponentMaster

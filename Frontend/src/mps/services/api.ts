@@ -39,17 +39,35 @@ export interface PaginatedResponse<T> {
   results: T[];
 }
 
+function getCurrentMpsRole(): string | null {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      return window.localStorage.getItem('sap_current_role');
+    }
+  } catch {
+    // Ignore storage access issues
+  }
+  return null;
+}
+
 /**
- * Build request headers with optional JWT auth.
+ * Build request headers with optional JWT auth and active MPS persona role.
  */
-function buildHeaders(): HeadersInit {
-  const headers: HeadersInit = {
+function buildHeaders(extraHeaders?: Record<string, string>): HeadersInit {
+  const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     'Accept': 'application/json',
   };
   const token = getAuthToken();
   if (token) {
     headers['Authorization'] = `Bearer ${token}`;
+  }
+  const activeRole = getCurrentMpsRole();
+  if (activeRole) {
+    headers['X-MPS-Role'] = activeRole;
+  }
+  if (extraHeaders) {
+    Object.assign(headers, extraHeaders);
   }
   return headers;
 }
@@ -109,7 +127,8 @@ async function request<T>(
   method: string,
   path: string,
   body?: unknown,
-  queryParams?: Record<string, string>
+  queryParams?: Record<string, string>,
+  extraHeaders?: Record<string, string>
 ): Promise<T> {
   let url = getUrl(path);
   if (queryParams) {
@@ -124,7 +143,7 @@ async function request<T>(
   }
 
   const isFormData = typeof FormData !== 'undefined' && body instanceof FormData;
-  const headers = buildHeaders() as Record<string, string>;
+  const headers = buildHeaders(extraHeaders) as Record<string, string>;
   if (isFormData) {
     delete headers['Content-Type'];
   }
@@ -148,23 +167,27 @@ export const api = {
     return request<T>('GET', path, undefined, params);
   },
 
-  post<T>(path: string, body: unknown): Promise<T> {
-    return request<T>('POST', path, body);
+  post<T>(path: string, body: unknown, extraHeaders?: Record<string, string>): Promise<T> {
+    return request<T>('POST', path, body, undefined, extraHeaders);
   },
 
-  patch<T>(path: string, body: unknown): Promise<T> {
-    return request<T>('PATCH', path, body);
+  put<T>(path: string, body: unknown, extraHeaders?: Record<string, string>): Promise<T> {
+    return request<T>('PUT', path, body, undefined, extraHeaders);
   },
 
-  del<T>(path: string): Promise<T> {
-    return request<T>('DELETE', path);
+  patch<T>(path: string, body: unknown, extraHeaders?: Record<string, string>): Promise<T> {
+    return request<T>('PATCH', path, body, undefined, extraHeaders);
   },
 
-  delete<T>(path: string): Promise<T> {
-    return request<T>('DELETE', path);
+  del<T>(path: string, extraHeaders?: Record<string, string>): Promise<T> {
+    return request<T>('DELETE', path, undefined, undefined, extraHeaders);
   },
 
-  async upload<T>(path: string, formData: FormData): Promise<T> {
+  delete<T>(path: string, extraHeaders?: Record<string, string>): Promise<T> {
+    return request<T>('DELETE', path, undefined, undefined, extraHeaders);
+  },
+
+  async upload<T>(path: string, formData: FormData, extraHeaders?: Record<string, string>): Promise<T> {
     const url = getUrl(path);
     const headers: Record<string, string> = {
       Accept: 'application/json',
@@ -172,6 +195,13 @@ export const api = {
     const token = getAuthToken();
     if (token) {
       headers['Authorization'] = `Bearer ${token}`;
+    }
+    const activeRole = getCurrentMpsRole();
+    if (activeRole) {
+      headers['X-MPS-Role'] = activeRole;
+    }
+    if (extraHeaders) {
+      Object.assign(headers, extraHeaders);
     }
     const response = await fetch(url, {
       method: 'POST',

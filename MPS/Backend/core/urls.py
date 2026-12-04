@@ -49,6 +49,15 @@ from .views import (
     VendorSchedulePrefilledTemplateView,
     VendorScheduleMatrixExportView,
 )
+from .line_capacity_views import (
+    LineCapacityMasterListCreateView,
+    LineCapacityMasterDetailView,
+    LineCapacityCSVUploadView,
+    LineCapacityCSVExportView,
+    LineCapacityTemplateView,
+    LineCapacityConfigView,
+    LineSundayToggleView,
+)
 
 
 
@@ -173,4 +182,16 @@ urlpatterns = [
         VendorScheduleMatrixExportView.as_view(),
         name='vendor-schedule-matrix-export'
     ),
+
+    # ─── Line Capacity Master & Config (Phases 1-2) ─────────────────────────
+    path('capacity/config/sunday-toggle/', LineSundayToggleView.as_view(), name='capacity_sunday_toggle'),
+    path('capacity/config/', LineCapacityConfigView.as_view(), name='capacity_config'),
+    path('capacity/master/upload-csv/', LineCapacityCSVUploadView.as_view(), name='capacity_master_upload_csv'),
+    path('capacity/master/export-csv/', LineCapacityCSVExportView.as_view(), name='capacity_master_export_csv'),
+    path('capacity/master/template/', LineCapacityTemplateView.as_view(), name='capacity_master_template'),
+    path('capacity/master/', LineCapacityMasterListCreateView.as_view(), name='capacity_master_list_create'),
+    path('capacity/master/<str:fg_code>/', LineCapacityMasterDetailView.as_view(), name='capacity_master_detail'),
+    path('uploads/capacity-master/', LineCapacityCSVUploadView.as_view(), name='uploads_capacity_master'),
+    path('exports/capacity-master-csv/', LineCapacityCSVExportView.as_view(), name='exports_capacity_master_csv'),
+    path('exports/capacity-master-template/', LineCapacityTemplateView.as_view(), name='exports_capacity_master_template'),
 ]

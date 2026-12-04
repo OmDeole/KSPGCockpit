@@ -261,3 +261,39 @@ class AuditLogService:
             ),
             component_description=component_description,
         )
+
+    @classmethod
+    def log_capacity_change(
+        cls,
+        reference_id,
+        target_code,
+        field_changed,
+        old_value,
+        new_value,
+        changed_by,
+        reason='Updated via Line Capacity module.',
+        description='Line Capacity Configuration',
+        label='Production Line Capacity',
+    ):
+        """
+        Writes an append-only audit entry to DeliveryScheduleChangeLog
+        for LineCapacityConfig, LineSundayOverride, or LineCapacityMaster mutations.
+        """
+        from core.models import DeliveryScheduleChangeLog
+
+        log = DeliveryScheduleChangeLog.objects.create(
+            schedule=None,
+            po_number=str(reference_id)[:100],
+            component_code=str(target_code)[:100],
+            component_description=str(description)[:255],
+            vendor_name=str(label)[:255],
+            changed_by=str(changed_by)[:255],
+            field_changed=str(field_changed)[:500],
+            old_value=str(old_value),
+            new_value=str(new_value),
+            reason_for_change=str(reason),
+        )
+        logger.info(
+            f"Capacity audit log #{log.id}: {reference_id} | {field_changed} by {changed_by}"
+        )
+        return log

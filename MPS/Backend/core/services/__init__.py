@@ -20,6 +20,7 @@ from .auto_fill_deficit_service import AutoFillDeficitService
 
 from .monthly_plan_distribution_service import MonthlyPlanDistributionService
 from .monthly_plan_upload_service import MonthlyPlanUploadService
+from .line_capacity_service import LineCapacityService, normalize_line_name
 from .mb52_lock_service import (
     MB52LockService,
     normalize_to_iso_date,
@@ -41,6 +42,8 @@ __all__ = [
     'MonthlyPlanDistributionService',
     'MonthlyPlanParser',
     'MonthlyPlanUploadService',
+    'LineCapacityService',
+    'normalize_line_name',
     'MB51ClassificationService',
     'WeekMappingService',
     'MB51Parser',

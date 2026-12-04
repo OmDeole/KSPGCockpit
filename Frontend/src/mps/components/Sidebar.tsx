@@ -26,7 +26,9 @@ import {
   BarChart3,
   Flame,
   Package,
-  Share2
+  Share2,
+  Gauge,
+  Activity
 } from 'lucide-react';
 
 export type SubViewTab =
@@ -35,6 +37,7 @@ export type SubViewTab =
   | 'management_loss_report'
   | 'performance_dashboard'
   | 'update_delivery_schedule'
+  | 'operational_line_capacity'
   | 'weekly_fg_matrix'
   | 'weekly_rm_matrix'
   | 'monthly_define_weeks'
@@ -46,6 +49,7 @@ export type SubViewTab =
   | 'master_components'
   | 'master_common_components'
   | 'master_vendor_buyer'
+  | 'master_line_capacity'
   | 'audit_log';
 
 interface SidebarProps {
@@ -56,6 +60,7 @@ interface SidebarProps {
   activeSubView: SubViewTab;
   onSelectSubView: (tab: SubViewTab) => void;
   criticalShortagesCount: number;
+  overThreeShiftsCount?: number;
   onResetData: () => void;
 }
 
@@ -65,6 +70,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   activeSubView,
   onSelectSubView,
   criticalShortagesCount,
+  overThreeShiftsCount = 0,
   onResetData
 }) => {
   // Closed by default; opens only while hovered
@@ -301,6 +307,30 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   </span>
                 )}
               </button>
+
+              <button
+                id="sidebar-btn-operational-line-capacity"
+                onClick={() => onSelectSubView('operational_line_capacity')}
+                className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium transition-colors ${activeSubView === 'operational_line_capacity'
+                    ? 'bg-indigo-600 text-white font-semibold shadow-sm'
+                    : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
+                  }`}
+                title="Operational Line Capacity Heatmap (Shifts/Day & Sunday Toggles)"
+              >
+                <div className="flex items-center gap-2.5 truncate">
+                  <Activity className="w-4 h-4 shrink-0 text-indigo-400" />
+                  {!isCollapsed && <span className="truncate">Line Capacity Heatmap</span>}
+                </div>
+                {!isCollapsed && overThreeShiftsCount > 0 && (
+                  <span
+                    id="sidebar-badge-over-three-shifts"
+                    className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-red-600 text-white"
+                    title={`${overThreeShiftsCount} line(s) over 3 shifts/day`}
+                  >
+                    {overThreeShiftsCount}
+                  </span>
+                )}
+              </button>
             </div>
           )}
         </div>
@@ -469,6 +499,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
               >
                 <Users className="w-4 h-4 shrink-0 text-amber-400" />
                 {!isCollapsed && <span>2. Vendor & Buyer Master</span>}
+              </button>
+
+              <button
+                id="sidebar-btn-master-line-capacity"
+                onClick={() => onSelectSubView('master_line_capacity')}
+                className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium transition-colors ${activeSubView === 'master_line_capacity'
+                    ? 'bg-emerald-600 text-white font-semibold shadow-sm'
+                    : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
+                  }`}
+                title="Line Capacity Master (FG Output/Hr, Efficiency % & Shift Defaults)"
+              >
+                <Gauge className="w-4 h-4 shrink-0 text-emerald-400" />
+                {!isCollapsed && <span>3. Line Capacity Master</span>}
               </button>
             </div>
           )}

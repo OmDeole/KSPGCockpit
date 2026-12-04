@@ -604,6 +604,128 @@ Severity Levels: S1 (Blocker) | S2 (Critical) | S3 (Major) | S4 (Cosmetic)
 
 ---
 
+### MODULE 7: MPS Line Capacity Master, Heatmap, Cockpit Integration & Forward Forecast
+
+#### Test Case ID: UAT-CAP-001 — Role-Based Access Control Across All Four MPS Roles
+- **Severity:** S1 (Blocker)
+- **Actor:** `production`, `supply_planner`, `demand_planner`, `management` (switched via MPS role selector / `X-MPS-Role`)
+- **Preconditions:** User has access to the MPS module; at least one week definition and one FG header exist.
+- **Test Steps:**
+  1. Switch active MPS role to **Supply Planner**, **Demand Planner**, and **Management** sequentially.
+  2. Navigate to **Master Data → Line Capacity & Efficiency** and **Operational Line Capacity Heatmap**.
+  3. Confirm write controls (`Upload CSV`, `Add FG Rate`, `Save Defaults`, `Sunday ON/OFF` toggle) are disabled or hidden; attempt direct write API call via browser devtools or API client.
+  4. Switch active MPS role to **Production**.
+  5. Edit an FG's efficiency inline, toggle Sunday ON for a line in the active week, and inspect **System Audit Log**.
+- **Expected Result:**
+  - All 4 roles can view Capacity Master rates, Config, Heatmap cards, and Forecast warnings (`200 OK`).
+  - `supply_planner`, `demand_planner`, and `management` receive `403 Forbidden` on write endpoints (`POST/PATCH/DELETE /api/capacity/master/`, `/upload-csv/`, `PUT /api/capacity/config/`, `/sunday-toggle/`).
+  - `production` succeeds (`200`/`201`) and audit entries appear in `System Audit Log` (`LINE_CAPACITY_MASTER`, `CAPACITY_CONFIG`).
+- **Execution Log:**
+  - **Actual Result:** __________________________________________________
+  - **Status:** `[ ] PASS` `[ ] FAIL` `[ ] BLOCKED` `[ ] PENDING`
+  - **Tester Initials:** ________  **Date:** ____________
+
+---
+
+#### Test Case ID: UAT-CAP-002 — CSV Upload, Legacy Line Cleanup, Blank Efficiency Fallback & Export
+- **Severity:** S2 (Critical)
+- **Actor:** `production`
+- **Preconditions:** Active role is **Production**.
+- **Test Steps:**
+  1. Navigate to **Master Data → Line Capacity & Efficiency**.
+  2. Click **Template** to download `line_capacity_master_template.csv` and verify columns: `Lines, Part no., Description, Output/Hr, Line Efficiency`.
+  3. Upload a CSV containing modern lines (`Line-1`, `Line-2`), legacy line aliases (`A-PMP1`, `A-PMP2`, `A-OIL2`), one row with blank efficiency, and one valid FG part code (`7.xxxxxxxx.0`) that has no pre-existing `BOMFGHeader`.
+  4. Click **Export CSV** and open the downloaded file.
+- **Expected Result:**
+  - `A-PMP1`, `A-PMP2`, and `A-OIL2` normalize cleanly to `Line-1`, `Line-2`, and `Line-3`.
+  - Blank `Line Efficiency` defaults to plant fallback `80%` (`effective_output_per_hr = 0.8 × max_output_per_hr`).
+  - Missing `BOMFGHeader` entries are auto-created and surfaced in the upload result summary (`auto_created_fg_headers`).
+  - Export CSV matches uploaded values round-trip.
+- **Execution Log:**
+  - **Actual Result:** __________________________________________________
+  - **Status:** `[ ] PASS` `[ ] FAIL` `[ ] BLOCKED` `[ ] PENDING`
+  - **Tester Initials:** ________  **Date:** ____________
+
+---
+
+#### Test Case ID: UAT-CAP-003 — Operational Line Capacity Heatmap & Per-Week Sunday Toggle
+- **Severity:** S2 (Critical)
+- **Actor:** `production`
+- **Preconditions:** Monthly Plan uploaded with FGs assigned to lines and Line Capacity Master populated so one line requires `> 3.0` shifts/day in Week 2 (Mon–Sat = 6 working days).
+- **Test Steps:**
+  1. Open **Operational Line Capacity Heatmap** (`operational_line_capacity`) for Week 2.
+  2. Verify the sidebar shows a red badge matching the count of lines `> 3` shifts/day and the **CRITICAL CAPACITY OVERLOAD** banner lists the overloaded line(s).
+  3. Toggle **Sunday: ON** for the overloaded line in Week 2.
+  4. Switch week tab to Week 3 and verify Week 3's Sunday toggle remains **OFF** (per-week scope).
+- **Expected Result:**
+  - Enabling Sunday in Week 2 increases working days from 6 to 7, adds 3 available shifts / `22.5h`, recalculates `requiredShiftsPerDay`, and updates sidebar badge counts immediately.
+  - Week 3 remains `Sunday: OFF` unless explicitly toggled ON for Week 3.
+- **Execution Log:**
+  - **Actual Result:** __________________________________________________
+  - **Status:** `[ ] PASS` `[ ] FAIL` `[ ] BLOCKED` `[ ] PENDING`
+  - **Tester Initials:** ________  **Date:** ____________
+
+---
+
+#### Test Case ID: UAT-CAP-004 — Monday Review Cockpit Balance Qty, Material-Delay Lost Days & Pop-Up
+- **Severity:** S2 (Critical)
+- **Actor:** `production` or `supply_planner`
+- **Preconditions:** An FG on `Line-1` has prior-week backlog + current-week plan minus MB51 Mvt `101` production receipts, and a BOM RM component has partial opening stock with a vendor delivery arriving mid-week.
+- **Test Steps:**
+  1. Navigate to **Monday Review Cockpit**.
+  2. Verify the **Factory** dropdown lists all discovered Mini-Factories alongside `All Divisions`.
+  3. Observe the FG row showing a `-Xd RM: <comp>` badge if a component shortage delays production days.
+  4. Click **Line Capacity** in the Cockpit toolbar to open the **Line Capacity & Material Readiness** modal.
+  5. Expand the line's FG table inside the pop-up.
+- **Expected Result:**
+  - Balance Qty matches `Gross Target - Mvt 101 Actuals`.
+  - Delayed RM delivery reduces effective working days (e.g., `6d → 4d (-2d RM)`), names the bottleneck component code/description and ready date, and recalculates required shifts/day accordingly.
+- **Execution Log:**
+  - **Actual Result:** __________________________________________________
+  - **Status:** `[ ] PASS` `[ ] FAIL` `[ ] BLOCKED` `[ ] PENDING`
+  - **Tester Initials:** ________  **Date:** ____________
+
+---
+
+#### Test Case ID: UAT-CAP-005 — Forward Capacity Forecast Warning Strips (`≥ 2.5` & `> 3.0` Shifts/Day)
+- **Severity:** S2 (Critical)
+- **Actor:** `production` / `supply_planner`
+- **Preconditions:** Active week is Week 1 (`LOW`); Week 3 has planned units equating to `2.6` shifts/day on `Line-1` and Week 4 has planned units equating to `3.4` shifts/day on `Line-2`.
+- **Test Steps:**
+  1. Open **Operational Line Capacity Heatmap** while viewing Week 1.
+  2. Inspect `#capacity-forecast-strip` above the KPI cards.
+  3. Click the `Line-2 • W4` alert pill in the forecast strip.
+  4. Navigate to **Supply Chain Critical Material One-Pager** and inspect `#onepager-capacity-forecast-strip`.
+- **Expected Result:**
+  - Week 3 `Line-1` (`2.60 s/d`) displays an amber **WARNING** pill (`>= 2.5` s/d) and Week 4 `Line-2` (`3.40 s/d`) displays a rose **CRITICAL** pill (`> 3` s/d) before those weeks arrive.
+  - Clicking the pill switches the active heatmap week to Week 4.
+  - The Supply Chain One-Pager displays the matching Upcoming Line Capacity Risk warning strip with an **Open Capacity Heatmap** shortcut.
+- **Execution Log:**
+  - **Actual Result:** __________________________________________________
+  - **Status:** `[ ] PASS` `[ ] FAIL` `[ ] BLOCKED` `[ ] PENDING`
+  - **Tester Initials:** ________  **Date:** ____________
+
+---
+
+#### Test Case ID: UAT-CAP-006 — Hardening: Empty States, Parts Without FG Headers & Undefined Weeks
+- **Severity:** S3 (Major)
+- **Actor:** `production`
+- **Preconditions:** Test against a clean month / unconfigured dataset.
+- **Test Steps:**
+  1. Open **Operational Line Capacity Heatmap** when no Line Capacity Master rates are uploaded.
+  2. Select a future month with no `WeekDefinition` rows defined in the calendar.
+  3. Open **Add FG Rate** in **Line Capacity Master** when `BOMFGHeader` has no unconfigured FGs, and test loading a monthly plan with a part lacking an FG Header.
+- **Expected Result:**
+  - Empty Capacity Master shows a clear onboarding alert with a direct **Open Capacity Master** / **Upload Capacity CSV** button (no NaN or divide-by-zero values).
+  - Undefined calendar months display a fallback-window notice and disable Sunday toggles until weeks are defined (no unhandled exceptions).
+  - Parts without an FG Header group safely under `Unassigned` with an explicit **No FG Header / Line mapping** warning.
+- **Execution Log:**
+  - **Actual Result:** __________________________________________________
+  - **Status:** `[ ] PASS` `[ ] FAIL` `[ ] BLOCKED` `[ ] PENDING`
+  - **Tester Initials:** ________  **Date:** ____________
+
+---
+
 ## 5. Defect Severity & Triage Guidelines
 
 During UAT execution, any variance between **Expected Result** and **Actual Result** must be logged as a Defect according to the following severity matrix:
@@ -646,7 +768,8 @@ Resolution Status: [Open / In Fix / Retested / Closed]
 | **Module 4: CFT Awards Board** | 3 | | | | |
 | **Module 5: Red Flags & 5S** | 2 | | | | |
 | **Module 6: SuperAdmin & KPIs** | 2 | | | | |
-| **TOTAL** | **21** | | | | |
+| **Module 7: MPS Line Capacity & Forecast** | 6 | | | | |
+| **TOTAL** | **27** | | | | |
 
 ---
 
