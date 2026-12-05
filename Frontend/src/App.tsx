@@ -52,7 +52,9 @@ export default function App({ loggedInUser, onLogout, onBackToLanding, onNavigat
   const userRole: RoleCategory = activeModuleRole;
 
   // PPSR internal tab state
-  const [activePpsrTab, setActivePpsrTab] = useState<PpsrSubTab>(ppsrRole === 'committee' ? 'meeting' : 'initiate');
+  const [activePpsrTab, setActivePpsrTab] = useState<PpsrSubTab>(
+    canAccessPpsrTab(ppsrRole, 'dashboard') ? 'dashboard' : (ppsrRole === 'committee' ? 'meeting' : 'initiate')
+  );
 
   // Auto-guard activeTab on kaizenRole change or initial load
   useEffect(() => {
@@ -64,7 +66,7 @@ export default function App({ loggedInUser, onLogout, onBackToLanding, onNavigat
   // Auto-guard activePpsrTab on ppsrRole change or initial load
   useEffect(() => {
     if (!canAccessPpsrTab(ppsrRole, activePpsrTab)) {
-      setActivePpsrTab(ppsrRole === 'committee' ? 'meeting' : 'initiate');
+      setActivePpsrTab(canAccessPpsrTab(ppsrRole, 'dashboard') ? 'dashboard' : (ppsrRole === 'committee' ? 'meeting' : 'initiate'));
     }
   }, [ppsrRole, activePpsrTab]);
 
@@ -343,7 +345,7 @@ export default function App({ loggedInUser, onLogout, onBackToLanding, onNavigat
 
       projectLeader: p.projectLeader || p.project_leader || p.leadOwner || p.lead_owner || '',
       teamMembers: p.teamMembers || p.team_members || '',
-      plant: p.plant || 'Pune Assembly & Paint Complex',
+      plant: p.plant || '',
       lineStation: p.lineStation || p.line_station || '',
       productComponent: p.productComponent || p.product_component || '',
       amountDefects: p.amountDefects || p.amount_defects || '',
@@ -357,7 +359,8 @@ export default function App({ loggedInUser, onLogout, onBackToLanding, onNavigat
       factsAnalysis: p.factsAnalysis || p.facts_analysis || {},
       causeLocalizationApproach: p.causeLocalizationApproach || p.cause_localization_approach || 'both',
       containmentActionsList: p.containmentActionsList || p.containment_actions || [],
-      ishikawa: p.ishikawa || {},
+      ishikawa: p.ishikawa || p.fishbone || {},
+      ishikawaRootCauses: p.ishikawaRootCauses || p.ishikawa_root_causes || [],
       psqTreeData: p.psqTreeData || p.psq_tree_data || {},
       standardWorksheet: p.standardWorksheet || p.standard_worksheet || [],
       fiveWhysList: Array.isArray(p.fiveWhysList || p.five_whys)
@@ -385,19 +388,34 @@ export default function App({ loggedInUser, onLogout, onBackToLanding, onNavigat
       effDaysClosePpsr: p.effDaysClosePpsr ?? p.eff_days_close_ppsr ?? undefined,
       prodQtyBefore: p.prodQtyBefore ?? p.prod_qty_before ?? undefined,
       rejectedQtyBefore: p.rejectedQtyBefore ?? p.rejected_qty_before ?? undefined,
-      pctBefore: p.pctBefore ?? p.pct_before ?? undefined,
+      pctBefore: (() => {
+        const v = p.pctBefore ?? p.pct_before;
+        return v !== null && v !== undefined && v !== '' && !isNaN(Number(v)) ? Number(v) : undefined;
+      })(),
       prodQtyAfter: p.prodQtyAfter ?? p.prod_qty_after ?? undefined,
       rejectedQtyAfter: p.rejectedQtyAfter ?? p.rejected_qty_after ?? undefined,
-      pctAfter: p.pctAfter ?? p.pct_after ?? undefined,
+      pctAfter: (() => {
+        const v = p.pctAfter ?? p.pct_after;
+        return v !== null && v !== undefined && v !== '' && !isNaN(Number(v)) ? Number(v) : undefined;
+      })(),
       effectivityText: p.effectivityText || p.effectivity_text || '',
       custDemandQtyMonth: p.custDemandQtyMonth ?? p.cust_demand_qty_month ?? undefined,
       custDemandQtyAnnum: p.custDemandQtyAnnum ?? p.cust_demand_qty_annum ?? undefined,
       qtyMonthBeforeRejPct: p.qtyMonthBeforeRejPct ?? p.qty_month_before_rej_pct ?? undefined,
       qtyMonthAfterRejPct: p.qtyMonthAfterRejPct ?? p.qty_month_after_rej_pct ?? undefined,
       qtyMonthSavedRejPct: p.qtyMonthSavedRejPct ?? p.qty_month_saved_rej_pct ?? undefined,
-      perSetRejectionCost: p.perSetRejectionCost ?? (p.per_set_rejection_cost ? parseFloat(p.per_set_rejection_cost) : undefined),
-      costSavePerMonth: p.costSavePerMonth ?? (p.cost_save_per_month ? parseFloat(p.cost_save_per_month) : undefined),
-      costSavePerAnnum: p.costSavePerAnnum ?? (p.cost_save_per_annum ? parseFloat(p.cost_save_per_annum) : undefined),
+      perSetRejectionCost: (() => {
+        const v = p.perSetRejectionCost ?? p.per_set_rejection_cost;
+        return v !== null && v !== undefined && v !== '' && !isNaN(Number(v)) ? parseFloat(v) : undefined;
+      })(),
+      costSavePerMonth: (() => {
+        const v = p.costSavePerMonth ?? p.cost_save_per_month;
+        return v !== null && v !== undefined && v !== '' && !isNaN(Number(v)) ? parseFloat(v) : undefined;
+      })(),
+      costSavePerAnnum: (() => {
+        const v = p.costSavePerAnnum ?? p.cost_save_per_annum;
+        return v !== null && v !== undefined && v !== '' && !isNaN(Number(v)) ? parseFloat(v) : undefined;
+      })(),
       remarks: p.remarks || '',
       committeeDecision: p.committeeDecision || p.committee_decision || 'In Review',
       committeeDecisionDate: p.committeeDecisionDate || p.committee_decision_date || '',
@@ -479,16 +497,29 @@ export default function App({ loggedInUser, onLogout, onBackToLanding, onNavigat
       const dataS = await fetchJsonSafe('/api/safetyincidents');
       if (dataS?.success && Array.isArray(dataS.data)) setSafetyIncidents(dataS.data);
 
-      // Fetch PPSRs from Django Backend
-      const dataP = await fetchJsonSafe('/api/v1/ppsr/reports/');
+      // Fetch PPSRs from Django Backend (all records, with pagination follow fallback)
+      const dataP = await fetchJsonSafe('/api/v1/ppsr/reports/?all=true');
       if (dataP) {
         let rawReports: any[] = [];
-        if (dataP.results && Array.isArray(dataP.results)) {
-          rawReports = dataP.results;
+        if (Array.isArray(dataP)) {
+          rawReports = dataP;
         } else if (dataP.data && Array.isArray(dataP.data)) {
           rawReports = dataP.data;
-        } else if (Array.isArray(dataP)) {
-          rawReports = dataP;
+        } else if (dataP.results && Array.isArray(dataP.results)) {
+          rawReports = [...dataP.results];
+          let nextUrl = dataP.next;
+          while (nextUrl) {
+            const nextPage = await fetchJsonSafe(nextUrl);
+            if (nextPage?.results && Array.isArray(nextPage.results)) {
+              rawReports.push(...nextPage.results);
+              nextUrl = nextPage.next;
+            } else if (Array.isArray(nextPage)) {
+              rawReports.push(...nextPage);
+              break;
+            } else {
+              break;
+            }
+          }
         }
         setPpsrReports(rawReports.map(normalizePpsrReport));
       }
@@ -1000,6 +1031,7 @@ export default function App({ loggedInUser, onLogout, onBackToLanding, onNavigat
       const report = data.data || (data.id ? data : null);
       if (report) {
         setPpsrReports(prev => [normalizePpsrReport(report), ...prev]);
+        triggerAnalyticsInvalidation();
       }
     } catch (err) {
       console.error('Error adding PPSR:', err);
@@ -1013,11 +1045,27 @@ export default function App({ loggedInUser, onLogout, onBackToLanding, onNavigat
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(ppsrData)
       });
-      if (!res.ok) return;
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        console.error('Error updating PPSR:', err);
+        alert(`Failed to update PPSR: ${JSON.stringify(err)}`);
+        return;
+      }
       const data = await res.json();
       const report = data.data || (data.id ? data : null);
       if (report) {
-        setPpsrReports(prev => prev.map(p => p.id === id ? normalizePpsrReport(report) : p));
+        const normalized = normalizePpsrReport(report);
+        if (normalized.status !== 'Draft') {
+          setPpsrReports(prev =>
+            prev.some(p => p.id === id)
+              ? prev.map(p => p.id === id ? normalized : p)
+              : [normalized, ...prev]
+          );
+          setPpsrDrafts(prev => prev.filter(d => d.id !== id));
+        } else {
+          fetchPpsrDrafts();
+        }
+        triggerAnalyticsInvalidation();
       }
     } catch (err) {
       console.error('Error updating PPSR:', err);
@@ -1071,16 +1119,20 @@ export default function App({ loggedInUser, onLogout, onBackToLanding, onNavigat
       }
       // If status changed from Draft → Open, also refresh the reports list
       if (draftData.status && draftData.status !== 'Draft') {
-        // Refresh both reports and drafts
         fetchPpsrDrafts();
-        // The report will now appear in the main list — refresh it
         const data = await res.json().catch(() => null);
         if (data) {
           const report = data.data || (data.id ? data : null);
           if (report) {
-            setPpsrReports(prev => [normalizePpsrReport(report), ...prev]);
+            const normalized = normalizePpsrReport(report);
+            setPpsrReports(prev =>
+              prev.some(p => p.id === id)
+                ? prev.map(p => p.id === id ? normalized : p)
+                : [normalized, ...prev]
+            );
           }
         }
+        triggerAnalyticsInvalidation();
       } else {
         fetchPpsrDrafts();
       }
@@ -1116,6 +1168,7 @@ export default function App({ loggedInUser, onLogout, onBackToLanding, onNavigat
       const mtg = data.data || (data.id ? data : null);
       if (mtg) {
         setPpsrMeetings(prev => [mtg, ...prev]);
+        triggerAnalyticsInvalidation();
       }
     } catch (err) {
       console.error('Error adding PPSR meeting:', err);
@@ -1225,7 +1278,7 @@ export default function App({ loggedInUser, onLogout, onBackToLanding, onNavigat
               setInitialPpsrAction(subAction);
               setActivePpsrTab(subAction as PpsrSubTab);
             } else {
-              setActivePpsrTab(ppsrRole === 'committee' ? 'meeting' : 'initiate');
+              setActivePpsrTab(canAccessPpsrTab(ppsrRole, 'dashboard') ? 'dashboard' : (ppsrRole === 'committee' ? 'meeting' : 'initiate'));
             }
           }
         }}

@@ -34,11 +34,12 @@ export type KaizenSubTab =
   | 'impact-tracker' 
   | 'process-flowchart';
 
-export type PpsrSubTab = 
-  | 'initiate' 
+export type PpsrSubTab =
+  | 'dashboard'
+  | 'initiate'
   | 'drafts'
-  | 'meeting' 
-  | 'cft-awards' 
+  | 'meeting'
+  | 'cft-awards'
   | 'register';
 
 /**
@@ -73,11 +74,13 @@ export const KAIZEN_TAB_PERMISSIONS: Record<KaizenSubTab, RoleCategory[]> = {
 /**
  * Access mapping for PPSR subtabs per role category
  * Rules:
- * - Initiator: Can only see and access filling form ('initiate')
- * - Committee: Can only see and access committee review ('meeting')
+ * - Dashboard: Accessible to all roles with PPSR module access
+ * - Initiator: Dashboard + initiating forms & drafts
+ * - Committee: Dashboard + committee review ('meeting')
  * - Coordinator / Admin / Superadmin: Full access to all tabs
  */
 export const PPSR_TAB_PERMISSIONS: Record<PpsrSubTab, RoleCategory[]> = {
+  'dashboard': ['initiator', 'coordinator', 'committee', 'admin', 'superadmin'],
   'initiate': ['initiator', 'coordinator', 'admin', 'superadmin'],
   'drafts': ['initiator', 'coordinator', 'admin', 'superadmin'],
   'meeting': ['committee', 'coordinator', 'admin', 'superadmin'],

@@ -153,7 +153,12 @@ export default function PpsrPresentationMode({
     measurement: rawIshikawa.measurement || rawIshikawa.measurements || []
   };
 
-  const ishikawaRootCauses = report.ishikawaRootCauses || [];
+  const ishikawaRootCauses = React.useMemo(() => {
+    const raw = report.ishikawaRootCauses || (report as any).ishikawa_root_causes || [];
+    return Array.isArray(raw)
+      ? raw.filter((rc: any) => rc && typeof rc === 'object' && String(rc.text || '').trim())
+      : [];
+  }, [report.ishikawaRootCauses, (report as any).ishikawa_root_causes]);
 
   // Migrate old column-based format to new array format
   const rawFiveWhys = report.fiveWhysList;
@@ -806,10 +811,18 @@ export default function PpsrPresentationMode({
               {/* Ishikawa Diagram Render */}
               {(slide3Approach === 'fishbone' || slide3Approach === 'both') && (
                 <div className="bg-white border border-slate-300 rounded-2xl p-6 shadow-sm space-y-4">
-                  <h3 className="text-sm font-black uppercase tracking-wider text-indigo-800 font-mono flex items-center space-x-2">
-                    <span className="w-2 h-2 rounded-full bg-indigo-600"></span>
-                    <span>Method A: Cause & Effect Diagram (Ishikawa 6M Fishbone)</span>
-                  </h3>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-sm font-black uppercase tracking-wider text-indigo-800 font-mono flex items-center space-x-2">
+                      <span className="w-2 h-2 rounded-full bg-indigo-600"></span>
+                      <span>Method A: Cause & Effect Diagram (Ishikawa 6M Fishbone)</span>
+                    </h3>
+                    {ishikawaRootCauses.length > 0 && (
+                      <span className="inline-flex items-center gap-1.5 bg-rose-50 border border-red-300 text-red-800 px-3 py-1 rounded-lg text-xs font-black font-mono">
+                        <span className="px-1.5 py-0.5 rounded bg-red-600 text-white text-[10px]">★ P#</span>
+                        <span>◆ Problem Point Highlighted ({ishikawaRootCauses.length})</span>
+                      </span>
+                    )}
+                  </div>
 
                   <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 overflow-x-auto">
                     <IshikawaFishbone ishikawa={ishikawa} problemTitle={report.title} rootCauses={ishikawaRootCauses} />
@@ -817,13 +830,17 @@ export default function PpsrPresentationMode({
 
                   {/* Root Cause Summary Badges */}
                   {ishikawaRootCauses.length > 0 && (
-                    <div className="bg-red-50 border border-red-200 rounded-xl p-4 space-y-2">
-                      <span className="text-xs font-black uppercase text-red-700 font-mono">🎯 Identified Root Causes ({ishikawaRootCauses.length})</span>
+                    <div className="bg-gradient-to-r from-rose-50 to-amber-50 border border-red-300 rounded-xl p-4 space-y-2">
+                      <span className="text-xs font-black uppercase text-red-800 font-mono flex items-center gap-1.5">
+                        <span>🎯 Highlighted Problem / Root Cause Points ({ishikawaRootCauses.length})</span>
+                      </span>
                       <div className="flex flex-wrap gap-2">
                         {ishikawaRootCauses.map((rc: any, idx: number) => (
-                          <span key={idx} className="inline-flex items-center gap-1.5 bg-red-100 border border-red-300 text-red-800 text-sm font-bold font-mono px-3 py-1.5 rounded-lg shadow-sm">
-                            <span className="w-2 h-2 rounded-full bg-red-500" />
-                            [{rc.category?.toUpperCase()}] {rc.text}
+                          <span key={idx} className="inline-flex items-center gap-1.5 bg-white border border-red-400 text-red-900 text-sm font-bold font-mono px-3 py-1.5 rounded-lg shadow-sm">
+                            <span className="px-1.5 py-0.5 rounded bg-red-600 text-white text-[11px] font-black">★ P{idx + 1}</span>
+                            <span className="text-red-600">◆</span>
+                            <span className="text-rose-700 uppercase">[{rc.category}]</span>
+                            <span>{rc.text}</span>
                           </span>
                         ))}
                       </div>
