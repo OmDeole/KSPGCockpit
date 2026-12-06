@@ -1,13 +1,15 @@
-import React, { useState } from 'react';
-import { X, CheckCircle, AlertTriangle, ShieldCheck, Sparkles, HelpCircle, Camera, Plus, Trash2 } from 'lucide-react';
-import { FiveSAudit, FiveSChecklistItem, FiveSActionItem } from '../../types';
+import React, { useEffect, useState } from 'react';
+import { X, CheckCircle, AlertTriangle, ShieldCheck, Sparkles, HelpCircle, Camera, Plus, Trash2, Zap } from 'lucide-react';
+import { FiveSAudit, FiveSChecklistItem, FiveSActionItem, FiveSChecklistScoreSuggestions } from '../../types';
+import { apiRequest } from '../../api/client';
 
 interface FiveSChecklistAuditModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (auditData: Partial<FiveSAudit>, generatedActions: Partial<FiveSActionItem>[]) => void;
+  onSubmit: (auditData: Partial<FiveSAudit>, generatedActions: Partial<FiveSActionItem>[], editingAuditId?: string) => void;
   initialArea?: string;
   initialAuditor?: string;
+  initialAudit?: FiveSAudit | null;
 }
 
 const DEFAULT_25_CHECKPOINTS: Omit<FiveSChecklistItem, 'score'>[] = [
@@ -202,38 +204,162 @@ export default function FiveSChecklistAuditModal({
   onClose,
   onSubmit,
   initialArea = 'Assembly Line A (Pune)',
-  initialAuditor = 'Amit Mehta (Kaizen Lead)'
+  initialAuditor = 'Amit Mehta (Kaizen Lead)',
+  initialAudit = null
 }: FiveSChecklistAuditModalProps) {
-  const [area, setArea] = useState(initialArea);
-  const [plantZone, setPlantZone] = useState('Plant 1 - Final Assembly');
-  const [auditor, setAuditor] = useState(initialAuditor);
-  const [shift, setShift] = useState<'Shift 1' | 'Shift 2' | 'General Shift'>('Shift 1');
-  const [auditType, setAuditType] = useState<'Daily Gemba' | 'Weekly Area Audit' | 'Monthly Cross-Plant Audit'>('Weekly Area Audit');
-  const [auditDate, setAuditDate] = useState(new Date().toISOString().split('T')[0]);
+  const [area, setArea] = useState(initialAudit?.area || initialArea);
+  const [plantZone, setPlantZone] = useState(initialAudit?.plantZone || 'Plant 1 - Final Assembly');
+  const [auditor, setAuditor] = useState(initialAudit?.auditor || initialAuditor);
+  const [shift, setShift] = useState<'Shift 1' | 'Shift 2' | 'Shift 3' | 'General Shift'>((initialAudit?.shift as any) || 'Shift 1');
+  const [auditType, setAuditType] = useState<'Daily Gemba' | 'Weekly Area Audit' | 'Monthly Cross-Plant Audit'>(initialAudit?.auditType || 'Weekly Area Audit');
+  const [auditDate, setAuditDate] = useState(initialAudit?.auditDate || new Date().toISOString().split('T')[0]);
   
-  // Checklist item scores (map of checkpoint ID -> score 1-5, findings, etc.)
+  // Checklist item scores loaded from backend checklist_template (fallback DEFAULT_25_CHECKPOINTS)
   const [items, setItems] = useState<FiveSChecklistItem[]>(() =>
     DEFAULT_25_CHECKPOINTS.map((c) => ({
       ...c,
+      weight: 1,
       score: 4,
       findingNotes: ''
     }))
   );
 
   const [activePillarFilter, setActivePillarFilter] = useState<'ALL' | '1S-Sort' | '2S-SetInOrder' | '3S-Shine' | '4S-Standardize' | '5S-Sustain'>('ALL');
-  const [remarks, setRemarks] = useState('');
-  const [strengthNote, setStrengthNote] = useState('Operators maintain tool shadow boards diligently.');
-  const [opportunityNote, setOpportunityNote] = useState('Address swarf buildup in machine corners.');
+  const [remarks, setRemarks] = useState(initialAudit?.remarks || '');
+  const [strengthNote, setStrengthNote] = useState(initialAudit?.strengths?.[0] || 'Operators maintain tool shadow boards diligently.');
+  const [opportunityNote, setOpportunityNote] = useState(initialAudit?.opportunities?.[0] || 'Address swarf buildup in machine corners.');
+  const [masterAreas, setMasterAreas] = useState<Array<{ id: string; name: string; zoneId: string }>>([]);
+  const [masterZones, setMasterZones] = useState<Array<{ id: string; name: string }>>([]);
+  const [scoreSuggestions, setScoreSuggestions] = useState<FiveSChecklistScoreSuggestions | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let active = true;
+    apiRequest<{
+      zones: Array<{ id: string; name: string }>;
+      areas: Array<{ id: string; name: string; zoneId: string }>;
+    }>('/api/masters/lookups')
+      .then((lookups) => {
+        if (!active) return;
+        if (Array.isArray(lookups?.areas)) setMasterAreas(lookups.areas);
+        if (Array.isArray(lookups?.zones)) setMasterZones(lookups.zones);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen || !area.trim()) return;
+    let active = true;
+    apiRequest<FiveSChecklistScoreSuggestions>(
+      `/api/fives/audits/score-suggestions?area=${encodeURIComponent(area.trim())}`
+    )
+      .then((res) => {
+        if (!active || !res?.suggestions) return;
+        setScoreSuggestions(res);
+        // Auto-apply live DB suggestions for 5s-2 and 5s-4 when creating a fresh audit
+        if (!initialAudit) {
+          setItems((prev) =>
+            prev.map((item) => {
+              if (item.id === '5s-2') {
+                return {
+                  ...item,
+                  score: res.suggestions['5s-2'].suggestedScore,
+                };
+              }
+              if (item.id === '5s-4') {
+                return {
+                  ...item,
+                  score: res.suggestions['5s-4'].suggestedScore,
+                };
+              }
+              return item;
+            })
+          );
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [isOpen, area, initialAudit]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let active = true;
+
+    if (initialAudit) {
+      setArea(initialAudit.area);
+      setPlantZone(initialAudit.plantZone || 'Plant 1 - Final Assembly');
+      setAuditor(initialAudit.auditor);
+      setShift((initialAudit.shift as any) || 'Shift 1');
+      setAuditType(initialAudit.auditType || 'Weekly Area Audit');
+      setAuditDate(initialAudit.auditDate);
+      setRemarks(initialAudit.remarks || '');
+      setStrengthNote(initialAudit.strengths?.[0] || '');
+      setOpportunityNote(initialAudit.opportunities?.[0] || '');
+      if (initialAudit.checklist && initialAudit.checklist.length > 0) {
+        setItems(
+          initialAudit.checklist.map((c) => ({
+            ...c,
+            weight: c.weight ?? 1,
+            findingNotes: c.findingNotes || ''
+          }))
+        );
+        return;
+      }
+    } else {
+      setArea(initialArea);
+      setAuditor(initialAuditor);
+      setAuditDate(new Date().toISOString().split('T')[0]);
+      setRemarks('');
+    }
+
+    apiRequest<any[]>('/api/fives/checklist-template')
+      .then((templates) => {
+        if (!active || !Array.isArray(templates) || templates.length === 0) return;
+        setItems((prev) => {
+          const prevMap = new Map<string, FiveSChecklistItem>(
+            prev.map((p) => [p.id, p])
+          );
+          return templates.map((t) => {
+            const existing = prevMap.get(t.id);
+            return {
+              id: t.id,
+              templateId: t.id,
+              pillar: t.pillar,
+              checkpoint: t.checkpoint,
+              criteria: t.criteria,
+              standard: t.standard,
+              weight: Number(t.weight ?? 1),
+              score: existing?.score ?? 4,
+              findingNotes: existing?.findingNotes ?? ''
+            };
+          });
+        });
+      })
+      .catch(() => {
+        // Fallback silently to DEFAULT_25_CHECKPOINTS if offline
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [isOpen, initialAudit, initialArea, initialAuditor]);
 
   if (!isOpen) return null;
 
-  // Calculate scores
+  // Calculate live preview scores (server recomputes authoritatively inside POST/PUT transaction)
+  const itemWeight = (i: FiveSChecklistItem) => (Number(i.weight ?? 1) > 0 ? Number(i.weight ?? 1) : 1);
   const getPillarItems = (pillar: string) => items.filter((i) => i.pillar === pillar);
   const getPillarAverage = (pillar: string) => {
     const pItems = getPillarItems(pillar);
     if (!pItems.length) return 0;
-    const sum = pItems.reduce((acc, cur) => acc + cur.score, 0);
-    return Number((sum / pItems.length).toFixed(2));
+    const weightedSum = pItems.reduce((acc, cur) => acc + cur.score * itemWeight(cur), 0);
+    const totalW = pItems.reduce((acc, cur) => acc + itemWeight(cur), 0);
+    return totalW > 0 ? Number((weightedSum / totalW).toFixed(2)) : 0;
   };
 
   const sortAvg = getPillarAverage('1S-Sort');
@@ -242,9 +368,9 @@ export default function FiveSChecklistAuditModal({
   const standardizeAvg = getPillarAverage('4S-Standardize');
   const sustainAvg = getPillarAverage('5S-Sustain');
 
-  const totalPoints = items.reduce((acc, cur) => acc + cur.score, 0);
-  const maxPoints = items.length * 5;
-  const totalScorePercent = Math.round((totalPoints / maxPoints) * 100);
+  const weightedPoints = items.reduce((acc, cur) => acc + cur.score * itemWeight(cur), 0);
+  const maxWeightedPoints = items.reduce((acc, cur) => acc + 5 * itemWeight(cur), 0);
+  const totalScorePercent = maxWeightedPoints > 0 ? Math.round((weightedPoints / maxWeightedPoints) * 100) : 0;
 
   let calculatedGrade: 'A+' | 'A' | 'B' | 'C' = 'C';
   let calculatedStatus: 'Excellent' | 'Good' | 'Needs Improvement' = 'Needs Improvement';
@@ -298,21 +424,13 @@ export default function FiveSChecklistAuditModal({
       shift,
       auditType,
       auditDate,
-      sortScore: sortAvg,
-      setInOrderScore: orderAvg,
-      shineScore: shineAvg,
-      standardizeScore: standardizeAvg,
-      sustainScore: sustainAvg,
-      totalScore: totalScorePercent,
-      grade: calculatedGrade,
-      status: calculatedStatus,
       remarks: remarks || `5S Workplace Audit completed. Overall adherence ${totalScorePercent}%.`,
       checklist: items,
       strengths: strengthNote ? [strengthNote] : [],
       opportunities: opportunityNote ? [opportunityNote] : []
     };
 
-    onSubmit(auditPayload, generatedActions);
+    onSubmit(auditPayload, generatedActions, initialAudit?.id);
     onClose();
   };
 
@@ -357,16 +475,34 @@ export default function FiveSChecklistAuditModal({
             </label>
             <select
               value={area}
-              onChange={(e) => setArea(e.target.value)}
+              onChange={(e) => {
+                const nextArea = e.target.value;
+                setArea(nextArea);
+                const matchedArea = masterAreas.find((a) => a.name === nextArea);
+                if (matchedArea) {
+                  const z = masterZones.find((zn) => zn.id === matchedArea.zoneId);
+                  if (z) setPlantZone(z.name);
+                }
+              }}
               className="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 font-bold text-slate-800 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
             >
-              <option value="Assembly Line A (Pune)">Assembly Line A (Pune)</option>
-              <option value="BPV Line 2 - Pune">BPV Line 2 - Pune</option>
-              <option value="Hosur Machine Shop">Hosur Machine Shop</option>
-              <option value="Welding Shop - Chennai">Welding Shop - Chennai</option>
-              <option value="Paint Shop - Hosur">Paint Shop - Hosur</option>
-              <option value="Dispatch Warehouse">Dispatch Warehouse</option>
-              <option value="Tool Room & Die Maintenance">Tool Room &amp; Die Maintenance</option>
+              {masterAreas.length > 0 ? (
+                masterAreas.map((a) => (
+                  <option key={a.id} value={a.name}>
+                    {a.name}
+                  </option>
+                ))
+              ) : (
+                <>
+                  <option value="Assembly Line A (Pune)">Assembly Line A (Pune)</option>
+                  <option value="BPV Line 2 - Pune">BPV Line 2 - Pune</option>
+                  <option value="Hosur Machine Shop">Hosur Machine Shop</option>
+                  <option value="Welding Shop - Chennai">Welding Shop - Chennai</option>
+                  <option value="Paint Shop - Hosur">Paint Shop - Hosur</option>
+                  <option value="Dispatch Warehouse">Dispatch Warehouse</option>
+                  <option value="Tool Room & Die Maintenance">Tool Room &amp; Die Maintenance</option>
+                </>
+              )}
             </select>
           </div>
 
@@ -556,6 +692,30 @@ export default function FiveSChecklistAuditModal({
                       <span className="font-bold text-slate-700">Standard: </span>
                       {item.standard}
                     </div>
+
+                    {(item.id === '5s-2' || item.id === '5s-4') && scoreSuggestions?.suggestions?.[item.id] && (
+                      <div className="mt-1.5 bg-indigo-50 border border-indigo-200 rounded-lg px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                        <div className="flex items-center space-x-1.5 text-indigo-900">
+                          <Zap className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+                          <span>
+                            <strong>Auto-Suggested ({scoreSuggestions.suggestions[item.id].suggestedScore}/5):</strong>{' '}
+                            {scoreSuggestions.suggestions[item.id].rationale}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleScoreChange(
+                              item.id,
+                              scoreSuggestions.suggestions[item.id as '5s-2' | '5s-4'].suggestedScore
+                            )
+                          }
+                          className="px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-700 text-white font-mono text-[10px] font-bold shrink-0"
+                        >
+                          Use {scoreSuggestions.suggestions[item.id].suggestedScore}/5
+                        </button>
+                      </div>
+                    )}
                   </div>
 
                   {/* Right Column: 1-5 Scoring selector */}
@@ -695,7 +855,7 @@ export default function FiveSChecklistAuditModal({
               className="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black uppercase tracking-wider transition shadow-lg shadow-blue-600/30 flex items-center justify-center space-x-2 w-full sm:w-auto font-mono"
             >
               <CheckCircle className="w-4 h-4" />
-              <span>Record &amp; Finalize 5S Audit</span>
+              <span>{initialAudit ? 'Save Audit Updates' : 'Record & Finalize 5S Audit'}</span>
             </button>
           </div>
         </div>

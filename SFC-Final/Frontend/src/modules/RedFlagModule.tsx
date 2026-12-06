@@ -1,11 +1,13 @@
 import React from 'react';
 import RedFlagSystem from '../components/RedFlagSystem';
-import { RedFlag, UserPersona } from '../types';
+import { FiveSDashboardData, FiveSRedTag, RedFlag, UserPersona } from '../types';
 import { RedFlagProvider } from '../context/RedFlagContext';
 import ErrorBoundary from '../components/common/ErrorBoundary';
 
 interface RedFlagModuleProps {
   redFlags: RedFlag[];
+  fiveSRedTags?: FiveSRedTag[];
+  fiveSDashboard?: FiveSDashboardData | null;
   onAddRedFlag: (flagData: Partial<RedFlag>) => void;
   onUpdateRedFlag: (id: string, updatedFields: Partial<RedFlag>) => void;
   onDeleteRedFlag?: (id: string) => void;

@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { Kaizen } from '../types';
+import { FiveSActionItem, FiveSDashboardData, FiveSSocLog, Kaizen } from '../types';
 import {
   ResponsiveContainer,
   ComposedChart,
@@ -42,6 +42,10 @@ import { PowerBiVisualCard, DrillBreadcrumbItem, SFC_PALETTE } from './common/Sf
 
 interface DashboardProps {
   kaizens: Kaizen[];
+  fiveSActions?: FiveSActionItem[];
+  fiveSSocLogs?: FiveSSocLog[];
+  fiveSDashboard?: FiveSDashboardData | null;
+  onNavigateToFiveS?: () => void;
   onSelectKaizen: (kaizen: Kaizen) => void;
   onNavigateToPresentation?: () => void;
   onNavigateToGamification?: () => void;
@@ -150,8 +154,15 @@ function cleanEmployeeName(rawName: string): string {
 
 export default function Dashboard({
   kaizens,
+  fiveSActions = [],
+  fiveSSocLogs = [],
+  fiveSDashboard = null,
+  onNavigateToFiveS,
   onSelectKaizen
 }: DashboardProps) {
+  const capaToKaizenCount = fiveSActions.filter(a => Boolean(a.linkedKaizenId)).length;
+  const socToKaizenCount = fiveSSocLogs.filter(s => Boolean(s.linkedKaizenId)).length;
+  const totalFiveSLinkedKaizens = capaToKaizenCount + socToKaizenCount;
   // Default to Light Mode (Executive Deep Navy & Royal Cobalt Theme)
   const [darkTheme, setDarkTheme] = useState<boolean>(false);
 
@@ -803,6 +814,17 @@ export default function Dashboard({
                     <Radio className="w-3 h-3 animate-pulse" />
                     <span>2026+: Live Shopfloor Data ({kaizens.length} Sheets)</span>
                   </span>
+                  <button
+                    type="button"
+                    onClick={() => onNavigateToFiveS?.()}
+                    className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-xs border bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200 flex items-center gap-1 cursor-pointer transition"
+                    title="Jump to 5S Workplace Organization module"
+                  >
+                    <span>
+                      5S Bridge: {totalFiveSLinkedKaizens} Linked (CAPA {capaToKaizenCount} · SOC {socToKaizenCount})
+                      {fiveSDashboard ? ` · 5S Sustain ${fiveSDashboard.pillarAverages.sustain}/5` : ''}
+                    </span>
+                  </button>
                 </div>
                 <h1 className={`text-base sm:text-xl font-black tracking-tight uppercase mt-0.5 ${darkTheme ? 'text-white' : 'text-[#051C2C]'}`}>
                   Kaizen Continuous Improvement — Plant Toppers, YoY Baseline &amp; Drill-Down Suite

@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { RedFlag } from '../types';
+import { FiveSDashboardData, FiveSRedTag, RedFlag, RedFlagDashboardAnalytics } from '../types';
 import { 
   BarChart3, 
   TrendingUp, 
@@ -23,10 +23,11 @@ import {
 } from 'lucide-react';
 import { SfcModuleStandardDrillBoard, SfcStandardRecord } from './common/SfcPowerBiShared';
 import { fetchDashboardAnalytics } from '../api/redflags';
-import { RedFlagDashboardAnalytics } from '../types';
 
 interface RedFlagDashboardProps {
   redFlags: RedFlag[];
+  fiveSRedTags?: FiveSRedTag[];
+  fiveSDashboard?: FiveSDashboardData | null;
   onSelectRedFlag?: (rf: RedFlag) => void;
   onNavigateToTab?: (tab: string) => void;
   onOpenWorkflowStage?: (rf: RedFlag | null, stage: 'initiator' | 'target' | 'quality') => void;
@@ -59,6 +60,8 @@ function parseTimeGapMinutes(rf: RedFlag): number | null {
 
 export default function RedFlagDashboard({
   redFlags,
+  fiveSRedTags = [],
+  fiveSDashboard = null,
   onSelectRedFlag,
   onNavigateToTab,
   onOpenWorkflowStage
@@ -205,7 +208,14 @@ export default function RedFlagDashboard({
   // Cross-Module Escalation Counts
   const linkedPpsrCount = dashboardData?.kpis.linkedPpsrCount ?? filteredFlags.filter(r => r.linkedPpsrId || r.linkedPpsrNo).length;
   const linkedKaizenCount = dashboardData?.kpis.linkedKaizenCount ?? filteredFlags.filter(r => r.linkedKaizenId || r.linkedKaizenNo).length;
-  const linkedFiveSCount = dashboardData?.kpis.linkedFiveSRedTagCount ?? filteredFlags.filter(r => r.linkedFiveSRedTagId || r.linkedFiveSRedTagNo).length;
+  const dbLinkedFiveSCount = fiveSRedTags.filter(t => Boolean(t.sourceRedFlagId)).length;
+  const linkedFiveSCount = Math.max(
+    dashboardData?.kpis.linkedFiveSRedTagCount ?? 0,
+    filteredFlags.filter(r => r.linkedFiveSRedTagId || r.linkedFiveSRedTagNo).length,
+    dbLinkedFiveSCount
+  );
+  const openRedTagsTotal = fiveSDashboard?.counts.openRedTags ?? fiveSRedTags.filter(t => t.status !== 'Disposed / Closed').length;
+  const overdueRedTagsTotal = fiveSDashboard?.counts.overdueRedTags ?? fiveSRedTags.filter(t => t.isOverdue).length;
 
   // ============================================================================
   // 2. 5M PARETO (RANKED WITH CUMULATIVE %) & DEFECT TYPE BREAKDOWN
@@ -636,7 +646,7 @@ export default function RedFlagDashboard({
             <span className="text-[10px] font-mono text-indigo-600 font-bold">Linked</span>
           </div>
           <span className="text-[10px] text-slate-500 mt-1 block">
-            {linkedPpsrCount} 8D · {linkedKaizenCount} KZ · {linkedFiveSCount} 5S
+            {linkedPpsrCount} 8D · {linkedKaizenCount} KZ · {linkedFiveSCount} 5S ({openRedTagsTotal} RT{overdueRedTagsTotal > 0 ? `, ${overdueRedTagsTotal} >15d` : ''})
           </span>
         </div>
 

@@ -1,6 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import Header from './components/Header';
 import Sidebar from './components/Sidebar';
+import AuthLoginScreen from './components/AuthLoginScreen';
+import {
+  apiRequest,
+  fetchCurrentUser,
+  logoutSession,
+  setAuthToken,
+  type AuthUser,
+  type FiveSRole,
+} from './api/client';
 import PpsrSheetInspect from './components/PpsrSheetInspect';
 import GlobalDashboardModule from './modules/GlobalDashboardModule';
 import KaizenModule from './modules/KaizenModule';
@@ -9,11 +18,13 @@ import FiveSModule from './modules/FiveSModule';
 import SafetyModule from './modules/SafetyModule';
 import PpsrModule from './modules/PpsrModule';
 import CftAwardsModule from './modules/CftAwardsModule';
-import { Kaizen, UserPersona, RedFlag, FiveSAudit, FiveSRedTag, FiveSActionItem, FiveSSocLog, SafetyIncident, PpsrReport, PpsrMeetingLog, OpenImpactAction } from './types';
+import { Kaizen, UserPersona, RedFlag, FiveSAudit, FiveSRedTag, FiveSActionItem, FiveSSocLog, FiveSDashboardData, SafetyIncident, PpsrReport, PpsrMeetingLog, OpenImpactAction } from './types';
 import { Eye, X, Award, Lightbulb, Check, FileText, CheckCircle, HelpCircle, Printer, LayoutDashboard, Flag, Sparkles, ShieldAlert, Compass, Menu, PanelLeftOpen } from 'lucide-react';
 import { formatIndianRupees } from './utils';
 
 export default function App() {
+  const [authUser, setAuthUser] = useState<AuthUser | null>(null);
+  const [authChecking, setAuthChecking] = useState(true);
   const [persona, setPersona] = useState<UserPersona>('manager');
   
   // Presentation Mode: provision to hide left window (sidebar) for all modules
@@ -36,6 +47,7 @@ export default function App() {
   const [fiveSRedTags, setFiveSRedTags] = useState<FiveSRedTag[]>([]);
   const [fiveSActions, setFiveSActions] = useState<FiveSActionItem[]>([]);
   const [fiveSSocLogs, setFiveSSocLogs] = useState<FiveSSocLog[]>([]);
+  const [fiveSDashboard, setFiveSDashboard] = useState<FiveSDashboardData | null>(null);
   const [safetyIncidents, setSafetyIncidents] = useState<SafetyIncident[]>([]);
   const [ppsrReports, setPpsrReports] = useState<PpsrReport[]>([]);
   const [ppsrMeetings, setPpsrMeetings] = useState<PpsrMeetingLog[]>([]);
@@ -96,64 +108,63 @@ export default function App() {
     }
   };
 
+  const mapRoleToPersona = (role: FiveSRole): UserPersona => {
+    if (role === 'Operator') return 'operator';
+    if (role === 'Auditor' || role === 'Area Leader') return 'committee';
+    return 'manager';
+  };
+
   // Fetch all shopfloor modules data
   const fetchAllData = async () => {
     try {
       setIsLoading(true);
-      
-      // Fetch Kaizens
-      const resK = await fetch('/api/kaizens');
-      const dataK = await resK.json();
-      if (dataK.success) setKaizens(dataK.data);
 
-      // Fetch Redflags
-      const resR = await fetch('/api/redflags');
-      const dataR = await resR.json();
-      if (dataR.success) {
-        const flags = dataR.data?.results || dataR.data || [];
-        setRedFlags(flags);
+      const [
+        kaizenList,
+        auditList,
+        redTagList,
+        actionList,
+        socList,
+        dashboardSummary,
+        safetyList,
+        ppsrList,
+        meetingList,
+        impactList,
+      ] = await Promise.all([
+        apiRequest<Kaizen[]>('/api/kaizens'),
+        apiRequest<FiveSAudit[]>('/api/fivesaudits'),
+        apiRequest<FiveSRedTag[]>('/api/fives/redtags'),
+        apiRequest<FiveSActionItem[]>('/api/fives/actions'),
+        apiRequest<FiveSSocLog[]>('/api/fives/soc'),
+        apiRequest<FiveSDashboardData>('/api/fives/dashboard'),
+        apiRequest<SafetyIncident[]>('/api/safetyincidents'),
+        apiRequest<PpsrReport[]>('/api/ppsrreports'),
+        apiRequest<PpsrMeetingLog[]>('/api/ppsrmeetings'),
+        apiRequest<OpenImpactAction[]>('/api/impactactions'),
+      ]);
+
+      setKaizens(kaizenList);
+      setFiveSAudits(auditList);
+      setFiveSRedTags(redTagList);
+      setFiveSActions(actionList);
+      setFiveSSocLogs(socList);
+      setFiveSDashboard(dashboardSummary);
+      setSafetyIncidents(safetyList);
+      setPpsrReports(ppsrList);
+      setPpsrMeetings(meetingList);
+      setImpactActions(impactList);
+
+      // Redflags are proxied to Django backend (optional if Django is offline)
+      try {
+        const resR = await fetch('/api/redflags', { credentials: 'include' });
+        const dataR = await resR.json();
+        if (dataR.success) {
+          const flags = dataR.data?.results || dataR.data || [];
+          setRedFlags(flags);
+        }
+      } catch {
+        // Django RedFlag service may be offline during standalone 5S pilot
       }
-
-      // Fetch 5S Audits
-      const resF = await fetch('/api/fivesaudits');
-      const dataF = await resF.json();
-      if (dataF.success) setFiveSAudits(dataF.data);
-
-      // Fetch 5S Red Tags
-      const resRT = await fetch('/api/fives/redtags');
-      const dataRT = await resRT.json();
-      if (dataRT.success) setFiveSRedTags(dataRT.data);
-
-      // Fetch 5S Action Items
-      const resAct = await fetch('/api/fives/actions');
-      const dataAct = await resAct.json();
-      if (dataAct.success) setFiveSActions(dataAct.data);
-
-      // Fetch 5S SOC Logs
-      const resSoc = await fetch('/api/fives/soc');
-      const dataSoc = await resSoc.json();
-      if (dataSoc.success) setFiveSSocLogs(dataSoc.data);
-
-      // Fetch Safety Incidents
-      const resS = await fetch('/api/safetyincidents');
-      const dataS = await resS.json();
-      if (dataS.success) setSafetyIncidents(dataS.data);
-
-      // Fetch PPSRs
-      const resP = await fetch('/api/ppsrreports');
-      const dataP = await resP.json();
-      if (dataP.success) setPpsrReports(dataP.data);
-
-      // Fetch PPSR Meetings
-      const resM = await fetch('/api/ppsrmeetings');
-      const dataM = await resM.json();
-      if (dataM.success) setPpsrMeetings(dataM.data);
-
-      // Fetch Open Impact Actions
-      const resI = await fetch('/api/impactactions');
-      const dataI = await resI.json();
-      if (dataI.success) setImpactActions(dataI.data);
-
     } catch (err) {
       console.error('Error loading SFMS data from backend:', err);
     } finally {
@@ -162,44 +173,67 @@ export default function App() {
   };
 
   useEffect(() => {
-    fetchAllData();
+    let active = true;
+    fetchCurrentUser()
+      .then((user) => {
+        if (!active) return;
+        setAuthUser(user);
+        setPersona(mapRoleToPersona(user.role));
+        return fetchAllData();
+      })
+      .catch(() => {
+        if (!active) return;
+        setAuthToken(null);
+        setAuthUser(null);
+        setIsLoading(false);
+      })
+      .finally(() => {
+        if (active) setAuthChecking(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
+
+  const handleAuthenticated = (user: AuthUser) => {
+    setAuthUser(user);
+    setPersona(mapRoleToPersona(user.role));
+    fetchAllData();
+  };
+
+  const handleLogout = async () => {
+    await logoutSession();
+    setAuthUser(null);
+  };
 
   // Post Kaizen
   const handleAddKaizen = async (newKaizen: Partial<Kaizen>) => {
     try {
-      const res = await fetch('/api/kaizens', {
+      const created = await apiRequest<Kaizen>('/api/kaizens', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(newKaizen)
       });
-      const data = await res.json();
-      if (data.success) {
-        setKaizens(prev => [data.data, ...prev]);
-        setActiveTab('dashboard');
-        alert('Your Kaizen Sheet was successfully logged in the system! It is now pending committee review.');
-      }
-    } catch (err) {
+      setKaizens(prev => [created, ...prev]);
+      setActiveTab('dashboard');
+      alert('Your Kaizen Sheet was successfully logged in the system! It is now pending committee review.');
+    } catch (err: any) {
       console.error('Error adding Kaizen:', err);
-      alert('Error saving Kaizen.');
+      alert(`Error saving Kaizen: ${err.message || 'Unknown error'}`);
     }
   };
 
   // Update Kaizen
   const handleUpdateKaizen = async (id: string, updatedFields: Partial<Kaizen>) => {
     try {
-      const res = await fetch(`/api/kaizens/${id}`, {
+      const updated = await apiRequest<Kaizen>(`/api/kaizens/${id}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(updatedFields)
       });
-      const data = await res.json();
-      if (data.success) {
-        setKaizens(prev => prev.map(k => k.id === id ? data.data : k));
-        if (inspectKaizen?.id === id) setInspectKaizen(data.data);
-      }
-    } catch (err) {
+      setKaizens(prev => prev.map(k => k.id === id ? updated : k));
+      if (inspectKaizen?.id === id) setInspectKaizen(updated);
+    } catch (err: any) {
       console.error('Error updating Kaizen:', err);
+      alert(`Error updating Kaizen: ${err.message || 'Permission denied or invalid input'}`);
     }
   };
 
@@ -281,16 +315,67 @@ export default function App() {
     }
   };
 
+  const refreshFiveSDashboard = async () => {
+    try {
+      const dash = await apiRequest<FiveSDashboardData>('/api/fives/dashboard');
+      setFiveSDashboard(dash);
+    } catch {
+      // Ignore transient analytics refresh errors
+    }
+  };
+
   const handleLinkRedFlagToFiveS = async (id: string) => {
     try {
-      const res = await fetch(`/api/redflags/${id}/link-fives`, { method: 'POST' });
+      const res = await fetch(`/api/redflags/${id}/link-fives`, {
+        method: 'POST',
+        credentials: 'include'
+      });
+      if (res.status === 502 || res.status === 503 || res.status === 404) {
+        const localFlag = redFlags.find(r => r.id === id);
+        if (localFlag) {
+          const createdTag = await apiRequest<FiveSRedTag>('/api/fives/redtags/from-redflag', {
+            method: 'POST',
+            body: JSON.stringify({
+              redFlagId: localFlag.id,
+              redFlagNo: localFlag.redFlagNo,
+              redFlagDescription: localFlag.redFlagDescription,
+              mfName: localFlag.mfName,
+              stationName: localFlag.stationName,
+              lineName: localFlag.lineName,
+              raisedBy: localFlag.raisedBy,
+              raisedDate: localFlag.raisedDate,
+              redFlagType: localFlag.redFlagType,
+            })
+          });
+          setFiveSRedTags(prev => [createdTag, ...prev.filter(t => t.id !== createdTag.id)]);
+          setRedFlags(prev => prev.map(r => r.id === id ? {
+            ...r,
+            linkedFiveSRedTagId: createdTag.id,
+            linkedFiveSRedTagNo: createdTag.tagNo
+          } : r));
+          await refreshFiveSDashboard();
+          alert(`Red Flag linked directly to 5S Red Tag Holding register: ${createdTag.tagNo}`);
+          return;
+        }
+      }
       const data = await res.json();
       if (data.success) {
         const rf = data.data?.redFlag || data.redFlag;
         const redTag = data.data?.redTag || data.redTag;
         if (rf) setRedFlags(prev => prev.map(r => r.id === id ? rf : r));
-        if (redTag) setFiveSRedTags(prev => [redTag, ...prev]);
+        if (redTag) {
+          setFiveSRedTags(prev => {
+            const exists = prev.some(t => t.id === redTag.id);
+            return exists ? prev.map(t => t.id === redTag.id ? redTag : t) : [redTag, ...prev];
+          });
+        } else {
+          const freshTags = await apiRequest<FiveSRedTag[]>('/api/fives/redtags');
+          setFiveSRedTags(freshTags);
+        }
+        await refreshFiveSDashboard();
         alert(`Red Flag material linked to 5S Red Tag Holding register: ${redTag?.tagNo || rf?.linkedFiveSRedTagNo || id}`);
+      } else {
+        alert(`Error linking Red Flag to 5S: ${data.error || 'Failed'}`);
       }
     } catch (err) {
       console.error('Error linking to 5S:', err);
@@ -300,316 +385,504 @@ export default function App() {
   // 5S Audits CRUD
   const handleAddFiveSAudit = async (fsData: Partial<FiveSAudit>) => {
     try {
-      const res = await fetch('/api/fivesaudits', {
+      const created = await apiRequest<FiveSAudit>('/api/fivesaudits', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(fsData)
       });
-      const data = await res.json();
-      if (data.success) {
-        setFiveSAudits(prev => [data.data, ...prev]);
-        window.alert('5S Workplace Audit successfully recorded!');
+      setFiveSAudits(prev => [created, ...prev]);
+      const createdCapas = created.linkedCapas || created.actionItems || [];
+      if (createdCapas.length > 0) {
+        setFiveSActions(prev => {
+          const existingIds = new Set(prev.map(a => a.id));
+          const fresh = createdCapas.filter(c => !existingIds.has(c.id));
+          return fresh.length > 0 ? [...fresh, ...prev] : prev;
+        });
       }
-    } catch (err) {
+      const capaNotice = createdCapas.length > 0
+        ? ` (${createdCapas.length} auto-CAPA action${createdCapas.length === 1 ? '' : 's'} created)`
+        : '';
+      window.alert(`5S Workplace Audit ${created.auditNo || ''} recorded! Score: ${created.totalScore}% (Grade ${created.grade})${capaNotice}`);
+    } catch (err: any) {
       console.error('Error adding 5S Audit:', err);
+      window.alert(`Error recording 5S Audit: ${err.message || 'Permission denied or validation error'}`);
     }
   };
 
   const handleUpdateFiveSAudit = async (id: string, updateData: Partial<FiveSAudit>) => {
     try {
-      const res = await fetch(`/api/fivesaudits/${id}`, {
+      const updated = await apiRequest<FiveSAudit>(`/api/fivesaudits/${id}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(updateData)
       });
-      const data = await res.json();
-      if (data.success) {
-        setFiveSAudits(prev => prev.map(a => a.id === id ? data.data : a));
+      setFiveSAudits(prev => prev.map(a => a.id === id ? updated : a));
+      const linkedCapas = updated.actionItems || [];
+      if (linkedCapas.length > 0) {
+        setFiveSActions(prev => {
+          const existingIds = new Set(prev.map(a => a.id));
+          const fresh = linkedCapas.filter(c => !existingIds.has(c.id));
+          return fresh.length > 0 ? [...fresh, ...prev] : prev;
+        });
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error('Error updating 5S Audit:', err);
+      window.alert(`Error updating 5S Audit: ${err.message || 'Failed'}`);
+    }
+  };
+
+  const handleReviewFiveSAudit = async (id: string, reviewNotes: string) => {
+    try {
+      const reviewed = await apiRequest<FiveSAudit>(`/api/fivesaudits/${id}/review`, {
+        method: 'POST',
+        body: JSON.stringify({ reviewNotes, lock: true })
+      });
+      setFiveSAudits(prev => prev.map(a => a.id === id ? reviewed : a));
+      window.alert(`Audit ${reviewed.auditNo || reviewed.id} reviewed and locked.`);
+    } catch (err: any) {
+      console.error('Error reviewing 5S Audit:', err);
+      window.alert(`Error locking 5S Audit: ${err.message || 'Permission denied'}`);
     }
   };
 
   const handleDeleteFiveSAudit = async (id: string) => {
     try {
-      const res = await fetch(`/api/fivesaudits/${id}`, { method: 'DELETE' });
-      const data = await res.json();
-      if (data.success) {
-        setFiveSAudits(prev => prev.filter(a => a.id !== id));
-      }
-    } catch (err) {
+      await apiRequest(`/api/fivesaudits/${id}`, { method: 'DELETE' });
+      setFiveSAudits(prev => prev.filter(a => a.id !== id));
+    } catch (err: any) {
       console.error('Error deleting 5S Audit:', err);
+      window.alert(`Error deleting 5S Audit: ${err.message || 'Permission denied'}`);
     }
   };
 
   // 5S Red Tags CRUD
   const handleAddRedTag = async (tagData: Partial<FiveSRedTag>) => {
     try {
-      const res = await fetch('/api/fives/redtags', {
+      const created = await apiRequest<FiveSRedTag>('/api/fives/redtags', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(tagData)
       });
-      const data = await res.json();
-      if (data.success) {
-        setFiveSRedTags(prev => [data.data, ...prev]);
-        window.alert(`Red Tag ${data.data.tagNo} registered in 1S Holding Area!`);
-      }
-    } catch (err) {
+      setFiveSRedTags(prev => [created, ...prev]);
+      window.alert(`Red Tag ${created.tagNo} registered in 1S Holding Area!`);
+    } catch (err: any) {
       console.error('Error adding Red Tag:', err);
+      window.alert(`Error registering Red Tag: ${err.message || 'Failed'}`);
     }
   };
 
   const handleUpdateRedTag = async (id: string, updateData: Partial<FiveSRedTag>) => {
     try {
-      const res = await fetch(`/api/fives/redtags/${id}`, {
+      const updated = await apiRequest<FiveSRedTag>(`/api/fives/redtags/${id}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(updateData)
       });
-      const data = await res.json();
-      if (data.success) {
-        setFiveSRedTags(prev => prev.map(t => t.id === id ? data.data : t));
-        window.alert(`Red Tag ${data.data.tagNo} updated.`);
-      }
-    } catch (err) {
+      setFiveSRedTags(prev => prev.map(t => t.id === id ? updated : t));
+      window.alert(`Red Tag ${updated.tagNo} updated.`);
+    } catch (err: any) {
       console.error('Error updating Red Tag:', err);
+      window.alert(`Error updating Red Tag: ${err.message || 'Permission denied'}`);
     }
   };
 
   const handleDeleteRedTag = async (id: string) => {
     try {
-      const res = await fetch(`/api/fives/redtags/${id}`, { method: 'DELETE' });
-      const data = await res.json();
-      if (data.success) {
-        setFiveSRedTags(prev => prev.filter(t => t.id !== id));
-      }
-    } catch (err) {
+      await apiRequest(`/api/fives/redtags/${id}`, { method: 'DELETE' });
+      setFiveSRedTags(prev => prev.filter(t => t.id !== id));
+    } catch (err: any) {
       console.error('Error deleting Red Tag:', err);
+      window.alert(`Error deleting Red Tag: ${err.message || 'Permission denied'}`);
+    }
+  };
+
+  const handleMoveRedTagToHolding = async (
+    id: string,
+    payload: { holdingLocation?: string; dispositionDeadline?: string; dispositionNotes?: string } = {}
+  ) => {
+    try {
+      const updated = await apiRequest<FiveSRedTag>(`/api/fives/redtags/${id}/move-to-holding`, {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+      setFiveSRedTags(prev => prev.map(t => t.id === id ? updated : t));
+    } catch (err: any) {
+      console.error('Error moving Red Tag to holding:', err);
+      window.alert(`Error moving Red Tag to holding: ${err.message || 'Failed'}`);
+    }
+  };
+
+  const handleApproveRedTagDisposal = async (
+    id: string,
+    payload: { actionRecommended?: string; dispositionDeadline?: string; dispositionNotes?: string } = {}
+  ) => {
+    try {
+      const updated = await apiRequest<FiveSRedTag>(`/api/fives/redtags/${id}/approve-disposal`, {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+      setFiveSRedTags(prev => prev.map(t => t.id === id ? updated : t));
+      window.alert(`Red Tag ${updated.tagNo} approved for disposal by ${updated.dispositionApprovedBy}.`);
+    } catch (err: any) {
+      console.error('Error approving Red Tag disposal:', err);
+      window.alert(`Error approving Red Tag disposal: ${err.message || 'Permission denied'}`);
+    }
+  };
+
+  const handleDisposeRedTag = async (
+    id: string,
+    payload: { disposedDate: string; dispositionApprovedBy?: string; dispositionNotes?: string }
+  ) => {
+    try {
+      const updated = await apiRequest<FiveSRedTag>(`/api/fives/redtags/${id}/dispose`, {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+      setFiveSRedTags(prev => prev.map(t => t.id === id ? updated : t));
+      window.alert(`Red Tag ${updated.tagNo} marked Disposed / Closed.`);
+    } catch (err: any) {
+      console.error('Error disposing Red Tag:', err);
+      window.alert(`Error disposing Red Tag: ${err.message || 'Permission denied or invalid date'}`);
     }
   };
 
   // 5S CAPA Action Items CRUD
   const handleAddActionItem = async (actData: Partial<FiveSActionItem>) => {
     try {
-      const res = await fetch('/api/fives/actions', {
+      const created = await apiRequest<FiveSActionItem>('/api/fives/actions', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(actData)
       });
-      const data = await res.json();
-      if (data.success) {
-        setFiveSActions(prev => [data.data, ...prev]);
-        window.alert('5S CAPA Action item created successfully!');
-      }
-    } catch (err) {
+      setFiveSActions(prev => [created, ...prev]);
+      window.alert('5S CAPA Action item created successfully!');
+    } catch (err: any) {
       console.error('Error adding action item:', err);
+      window.alert(`Error creating CAPA Action: ${err.message || 'Failed'}`);
     }
   };
 
   const handleUpdateActionItem = async (id: string, updateData: Partial<FiveSActionItem>) => {
     try {
-      const res = await fetch(`/api/fives/actions/${id}`, {
+      const updated = await apiRequest<FiveSActionItem>(`/api/fives/actions/${id}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(updateData)
       });
-      const data = await res.json();
-      if (data.success) {
-        setFiveSActions(prev => prev.map(a => a.id === id ? data.data : a));
-      }
-    } catch (err) {
+      setFiveSActions(prev => prev.map(a => a.id === id ? updated : a));
+    } catch (err: any) {
       console.error('Error updating action item:', err);
+      window.alert(`Error updating CAPA Action: ${err.message || 'Permission denied'}`);
+    }
+  };
+
+  const handleStartActionItem = async (
+    id: string,
+    payload: { rootCause?: string; correctiveAction?: string; assignedTo?: string; targetDate?: string; notes?: string } = {}
+  ) => {
+    try {
+      const updated = await apiRequest<FiveSActionItem>(`/api/fives/actions/${id}/start`, {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+      setFiveSActions(prev => prev.map(a => a.id === id ? updated : a));
+    } catch (err: any) {
+      console.error('Error starting action item:', err);
+      window.alert(`Error starting CAPA: ${err.message || 'Failed'}`);
+    }
+  };
+
+  const handleVerifyActionItem = async (
+    id: string,
+    payload: { completedDate: string; photoAfter: string; correctiveAction?: string; verificationNotes?: string }
+  ) => {
+    try {
+      const updated = await apiRequest<FiveSActionItem>(`/api/fives/actions/${id}/verify`, {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+      setFiveSActions(prev => prev.map(a => a.id === id ? updated : a));
+      window.alert(`CAPA ${updated.actionNo || updated.id} verified and closed!`);
+    } catch (err: any) {
+      console.error('Error verifying action item:', err);
+      window.alert(`Error verifying CAPA closure: ${err.message || 'Permission denied or missing evidence'}`);
+    }
+  };
+
+  const handleConvertActionToKaizen = async (
+    id: string,
+    payload: { title?: string; area?: string; costSave?: number }
+  ) => {
+    try {
+      const result = await apiRequest<{ action: FiveSActionItem; kaizen: Kaizen }>(
+        `/api/fives/actions/${id}/convert-to-kaizen`,
+        {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        }
+      );
+      if (result.action) {
+        setFiveSActions(prev => prev.map(a => a.id === id ? result.action : a));
+      }
+      if (result.kaizen) {
+        setKaizens(prev => {
+          const exists = prev.some(k => k.id === result.kaizen.id);
+          return exists ? prev : [result.kaizen, ...prev];
+        });
+      }
+      window.alert(`CAPA linked to real Kaizen ${result.kaizen?.srNo || result.kaizen?.id || ''}!`);
+    } catch (err: any) {
+      console.error('Error converting CAPA to Kaizen:', err);
+      window.alert(`Error converting to Kaizen: ${err.message || 'Failed'}`);
     }
   };
 
   const handleDeleteActionItem = async (id: string) => {
     try {
-      const res = await fetch(`/api/fives/actions/${id}`, { method: 'DELETE' });
-      const data = await res.json();
-      if (data.success) {
-        setFiveSActions(prev => prev.filter(a => a.id !== id));
-      }
-    } catch (err) {
+      await apiRequest(`/api/fives/actions/${id}`, { method: 'DELETE' });
+      setFiveSActions(prev => prev.filter(a => a.id !== id));
+    } catch (err: any) {
       console.error('Error deleting action item:', err);
+      window.alert(`Error deleting CAPA Action: ${err.message || 'Permission denied'}`);
     }
   };
 
   // 5S Source of Contamination (SOC) CRUD
   const handleAddSocLog = async (socData: Partial<FiveSSocLog>) => {
     try {
-      const res = await fetch('/api/fives/soc', {
+      const created = await apiRequest<FiveSSocLog>('/api/fives/soc', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(socData)
       });
-      const data = await res.json();
-      if (data.success) {
-        setFiveSSocLogs(prev => [data.data, ...prev]);
-        window.alert('Source of Contamination logged!');
-      }
-    } catch (err) {
+      setFiveSSocLogs(prev => [created, ...prev]);
+      window.alert('Source of Contamination logged!');
+    } catch (err: any) {
       console.error('Error adding SOC log:', err);
+      window.alert(`Error logging SOC: ${err.message || 'Failed'}`);
     }
   };
 
   const handleUpdateSocLog = async (id: string, updateData: Partial<FiveSSocLog>) => {
     try {
-      const res = await fetch(`/api/fives/soc/${id}`, {
+      const updated = await apiRequest<FiveSSocLog>(`/api/fives/soc/${id}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(updateData)
       });
-      const data = await res.json();
-      if (data.success) {
-        setFiveSSocLogs(prev => prev.map(s => s.id === id ? data.data : s));
-      }
-    } catch (err) {
+      setFiveSSocLogs(prev => prev.map(s => s.id === id ? updated : s));
+    } catch (err: any) {
       console.error('Error updating SOC log:', err);
+      window.alert(`Error updating SOC: ${err.message || 'Permission denied'}`);
+    }
+  };
+
+  const handleStartSocLog = async (
+    id: string,
+    payload: { countermeasurePlanned?: string; owner?: string; targetDate?: string; notes?: string } = {}
+  ) => {
+    try {
+      const updated = await apiRequest<FiveSSocLog>(`/api/fives/soc/${id}/start`, {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+      setFiveSSocLogs(prev => prev.map(s => s.id === id ? updated : s));
+    } catch (err: any) {
+      console.error('Error starting SOC abatement:', err);
+      window.alert(`Error starting SOC abatement: ${err.message || 'Failed'}`);
+    }
+  };
+
+  const handleEliminateSocLog = async (
+    id: string,
+    payload: { eliminatedDate?: string; verificationNotes?: string; countermeasurePlanned?: string }
+  ) => {
+    try {
+      const updated = await apiRequest<FiveSSocLog>(`/api/fives/soc/${id}/eliminate`, {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+      setFiveSSocLogs(prev => prev.map(s => s.id === id ? updated : s));
+      window.alert(`SOC ${updated.socNo || updated.id} verified as Eliminated!`);
+    } catch (err: any) {
+      console.error('Error verifying SOC elimination:', err);
+      window.alert(`Error verifying SOC elimination: ${err.message || 'Permission denied'}`);
+    }
+  };
+
+  const handleEscalateSocLog = async (
+    id: string,
+    payload: {
+      targetType: 'CAPA' | 'Kaizen';
+      priority?: 'Critical' | 'High' | 'Medium' | 'Low';
+      title?: string;
+      correctiveAction?: string;
+      problemBefore?: string;
+      counterMeasureAfter?: string;
+      costSave?: number;
+      notes?: string;
+    }
+  ) => {
+    try {
+      const result = await apiRequest<{
+        soc: FiveSSocLog;
+        escalationType: 'CAPA' | 'Kaizen';
+        createdCapa: FiveSActionItem | null;
+        createdKaizen: Kaizen | null;
+      }>(`/api/fives/soc/${id}/escalate`, {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+      if (result.soc) {
+        setFiveSSocLogs(prev => prev.map(s => s.id === id ? result.soc : s));
+      }
+      if (result.createdCapa) {
+        setFiveSActions(prev => {
+          const exists = prev.some(a => a.id === result.createdCapa!.id);
+          return exists ? prev : [result.createdCapa!, ...prev];
+        });
+      }
+      if (result.createdKaizen) {
+        setKaizens(prev => {
+          const exists = prev.some(k => k.id === result.createdKaizen!.id);
+          return exists ? prev : [result.createdKaizen!, ...prev];
+        });
+      }
+      window.alert(
+        result.createdCapa
+          ? `Overdue SOC escalated to CAPA ${result.createdCapa.actionNo}!`
+          : `Overdue SOC escalated to Kaizen ${result.createdKaizen?.srNo || ''}!`
+      );
+    } catch (err: any) {
+      console.error('Error escalating overdue SOC:', err);
+      window.alert(`Error escalating SOC: ${err.message || 'Failed'}`);
     }
   };
 
   const handleDeleteSocLog = async (id: string) => {
     try {
-      const res = await fetch(`/api/fives/soc/${id}`, { method: 'DELETE' });
-      const data = await res.json();
-      if (data.success) {
-        setFiveSSocLogs(prev => prev.filter(s => s.id !== id));
-      }
-    } catch (err) {
+      await apiRequest(`/api/fives/soc/${id}`, { method: 'DELETE' });
+      setFiveSSocLogs(prev => prev.filter(s => s.id !== id));
+    } catch (err: any) {
       console.error('Error deleting SOC log:', err);
+      window.alert(`Error deleting SOC: ${err.message || 'Permission denied'}`);
     }
   };
 
   // Safety Incidents
   const handleAddSafetyIncident = async (sfData: Partial<SafetyIncident>) => {
     try {
-      const res = await fetch('/api/safetyincidents', {
+      const created = await apiRequest<SafetyIncident>('/api/safetyincidents', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(sfData)
       });
-      const data = await res.json();
-      if (data.success) {
-        setSafetyIncidents(prev => [data.data, ...prev]);
-      }
-    } catch (err) {
+      setSafetyIncidents(prev => [created, ...prev]);
+    } catch (err: any) {
       console.error('Error adding Safety Incident:', err);
+      window.alert(`Error adding Safety Incident: ${err.message || 'Failed'}`);
     }
   };
 
   const handleUpdateSafetyIncident = async (id: string, sfData: Partial<SafetyIncident>) => {
     try {
-      const res = await fetch(`/api/safetyincidents/${id}`, {
+      const updated = await apiRequest<SafetyIncident>(`/api/safetyincidents/${id}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(sfData)
       });
-      const data = await res.json();
-      if (data.success) {
-        setSafetyIncidents(prev => prev.map(s => s.id === id ? data.data : s));
-      }
-    } catch (err) {
+      setSafetyIncidents(prev => prev.map(s => s.id === id ? updated : s));
+    } catch (err: any) {
       console.error('Error updating Safety incident:', err);
+      window.alert(`Error updating Safety Incident: ${err.message || 'Failed'}`);
     }
   };
 
   // PPSR Problem solver
   const handleAddPpsrReport = async (ppsrData: Partial<PpsrReport>) => {
     try {
-      const res = await fetch('/api/ppsrreports', {
+      const created = await apiRequest<PpsrReport>('/api/ppsrreports', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(ppsrData)
       });
-      const data = await res.json();
-      if (data.success) {
-        setPpsrReports(prev => [data.data, ...prev]);
-      }
-    } catch (err) {
+      setPpsrReports(prev => [created, ...prev]);
+    } catch (err: any) {
       console.error('Error adding PPSR:', err);
+      window.alert(`Error creating PPSR: ${err.message || 'Failed'}`);
     }
   };
 
   const handleUpdatePpsrReport = async (id: string, ppsrData: Partial<PpsrReport>) => {
     try {
-      const res = await fetch(`/api/ppsrreports/${id}`, {
+      const updated = await apiRequest<PpsrReport>(`/api/ppsrreports/${id}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(ppsrData)
       });
-      const data = await res.json();
-      if (data.success) {
-        setPpsrReports(prev => prev.map(p => p.id === id ? data.data : p));
-      }
-    } catch (err) {
+      setPpsrReports(prev => prev.map(p => p.id === id ? updated : p));
+    } catch (err: any) {
       console.error('Error updating PPSR:', err);
+      window.alert(`Error updating PPSR: ${err.message || 'Failed'}`);
     }
   };
 
   const handleAddPpsrMeeting = async (mtgData: Partial<PpsrMeetingLog>) => {
     try {
-      const res = await fetch('/api/ppsrmeetings', {
+      const created = await apiRequest<PpsrMeetingLog>('/api/ppsrmeetings', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(mtgData)
       });
-      const data = await res.json();
-      if (data.success) {
-        setPpsrMeetings(prev => [data.data, ...prev]);
-      }
-    } catch (err) {
+      setPpsrMeetings(prev => [created, ...prev]);
+    } catch (err: any) {
       console.error('Error adding PPSR meeting:', err);
+      window.alert(`Error saving PPSR meeting: ${err.message || 'Failed'}`);
     }
   };
 
   // Open Impact Action handlers
   const handleAddImpactAction = async (actData: Partial<OpenImpactAction>) => {
     try {
-      const res = await fetch('/api/impactactions', {
+      const created = await apiRequest<OpenImpactAction>('/api/impactactions', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(actData)
       });
-      const data = await res.json();
-      if (data.success) {
-        setImpactActions(prev => [data.data, ...prev]);
-      }
-    } catch (err) {
+      setImpactActions(prev => [created, ...prev]);
+    } catch (err: any) {
       console.error('Error adding Impact Action:', err);
+      window.alert(`Error adding Impact Action: ${err.message || 'Failed'}`);
     }
   };
 
   const handleUpdateImpactAction = async (id: string, updates: Partial<OpenImpactAction>) => {
     try {
-      const res = await fetch(`/api/impactactions/${id}`, {
+      const updated = await apiRequest<OpenImpactAction>(`/api/impactactions/${id}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(updates)
       });
-      const data = await res.json();
-      if (data.success) {
-        setImpactActions(prev => prev.map(a => a.id === id ? data.data : a));
-      }
-    } catch (err) {
+      setImpactActions(prev => prev.map(a => a.id === id ? updated : a));
+    } catch (err: any) {
       console.error('Error updating Impact Action:', err);
+      window.alert(`Error updating Impact Action: ${err.message || 'Failed'}`);
     }
   };
 
   const handleDeleteImpactAction = async (id: string) => {
     try {
-      const res = await fetch(`/api/impactactions/${id}`, { method: 'DELETE' });
-      const data = await res.json();
-      if (data.success) {
-        setImpactActions(prev => prev.filter(a => a.id !== id));
-      }
-    } catch (err) {
+      await apiRequest(`/api/impactactions/${id}`, { method: 'DELETE' });
+      setImpactActions(prev => prev.filter(a => a.id !== id));
+    } catch (err: any) {
       console.error('Error deleting Impact Action:', err);
+      window.alert(`Error deleting Impact Action: ${err.message || 'Failed'}`);
     }
   };
 
   const openRedflagsCount = redFlags.filter(r => r.status === 'Open' || r.status === 'In-Progress').length;
+
+  if (authChecking) {
+    return (
+      <div className="min-h-screen bg-slate-950 flex items-center justify-center">
+        <div className="text-center space-y-3">
+          <div className="w-10 h-10 border-4 border-emerald-400 border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-xs font-mono uppercase tracking-widest text-slate-400">
+            Verifying Shopfloor Session...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!authUser) {
+    return <AuthLoginScreen onAuthenticated={handleAuthenticated} />;
+  }
 
   return (
     <div className="min-h-screen bg-slate-50 flex font-sans text-slate-800 relative">
@@ -643,6 +916,8 @@ export default function App() {
         isMobileOpen={isMobileSidebarOpen}
         setIsMobileOpen={setIsMobileSidebarOpen}
         isSidebarHidden={isSidebarHidden}
+        authUser={authUser}
+        onLogout={handleLogout}
       />
 
       {/* Main Workspace Frame */}
@@ -681,6 +956,10 @@ export default function App() {
                 kaizens={kaizens}
                 redFlags={redFlags}
                 fiveSAudits={fiveSAudits}
+                fiveSRedTags={fiveSRedTags}
+                fiveSActions={fiveSActions}
+                fiveSSocLogs={fiveSSocLogs}
+                fiveSDashboard={fiveSDashboard}
                 safetyIncidents={safetyIncidents}
                 ppsrReports={ppsrReports}
                 onNavigateToModule={(mod, subAction) => {
@@ -723,15 +1002,28 @@ export default function App() {
                 onAddAudit={handleAddFiveSAudit}
                 onUpdateAudit={handleUpdateFiveSAudit}
                 onDeleteAudit={handleDeleteFiveSAudit}
+                onReviewAudit={handleReviewFiveSAudit}
+                authUserRole={authUser.role}
                 onAddRedTag={handleAddRedTag}
                 onUpdateRedTag={handleUpdateRedTag}
+                onMoveRedTagToHolding={handleMoveRedTagToHolding}
+                onApproveRedTagDisposal={handleApproveRedTagDisposal}
+                onDisposeRedTag={handleDisposeRedTag}
                 onDeleteRedTag={handleDeleteRedTag}
                 onAddActionItem={handleAddActionItem}
                 onUpdateActionItem={handleUpdateActionItem}
+                onStartActionItem={handleStartActionItem}
+                onVerifyActionItem={handleVerifyActionItem}
+                onConvertActionToKaizen={handleConvertActionToKaizen}
                 onDeleteActionItem={handleDeleteActionItem}
                 onAddSocLog={handleAddSocLog}
                 onUpdateSocLog={handleUpdateSocLog}
+                onStartSocLog={handleStartSocLog}
+                onEliminateSocLog={handleEliminateSocLog}
+                onEscalateSocLog={handleEscalateSocLog}
                 onDeleteSocLog={handleDeleteSocLog}
+                authUserName={authUser.displayLabel}
+                authUserZoneId={authUser.zoneId}
                 onAddKaizen={handleAddKaizen}
                 initialAction={initialFiveSAction}
                 onClearInitialAction={() => setInitialFiveSAction(null)}
@@ -758,6 +1050,8 @@ export default function App() {
             {activeModule === 'redflag' && (
               <RedFlagModule
                 redFlags={redFlags}
+                fiveSRedTags={fiveSRedTags}
+                fiveSDashboard={fiveSDashboard}
                 onAddRedFlag={handleAddRedFlag}
                 onUpdateRedFlag={handleUpdateRedFlag}
                 onDeleteRedFlag={handleDeleteRedFlag}
@@ -797,6 +1091,10 @@ export default function App() {
                 activeTab={activeTab}
                 setActiveTab={setActiveTab}
                 kaizens={kaizens}
+                fiveSActions={fiveSActions}
+                fiveSSocLogs={fiveSSocLogs}
+                fiveSDashboard={fiveSDashboard}
+                onNavigateToFiveS={() => setActiveModule('fives')}
                 ppsrReports={ppsrReports}
                 impactActions={impactActions}
                 onAddKaizen={handleAddKaizen}

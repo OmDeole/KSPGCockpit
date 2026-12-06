@@ -133,66 +133,78 @@ def build_kaizen_payload(flag, actor, config):
 
 def build_fives_red_tag_payload(flag, actor, config):
     """
-    Builds the 5S Red Tag holding area payload mapping from RedFlag.
+    Maps RedFlag fields onto the canonical Express FiveSRedTag schema,
+    establishing a bidirectional link (sourceRedFlagId / sourceRedFlagNo).
     """
     attempt = flag.containment_attempts.filter(is_current=True).first()
 
-    # Category mapping: Material -> Raw Material, Machine -> Tooling / Jig, else WIP / Suspect Lot
+    # Category mapping onto canonical FiveSRedTag categories
     is_material = (
-        flag.category_5m == Category5M.MATERIAL or 
-        flag.red_flag_type == RedFlagType.MATERIAL
+        flag.category_5m == Category5M.MATERIAL
+        or flag.red_flag_type == RedFlagType.MATERIAL
     )
     is_machine = (
-        flag.category_5m == Category5M.MACHINE or 
-        flag.red_flag_type == RedFlagType.MACHINE
+        flag.category_5m == Category5M.MACHINE
+        or flag.red_flag_type == RedFlagType.MACHINE
     )
     if is_material:
         category = "Raw Material"
     elif is_machine:
-        category = "Tooling / Jig"
+        category = "Tool / Jig / Fixture"
     else:
-        category = "WIP / Suspect Lot"
+        category = "Defective Part"
 
-    suspect_qty = attempt.suspect_qty if attempt else 0
-    tagged_by = flag.target_person_name or flag.team_leader or ""
-    reason = f"Non-conformance Red Flag: {flag.red_flag_sub_type or flag.description}"
+    suspect_qty = attempt.suspect_qty if attempt and attempt.suspect_qty else 1
+    tagged_by = (
+        flag.target_person_name
+        or flag.team_leader
+        or getattr(actor, 'full_name', '')
+        or getattr(actor, 'username', '')
+        or 'Quality Custodian'
+    ).strip()
 
     if flag.target_date:
         deadline_str = flag.target_date.strftime('%Y-%m-%d')
     else:
-        disposal_days = getattr(config, 'red_tag_disposal_days', 7)
+        disposal_days = getattr(config, 'red_tag_disposal_days', 14)
         deadline_str = (timezone.localdate() + timedelta(days=disposal_days)).strftime('%Y-%m-%d')
 
-    photo_url = ""
+    photo_url = None
     if flag.evidence_photo:
         try:
-            photo_url = presign(flag.evidence_photo)
+            presigned = presign(flag.evidence_photo)
+            photo_url = presigned or None
         except Exception:
-            photo_url = ""
+            photo_url = None
 
     today_str = timezone.localdate().strftime('%Y-%m-%d')
-    quarantine_loc = (attempt.quarantine_location if attempt and attempt.quarantine_location else "") or f"{flag.station_name} ({flag.plant_name})"
+    station_plant = (
+        f"{flag.station_name} ({flag.plant_name})"
+        if flag.station_name and flag.plant_name
+        else (flag.station_name or flag.plant_name or "Shopfloor")
+    )
+    area_found = (flag.line_name or station_plant or "Shopfloor Containment Zone").strip()
+    quarantine_loc = (
+        (attempt.quarantine_location if attempt and attempt.quarantine_location else "")
+        or station_plant
+    ).strip()
 
     return {
-        'itemCategory': category,
-        'category': category,
-        'itemDescription': f"Suspect quarantined material from Red Flag {flag.red_flag_no}: {flag.description[:80]}",
-        'quantity': suspect_qty,
-        'unit': "pcs",
-        'area': flag.line_name or "",
-        'areaFound': flag.line_name or "",
-        'location': quarantine_loc,
-        'locationFound': f"{flag.station_name} ({flag.plant_name})",
-        'taggedBy': tagged_by,
-        'reasonForTagging': reason,
-        'reason': reason,
-        'disposalDeadline': deadline_str,
-        'dispositionDeadline': deadline_str,
-        'photoUrl': photo_url,
-        'taggedDate': today_str,
+        'sourceRedFlagId': str(flag.id),
+        'sourceRedFlagNo': flag.red_flag_no,
         'dateTagged': today_str,
-        'status': "Holding",
-        'proposedDisposal': "Quarantine Hold & 100% Inspection",
-        'daysAged': 0,
+        'taggedBy': tagged_by,
+        'itemDescription': f"[{flag.red_flag_no}] Suspect quarantined material: {flag.description[:180]}",
+        'category': category,
+        'quantity': f"{suspect_qty} pcs",
+        'areaFound': area_found,
+        'holdingLocation': quarantine_loc,
+        'reason': "Defective / Damaged",
+        'estimatedValueInr': 0,
+        'actionRecommended': "Relocate to Red Tag Area",
+        'dispositionDeadline': deadline_str,
+        'dispositionNotes': f"Red Flag {flag.red_flag_no} ({flag.red_flag_sub_type or flag.description[:100]}) | Hold at {quarantine_loc}",
+        'status': "Tagged",
+        'photoUrl': photo_url,
     }
 

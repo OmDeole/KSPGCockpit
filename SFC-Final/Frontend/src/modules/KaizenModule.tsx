@@ -8,7 +8,7 @@ import OpenImpactTracker from '../components/OpenImpactTracker';
 import KaizenProcessFlowchart from '../components/KaizenProcessFlowchart';
 import KaizenGamificationAnalytics from '../components/KaizenGamificationAnalytics';
 import PresentationModeView, { SlideItem } from '../components/common/PresentationModeView';
-import { Kaizen, PpsrReport, OpenImpactAction, UserPersona } from '../types';
+import { FiveSActionItem, FiveSDashboardData, FiveSSocLog, Kaizen, PpsrReport, OpenImpactAction, UserPersona } from '../types';
 import { 
   Lightbulb, 
   BarChart3, 
@@ -28,6 +28,10 @@ interface KaizenModuleProps {
   activeTab: 'dashboard' | 'form' | 'committee' | 'list' | 'cft-awards' | 'impact-tracker' | 'process-flowchart' | 'gamification' | 'presentation' | 'other';
   setActiveTab: (tab: any) => void;
   kaizens: Kaizen[];
+  fiveSActions?: FiveSActionItem[];
+  fiveSSocLogs?: FiveSSocLog[];
+  fiveSDashboard?: FiveSDashboardData | null;
+  onNavigateToFiveS?: () => void;
   ppsrReports: PpsrReport[];
   impactActions: OpenImpactAction[];
   onAddKaizen: (kaizen: Partial<Kaizen>) => void;
@@ -46,6 +50,10 @@ export default function KaizenModule({
   activeTab,
   setActiveTab,
   kaizens,
+  fiveSActions = [],
+  fiveSSocLogs = [],
+  fiveSDashboard = null,
+  onNavigateToFiveS,
   ppsrReports,
   impactActions,
   onAddKaizen,
@@ -289,6 +297,10 @@ export default function KaizenModule({
       {activeTab === 'dashboard' && (
         <Dashboard
           kaizens={kaizens}
+          fiveSActions={fiveSActions}
+          fiveSSocLogs={fiveSSocLogs}
+          fiveSDashboard={fiveSDashboard}
+          onNavigateToFiveS={onNavigateToFiveS}
           onSelectKaizen={onSelectKaizen}
           onNavigateToTab={(tab) => {
             if (tab === 'form') handleSetPersona('operator');

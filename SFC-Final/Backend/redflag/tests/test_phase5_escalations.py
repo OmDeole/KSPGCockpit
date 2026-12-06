@@ -343,14 +343,20 @@ class Phase5EscalationTests(TestCase):
         self.assertIsNotNone(sh)
         self.assertIn(link_data['targetNo'], sh.notes)
 
-        # Check payload fields
+        # Check payload fields mapped onto canonical FiveSRedTag schema with two-way link
         link_obj = EscalationLink.objects.get(id=link_data['id'])
         payload = link_obj.payload
-        self.assertEqual(payload['quantity'], 35)
-        self.assertEqual(payload['unit'], 'pcs')
-        # Category5M was 'Machine' -> category should be 'Tooling / Jig'
-        self.assertEqual(payload['category'], 'Tooling / Jig')
-        self.assertEqual(payload['location'], 'Hold Area C')
+        self.assertEqual(payload['quantity'], '35 pcs')
+        # Category5M was 'Machine' -> category should map to canonical 'Tool / Jig / Fixture'
+        self.assertEqual(payload['category'], 'Tool / Jig / Fixture')
+        self.assertEqual(payload['holdingLocation'], 'Hold Area C')
+        self.assertEqual(payload['areaFound'], 'Line 1')
+        self.assertEqual(payload['sourceRedFlagId'], flag_id)
+        self.assertEqual(payload['sourceRedFlagNo'], data['redFlag']['redFlagNo'])
+        self.assertEqual(payload['status'], 'Tagged')
+        self.assertEqual(payload['actionRecommended'], 'Relocate to Red Tag Area')
+        self.assertEqual(data['redFlag']['linkedFiveSRedTagId'], link_data['targetRefId'])
+        self.assertEqual(data['redFlag']['linkedFiveSRedTagNo'], link_data['targetNo'])
 
         # Idempotency
         resp_dup = self.client.post(f'/api/redflags/{flag_id}/link-fives', {}, format='json')

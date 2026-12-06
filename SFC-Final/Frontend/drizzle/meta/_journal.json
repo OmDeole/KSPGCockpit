@@ -1,0 +1,48 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796458060030,
+      "tag": "0000_phase0_foundation",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796461466004,
+      "tag": "0001_phase1_audit_engine",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796463797511,
+      "tag": "0002_phase2_capa_workflow",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796468078539,
+      "tag": "0003_phase3_redtag_lifecycle",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796470058707,
+      "tag": "0004_phase4_soc_gemba",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796546036766,
+      "tag": "0005_phase5_6_analytics_hardening",
+      "breakpoints": true
+    }
+  ]
+}

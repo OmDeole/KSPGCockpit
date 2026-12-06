@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { RedFlag, RedFlagRole } from '../types';
+import { FiveSDashboardData, FiveSRedTag, RedFlag, RedFlagRole } from '../types';
 import CameraModal from './CameraModal';
 import { useRedFlag } from '../context/RedFlagContext';
 import RedFlagActionModal from './RedFlagActionModal';
@@ -43,6 +43,8 @@ import {
 
 interface RedFlagSystemProps {
   redFlags: RedFlag[];
+  fiveSRedTags?: FiveSRedTag[];
+  fiveSDashboard?: FiveSDashboardData | null;
   onAddRedFlag: (data: Partial<RedFlag>) => void;
   onUpdateRedFlag: (id: string, data: Partial<RedFlag>) => void;
   onDeleteRedFlag?: (id: string) => void;
@@ -59,6 +61,8 @@ interface RedFlagSystemProps {
 
 export default function RedFlagSystem({
   redFlags,
+  fiveSRedTags = [],
+  fiveSDashboard = null,
   onAddRedFlag,
   onUpdateRedFlag,
   onDeleteRedFlag,
@@ -570,6 +574,8 @@ export default function RedFlagSystem({
       {activeTab === 'dashboard' && (
         <RedFlagDashboard 
           redFlags={redFlags} 
+          fiveSRedTags={fiveSRedTags}
+          fiveSDashboard={fiveSDashboard}
           onSelectRedFlag={(rf) => setSelectedFlagForAction(rf)}
           onNavigateToTab={(tab) => {
             if (tab === 'form') setActiveTab('form');

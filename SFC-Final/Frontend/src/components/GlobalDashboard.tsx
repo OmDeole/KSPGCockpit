@@ -1,5 +1,15 @@
 import React, { useMemo } from 'react';
-import { Kaizen, RedFlag, FiveSAudit, SafetyIncident, PpsrReport } from '../types';
+import {
+  Kaizen,
+  RedFlag,
+  FiveSAudit,
+  FiveSRedTag,
+  FiveSActionItem,
+  FiveSSocLog,
+  FiveSDashboardData,
+  SafetyIncident,
+  PpsrReport,
+} from '../types';
 import { 
   Lightbulb, 
   Flag, 
@@ -19,6 +29,10 @@ interface GlobalDashboardProps {
   kaizens: Kaizen[];
   redFlags: RedFlag[];
   fiveSAudits: FiveSAudit[];
+  fiveSRedTags?: FiveSRedTag[];
+  fiveSActions?: FiveSActionItem[];
+  fiveSSocLogs?: FiveSSocLog[];
+  fiveSDashboard?: FiveSDashboardData | null;
   safetyIncidents: SafetyIncident[];
   ppsrReports: PpsrReport[];
   onNavigateToModule: (module: 'kaizen' | 'redflag' | 'fives' | 'safety' | 'ppsr' | 'cft-awards', subAction?: string) => void;
@@ -28,6 +42,10 @@ export default function GlobalDashboard({
   kaizens,
   redFlags,
   fiveSAudits,
+  fiveSRedTags = [],
+  fiveSActions = [],
+  fiveSSocLogs = [],
+  fiveSDashboard = null,
   safetyIncidents,
   ppsrReports,
   onNavigateToModule
@@ -41,9 +59,16 @@ export default function GlobalDashboard({
   const openRedFlags = redFlags.filter(r => r.status === 'Open' || r.status === 'In-Progress');
   const closedRedFlagsCount = redFlags.filter(r => r.status === 'Closed').length;
 
-  const avgFiveSScore = fiveSAudits.length > 0 
-    ? Math.round(fiveSAudits.reduce((sum, a) => sum + a.totalScore, 0) / fiveSAudits.length) 
-    : 0;
+  const avgFiveSScore = fiveSDashboard?.plantIndex ?? (fiveSAudits.length > 0
+    ? Math.round(fiveSAudits.reduce((sum, a) => sum + a.totalScore, 0) / fiveSAudits.length)
+    : 0);
+  const fiveSOpenRedTags = fiveSDashboard?.counts.openRedTags ?? fiveSRedTags.filter(t => t.status !== 'Disposed / Closed').length;
+  const fiveSOpenCapas = fiveSDashboard?.counts.openActions ?? fiveSActions.filter(a => a.status !== 'Verified Closed').length;
+  const fiveSActiveSocs = fiveSDashboard?.counts.activeSocs ?? fiveSSocLogs.filter(s => s.status !== 'Eliminated').length;
+  const fiveSOverdueCount =
+    (fiveSDashboard?.counts.overdueActions ?? 0) +
+    (fiveSDashboard?.counts.overdueRedTags ?? 0) +
+    (fiveSDashboard?.counts.overdueSocs ?? 0);
 
   const openSafetyCount = safetyIncidents.filter(s => s.status === 'Open').length;
 
@@ -87,15 +112,63 @@ export default function GlobalDashboard({
     fiveSAudits.forEach(a => {
       list.push({
         id: a.id,
-        code: `5S-${a.id}`,
+        code: a.auditNo || `5S-${a.id}`,
         title: a.remarks,
         level1: '1. 5S Audit & Standards',
-        level2: a.plantZone || 'Pune Plant',
+        level2: a.plantZone || 'Shopfloor',
         level3: a.area,
         owner: a.auditor,
         status: a.totalScore >= 75 ? 'Completed' : 'In-Progress',
         rawStatus: a.status,
         period: a.auditDate,
+        metricValue: 1
+      });
+    });
+
+    fiveSRedTags.forEach(rt => {
+      list.push({
+        id: rt.id,
+        code: rt.tagNo,
+        title: rt.itemDescription,
+        level1: '1. 5S Audit & Standards',
+        level2: '1S Red Tag Holding',
+        level3: rt.areaFound,
+        owner: rt.taggedBy,
+        status: rt.status === 'Disposed / Closed' ? 'Completed' : rt.isOverdue ? 'Open' : 'In-Progress',
+        rawStatus: rt.status,
+        period: rt.dateTagged,
+        metricValue: 1
+      });
+    });
+
+    fiveSActions.forEach(act => {
+      list.push({
+        id: act.id,
+        code: act.actionNo || act.id,
+        title: act.findingDescription,
+        level1: '1. 5S Audit & Standards',
+        level2: `${act.pillar} CAPA`,
+        level3: act.area,
+        owner: act.assignedTo,
+        status: act.status === 'Verified Closed' ? 'Completed' : act.status === 'Open' ? 'Open' : 'In-Progress',
+        rawStatus: act.status,
+        period: act.targetDate,
+        metricValue: 1
+      });
+    });
+
+    fiveSSocLogs.forEach(soc => {
+      list.push({
+        id: soc.id,
+        code: soc.socNo || soc.id,
+        title: `${soc.contaminantType}: ${soc.sourceDescription}`,
+        level1: '1. 5S Audit & Standards',
+        level2: '3S SOC Register',
+        level3: soc.machineOrArea,
+        owner: soc.owner,
+        status: soc.status === 'Eliminated' ? 'Completed' : soc.isOverdue ? 'Open' : 'In-Progress',
+        rawStatus: soc.status,
+        period: soc.targetDate,
         metricValue: 1
       });
     });
@@ -133,7 +206,7 @@ export default function GlobalDashboard({
     });
 
     return list;
-  }, [kaizens, redFlags, fiveSAudits, safetyIncidents, ppsrReports]);
+  }, [kaizens, redFlags, fiveSAudits, fiveSRedTags, fiveSActions, fiveSSocLogs, safetyIncidents, ppsrReports]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8" id="global-dashboard">
@@ -161,8 +234,8 @@ export default function GlobalDashboard({
             </div>
             <div>
               <span className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest">Active Alerts</span>
-              <span className={`text-2xl font-black ${openRedFlags.length > 0 ? 'text-rose-400 animate-pulse' : 'text-slate-400'}`}>
-                {openRedFlags.length} RED
+              <span className={`text-2xl font-black ${(openRedFlags.length + fiveSOverdueCount) > 0 ? 'text-rose-400 animate-pulse' : 'text-slate-400'}`}>
+                {openRedFlags.length} RED · {fiveSOverdueCount} 5S DUE
               </span>
             </div>
           </div>
@@ -195,16 +268,24 @@ export default function GlobalDashboard({
             </div>
             
             {/* Stats display */}
-            <div className="grid grid-cols-2 gap-2 bg-slate-50 p-3 rounded-2xl border border-slate-100 w-full">
+            <div className="grid grid-cols-3 gap-2 bg-slate-50 p-3 rounded-2xl border border-slate-100 w-full">
               <div className="text-center border-r border-slate-200">
-                <span className="block text-[9px] font-bold text-slate-400 uppercase font-mono">Avg Score</span>
+                <span className="block text-[9px] font-bold text-slate-400 uppercase font-mono">5S Index</span>
                 <span className={`text-lg font-black font-mono ${avgFiveSScore >= 80 ? 'text-emerald-600' : 'text-amber-500'}`}>
                   {avgFiveSScore}%
                 </span>
               </div>
+              <div className="text-center border-r border-slate-200">
+                <span className="block text-[9px] font-bold text-slate-400 uppercase font-mono">Audits</span>
+                <span className="text-lg font-black text-slate-700 font-mono">
+                  {fiveSDashboard?.totalAudits ?? fiveSAudits.length}
+                </span>
+              </div>
               <div className="text-center">
-                <span className="block text-[9px] font-bold text-slate-400 uppercase font-mono">Audits Conducted</span>
-                <span className="text-lg font-black text-slate-700 font-mono">{fiveSAudits.length}</span>
+                <span className="block text-[9px] font-bold text-slate-400 uppercase font-mono">RT / CAPA / SOC</span>
+                <span className="text-xs font-black text-slate-700 font-mono block mt-1">
+                  {fiveSOpenRedTags}/{fiveSOpenCapas}/{fiveSActiveSocs}
+                </span>
               </div>
             </div>
           </div>

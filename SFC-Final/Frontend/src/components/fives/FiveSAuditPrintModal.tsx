@@ -1,6 +1,7 @@
-import React from 'react';
-import { X, Printer, Sparkles, CheckCircle, Award } from 'lucide-react';
+import React, { useState } from 'react';
+import { X, Printer, Sparkles, CheckCircle, Award, Download } from 'lucide-react';
 import { FiveSAudit } from '../../types';
+import { getAuthToken } from '../../api/client';
 import FiveSRadarChart from './FiveSRadarChart';
 
 interface FiveSAuditPrintModalProps {
@@ -9,7 +10,36 @@ interface FiveSAuditPrintModalProps {
 }
 
 export default function FiveSAuditPrintModal({ audit, onClose }: FiveSAuditPrintModalProps) {
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
+
   if (!audit) return null;
+
+  const handleDownloadPdf = async () => {
+    setDownloadingPdf(true);
+    try {
+      const token = getAuthToken();
+      const res = await fetch(`/api/fives/audits/${encodeURIComponent(audit.id)}/export/pdf`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        credentials: 'include',
+      });
+      if (!res.ok) {
+        throw new Error(`PDF export failed (HTTP ${res.status})`);
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `5S-Audit-${audit.auditNo || audit.id}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch (err: any) {
+      window.alert(err?.message || 'Could not download official PDF');
+    } finally {
+      setDownloadingPdf(false);
+    }
+  };
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
@@ -25,11 +55,20 @@ export default function FiveSAuditPrintModal({ audit, onClose }: FiveSAuditPrint
 
           <div className="flex items-center space-x-2">
             <button
+              type="button"
+              disabled={downloadingPdf}
+              onClick={handleDownloadPdf}
+              className="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white rounded-xl text-xs font-black font-mono uppercase flex items-center space-x-1.5 shadow transition"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>{downloadingPdf ? 'Generating PDF...' : 'Download Server PDF'}</span>
+            </button>
+            <button
               onClick={() => window.print()}
               className="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-black font-mono uppercase flex items-center space-x-1.5 shadow transition"
             >
               <Printer className="w-3.5 h-3.5" />
-              <span>Print / Save as PDF</span>
+              <span>Print Sheet</span>
             </button>
             <button
               onClick={onClose}

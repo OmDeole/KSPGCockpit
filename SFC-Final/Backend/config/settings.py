@@ -3,6 +3,7 @@ Django settings for config project.
 """
 
 import os
+import sys
 from pathlib import Path
 from datetime import timedelta
 from decouple import config, Csv
@@ -262,3 +263,8 @@ LOGGING = {
         },
     },
 }
+
+# Cross-module Express (5S / Kaizen / PPSR) Bridge Configuration
+# Disabled automatically during Django test runs unless overridden with @override_settings.
+EXPRESS_API_BASE_URL = '' if 'test' in sys.argv else config('EXPRESS_API_BASE_URL', default='')
+EXPRESS_SERVICE_TOKEN = config('EXPRESS_SERVICE_TOKEN', default='sfc-bridge-service-token-2026')

@@ -121,6 +121,8 @@ def escalate_red_flag(flag_id, module: str, user, ip=None, user_agent='', adapte
         # Concurrency safety: check or get_or_create under lock
         state = EscalationState.LINKED if isinstance(adapter, BridgeEscalationAdapter) else EscalationState.PENDING_TARGET
 
+        stored_payload = target_record if isinstance(target_record, dict) and target_record else payload
+
         link, created = EscalationLink.objects.get_or_create(
             red_flag=flag,
             target_module=module,
@@ -128,7 +130,7 @@ def escalate_red_flag(flag_id, module: str, user, ip=None, user_agent='', adapte
                 'target_ref_id': ref_id,
                 'target_no': ref_no,
                 'state': state,
-                'payload': payload,
+                'payload': stored_payload,
                 'created_by': user,
             }
         )

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Kaizen } from '../types';
+import { apiRequest } from '../api/client';
 import { Upload, HelpCircle, Check, Eye, Trash2, Camera } from 'lucide-react';
 import CameraModal from './CameraModal';
 
@@ -120,9 +121,8 @@ export default function KaizenSheetForm({ onAddKaizen, onCancel }: KaizenSheetFo
     setAiResult(null);
 
     try {
-      const res = await fetch('/api/kaizens/ai-assist', {
+      const info = await apiRequest<any>('/api/kaizens/ai-assist', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           title,
           problemBefore,
@@ -131,13 +131,6 @@ export default function KaizenSheetForm({ onAddKaizen, onCancel }: KaizenSheetFo
           minifactory
         })
       });
-
-      const data = await res.json();
-      if (!data.success) {
-        throw new Error(data.error || 'Failed to analyze Kaizen');
-      }
-
-      const info = data.data;
       
       // Auto-fill values
       if (info.refinedTitle) setTitle(info.refinedTitle);

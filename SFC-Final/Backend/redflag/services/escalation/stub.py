@@ -57,6 +57,9 @@ class StubEscalationAdapter(EscalationTarget):
             target_record = dict(payload)
             target_record['id'] = ref_id
             target_record['tagNo'] = ref_no
+            target_record.setdefault('daysAged', 0)
+            target_record.setdefault('isOverdue', False)
+            target_record.setdefault('holdingLimitDays', 15)
 
         else:
             raise ValueError(f"Unknown escalation module: {module}")

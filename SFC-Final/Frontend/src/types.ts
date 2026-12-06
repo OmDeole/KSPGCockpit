@@ -392,18 +392,37 @@ export interface RedFlagSummaryAnalytics {
 
 export interface FiveSChecklistItem {
   id: string;
+  templateId?: string | null;
   pillar: '1S-Sort' | '2S-SetInOrder' | '3S-Shine' | '4S-Standardize' | '5S-Sustain';
   checkpoint: string;
   criteria: string;
   standard: string;
+  weight?: number;
   score: number; // 1 to 5
   findingNotes?: string;
   photoUrl?: string;
 }
 
+export interface FiveSActionAuditLog {
+  id: string;
+  actionId: string;
+  eventType: string;
+  fromStatus: string | null;
+  toStatus: string | null;
+  changedByUserId: string | null;
+  changedBy: string;
+  changedByRole: string;
+  changes: Record<string, { from: unknown; to: unknown }>;
+  notes: string;
+  changedAt: string;
+}
+
 export interface FiveSActionItem {
   id: string;
+  actionNo?: string;
   auditId?: string;
+  auditItemId?: string | null;
+  checkpointId?: string | null;
   pillar: '1S' | '2S' | '3S' | '4S' | '5S';
   findingDescription: string;
   rootCause?: string;
@@ -413,7 +432,19 @@ export interface FiveSActionItem {
   targetDate: string;
   completedDate?: string;
   status: 'Open' | 'In Progress' | 'Verified Closed';
+  slaDueDays?: number;
+  inProgressAt?: string | null;
+  verifiedByUserId?: string | null;
+  verifiedBy?: string | null;
+  verifiedAt?: string | null;
+  verificationNotes?: string;
   priority: 'Critical' | 'High' | 'Medium' | 'Low';
+  isOverdue?: boolean;
+  overdueDays?: number;
+  daysUntilDue?: number | null;
+  slaStatus?: 'Overdue' | 'Due Soon' | 'On Track' | 'On Time' | 'Closed Late';
+  linkedKaizenSrNo?: string | null;
+  auditTrail?: FiveSActionAuditLog[];
   photoBefore?: string;
   photoAfter?: string;
   linkedKaizenId?: string;
@@ -429,39 +460,412 @@ export interface FiveSRedTag {
   category: 'Raw Material' | 'WIP' | 'Tool / Jig / Fixture' | 'Machine Spare' | 'Defective Part' | 'Packaging / Pallet' | 'Documentation / Furniture';
   quantity: string;
   areaFound: string;
+  holdingLocation?: string;
+  daysAged?: number;
+  isOverdue?: boolean;
+  holdingLimitDays?: number;
   reason: 'Defective / Damaged' | 'Obsolete / Expired' | 'Surplus / Excess Stock' | 'Unidentified' | 'No longer in use' | 'Scrap';
   estimatedValueInr?: number;
   actionRecommended: 'Scrap' | 'Return to Supplier' | 'Relocate to Red Tag Area' | 'Transfer to other Dept' | 'Sell / Salvage' | 'Repair / Re-machine';
   dispositionDeadline: string;
   dispositionApprovedBy?: string;
+  dispositionApprovedByUserId?: string | null;
   disposedDate?: string;
   dispositionNotes?: string;
   status: 'Tagged' | 'In Holding Area' | 'Approved for Disposal' | 'Disposed / Closed';
   photoUrl?: string;
+  auditId?: string | null;
+  sourceRedFlagId?: string | null;
+  sourceRedFlagNo?: string | null;
   createdAt: string;
 }
 
 export interface FiveSSocLog {
   id: string;
+  socNo?: string;
   dateFound: string;
+  plantId?: string | null;
+  zoneId?: string | null;
+  areaId?: string | null;
   machineOrArea: string;
   contaminantType: 'Oil Leak / Drip' | 'Coolant Mist' | 'Metal Chips / Swarf' | 'Dust / Powder' | 'Water / Condensate' | 'Pneumatic Exhaust';
   sourceDescription: string;
   countermeasurePlanned: string;
   owner: string;
   targetDate: string;
-  status: 'Open' | 'Eliminated';
+  status: 'Open' | 'In Progress' | 'Escalated' | 'Eliminated';
+  isOverdue?: boolean;
+  overdueDays?: number;
+  inProgressAt?: string | null;
+  eliminatedDate?: string;
+  verifiedBy?: string | null;
+  verifiedAt?: string | null;
+  verificationNotes?: string;
+  escalatedAt?: string | null;
+  escalatedBy?: string | null;
+  escalationType?: string;
+  linkedCapaId?: string | null;
+  linkedCapaActionNo?: string | null;
+  linkedKaizenId?: string | null;
+  linkedKaizenSrNo?: string | null;
   photoUrl?: string;
+  createdAt: string;
+}
+
+export interface FiveSGembaTemplateItem {
+  id: string;
+  sortOrder: number;
+  pillar: string;
+  task: string;
+  detail: string;
+  isActive: boolean;
+  updatedByUserId?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface FiveSGembaCheckedItem {
+  templateId: string;
+  task: string;
+  checked: boolean;
+  notes?: string;
+}
+
+export interface FiveSGembaSignoff {
+  id: string;
+  signoffNo: string;
+  signoffDate: string;
+  shift: string;
+  plantId: string | null;
+  zoneId: string | null;
+  areaId: string | null;
+  zoneName: string;
+  areaName: string;
+  operatorUserId: string | null;
+  operatorName: string;
+  itemsChecked: FiveSGembaCheckedItem[];
+  allItemsChecked: boolean;
+  checkedCount: number;
+  totalItemsCount: number;
+  notes: string;
+  status: 'Pending Co-Sign' | 'Co-Signed';
+  signedOffAt: string;
+  supervisorUserId: string | null;
+  supervisorName: string;
+  supervisorCosignedAt: string | null;
+  supervisorNotes: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface MissedGembaReport {
+  window: {
+    dateFrom: string;
+    dateTo: string;
+    days: number;
+    zonesCount: number;
+    shifts: string[];
+  };
+  summary: {
+    expectedSlots: number;
+    submittedSlots: number;
+    cosignedSlots: number;
+    pendingCosignSlots: number;
+    missedCount: number;
+    compliancePct: number;
+    verifiedCompliancePct: number;
+  };
+  byZone: Array<{
+    zoneId: string;
+    zoneCode: string;
+    zoneName: string;
+    plantId: string;
+    minifactory: string;
+    expectedSlots: number;
+    submittedSlots: number;
+    cosignedSlots: number;
+    pendingCosignSlots: number;
+    missedSlots: number;
+    compliancePct: number;
+    missedShifts: string[];
+  }>;
+  byShift: Array<{
+    shift: string;
+    expectedSlots: number;
+    submittedSlots: number;
+    cosignedSlots: number;
+    pendingCosignSlots: number;
+    missedSlots: number;
+    compliancePct: number;
+    missedZoneIds: string[];
+    missedZones: string[];
+  }>;
+  missedSlots: Array<{
+    date: string;
+    zoneId: string;
+    zoneCode: string;
+    zoneName: string;
+    plantId: string;
+    minifactory: string;
+    shift: string;
+  }>;
+}
+
+export interface FiveSStandardItem {
+  id: string;
+  category: 'color' | 'shadowboard' | 'visualcontrol' | 'opl';
+  code: string;
+  pillar: string;
+  title: string;
+  subtitle: string;
+  summary: string;
+  rule: string;
+  colorHex: string;
+  visualMeta: Record<string, any>;
+  sortOrder: number;
+  isActive: boolean;
+}
+
+export interface FiveSDashboardData {
+  hasAuditData: boolean;
+  plantIndex: number;
+  grade: string;
+  status: string;
+  maturity: {
+    levelNumber: number;
+    level: string;
+    scoreRange: string;
+    desc: string;
+  } | null;
+  totalAudits: number;
+  lockedAudits: number;
+  benchmarkScore: number;
+  pillarAverages: {
+    sort: number;
+    setInOrder: number;
+    shine: number;
+    standardize: number;
+    sustain: number;
+  };
+  strongestPillar: { key: string; label: string; score: number } | null;
+  focusPillar: { key: string; label: string; score: number } | null;
+  counts: {
+    totalAudits: number;
+    lockedAudits: number;
+    totalRedTags: number;
+    openRedTags: number;
+    overdueRedTags: number;
+    totalActions: number;
+    openActions: number;
+    closedActions: number;
+    overdueActions: number;
+    totalSocs: number;
+    activeSocs: number;
+    overdueSocs: number;
+    escalatedSocs: number;
+    totalGembaSignoffs: number;
+    pendingGembaCosigns: number;
+    totalKaizens: number;
+    fiveSKaizensCount: number;
+  };
+  trend: Array<{
+    month: string;
+    monthLabel: string;
+    auditCount: number;
+    avgScore: number;
+    grade: string;
+    sortScore: number;
+    setInOrderScore: number;
+    shineScore: number;
+    standardizeScore: number;
+    sustainScore: number;
+  }>;
+  zoneScorecards: Array<{
+    zoneKey: string;
+    zoneId: string | null;
+    zoneName: string;
+    areaName: string;
+    plantId: string | null;
+    auditCount: number;
+    avgScore: number;
+    latestScore: number;
+    grade: string;
+    status: string;
+    latestAuditDate: string;
+    latestAuditId: string;
+    latestAuditNo: string;
+    auditor: string;
+  }>;
+}
+
+export interface FiveSRadarData {
+  query: {
+    area: string;
+    areaId: string | null;
+    zoneId: string | null;
+    plantId: string | null;
+  };
+  hasData: boolean;
+  auditCount: number;
+  matchedAreas: string[];
+  latestAuditId: string | null;
+  latestAuditNo: string | null;
+  latestAuditDate: string | null;
+  benchmarkScore: number;
+  areaScores: {
+    sort: number;
+    setInOrder: number;
+    shine: number;
+    standardize: number;
+    sustain: number;
+    totalScore: number;
+    grade: string;
+  };
+  plantAverage: {
+    sort: number;
+    setInOrder: number;
+    shine: number;
+    standardize: number;
+    sustain: number;
+    totalScore: number;
+    grade: string;
+  };
+  strongestPillar: { key: string; label: string; score: number } | null;
+  focusPillar: { key: string; label: string; score: number } | null;
+}
+
+export interface FiveSLeaderboardZoneEntry {
+  rank: number;
+  zoneKey: string;
+  zoneId: string | null;
+  zoneCode: string;
+  zoneName: string;
+  areaName: string;
+  plantId: string | null;
+  minifactory: string;
+  score: number;
+  grade: string;
+  status: string;
+  maturity: {
+    levelNumber: number;
+    level: string;
+    scoreRange: string;
+    desc: string;
+  };
+  streakMonths: number;
+  isChampion: boolean;
+  openCapasCount: number;
+  openRedTagsCount: number;
+  auditsCount: number;
+  leadAuditor: string;
+  latestAuditDate: string;
+  latestAuditId: string;
+  latestAuditNo: string;
+}
+
+export interface FiveSLeaderboardData {
+  selectedMonth: string;
+  selectedMonthLabel: string;
+  availableMonths: Array<{ month: string; label: string }>;
+  totalZonesRanked: number;
+  champion: FiveSLeaderboardZoneEntry | null;
+  rankings: FiveSLeaderboardZoneEntry[];
+  maturityLadder: Array<{
+    levelNumber: number;
+    level: string;
+    desc: string;
+    scoreRange: string;
+  }>;
+}
+
+export interface FiveSPresentationData {
+  generatedAt: string;
+  filter: {
+    plantId: string | null;
+    month: string;
+    monthLabel: string;
+  };
+  scorecard: {
+    plantIndex: number;
+    grade: string;
+    status: string;
+    maturity: FiveSDashboardData['maturity'];
+    hasAuditData: boolean;
+    totalAudits: number;
+    lockedAudits: number;
+    pillarAverages: FiveSDashboardData['pillarAverages'];
+    strongestPillar: FiveSDashboardData['strongestPillar'];
+    focusPillar: FiveSDashboardData['focusPillar'];
+  };
+  operationalCounts: FiveSDashboardData['counts'];
+  championship: {
+    selectedMonth: string;
+    selectedMonthLabel: string;
+    champion: FiveSLeaderboardZoneEntry | null;
+    topZones: FiveSLeaderboardZoneEntry[];
+  };
+  trend: FiveSDashboardData['trend'];
+}
+
+export interface FiveSChecklistScoreSuggestions {
+  resolvedLocation: {
+    plantId: string | null;
+    zoneId: string | null;
+    areaId: string | null;
+    areaName: string;
+    zoneName: string;
+  };
+  suggestions: {
+    '5s-2': {
+      checkpointId: '5s-2';
+      suggestedScore: number;
+      scope: string;
+      rationale: string;
+      metrics: {
+        totalCapas: number;
+        closedCapas: number;
+        openCapas: number;
+        overdueCapas: number;
+        closureRatePct: number;
+      };
+    };
+    '5s-4': {
+      checkpointId: '5s-4';
+      suggestedScore: number;
+      scope: string;
+      rationale: string;
+      metrics: {
+        recent30dCount: number;
+        totalCount: number;
+        approvedCount: number;
+      };
+    };
+  };
+}
+
+export interface FiveSNotificationItem {
+  id: string;
+  eventType: string;
+  entityType: string;
+  entityId: string;
+  entityRef: string;
+  severity: 'info' | 'warning' | 'critical';
+  title: string;
+  message: string;
+  recipientRole: string;
+  deliveryChannel: string;
+  deliveryStatus: string;
   createdAt: string;
 }
 
 export interface FiveSAudit {
   id: string;
+  auditNo?: string;
   auditDate: string;
   area: string;
   plantZone?: string;
   auditor: string;
-  shift?: 'Shift 1' | 'Shift 2' | 'General Shift';
+  shift?: 'Shift 1' | 'Shift 2' | 'Shift 3' | 'General Shift';
   auditType?: 'Daily Gemba' | 'Weekly Area Audit' | 'Monthly Cross-Plant Audit';
   sortScore: number;       // 1-5
   setInOrderScore: number; // 1-5
@@ -472,10 +876,16 @@ export interface FiveSAudit {
   grade?: 'A+' | 'A' | 'B' | 'C';
   remarks: string;
   status: 'Excellent' | 'Good' | 'Needs Improvement';
+  reviewStatus?: 'Submitted' | 'Reviewed' | 'Locked';
+  isLocked?: boolean;
+  reviewedBy?: string;
+  reviewedAt?: string | null;
+  reviewNotes?: string;
   checklist?: FiveSChecklistItem[];
   strengths?: string[];
   opportunities?: string[];
   actionItems?: FiveSActionItem[];
+  linkedCapas?: FiveSActionItem[];
   photoBefore?: string;
   photoAfter?: string;
   createdAt: string;

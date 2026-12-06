@@ -35,6 +35,7 @@ import {
   Tv
 } from 'lucide-react';
 import { UserPersona } from '../types';
+import type { AuthUser } from '../api/client';
 
 interface SidebarProps {
   activeModule: string;
@@ -57,6 +58,10 @@ interface SidebarProps {
 
   // Presentation mode hide left window
   isSidebarHidden?: boolean;
+
+  // Authenticated user & role info
+  authUser?: AuthUser | null;
+  onLogout?: () => void;
 }
 
 export default function Sidebar({
@@ -73,7 +78,9 @@ export default function Sidebar({
   setInitialPpsrAction,
   isMobileOpen,
   setIsMobileOpen,
-  isSidebarHidden = false
+  isSidebarHidden = false,
+  authUser,
+  onLogout
 }: SidebarProps) {
   // Desktop collapse state
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -626,8 +633,29 @@ export default function Sidebar({
 
         {/* Persona quick switch panel at sidebar bottom (Very Enterprise!) */}
         {isExpanded && (
-          <div className="p-3 border-t border-slate-800/80 bg-slate-950 shrink-0">
-            <span className="block text-[9px] font-black uppercase text-slate-500 tracking-wider mb-2 font-mono">
+          <div className="p-3 border-t border-slate-800/80 bg-slate-950 shrink-0 space-y-2.5">
+            {authUser && (
+              <div className="p-2.5 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold text-white truncate">
+                    {authUser.fullName}
+                  </span>
+                  <span className="text-[9px] font-mono font-black uppercase px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30 shrink-0">
+                    {authUser.role}
+                  </span>
+                </div>
+                {onLogout && (
+                  <button
+                    type="button"
+                    onClick={onLogout}
+                    className="w-full text-[10px] font-mono font-bold uppercase text-slate-400 hover:text-white bg-slate-800/70 hover:bg-slate-800 py-1 rounded-lg transition cursor-pointer"
+                  >
+                    Switch User / Sign Out
+                  </button>
+                )}
+              </div>
+            )}
+            <span className="block text-[9px] font-black uppercase text-slate-500 tracking-wider mb-1 font-mono">
               ⚡ WORKSPACE PERSONA
             </span>
             <div className="grid grid-cols-1 gap-1 text-[11px]">

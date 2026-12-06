@@ -1,0 +1,51 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: kaizen_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sfc_staging_password}
+    ports:
+      - "5432:5432"
+    volumes:
+      - sfc_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d kaizen_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  sfc-5s-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-sfc_staging_password}@postgres:5432/kaizen_db
+      JWT_SECRET: ${JWT_SECRET:-replace-with-strong-32-char-staging-secret-key}
+      EXPRESS_SERVICE_TOKEN: ${EXPRESS_SERVICE_TOKEN:-replace-with-staging-service-token}
+      PHOTO_STORAGE_DRIVER: disk
+      UPLOAD_DIR: /app/uploads
+      BACKUP_DIR: /app/backups
+      FIVES_SCHEDULER_ENABLED: "true"
+      FIVES_SCHEDULER_INTERVAL_MS: "300000"
+      FIVES_SOC_AUTO_ESCALATE_DAYS: "7"
+      FIVES_NOTIFICATION_WEBHOOK_URL: ${FIVES_NOTIFICATION_WEBHOOK_URL:-}
+      FIVES_NOTIFICATION_WEBHOOK_SECRET: ${FIVES_NOTIFICATION_WEBHOOK_SECRET:-}
+      DJANGO_URL: ${DJANGO_URL:-http://127.0.0.1:8000}
+    ports:
+      - "3000:3000"
+    volumes:
+      - sfc_uploads:/app/uploads
+      - sfc_backups:/app/backups
+
+volumes:
+  sfc_pgdata:
+  sfc_uploads:
+  sfc_backups:
