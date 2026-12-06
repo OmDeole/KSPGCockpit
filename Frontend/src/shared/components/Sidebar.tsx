@@ -92,6 +92,7 @@ export default function Sidebar({
   userRole = 'initiator',
   kaizenRole,
   ppsrRole,
+  activePpsrTab,
   setActivePpsrTab,
   setInitialRedFlagAction,
   setInitialFiveSAction,
@@ -132,7 +133,7 @@ export default function Sidebar({
     }
     setActiveModule(moduleKey);
     if (moduleKey === 'ppsr' && setActivePpsrTab) {
-      setActivePpsrTab(effectivePpsrRole === 'committee' ? 'meeting' : 'initiate');
+      setActivePpsrTab(canAccessPpsrTab(effectivePpsrRole, 'dashboard') ? 'dashboard' : (effectivePpsrRole === 'committee' ? 'meeting' : 'initiate'));
     }
     // Close mobile drawer on item click without auto-expanding submenus
     setIsMobileOpen(false);
@@ -555,13 +556,19 @@ export default function Sidebar({
 
               {isExpanded && expandedMenus.ppsr && (
                 <div className="pl-7 pr-1 py-1 space-y-1 border-l-2 border-slate-900 ml-5 animate-fade-in">
-                  <button
-                    onClick={() => selectSubTab('ppsr', '', 'dashboard')}
-                    className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-[11px] font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-900/30"
-                  >
-                    <BarChart3 className="w-3 h-3 shrink-0 text-violet-400" />
-                    <span>1. Dashboard (8D Resolution)</span>
-                  </button>
+                  {canAccessPpsrTab(effectivePpsrRole, 'dashboard') && (
+                    <button
+                      onClick={() => selectSubTab('ppsr', 'dashboard', 'dashboard')}
+                      className={`w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-[11px] font-semibold transition ${
+                        activeModule === 'ppsr' && activePpsrTab === 'dashboard'
+                          ? 'bg-violet-500/20 text-violet-300 font-bold'
+                          : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/30'
+                      }`}
+                    >
+                      <BarChart3 className="w-3 h-3 shrink-0 text-violet-400" />
+                      <span>1. Dashboard (8D Resolution)</span>
+                    </button>
+                  )}
                   {canAccessPpsrTab(effectivePpsrRole, 'initiate') && (
                     <button
                       onClick={() => selectSubTab('ppsr', 'initiate', 'initiate-ppsr')}

@@ -112,3 +112,25 @@ This document summarizes the recent changes compared and ported between the root
      - `dist/index.html` (0.70 kB)
      - `dist/assets/index-CW6gyx8H.css` (84.95 kB)
      - `dist/assets/index-E6HGG57a.js` (1,775.47 kB)
+
+---
+
+## 4. MPS Line Capacity Planning, Cockpit Integration & Forward Forecast (`feature/mps-line-capacity`)
+
+### Summary of Work (Phases 0–8)
+Implemented assembly line capacity planning, operational heatmap visualization, Monday Review Cockpit material-delay integration, forward shift-load forecasting, and empty-state hardening:
+
+1. **Backend Models, Migrations, API & RBAC** (`MPS/Backend/core/`):
+   - `models.py` & migrations `0013_linecapacitymaster.py`, `0014_linecapacityconfig.py`: Added `LineCapacityMaster`, `LineCapacityConfig`, and `LineSundayOverride` (per-line, per-week Sunday shift toggles).
+   - `services/line_capacity_service.py` & `line_capacity_views.py`: Implemented CRUD endpoints, CSV upload/export/template streaming (supporting legacy line normalization `A-PMP1` → `Line-1`, `A-PMP2` → `Line-2`, `A-OIL2` → `Line-3`, and auto-creating missing `BOMFGHeader` records on CSV import), `Production`-only write RBAC (`403 Forbidden` for `supply_planner`, `demand_planner`, `management`, and `admin`), and audit log persistence via `AuditLogService`.
+   - `serializers.py`: Added `LineCapacityMasterSerializer`, `LineCapacityConfigSerializer`, `LineSundayOverrideSerializer`, and exposed `mini_factory` / `line` on `BOMMasterSerializer`.
+
+2. **Frontend Engines, Hook & UI** (`Frontend/src/mps/`):
+   - `types.ts`, `services/lineCapacityService.ts`, `services/bomService.ts`: Typed DTOs, API clients, capacity summaries, and forecast structures.
+   - `utils/lineCapacityEngine.ts`: Pure calculation engine computing Balance Qty (`Plan + Prior Backlog - MB51 101`), required hours/shifts/day, late-material lost working days + bottleneck component (`materialLostDays`, `materialBottleneckCode`, `materialReadyDate`), and missing master/header indicators.
+   - `utils/capacityForecastEngine.ts`: Pure forward-horizon forecast engine flagging upcoming weeks at `>= 2.5` shifts/day (`WARNING`) and `> 3.0` shifts/day (`CRITICAL`).
+   - `hooks/useLineCapacity.ts`: Unified state hook connecting backend capacity data, `computeMondayReviewCockpit`, `computeLineCapacitySummaries`, and `computeCapacityForecast`.
+   - `components/MasterData/LineCapacityMasterManager.tsx`: Capacity master CRUD table, inline rate/efficiency edits, per-line batch efficiency bar, plant shift defaults bar, CSV template/upload/export, and missing-FG-Header notices.
+   - `components/WeeklyMRP/OperationalLineCapacityView.tsx` & `components/Sidebar.tsx`: Heatmap cards, `> 3` shifts/day critical banner, per-week Sunday toggles, `NO RM` day indicators, Mini-Factory tabs, Forecast warning strip, empty-state/undefined-week banners, and sidebar overload count badge.
+   - `components/WeeklyMRP/MondayReviewCockpit.tsx` & `components/Analytics/SupplyChainCriticalMaterialOnePager.tsx`: Merged dynamic Mini-Factory dropdown options, added Cockpit **Line Capacity** Pop-Up modal with Sunday toggles & bottleneck callouts, FG row `-Xd RM` badges, and One-Pager upcoming capacity risk warning strip.
+   - `MPS/Backend/tests/test_line_capacity.py`: Automated pytest suite covering CRUD, CSV round-trips, config defaults, per-week Sunday toggles, audit logs, empty/hardening edge cases, and real-CSV multi-role RBAC checks.

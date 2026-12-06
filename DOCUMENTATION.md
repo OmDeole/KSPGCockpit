@@ -951,5 +951,39 @@ Follow this 7-step recipe whenever adding new functionality:
 - **Security & Rate Limiting:** Implemented granular DRF endpoint throttling via `django-ratelimit` and zero-plaintext PBKDF2 OTP password reset flows.
 - **Kaizen Platform Integration:** Complete 5M/Safety/PFD impact assessment tracking and monthly CFT star evaluation board.
 
+### Version `1.1.0` — MPS Line Capacity Planning & Forward Forecast (`feature/mps-line-capacity`)
+- **Line Capacity Master & Config API:** Added `LineCapacityMaster`, `LineCapacityConfig`, and per-week `LineSundayOverride` models (`0013`–`0014`), CSV bulk upload/export/template endpoints, Production-only write RBAC (`403` for non-production roles), and `DeliveryScheduleChangeLog` audit logging.
+- **Operational Capacity Heatmap & Cockpit Integration:** Added `lineCapacityEngine.ts`, `OperationalLineCapacityView`, Cockpit Balance Qty (`Plan + Prior Backlog - MB51 101 Actuals`) and late-material shortage day deductions, Monday Cockpit Capacity Pop-Up, and dynamic Mini-Factory division merging.
+- **Forward Capacity Forecast Engine:** Added `capacityForecastEngine.ts` flagging upcoming high-demand weeks (`WARNING` at `≥ 2.5` shifts/day, `CRITICAL` at `> 3.0` shifts/day) via warning strips on the Operational Line Capacity Heatmap and Supply Chain Critical Material One-Pager.
+
+---
+
+## 18. MPS Module — Line Capacity Planning, Operational Heatmap & Forward Forecast
+
+### 18.1 Architecture & Data Model Design
+- **`LineCapacityMaster`** (`MPS/Backend/core/models.py`): Stores `max_output_per_hr` and nullable `efficiency` (falling back to `LineCapacityConfig.default_efficiency`, default `80%`) linked 1-to-1 with `BOMFGHeader` (`fg_code`). Line and Mini-Factory metadata live solely on `BOMFGHeader` (normalized via `normalize_line_name`, e.g., `A-PMP1` → `Line-1`, `A-PMP2` → `Line-2`, `A-OIL2` → `Line-3`).
+- **`LineCapacityConfig` & `LineSundayOverride`**: Singleton plant config (`default_efficiency = 0.8`, `hours_per_shift = 7.5`, `shifts_per_day = 3`) plus per-`(line, week_code)` Sunday operating flags (defaulting to OFF each new week).
+- **Migrations**: `0013_linecapacitymaster` and `0014_linecapacityconfig`.
+
+### 18.2 REST API Endpoints & RBAC
+| Method & Endpoint | Description | Read Access | Write Access |
+| :--- | :--- | :--- | :--- |
+| `GET, POST /api/capacity/master/` | List/filter or create capacity rate for an FG | All 4 MPS roles + Admin | **`production` only** (`403` otherwise) |
+| `GET, PATCH, PUT, DELETE /api/capacity/master/{fg_code}/` | Retrieve, edit output/efficiency, or delete rate | All 4 MPS roles + Admin | **`production` only** |
+| `POST /api/capacity/master/upload-csv/` | Bulk upsert CSV (`Lines, Part no., Description, Output/Hr, Line Efficiency`); auto-registers missing `BOMFGHeader` entries | All 4 MPS roles | **`production` only** |
+| `GET /api/capacity/master/export-csv/` & `template/` | Stream capacity master CSV export or blank/seeded template | All 4 MPS roles + Admin | N/A |
+| `GET, PUT, PATCH /api/capacity/config/` | Read or update plant shift defaults and weekly Sunday overrides | All 4 MPS roles + Admin | **`production` only** |
+| `POST, PUT, PATCH /api/capacity/config/sunday-toggle/` | Toggle Sunday operation for a single `(line, week_code)` with audit logging | All 4 MPS roles | **`production` only** |
+
+### 18.3 Calculation Engines (`Frontend/src/mps/utils/`)
+- **`lineCapacityEngine.ts`**:
+  - Pulls each FG's **Balance Quantity** from the cockpit plan (`Week Plan + Prior-Week Backlog − MB51 Mvt 101 Actuals Produced`).
+  - Computes required hours as `Balance Qty ÷ (Output/Hr × Efficiency)` and converts hours to shifts (`÷ 7.5h`) and shifts/day across non-Sunday working days (including Sunday when `LineSundayOverride` is enabled).
+  - Runs daily RM stock + `vendorDeliverySchedules` burn simulation to compute `materialLostDays` and `materialBottleneckCode` / `materialReadyDate`, subtracting lost days from available working days.
+  - Classifies lines as `LOW` (`< 85%`), `MEDIUM` (`85%–100%`), or `CRITICAL` (`> 100%` utilization or missing Output/Hr rates).
+- **`capacityForecastEngine.ts`**:
+  - Scans all upcoming `WeekDefinition` periods strictly after the active week using planned FG units.
+  - Flags `(line, upcomingWeek)` pairs at **`WARNING`** (`>= 2.5` shifts/day) and **`CRITICAL`** (`> 3.0` shifts/day) in both `OperationalLineCapacityView` and `SupplyChainCriticalMaterialOnePager`.
+
 ---
 *Document maintained by the KSPGCockpit Core Engineering Team.*

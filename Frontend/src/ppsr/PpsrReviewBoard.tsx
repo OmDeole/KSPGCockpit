@@ -893,19 +893,21 @@ export default function PpsrReviewBoard({
                     <IshikawaFishbone
                       ishikawa={selectedReport.ishikawa}
                       problemTitle={selectedReport.title}
-                      rootCauses={selectedReport.ishikawaRootCauses || []}
+                      rootCauses={selectedReport.ishikawaRootCauses || (selectedReport as any).ishikawa_root_causes || []}
                     />
                   </div>
                 )}
 
                 {/* Root Cause Summary Badges */}
-                {selectedReport.ishikawaRootCauses && selectedReport.ishikawaRootCauses.length > 0 && (
+                {(selectedReport.ishikawaRootCauses || (selectedReport as any).ishikawa_root_causes || []).length > 0 && (
                   <div className="bg-red-50 border border-red-200 rounded-xl p-3 space-y-2">
-                    <span className="text-[9px] font-black uppercase text-red-700 font-mono">🎯 Identified Root Causes ({selectedReport.ishikawaRootCauses.length})</span>
+                    <span className="text-[9px] font-black uppercase text-red-700 font-mono">
+                      🎯 Highlighted Problem Points ({(selectedReport.ishikawaRootCauses || (selectedReport as any).ishikawa_root_causes || []).length})
+                    </span>
                     <div className="flex flex-wrap gap-2">
-                      {selectedReport.ishikawaRootCauses.map((rc: any, idx: number) => (
-                        <span key={idx} className="inline-flex items-center gap-1 bg-red-100 border border-red-300 text-red-800 text-[10px] font-bold font-mono px-2 py-1 rounded-lg">
-                          <span className="w-1.5 h-1.5 rounded-full bg-red-500" />
+                      {(selectedReport.ishikawaRootCauses || (selectedReport as any).ishikawa_root_causes || []).map((rc: any, idx: number) => (
+                        <span key={idx} className="inline-flex items-center gap-1 bg-white border border-red-300 text-red-900 text-[10px] font-bold font-mono px-2 py-1 rounded-lg">
+                          <span className="px-1 py-0.2 rounded bg-red-600 text-white text-[8px] font-black">★ P{idx + 1}</span>
                           [{rc.category?.toUpperCase()}] {rc.text}
                         </span>
                       ))}

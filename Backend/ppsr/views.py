@@ -10,7 +10,7 @@ import os
 from datetime import date
 import logging
 from django.conf import settings
-from django.db.models import Count, Sum, Q
+from django.db.models import Avg, Count, Sum, Q
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404
 from django_filters.rest_framework import DjangoFilterBackend
@@ -19,6 +19,7 @@ from django_ratelimit.exceptions import Ratelimited
 from celery.result import AsyncResult
 from rest_framework import viewsets, status, filters
 from rest_framework.decorators import action
+from rest_framework.pagination import PageNumberPagination
 from rest_framework.parsers import MultiPartParser, FormParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -90,6 +91,27 @@ class PpsrStatusView(APIView):
 # Task 4.1 & 4.3–4.7 & 4.9 & 5.4–5.6 & 6.6–6.9, 6.13 — PPSR Report ViewSet
 # ============================================================================
 
+class PpsrPagination(PageNumberPagination):
+    """
+    Pagination class for PPSR reports.
+    Supports `?all=true`, `?page_size=all`, or `?pagination=false` so executive
+    dashboards and spreadsheets can retrieve every record from PostgreSQL.
+    """
+    page_size = 50
+    page_size_query_param = 'page_size'
+    max_page_size = 10000
+
+    def paginate_queryset(self, queryset, request, view=None):
+        page_size = request.query_params.get(self.page_size_query_param)
+        if (
+            page_size in ('all', '0', '-1')
+            or request.query_params.get('all') == 'true'
+            or request.query_params.get('pagination') == 'false'
+        ):
+            return None
+        return super().paginate_queryset(queryset, request, view)
+
+
 class PpsrReportViewSet(PpsrRateLimitMixin, viewsets.ModelViewSet):
     """
     Primary ViewSet for PPSR Reports.
@@ -101,6 +123,7 @@ class PpsrReportViewSet(PpsrRateLimitMixin, viewsets.ModelViewSet):
     - create: 10/h per user (deliberate wizard submission)
     - partial_update: 60/h per user (review board editing)
     """
+    pagination_class = PpsrPagination
     filterset_class = PpsrReportFilter
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     search_fields = ['title', 'ppsr_no', 'lead_owner', 'jira_number', 'line_station', 'plant']
@@ -336,7 +359,7 @@ class PpsrReportViewSet(PpsrRateLimitMixin, viewsets.ModelViewSet):
         if cached is not None:
             return Response(cached)
 
-        stats = PpsrReport.objects.exclude(status='Archived').aggregate(
+        stats = PpsrReport.objects.exclude(status__in=['Archived', 'Draft']).aggregate(
             total=Count('id'),
             open_count=Count('id', filter=Q(status='Open')),
             in_progress_count=Count('id', filter=Q(status='In-Progress')),
@@ -350,6 +373,9 @@ class PpsrReportViewSet(PpsrRateLimitMixin, viewsets.ModelViewSet):
             repeat_cases=Count('id', filter=Q(repeat_case='yes')),
             std_completed=Count('id', filter=Q(std_status_mf='Completed')),
             pending_decision=Count('id', filter=Q(committee_decision='In Review')),
+            avg_pct_before=Avg('pct_before'),
+            avg_pct_after=Avg('pct_after'),
+            defect_audited_count=Count('id', filter=Q(pct_before__isnull=False) | Q(pct_after__isnull=False)),
         )
 
         data = {
@@ -367,6 +393,9 @@ class PpsrReportViewSet(PpsrRateLimitMixin, viewsets.ModelViewSet):
             'std_completed_count': stats['std_completed_count'] or 0,
             'std_completed': stats['std_completed'] or 0,
             'pending_decision': stats['pending_decision'] or 0,
+            'avg_pct_before': round(float(stats['avg_pct_before']), 2) if stats['avg_pct_before'] is not None else None,
+            'avg_pct_after': round(float(stats['avg_pct_after']), 2) if stats['avg_pct_after'] is not None else None,
+            'defect_audited_count': stats['defect_audited_count'] or 0,
         }
         cache_set(key, data, TTL_SUMMARY)
         return Response(data, status=status.HTTP_200_OK)

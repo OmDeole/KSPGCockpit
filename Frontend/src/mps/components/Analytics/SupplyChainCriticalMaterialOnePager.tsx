@@ -7,7 +7,8 @@ import {
   MB51TransactionItem,
   StockReportItem,
   VendorDeliverySchedule,
-  FGPlanFreezeItem
+  FGPlanFreezeItem,
+  CapacityForecastResult
 } from '../../types';
 import { isDateInWeek } from '../../utils/weeklyMrpEngine';
 import { getEffectiveStockSnapshot } from '../../utils/mb52LockEngine';
@@ -19,7 +20,8 @@ import {
   Clock,
   CheckCircle2,
   CalendarRange,
-  Calendar
+  Calendar,
+  TrendingUp
 } from 'lucide-react';
 
 interface SupplyChainCriticalMaterialOnePagerProps {
@@ -37,6 +39,8 @@ interface SupplyChainCriticalMaterialOnePagerProps {
   openingStockDate?: string;
   onNavigateToCockpit?: (weekId?: string, fgCode?: string) => void;
   onNavigateToVendorSchedule?: (compCode?: string) => void;
+  capacityForecast?: CapacityForecastResult;
+  onNavigateToCapacityHeatmap?: () => void;
 }
 
 interface ShortageTableRow {
@@ -75,7 +79,9 @@ export const SupplyChainCriticalMaterialOnePager: React.FC<SupplyChainCriticalMa
   vendorDeliverySchedules,
   openingStockDate,
   onNavigateToCockpit,
-  onNavigateToVendorSchedule
+  onNavigateToVendorSchedule,
+  capacityForecast,
+  onNavigateToCapacityHeatmap
 }) => {
   // Horizon option: 'CURRENT_WEEK' or 'EXTEND_MONTH_END'
   const [horizon, setHorizon] = useState<'CURRENT_WEEK' | 'EXTEND_MONTH_END'>('CURRENT_WEEK');
@@ -584,6 +590,76 @@ export const SupplyChainCriticalMaterialOnePager: React.FC<SupplyChainCriticalMa
           </button>
         </div>
       </div>
+
+      {/* Upcoming Line Capacity Forecast Warning Strip */}
+      {capacityForecast && capacityForecast.alerts.length > 0 && (
+        <div
+          id="onepager-capacity-forecast-strip"
+          className={`rounded-lg border px-4 py-3 shadow-xs print-card space-y-2 ${
+            capacityForecast.criticalAlertsCount > 0
+              ? 'bg-rose-50/70 border-rose-300'
+              : 'bg-amber-50/80 border-amber-300'
+          }`}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <TrendingUp
+                className={`w-4 h-4 shrink-0 ${
+                  capacityForecast.criticalAlertsCount > 0 ? 'text-rose-600' : 'text-amber-600'
+                }`}
+              />
+              <span className="font-bold text-slate-900">
+                Upcoming Line Capacity Risk ({capacityForecast.upcomingWeeks.map((w) => `W${w.weekNo}`).join(', ')})
+              </span>
+              {capacityForecast.criticalAlertsCount > 0 && (
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-600 text-white">
+                  {capacityForecast.criticalAlertsCount} Critical (&gt;{capacityForecast.criticalThresholdShiftsPerDay} s/d)
+                </span>
+              )}
+              {capacityForecast.warningAlertsCount > 0 && (
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500 text-white">
+                  {capacityForecast.warningAlertsCount} Warning (&ge;{capacityForecast.warningThresholdShiftsPerDay} s/d)
+                </span>
+              )}
+            </div>
+            {onNavigateToCapacityHeatmap && (
+              <button
+                type="button"
+                onClick={onNavigateToCapacityHeatmap}
+                className="no-print px-2.5 py-1 rounded-md bg-white border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
+              >
+                Open Capacity Heatmap
+              </button>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {capacityForecast.alerts.map((alert) => {
+              const isCrit = alert.severity === 'CRITICAL';
+              return (
+                <span
+                  key={`${alert.line}-${alert.weekId}`}
+                  title={`${alert.plannedUnits.toLocaleString()} planned units • ${alert.requiredHours.toFixed(1)}h / ${alert.availableHours.toFixed(1)}h`}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs font-semibold bg-white ${
+                    isCrit ? 'border-rose-300 text-rose-900' : 'border-amber-300 text-amber-900'
+                  }`}
+                >
+                  <span className={`w-2 h-2 rounded-full ${isCrit ? 'bg-rose-600' : 'bg-amber-500'}`} />
+                  <span className="font-bold">{alert.line}</span>
+                  <span className="font-mono text-[10px] px-1 bg-slate-100 rounded text-slate-700">
+                    W{alert.weekNo}
+                  </span>
+                  <span className={`font-mono font-bold ${isCrit ? 'text-rose-700' : 'text-amber-800'}`}>
+                    {alert.requiredShiftsPerDay.toFixed(2)} s/d
+                  </span>
+                  <span className="text-[11px] text-slate-500">
+                    ({alert.plannedUnits.toLocaleString()} pcs)
+                  </span>
+                </span>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* The Single Plain Tabular Table */}
       <div className="bg-white rounded-lg border border-slate-200 shadow-xs overflow-hidden print-card">

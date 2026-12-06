@@ -35,7 +35,10 @@ export default function PpsrSheetInspect({ report, onClose }: PpsrSheetInspectPr
     measurement: rawIshikawa.measurement || rawIshikawa.measurements || []
   };
 
-  const ishikawaRootCauses = report.ishikawaRootCauses || [];
+  const rawRootCauses = report.ishikawaRootCauses || (report as any).ishikawa_root_causes || [];
+  const ishikawaRootCauses = Array.isArray(rawRootCauses)
+    ? rawRootCauses.filter((rc: any) => rc && typeof rc === 'object' && String(rc.text || '').trim())
+    : [];
 
   // Migrate old column-based format to new array format
   const rawFiveWhys = report.fiveWhysList;
@@ -441,9 +444,9 @@ export default function PpsrSheetInspect({ report, onClose }: PpsrSheetInspectPr
                       <span className="text-[8px] font-black uppercase text-red-700 font-mono">🎯 Root Causes ({ishikawaRootCauses.length})</span>
                       <div className="flex flex-wrap gap-1">
                         {ishikawaRootCauses.map((rc, idx) => (
-                          <span key={idx} className="inline-flex items-center gap-0.5 bg-red-100 border border-red-300 text-red-800 text-[8px] font-bold font-mono px-1.5 py-0.5 rounded">
-                            <span className="w-1 h-1 rounded-full bg-red-500" />
-                            [{rc.category.toUpperCase()}] {rc.text}
+                          <span key={idx} className="inline-flex items-center gap-1 bg-white border border-red-300 text-red-900 text-[8px] font-bold font-mono px-1.5 py-0.5 rounded">
+                            <span className="px-1 rounded bg-red-600 text-white text-[7px] font-black">★ P{idx + 1}</span>
+                            [{(rc.category || '').toUpperCase()}] {rc.text}
                           </span>
                         ))}
                       </div>

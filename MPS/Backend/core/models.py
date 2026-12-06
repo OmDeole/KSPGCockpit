@@ -218,6 +218,7 @@ class UploadBatch(models.Model):
         ('MB51_REPORT', 'MB51 Report'),
         ('STOCK_REPORT', 'Stock Report'),
         ('VENDOR_DELIVERY_SCHEDULE', 'Vendor Delivery Schedule'),
+        ('LINE_CAPACITY', 'Line Capacity'),
         ('OTHER', 'Other Upload'),
     )
 
@@ -1118,5 +1119,165 @@ class MondayReviewAction(models.Model):
     @property
     def week_code(self):
         return self.week_id
+
+
+class LineCapacityMaster(models.Model):
+    """
+    Production line capacity rate per Finished Good (FG).
+    Line and mini_factory live on BOMFGHeader and are resolved via fg_code.
+    """
+    DEFAULT_EFFICIENCY = Decimal('80.00')
+
+    fg = models.OneToOneField(
+        BOMFGHeader,
+        to_field='fg_code',
+        db_column='fg_code',
+        on_delete=models.CASCADE,
+        related_name='capacity_master',
+        help_text="Finished Good header (FK to bom_fg_header)"
+    )
+    max_output_per_hr = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        help_text="Theoretical 100% output rate (units per hour)"
+    )
+    efficiency = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        default=None,
+        help_text="Line efficiency percentage (nullable; defaults to 80% when null)"
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'line_capacity_master'
+        verbose_name = 'Line Capacity Master'
+        verbose_name_plural = 'Line Capacity Masters'
+        ordering = ['fg__line', 'fg__fg_code']
+
+    def __str__(self):
+        return f"{self.fg_id} ({self.line or 'Unassigned'}) — {self.max_output_per_hr}/hr @ {self.effective_efficiency}%"
+
+    @property
+    def fg_code(self):
+        return self.fg_id
+
+    @property
+    def fg_description(self):
+        return self.fg.fg_description if self.fg else ''
+
+    @property
+    def mini_factory(self):
+        return self.fg.mini_factory if self.fg else ''
+
+    @property
+    def line(self):
+        return self.fg.line if self.fg else ''
+
+    @property
+    def effective_efficiency(self) -> Decimal:
+        return self.efficiency if self.efficiency is not None else self.DEFAULT_EFFICIENCY
+
+    @property
+    def effective_output_per_hr(self) -> Decimal:
+        return (self.max_output_per_hr * (self.effective_efficiency / Decimal('100.00'))).quantize(Decimal('0.01'))
+
+
+class LineCapacityConfig(models.Model):
+    """
+    Plant-wide shift and default efficiency configuration for line capacity calculations.
+    Singleton row keyed by config_key='default'.
+    """
+    config_key = models.CharField(max_length=50, unique=True, default='default')
+    default_efficiency = models.DecimalField(
+        max_digits=5,
+        decimal_places=4,
+        default=Decimal('0.8000'),
+        help_text="Default efficiency ratio (0.8000 = 80%) when an FG has no explicit efficiency"
+    )
+    hours_per_shift = models.DecimalField(
+        max_digits=4,
+        decimal_places=2,
+        default=Decimal('7.50'),
+        help_text="Working hours per shift (default 7.50)"
+    )
+    shifts_per_day = models.PositiveSmallIntegerField(
+        default=3,
+        help_text="Number of shifts per working day (default 3)"
+    )
+    updated_by = models.CharField(max_length=150, blank=True, default='')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'line_capacity_config'
+        verbose_name = 'Line Capacity Config'
+        verbose_name_plural = 'Line Capacity Configs'
+
+    def __str__(self):
+        return (
+            f"Config({self.config_key}): eff={self.default_efficiency}, "
+            f"{self.hours_per_shift}h x {self.shifts_per_day} shifts"
+        )
+
+    @classmethod
+    def get_solo(cls):
+        obj, _ = cls.objects.get_or_create(
+            config_key='default',
+            defaults={
+                'default_efficiency': Decimal('0.8000'),
+                'hours_per_shift': Decimal('7.50'),
+                'shifts_per_day': 3,
+            },
+        )
+        return obj
+
+    @property
+    def default_efficiency_pct(self) -> float:
+        return round(float(self.default_efficiency) * 100.0, 2)
+
+    @property
+    def hours_per_day(self) -> float:
+        return round(float(self.hours_per_shift) * int(self.shifts_per_day), 2)
+
+
+class LineSundayOverride(models.Model):
+    """
+    Per-line, per-week Sunday running toggle.
+    Scoped per week (defaults to False/off for any week without an explicit override).
+    """
+    line = models.CharField(max_length=100, db_index=True)
+    week = models.ForeignKey(
+        WeekDefinition,
+        to_field='week_code',
+        db_column='week_code',
+        on_delete=models.CASCADE,
+        related_name='line_sunday_overrides',
+    )
+    sunday_enabled = models.BooleanField(default=False)
+    updated_by = models.CharField(max_length=150, blank=True, default='')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'line_sunday_override'
+        verbose_name = 'Line Sunday Override'
+        verbose_name_plural = 'Line Sunday Overrides'
+        ordering = ['week__week_code', 'line']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['line', 'week'],
+                name='unique_line_sunday_per_week',
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.week_id} | {self.line}: Sunday={'ON' if self.sunday_enabled else 'OFF'}"
+
+
 
 

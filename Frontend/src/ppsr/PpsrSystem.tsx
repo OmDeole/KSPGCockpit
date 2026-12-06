@@ -7,6 +7,7 @@ import PpsrPresentationMode from './PpsrPresentationMode';
 import PpsrMonthlyAwards from './PPSRMonthlyAwards';
 import PpsrReviewBoard from './PpsrReviewBoard';
 import PpsrMyDrafts from './PpsrMyDrafts';
+import PpsrDashboard from './PpsrDashboard';
 import SpecLimitInputPanel from './SpecLimitInputPanel';
 import type { RoleCategory, PpsrSubTab } from '../shared/utils/rbac';
 import { canAccessPpsrTab } from '../shared/utils/rbac';
@@ -50,7 +51,10 @@ import {
   ClipboardList,
   Trophy,
   Save,
-  FileEdit
+  FileEdit,
+  BarChart3,
+  Target,
+  Star
 } from 'lucide-react';
 import { PpsrMeetingLog } from '../types';
 
@@ -96,7 +100,11 @@ export default function PpsrSystem({
 }: PpsrSystemProps) {
 
   const resolvedRole: RoleCategory = userRole || 'initiator';
-  const defaultTab: PpsrSubTab = resolvedRole === 'committee' ? 'meeting' : 'initiate';
+  const defaultTab: PpsrSubTab = canAccessPpsrTab(resolvedRole, 'dashboard')
+    ? 'dashboard'
+    : resolvedRole === 'committee'
+    ? 'meeting'
+    : 'initiate';
 
   const [internalTab, setInternalTab] = useState<PpsrSubTab>(defaultTab);
   const currentTab = activePpsrTab || internalTab;
@@ -112,7 +120,11 @@ export default function PpsrSystem({
   // Guard currentTab against unauthorized access whenever role or tab changes
   useEffect(() => {
     if (!canAccessPpsrTab(resolvedRole, currentTab)) {
-      const fallbackTab: PpsrSubTab = resolvedRole === 'committee' ? 'meeting' : 'initiate';
+      const fallbackTab: PpsrSubTab = canAccessPpsrTab(resolvedRole, 'dashboard')
+        ? 'dashboard'
+        : resolvedRole === 'committee'
+        ? 'meeting'
+        : 'initiate';
       handleSetTab(fallbackTab);
     }
   }, [resolvedRole, currentTab]);
@@ -125,17 +137,24 @@ export default function PpsrSystem({
   useEffect(() => {
     if (!initialAction) return;
 
-    if (initialAction === 'initiate-ppsr' || initialAction === 'initiate') {
+    if (initialAction === 'dashboard' || initialAction === 'board') {
+      if (canAccessPpsrTab(resolvedRole, 'dashboard')) handleSetTab('dashboard');
+      if (onClearInitialAction) onClearInitialAction();
+    } else if (initialAction === 'initiate-ppsr' || initialAction === 'initiate') {
       if (canAccessPpsrTab(resolvedRole, 'initiate')) handleSetTab('initiate');
       if (onClearInitialAction) onClearInitialAction();
     } else if (initialAction === 'meeting' || initialAction === 'committee') {
       if (canAccessPpsrTab(resolvedRole, 'meeting')) handleSetTab('meeting');
       if (onClearInitialAction) onClearInitialAction();
-    } else if (initialAction === 'register' || initialAction === 'board') {
+    } else if (initialAction === 'register') {
       if (canAccessPpsrTab(resolvedRole, 'register')) handleSetTab('register');
       if (onClearInitialAction) onClearInitialAction();
     } else if (initialAction === 'cft-awards') {
       if (canAccessPpsrTab(resolvedRole, 'cft-awards')) handleSetTab('cft-awards');
+      if (onClearInitialAction) onClearInitialAction();
+    } else if (initialAction === 'presentation') {
+      const target = selectedReport || reports[0] || null;
+      if (target) setPresentingReport(target);
       if (onClearInitialAction) onClearInitialAction();
     }
   }, [initialAction, resolvedRole]);
@@ -421,69 +440,115 @@ export default function PpsrSystem({
     man: [], machine: [], material: [], methods: [], milieu: [], measurement: []
   });
   const [ishikawaRootCauses, setIshikawaRootCauses] = useState<Array<{ category: string; text: string }>>([]);
+  const [highlightCategory, setHighlightCategory] = useState<string>('machine');
+  const [highlightProblemInput, setHighlightProblemInput] = useState<string>('');
+  const [showFishbonePreview, setShowFishbonePreview] = useState<boolean>(false);
+
+  const normalizeIshikawaCat = (cat: string): string => {
+    const clean = (cat || '').trim().toLowerCase();
+    if (clean === 'method' || clean === 'methods') return 'methods';
+    if (clean === 'environment' || clean === 'milieu' || clean === 'mother_nature') return 'milieu';
+    if (clean === 'measurements' || clean === 'measurement') return 'measurement';
+    return clean;
+  };
 
   const handleAddIshikawaPoint = (category: string) => {
-    setIshikawaPoints(prev => ({ ...prev, [category]: [...(prev[category] || []), ''] }));
+    const normCat = normalizeIshikawaCat(category);
+    setIshikawaPoints(prev => ({ ...prev, [normCat]: [...(prev[normCat] || []), ''] }));
   };
 
   const handleUpdateIshikawaPoint = (category: string, index: number, value: string) => {
+    const normCat = normalizeIshikawaCat(category);
+    const oldText = ishikawaPoints[normCat]?.[index];
     setIshikawaPoints(prev => ({
       ...prev,
-      [category]: (prev[category] || []).map((p, i) => i === index ? value : p)
+      [normCat]: (prev[normCat] || []).map((p, i) => i === index ? value : p)
     }));
-    // If this point was a root cause, update its text in rootCauses too
-    const oldText = ishikawaPoints[category]?.[index];
+    // If this point was highlighted as a root cause, keep its text in sync
     if (oldText) {
+      const oldTrim = oldText.trim().toLowerCase();
       setIshikawaRootCauses(prev =>
-        prev.map(rc => rc.category === category && rc.text === oldText ? { ...rc, text: value } : rc)
+        prev.map(rc =>
+          normalizeIshikawaCat(rc.category) === normCat && rc.text.trim().toLowerCase() === oldTrim
+            ? { ...rc, category: normCat, text: value }
+            : rc
+        )
       );
-      // Also update the matching 5-Whys heading
       setRootCauses(prevRC =>
-        prevRC.map(rc => rc.heading === `[${category.toUpperCase()}] ${oldText}` ? { ...rc, heading: `[${category.toUpperCase()}] ${value}` } : rc)
+        prevRC.map(rc => rc.heading === `[${normCat.toUpperCase()}] ${oldText}` ? { ...rc, heading: `[${normCat.toUpperCase()}] ${value}` } : rc)
       );
     }
   };
 
   const handleRemoveIshikawaPoint = (category: string, index: number) => {
-    const removedText = ishikawaPoints[category]?.[index];
+    const normCat = normalizeIshikawaCat(category);
+    const removedText = ishikawaPoints[normCat]?.[index];
     setIshikawaPoints(prev => ({
       ...prev,
-      [category]: (prev[category] || []).filter((_, i) => i !== index)
+      [normCat]: (prev[normCat] || []).filter((_, i) => i !== index)
     }));
-    // Also remove from root causes if it was selected
     if (removedText) {
-      setIshikawaRootCauses(prev => prev.filter(rc => !(rc.category === category && rc.text === removedText)));
-      // Remove matching 5-Whys entry
+      const remTrim = removedText.trim().toLowerCase();
+      setIshikawaRootCauses(prev =>
+        prev.filter(rc => !(normalizeIshikawaCat(rc.category) === normCat && rc.text.trim().toLowerCase() === remTrim))
+      );
       setRootCauses(prevRC => {
-        const filtered = prevRC.filter(rc => rc.heading !== `[${category.toUpperCase()}] ${removedText}`);
+        const filtered = prevRC.filter(rc => rc.heading !== `[${normCat.toUpperCase()}] ${removedText}`);
         return filtered.length > 0 ? filtered : [{ heading: '', whys: ['', '', '', '', ''] }];
       });
     }
   };
 
   const handleToggleRootCause = (category: string, text: string) => {
-    if (!text.trim()) return;
-    const exists = ishikawaRootCauses.some(rc => rc.category === category && rc.text === text);
+    const cleanText = text.trim();
+    if (!cleanText) {
+      alert('Please enter the cause description first before highlighting it as a problem point.');
+      return;
+    }
+    const normCat = normalizeIshikawaCat(category);
+    const normText = cleanText.toLowerCase();
+    const exists = ishikawaRootCauses.some(
+      rc => normalizeIshikawaCat(rc.category) === normCat && rc.text.trim().toLowerCase() === normText
+    );
     if (exists) {
-      // Remove from root causes
-      setIshikawaRootCauses(prev => prev.filter(rc => !(rc.category === category && rc.text === text)));
-      // Remove matching 5-Whys entry
+      setIshikawaRootCauses(prev =>
+        prev.filter(rc => !(normalizeIshikawaCat(rc.category) === normCat && rc.text.trim().toLowerCase() === normText))
+      );
       setRootCauses(prevRC => {
-        const filtered = prevRC.filter(rc => rc.heading !== `[${category.toUpperCase()}] ${text}`);
+        const filtered = prevRC.filter(rc => rc.heading !== `[${normCat.toUpperCase()}] ${cleanText}` && rc.heading !== `[${normCat.toUpperCase()}] ${text}`);
         return filtered.length > 0 ? filtered : [{ heading: '', whys: ['', '', '', '', ''] }];
       });
     } else {
-      // Add to root causes
-      setIshikawaRootCauses(prev => [...prev, { category, text }]);
-      // Auto-add 5-Whys entry with heading pre-filled
+      setIshikawaRootCauses(prev => [...prev, { category: normCat, text: cleanText }]);
       setRootCauses(prevRC => {
         const hasEmpty = prevRC.length === 1 && !prevRC[0].heading && prevRC[0].whys.every(w => !w);
         if (hasEmpty) {
-          return [{ heading: `[${category.toUpperCase()}] ${text}`, whys: ['', '', '', '', ''] }];
+          return [{ heading: `[${normCat.toUpperCase()}] ${cleanText}`, whys: ['', '', '', '', ''] }];
         }
-        return [...prevRC, { heading: `[${category.toUpperCase()}] ${text}`, whys: ['', '', '', '', ''] }];
+        return [...prevRC, { heading: `[${normCat.toUpperCase()}] ${cleanText}`, whys: ['', '', '', '', ''] }];
       });
     }
+  };
+
+  const handleAddAndHighlightProblem = () => {
+    const cleanText = highlightProblemInput.trim();
+    if (!cleanText) return;
+    const normCat = normalizeIshikawaCat(highlightCategory);
+    const existingList = ishikawaPoints[normCat] || [];
+    const alreadyInPoints = existingList.some(p => p.trim().toLowerCase() === cleanText.toLowerCase());
+    if (!alreadyInPoints) {
+      setIshikawaPoints(prev => ({
+        ...prev,
+        [normCat]: [...(prev[normCat] || []), cleanText]
+      }));
+    }
+    const alreadyHighlighted = ishikawaRootCauses.some(
+      rc => normalizeIshikawaCat(rc.category) === normCat && rc.text.trim().toLowerCase() === cleanText.toLowerCase()
+    );
+    if (!alreadyHighlighted) {
+      handleToggleRootCause(normCat, cleanText);
+    }
+    setHighlightProblemInput('');
   };
 
   // Step 4b: 5-Whys (Dynamic root causes with user-defined headings)
@@ -688,6 +753,9 @@ export default function PpsrSystem({
     setWhenIs(''); setWhenIsNot('');
     setIshikawaPoints({ man: [], machine: [], material: [], methods: [], milieu: [], measurement: [] });
     setIshikawaRootCauses([]);
+    setHighlightCategory('machine');
+    setHighlightProblemInput('');
+    setShowFishbonePreview(false);
     setRootCauses([{ heading: '', whys: ['', '', '', '', ''] }]);
     setContainmentActions([{ action: '', responsible: '', date: new Date().toISOString().split('T')[0], status: 'implemented' }]);
     setCorrectiveActions([{ measure: '', responsible: '', deadline: new Date().toISOString().split('T')[0], status: 'completed' }]);
@@ -759,11 +827,27 @@ export default function PpsrSystem({
     }
 
     // Ishikawa
-    if (draft.ishikawa && typeof draft.ishikawa === 'object') {
-      setIshikawaPoints(draft.ishikawa as Record<string, string[]>);
+    const rawDraftIsh = (draft.ishikawa || (draft as any).fishbone) as Record<string, any> | undefined;
+    if (rawDraftIsh && typeof rawDraftIsh === 'object') {
+      setIshikawaPoints({
+        man: Array.isArray(rawDraftIsh.man) ? rawDraftIsh.man : [],
+        machine: Array.isArray(rawDraftIsh.machine) ? rawDraftIsh.machine : [],
+        material: Array.isArray(rawDraftIsh.material) ? rawDraftIsh.material : [],
+        methods: Array.isArray(rawDraftIsh.methods || rawDraftIsh.method) ? (rawDraftIsh.methods || rawDraftIsh.method) : [],
+        milieu: Array.isArray(rawDraftIsh.milieu || rawDraftIsh.environment) ? (rawDraftIsh.milieu || rawDraftIsh.environment) : [],
+        measurement: Array.isArray(rawDraftIsh.measurement || rawDraftIsh.measurements) ? (rawDraftIsh.measurement || rawDraftIsh.measurements) : [],
+      });
     }
-    if (draft.ishikawaRootCauses) {
-      setIshikawaRootCauses(draft.ishikawaRootCauses);
+    const rawDraftRCs = draft.ishikawaRootCauses || (draft as any).ishikawa_root_causes;
+    if (Array.isArray(rawDraftRCs)) {
+      setIshikawaRootCauses(
+        rawDraftRCs
+          .filter((rc: any) => rc && rc.text)
+          .map((rc: any) => ({
+            category: normalizeIshikawaCat(rc.category),
+            text: String(rc.text).trim(),
+          }))
+      );
     }
 
     // 5-Whys
@@ -880,11 +964,30 @@ export default function PpsrSystem({
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-2 space-y-3.5" id="ppsr-system-hub">
+    <div
+      className={`${currentTab === 'dashboard' ? 'max-w-[1600px]' : 'max-w-7xl'} mx-auto px-3 sm:px-4 lg:px-6 py-2 space-y-3.5`}
+      id="ppsr-system-hub"
+    >
 
       {/* PPSR Workflow Sub-Tabs Navigation */}
       <div className="bg-white border border-slate-200/80 rounded-xl p-1 shadow-2xs flex items-center justify-between gap-1 overflow-x-auto select-none">
         <div className="flex items-center gap-1 min-w-max">
+          {/* 0. Overview Dashboard — All PPSR Roles */}
+          {canAccessPpsrTab(resolvedRole, 'dashboard') && (
+            <button
+              id="tab-ppsr-dashboard"
+              onClick={() => handleSetTab('dashboard')}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all ${
+                currentTab === 'dashboard'
+                  ? 'bg-red-700 text-white shadow-sm'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+              }`}
+            >
+              <BarChart3 className="w-3.5 h-3.5" />
+              0. Overview Dashboard
+            </button>
+          )}
+
           {/* 1. Initiate PPSR — Initiator, Coordinator, Admin */}
           {canAccessPpsrTab(resolvedRole, 'initiate') && (
             <button
@@ -992,15 +1095,26 @@ export default function PpsrSystem({
             Your current role (<strong className="capitalize">{resolvedRole}</strong>) does not have access to this section.
           </p>
           <button
-            onClick={() => handleSetTab(resolvedRole === 'committee' ? 'meeting' : 'initiate')}
+            onClick={() => handleSetTab(canAccessPpsrTab(resolvedRole, 'dashboard') ? 'dashboard' : resolvedRole === 'committee' ? 'meeting' : 'initiate')}
             className="mt-4 px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-bold transition"
           >
-            Go to {resolvedRole === 'committee' ? 'Committee Review' : 'Initiate PPSR'}
+            Go to {canAccessPpsrTab(resolvedRole, 'dashboard') ? 'Overview Dashboard' : resolvedRole === 'committee' ? 'Committee Review' : 'Initiate PPSR'}
           </button>
         </div>
       )}
 
       {/* 2. Render Active Tab */}
+
+      {currentTab === 'dashboard' && canAccessPpsrTab(resolvedRole, 'dashboard') && (
+        <PpsrDashboard
+          reports={reports}
+          selectedReport={selectedReport}
+          onSelectReport={(r) => setSelectedReport(r)}
+          onInspectReport={onInspectReport}
+          onPresentReport={(r) => setPresentingReport(r)}
+          onNavigateToTab={(tab) => handleSetTab(tab)}
+        />
+      )}
 
       {currentTab === 'cft-awards' && canAccessPpsrTab(resolvedRole, 'cft-awards') && (
         <PpsrMonthlyAwards
@@ -1778,32 +1892,45 @@ export default function PpsrSystem({
               {/* Step 3.1: Ishikawa */}
               {(causeLocalizationApproach === 'fishbone' || causeLocalizationApproach === 'both') && (
                 <div className="bg-slate-50/50 p-6 rounded-2xl border border-slate-100 space-y-4">
-                  <h4 className="text-xs font-black text-violet-600 uppercase tracking-widest font-mono border-b pb-2 flex items-center gap-1.5">
-                    <span>📐 Step 3.1: Ishikawa 6M Localization Categories</span>
-                  </h4>
-                  <div className="flex items-center gap-2 text-[10px] text-slate-500 font-mono bg-amber-50 border border-amber-100 rounded-lg px-3 py-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-red-500 shrink-0 ring-2 ring-red-200" />
-                    <span><strong>Tip:</strong> Click the dot (●) next to any point to mark it as a <strong className="text-red-600">Root Cause</strong>. It will auto-appear in Step 3.2 below.</span>
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
+                    <h4 className="text-xs font-black text-violet-600 uppercase tracking-widest font-mono flex items-center gap-1.5">
+                      <span>📐 Step 3.1: Ishikawa 6M Localization Categories</span>
+                    </h4>
+                    <button
+                      type="button"
+                      onClick={() => setShowFishbonePreview(prev => !prev)}
+                      className="inline-flex items-center gap-1.5 text-[10px] font-bold font-mono px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition cursor-pointer"
+                    >
+                      <Eye className="w-3.5 h-3.5" />
+                      <span>{showFishbonePreview ? 'Hide Fishbone Preview' : 'Preview Fishbone Presentation'}</span>
+                    </button>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 text-[10px] text-slate-600 font-mono bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-red-600 text-white text-[9px] font-black shrink-0">★ P#</span>
+                    <span>
+                      Use <strong className="text-red-700">★ Highlight</strong> on any point below (or add directly in the Highlight Box) to mark the <strong>key problem</strong>. Marked points display with unique <strong className="text-red-700">★ P# / ◆</strong> notation in Presentation Mode & auto-fill Step 3.2.
+                    </span>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                     {[
-                      { key: 'man', label: '👷 MAN (People)', color: 'indigo', placeholder: 'e.g. Operator fatigue' },
-                      { key: 'machine', label: '⚙️ MACHINE (Hardware)', color: 'emerald', placeholder: 'e.g. Ruptured pre-filter' },
-                      { key: 'material', label: '📦 MATERIAL (Stock)', color: 'amber', placeholder: 'e.g. High static doors' },
-                      { key: 'methods', label: '📋 METHODS (SOPs)', color: 'violet', placeholder: 'e.g. PMC schedule skipped' },
-                      { key: 'milieu', label: '🌍 MILIEU (Environment)', color: 'rose', placeholder: 'e.g. Ambient draft' },
-                      { key: 'measurement', label: '📏 MEASUREMENT', color: 'cyan', placeholder: 'e.g. Visual inspection only' },
+                      { key: 'man', label: '👷 MAN (People)', placeholder: 'e.g. Operator fatigue', labelCls: 'text-indigo-600', btnCls: 'text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border-indigo-200', focusCls: 'focus:border-indigo-400' },
+                      { key: 'machine', label: '⚙️ MACHINE (Hardware)', placeholder: 'e.g. Ruptured pre-filter', labelCls: 'text-emerald-600', btnCls: 'text-emerald-600 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border-emerald-200', focusCls: 'focus:border-emerald-400' },
+                      { key: 'material', label: '📦 MATERIAL (Stock)', placeholder: 'e.g. High static doors', labelCls: 'text-amber-600', btnCls: 'text-amber-600 hover:text-amber-800 bg-amber-50 hover:bg-amber-100 border-amber-200', focusCls: 'focus:border-amber-400' },
+                      { key: 'methods', label: '📋 METHODS (SOPs)', placeholder: 'e.g. PMC schedule skipped', labelCls: 'text-violet-600', btnCls: 'text-violet-600 hover:text-violet-800 bg-violet-50 hover:bg-violet-100 border-violet-200', focusCls: 'focus:border-violet-400' },
+                      { key: 'milieu', label: '🌍 MILIEU (Environment)', placeholder: 'e.g. Ambient draft', labelCls: 'text-rose-600', btnCls: 'text-rose-600 hover:text-rose-800 bg-rose-50 hover:bg-rose-100 border-rose-200', focusCls: 'focus:border-rose-400' },
+                      { key: 'measurement', label: '📏 MEASUREMENT', placeholder: 'e.g. Visual inspection only', labelCls: 'text-cyan-600', btnCls: 'text-cyan-600 hover:text-cyan-800 bg-cyan-50 hover:bg-cyan-100 border-cyan-200', focusCls: 'focus:border-cyan-400' },
                     ].map(cat => {
                       const points = ishikawaPoints[cat.key] || [];
                       return (
                         <div key={cat.key} className="bg-white p-3 rounded-xl border border-slate-200 space-y-2">
                           <div className="flex items-center justify-between">
-                            <label className={`block text-[9px] font-black uppercase text-${cat.color}-600 font-mono`}>{cat.label}</label>
+                            <label className={`block text-[9px] font-black uppercase font-mono ${cat.labelCls}`}>{cat.label}</label>
                             <button
                               type="button"
                               onClick={() => handleAddIshikawaPoint(cat.key)}
-                              className={`text-[9px] font-bold text-${cat.color}-600 hover:text-${cat.color}-800 bg-${cat.color}-50 hover:bg-${cat.color}-100 px-2 py-0.5 rounded-md border border-${cat.color}-200 transition font-mono`}
+                              className={`text-[9px] font-bold px-2 py-0.5 rounded-md border transition font-mono cursor-pointer ${cat.btnCls}`}
                             >
                               + Point
                             </button>
@@ -1816,31 +1943,36 @@ export default function PpsrSystem({
                           ) : (
                             <div className="space-y-1.5">
                               {points.map((point, pIdx) => {
-                                const isRootCause = ishikawaRootCauses.some(rc => rc.category === cat.key && rc.text === point);
+                                const rcIndex = ishikawaRootCauses.findIndex(
+                                  rc => normalizeIshikawaCat(rc.category) === cat.key && rc.text.trim().toLowerCase() === point.trim().toLowerCase() && point.trim() !== ''
+                                );
+                                const isRootCause = rcIndex !== -1;
                                 return (
-                                  <div key={pIdx} className={`flex items-center gap-1.5 group rounded-lg p-1 transition-colors ${isRootCause ? 'bg-red-50 border border-red-200' : 'hover:bg-slate-50'}`}>
-                                    {/* Root cause toggle dot */}
-                                    <button
-                                      type="button"
-                                      onClick={() => handleToggleRootCause(cat.key, point)}
-                                      className={`w-3.5 h-3.5 rounded-full shrink-0 border-2 transition-all cursor-pointer ${isRootCause
-                                          ? 'bg-red-500 border-red-600 ring-2 ring-red-200 scale-110'
-                                          : 'bg-slate-200 border-slate-300 hover:bg-slate-400 hover:border-slate-500'
-                                        }`}
-                                      title={isRootCause ? 'Unmark as root cause' : 'Mark as root cause'}
-                                    />
+                                  <div key={pIdx} className={`flex items-center gap-1.5 group rounded-lg p-1.5 transition-colors ${isRootCause ? 'bg-rose-50 border border-red-300 ring-1 ring-red-200' : 'hover:bg-slate-50 border border-transparent'}`}>
                                     <input
                                       type="text"
                                       value={point}
                                       onChange={(e) => handleUpdateIshikawaPoint(cat.key, pIdx, e.target.value)}
                                       placeholder={cat.placeholder}
-                                      className={`flex-1 bg-transparent border-0 border-b text-xs px-1 py-0.5 focus:outline-none focus:border-${cat.color}-400 transition ${isRootCause ? 'border-red-300 text-red-800 font-bold' : 'border-slate-200 text-slate-700'
+                                      className={`flex-1 min-w-0 bg-transparent border-0 border-b text-xs px-1 py-0.5 focus:outline-none transition ${cat.focusCls} ${isRootCause ? 'border-red-300 text-red-900 font-bold' : 'border-slate-200 text-slate-700'
                                         }`}
                                     />
                                     <button
                                       type="button"
+                                      onClick={() => handleToggleRootCause(cat.key, point)}
+                                      className={`px-1.5 py-0.5 rounded text-[9px] font-black font-mono shrink-0 transition-all cursor-pointer border ${isRootCause
+                                          ? 'bg-red-600 text-white border-red-700 shadow-2xs'
+                                          : 'bg-slate-100 text-slate-500 border-slate-200 hover:bg-rose-50 hover:text-red-700 hover:border-red-300'
+                                        }`}
+                                      title={isRootCause ? 'Unmark highlighted problem' : 'Highlight this point as problem in Fishbone Presentation'}
+                                    >
+                                      {isRootCause ? `★ P${rcIndex + 1}` : '☆ Problem'}
+                                    </button>
+                                    <button
+                                      type="button"
                                       onClick={() => handleRemoveIshikawaPoint(cat.key, pIdx)}
-                                      className="text-slate-300 hover:text-rose-500 opacity-0 group-hover:opacity-100 transition shrink-0"
+                                      className="text-slate-300 hover:text-rose-500 opacity-0 group-hover:opacity-100 transition shrink-0 cursor-pointer"
+                                      title="Remove point"
                                     >
                                       <X className="w-3 h-3" />
                                     </button>
@@ -1854,18 +1986,136 @@ export default function PpsrSystem({
                     })}
                   </div>
 
-                  {/* Root Cause Summary */}
-                  {ishikawaRootCauses.length > 0 && (
-                    <div className="bg-red-50 border border-red-200 rounded-xl p-3 space-y-2">
-                      <span className="text-[9px] font-black uppercase text-red-700 font-mono">🎯 Identified Root Causes ({ishikawaRootCauses.length})</span>
-                      <div className="flex flex-wrap gap-2">
-                        {ishikawaRootCauses.map((rc, idx) => (
-                          <span key={idx} className="inline-flex items-center gap-1 bg-red-100 border border-red-300 text-red-800 text-[10px] font-bold font-mono px-2 py-1 rounded-lg">
-                            <span className="w-1.5 h-1.5 rounded-full bg-red-500" />
-                            [{rc.category.toUpperCase()}] {rc.text}
+                  {/* Dedicated Input: Highlight Problem Point for Fishbone Presentation */}
+                  <div className="bg-white border border-red-200 rounded-xl p-4 space-y-3 shadow-2xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-red-100 pb-2">
+                      <div className="flex items-center gap-2">
+                        <div className="p-1.5 rounded-lg bg-red-100 text-red-700">
+                          <Target className="w-3.5 h-3.5" />
+                        </div>
+                        <div>
+                          <span className="text-[10px] font-black uppercase text-red-800 font-mono block">
+                            Highlight Problem Point for Presentation Fishbone
                           </span>
-                        ))}
+                          <span className="text-[10px] text-slate-500">
+                            Add or select the specific cause causing the issue — reflected with <strong className="text-red-700">★ P# / ◆</strong> notation in Presentation Mode.
+                          </span>
+                        </div>
                       </div>
+                      <span className="text-[10px] font-mono font-black px-2 py-0.5 rounded bg-rose-50 text-red-700 border border-red-200">
+                        {ishikawaRootCauses.length} Highlighted
+                      </span>
+                    </div>
+
+                    {/* Direct Input Bar to Add & Highlight a Problem Point */}
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <select
+                        value={highlightCategory}
+                        onChange={(e) => setHighlightCategory(e.target.value)}
+                        aria-label="Problem 6M Category"
+                        className="sm:w-44 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold font-mono text-slate-700 focus:outline-none focus:ring-2 focus:ring-red-200 focus:border-red-400"
+                      >
+                        <option value="man">MAN (People)</option>
+                        <option value="machine">MACHINE (Hardware)</option>
+                        <option value="material">MATERIAL (Stock)</option>
+                        <option value="methods">METHODS (SOPs)</option>
+                        <option value="milieu">MILIEU (Environment)</option>
+                        <option value="measurement">MEASUREMENT</option>
+                      </select>
+                      <input
+                        type="text"
+                        value={highlightProblemInput}
+                        onChange={(e) => setHighlightProblemInput(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleAddAndHighlightProblem();
+                          }
+                        }}
+                        placeholder="Enter exact problem / root cause to highlight in Fishbone diagram..."
+                        className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-red-200 focus:border-red-400"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleAddAndHighlightProblem}
+                        disabled={!highlightProblemInput.trim()}
+                        className="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 disabled:opacity-40 text-white text-xs font-black font-mono transition cursor-pointer shrink-0 flex items-center justify-center gap-1.5 shadow-2xs"
+                      >
+                        <Star className="w-3.5 h-3.5" />
+                        <span>Add &amp; Highlight Problem</span>
+                      </button>
+                    </div>
+
+                    {/* Quick Select Chips from Entered 6M Points */}
+                    {Object.entries(ishikawaPoints).some(([, arr]) => Array.isArray(arr) && arr.some(p => typeof p === 'string' && p.trim())) && (
+                      <div className="space-y-1.5 pt-1">
+                        <span className="text-[9px] font-bold uppercase text-slate-400 font-mono block">
+                          Quick Select from Entered 6M Points (click to toggle highlight):
+                        </span>
+                        <div className="flex flex-wrap gap-1.5">
+                          {(['man', 'machine', 'material', 'methods', 'milieu', 'measurement'] as const).flatMap(catKey =>
+                            (ishikawaPoints[catKey] || [])
+                              .filter(pt => pt.trim())
+                              .map((pt, idx) => {
+                                const rcIdx = ishikawaRootCauses.findIndex(
+                                  rc => normalizeIshikawaCat(rc.category) === catKey && rc.text.trim().toLowerCase() === pt.trim().toLowerCase()
+                                );
+                                const active = rcIdx !== -1;
+                                return (
+                                  <button
+                                    key={`${catKey}-${idx}`}
+                                    type="button"
+                                    onClick={() => handleToggleRootCause(catKey, pt)}
+                                    className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-mono transition cursor-pointer border ${active
+                                        ? 'bg-red-600 text-white border-red-700 font-bold shadow-2xs'
+                                        : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-rose-50 hover:text-red-700 hover:border-red-200 font-medium'
+                                      }`}
+                                  >
+                                    <span>{active ? `★ P${rcIdx + 1}` : '☆'}</span>
+                                    <span className="uppercase opacity-75">[{catKey}]</span>
+                                    <span className="max-w-[200px] truncate">{pt}</span>
+                                  </button>
+                                );
+                              })
+                          )}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Highlighted Root Cause Summary */}
+                    {ishikawaRootCauses.length > 0 && (
+                      <div className="bg-rose-50 border border-red-200 rounded-xl p-3 space-y-2">
+                        <span className="text-[9px] font-black uppercase text-red-700 font-mono">
+                          🎯 Highlighted Problem Points Shown with Unique Notation ({ishikawaRootCauses.length})
+                        </span>
+                        <div className="flex flex-wrap gap-2">
+                          {ishikawaRootCauses.map((rc, idx) => (
+                            <span key={idx} className="inline-flex items-center gap-1.5 bg-white border border-red-300 text-red-900 text-[10px] font-bold font-mono px-2.5 py-1 rounded-lg shadow-2xs">
+                              <span className="px-1 py-0.2 rounded bg-red-600 text-white text-[8.5px] font-black">★ P{idx + 1}</span>
+                              <span>[{(rc.category || '').toUpperCase()}] {rc.text}</span>
+                              <button
+                                type="button"
+                                onClick={() => handleToggleRootCause(rc.category, rc.text)}
+                                className="text-red-400 hover:text-red-700 ml-0.5 cursor-pointer"
+                                title="Remove highlight"
+                              >
+                                <X className="w-3 h-3" />
+                              </button>
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Live Fishbone Presentation Preview */}
+                  {showFishbonePreview && (
+                    <div className="pt-2">
+                      <IshikawaFishbone
+                        ishikawa={ishikawaPoints}
+                        problemTitle={title || 'PPSR Problem'}
+                        rootCauses={ishikawaRootCauses}
+                      />
                     </div>
                   )}
                 </div>
