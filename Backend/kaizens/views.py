@@ -11,6 +11,7 @@ from django.utils import timezone
 from django.db import transaction
 from django.db.models import Sum, Q
 from django.shortcuts import get_object_or_404
+import os
 
 from kaizens.models import Kaizen, KaizenBenefit, KaizenEvidence, KaizenCostSaving
 from audit.models import create_audit_log
@@ -36,9 +37,34 @@ from core.rbac import (
     PERM_KAIZEN_DELETE_DRAFT,
 )
 
+from rest_framework.pagination import PageNumberPagination
 import logging
 
 logger = logging.getLogger('kaizen')
+
+
+class KaizenPagination(PageNumberPagination):
+    """
+    Custom pagination class for Kaizen list view.
+    Defaults to unpaginated (returns all records) when '?page=' query parameter is omitted,
+    enabling committee review boards, spreadsheets, and dashboards to display all records.
+    Explicitly paginates if ?page=N is specified.
+    Supports ?page_size=all / ?all=true / ?pagination=false to disable pagination explicitly.
+    """
+    page_size = 50
+    page_size_query_param = 'page_size'
+    max_page_size = 10000
+
+    def paginate_queryset(self, queryset, request, view=None):
+        page_size = request.query_params.get(self.page_size_query_param)
+        if (
+            page_size in ('all', '0', '-1')
+            or request.query_params.get('all') == 'true'
+            or request.query_params.get('pagination') == 'false'
+            or 'page' not in request.query_params
+        ):
+            return None
+        return super().paginate_queryset(queryset, request, view)
 
 
 
@@ -47,7 +73,7 @@ class KaizenViewSet(viewsets.ModelViewSet):
     Main Kaizen CRUD ViewSet.
 
     Endpoints:
-        GET    /api/v1/kaizens/              — List all Kaizens (filtered, paginated, sorted)
+        GET    /api/v1/kaizens/              — List all Kaizens (filtered, unpaginated by default, sorted)
         POST   /api/v1/kaizens/              — Create a new Kaizen / Save Draft
         GET    /api/v1/kaizens/<id>/          — Get Kaizen detail
         PUT    /api/v1/kaizens/<id>/          — Update Kaizen (drafts/rework or committee review)
@@ -58,6 +84,7 @@ class KaizenViewSet(viewsets.ModelViewSet):
         GET    /api/v1/kaizens/my-kaizens/     — Current user's Kaizens
     """
     permission_classes = [AllowAny]
+    pagination_class = KaizenPagination
     filterset_class = KaizenFilter
     search_fields = ['title', 'problem_before', 'counter_measure_after', 'idea_by', 'area']
     ordering_fields = [
@@ -108,11 +135,24 @@ class KaizenViewSet(viewsets.ModelViewSet):
         target_status = self.request.data.get('status', 'draft')
         submitted_at = timezone.now() if target_status == 'submitted' else None
 
+        # Check for photo files in request.FILES if sent as multipart/form-data
+        extra_fields = {}
+        if 'photo_before' in self.request.FILES:
+            extra_fields['photo_before'] = self.request.FILES['photo_before']
+        elif 'image_before' in self.request.FILES:
+            extra_fields['photo_before'] = self.request.FILES['image_before']
+
+        if 'photo_after' in self.request.FILES:
+            extra_fields['photo_after'] = self.request.FILES['photo_after']
+        elif 'image_after' in self.request.FILES:
+            extra_fields['photo_after'] = self.request.FILES['image_after']
+
         instance = serializer.save(
             created_by=user,
             sr_no=Kaizen.generate_sr_no(),
             status=target_status,
             submitted_at=submitted_at,
+            **extra_fields,
         )
 
         # If submitted on creation, validate all compulsory fields
@@ -128,6 +168,16 @@ class KaizenViewSet(viewsets.ModelViewSet):
                     code='INCOMPLETE_SUBMISSION',
                     status_code=422,
                     details=errors,
+                )
+            else:
+                from workflow.models import WorkflowHistory
+                WorkflowHistory.objects.create(
+                    kaizen=instance,
+                    action='submitted',
+                    from_status='draft',
+                    to_status='submitted',
+                    performed_by=user if user.is_authenticated else None,
+                    remarks='Kaizen submitted for review on creation.',
                 )
 
     def create(self, request, *args, **kwargs):
@@ -166,6 +216,27 @@ class KaizenViewSet(viewsets.ModelViewSet):
         serializer = self.get_serializer(instance, data=request.data, partial=partial)
         serializer.is_valid(raise_exception=True)
         updated_instance = serializer.save()
+
+        # Check for photo files in request.FILES if sent via multipart/form-data during update
+        updated_photos = []
+        if 'photo_before' in request.FILES:
+            updated_instance.photo_before = request.FILES['photo_before']
+            updated_photos.append('photo_before')
+        elif 'image_before' in request.FILES:
+            updated_instance.photo_before = request.FILES['image_before']
+            updated_photos.append('photo_before')
+
+        if 'photo_after' in request.FILES:
+            updated_instance.photo_after = request.FILES['photo_after']
+            updated_photos.append('photo_after')
+        elif 'image_after' in request.FILES:
+            updated_instance.photo_after = request.FILES['image_after']
+            updated_photos.append('photo_after')
+
+        if updated_photos:
+            updated_instance.save(update_fields=updated_photos)
+            # Re-serialize to include newly updated photo URLs
+            serializer = self.get_serializer(updated_instance)
 
         # If status changed via review, record in audit
         new_status = request.data.get('status')

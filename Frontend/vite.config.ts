@@ -3,9 +3,25 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 import {defineConfig} from 'vite';
 
+function patchHtml2CanvasPlugin() {
+  return {
+    name: 'patch-html2canvas',
+    async buildStart() {
+      try {
+        await import('./patch-html2canvas.js');
+      } catch {}
+    },
+    async configureServer() {
+      try {
+        await import('./patch-html2canvas.js');
+      } catch {}
+    }
+  };
+}
+
 export default defineConfig(() => {
   return {
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), patchHtml2CanvasPlugin()],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),
@@ -16,7 +32,21 @@ export default defineConfig(() => {
       host: true,
       allowedHosts: true as const,
       proxy: {
-        // Proxy Django REST API & media endpoints
+        // Proxy Checklist/DWM Backend API (port 8002) — MUST be before generic /api/v1
+        '/api/v1/checklist': {
+          target: 'http://127.0.0.1:8002',
+          changeOrigin: true,
+          secure: false,
+          cookieDomainRewrite: 'localhost',
+        },
+        // Proxy MPS Backend API (port 8001)
+        '/api/mps': {
+          target: 'http://127.0.0.1:8001',
+          changeOrigin: true,
+          secure: false,
+          rewrite: (path: string) => path.replace(/^\/api\/mps/, '/api'),
+        },
+        // Proxy SFC Django REST API & media endpoints (port 8000)
         '/api/v1': {
           target: 'http://127.0.0.1:8000',
           changeOrigin: true,
@@ -35,7 +65,27 @@ export default defineConfig(() => {
           changeOrigin: true,
           secure: false,
         },
-        // Proxy local Express mock routes (redflags, fivesaudits, etc.)
+        // Proxy Red Flag Backend API (Port 8003 or custom target)
+        '/api/redflags': {
+          target: process.env.VITE_REDFLAG_API_TARGET || 'http://127.0.0.1:8003',
+          changeOrigin: true,
+          secure: false,
+          cookieDomainRewrite: 'localhost',
+        },
+        // Proxy Safety Backend API (Port 8004 or custom target)
+        '/api/safety': {
+          target: process.env.VITE_SAFETY_API_TARGET || 'http://127.0.0.1:8004',
+          changeOrigin: true,
+          secure: false,
+          cookieDomainRewrite: 'localhost',
+        },
+        '/api/safetyincidents': {
+          target: process.env.VITE_SAFETY_API_TARGET || 'http://127.0.0.1:8004',
+          changeOrigin: true,
+          secure: false,
+          cookieDomainRewrite: 'localhost',
+        },
+        // Proxy local Express mock routes (fivesaudits, etc.)
         '/api': {
           target: 'http://localhost:3000',
           changeOrigin: true,

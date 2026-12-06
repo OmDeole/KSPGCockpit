@@ -167,33 +167,311 @@ export interface Kaizen {
   createdAt: string;
 }
 
+export interface RedFlagStageAudit {
+  stage: 'Detection' | 'Containment' | 'RootCause' | 'CAPA' | 'Effectiveness' | 'Sustenance';
+  completedAt: string;
+  completedBy: string;
+  signOffRole?: string;
+  notes?: string;
+}
+
+export interface MonthSustenanceCheck {
+  month: 1 | 2 | 3;
+  targetDays: 30 | 60 | 90;
+  scheduledDate: string;
+  auditDate?: string;
+  auditor?: string;
+  status: 'Pending' | 'Passed' | 'Recurrence Detected';
+  observations?: string;
+  photoEvidence?: string;
+}
+
+export type RedFlagRole = 'Initiator' | 'Target Person' | 'Quality Custodian' | 'Plant Head';
+
 export interface RedFlag {
   id: string;
   srNo: string;
   raisedDate: string;
+  raisedBy: string;
+  raisedByDepartment: string;
+  raisedByRole?: string;
   mfName: string;
   lineAreaName: string;
   modelName: string;
   stationName: string;
   redFlagNo: string;
-  status: 'Open' | 'In-Progress' | 'Closed';
-  redFlagType: 'Quality' | 'Process' | 'Machine' | 'Safety' | 'Material';
+  status: 'Open' | 'Contained' | 'In-Progress' | 'Under-Sustenance' | 'Closed';
+  redFlagType: 'Quality' | 'Process' | 'Machine' | 'Safety' | 'Material' | '5S';
   redFlagSubType: string;
+  severity?: 'Critical (Line Stop)' | 'Major (Quarantine)' | 'Moderate (Rework)';
+  category5M?: 'Man' | 'Machine' | 'Material' | 'Method' | 'Measurement' | 'Environment';
   responsibleDepartment: string;
+  targetDepartment: string;
+  targetPerson: string;
   redFlagDescription: string;
   evidencePhoto: string;
+  countermeasurePhoto?: string;
   teamLeader: string;
   repetitiveOccurrence: 'First Time' | 'Repetitive';
   closureResponsibility: string;
-  immediateActionTaken: string;
-  actionTakenBy: string;
-  actionTakenDate: string;
-  systematicPermanentAction: string;
+
+  // QA Custodianship (QA is custodian of Red Flag)
+  qaCustodian: string;
+  qaCustodianStatus?: 'Review Pending' | 'Containment Approved' | 'CAPA Verified' | 'In Sustenance' | 'Closed Approved';
+  qaCustodianNotes?: string;
+
+  // Stage 2: Immediate Containment & Quarantine Controls (By Target Person)
+  raisedTimestamp?: string;
+  containmentTimestamp?: string;
+  containmentTimeGap?: string;
+  containmentStatus?: 'Pending' | 'Contained' | 'Verified';
+  suspectQtyQuarantined?: number;
+  quarantineTagNo?: string;
+  quarantineLocation?: string;
+  sortingQtyInspected?: number;
+  sortingQtyOk?: number;
+  sortingQtyRejected?: number;
+  containmentAction?: string;
+  containmentVerifiedBy?: string;
+  containmentVerifiedDate?: string;
+  immediateActionTaken?: string;
+  actionTakenBy?: string;
+  actionTakenDate?: string;
+
+  // Stage 3: Cross-Module Escalation & Linkages
+  linkedPpsrId?: string;
+  linkedPpsrNo?: string;
+  linkedKaizenId?: string;
+  linkedKaizenNo?: string;
+  linkedFiveSRedTagId?: string;
+  linkedFiveSRedTagNo?: string;
+
+  // Stage 4: Root Cause (5-Why) & Permanent Action
+  why1?: string;
+  why2?: string;
+  why3?: string;
+  why4?: string;
+  rootCause5Why?: string;
+  systematicPermanentAction?: string;
   targetDate: string;
-  closureDate: string;
-  closureEvidence: string;
+  standardizationUpdates?: {
+    sopUpdated: boolean;
+    pfmeaUpdated: boolean;
+    controlPlanUpdated: boolean;
+    onePointLessonIssued: boolean;
+  };
+
+  // Stage 5: 3-Month Sustenance Tracking (Point kept OPEN till 3 months sustenance is achieved)
+  sustenanceStartDate?: string;
+  month1Check?: MonthSustenanceCheck;
+  month2Check?: MonthSustenanceCheck;
+  month3Check?: MonthSustenanceCheck;
+  sustenanceAchieved?: boolean;
+
+  // Closure Sign-Offs (Authorized only after 3-month sustenance achieved by QA Custodian)
+  validationTrialShifts?: number;
+  validationTrialResults?: string;
+  closureDate?: string;
+  closureEvidence?: string;
+  approvedByQA?: string;
+  approvedByProduction?: string;
+
+  // Additive fields for Phase 8 integration
+  allowedActions?: string[];
+  containmentGapMinutes?: number;
+  containmentWithinSla?: boolean;
+  closedEarly?: boolean;
+  earlyClosureReason?: string;
+  rowVersion?: number;
+  sustenanceCycle?: number;
+  plantId?: string;
+  lineId?: string;
+  stationId?: string;
+  modelId?: string;
+  targetDepartmentId?: string;
+  targetPersonId?: string;
+  qaCustodianId?: string;
+
+  // Audit trail
+  stageHistory?: RedFlagStageAudit[];
   createdAt: string;
 }
+
+// User Profile & Roles from /api/redflags/me
+export interface UserMe {
+  userId: number;
+  employeeId: string | null;
+  label: string | null;
+  department: string | null;
+  roles: string[];
+  isPlantHead: boolean;
+  isQualityCustodian: boolean;
+}
+
+// Lookups types from /api/redflags/lookups
+export interface StationLookup {
+  id: string;
+  name: string;
+}
+
+export interface LineLookup {
+  id: string;
+  name: string;
+  stations: StationLookup[];
+}
+
+export interface PlantLookup {
+  id: string;
+  code: string;
+  name: string;
+  description: string;
+  defaultQuarantineLocation: string;
+  defaultQaCustodianId?: string | null;
+  defaultQaCustodianLabel?: string | null;
+  plantHeadId?: string | null;
+  plantHeadLabel?: string | null;
+  lines: LineLookup[];
+}
+
+export interface DepartmentLookup {
+  id: string;
+  code: string;
+  name: string;
+  canOriginate: boolean;
+  canBeTarget: boolean;
+  sortOrder: number;
+}
+
+export interface ProductModelLookup {
+  id: string;
+  name: string;
+}
+
+export interface EmployeeLookup {
+  id: string;
+  label: string;
+  department: string;
+}
+
+export interface RedFlagConfigLookup {
+  containmentSlaMinutes: number;
+  gapBucketMinutes: number;
+  sustenanceCheckDays: number[];
+  sustenanceAuditGraceDays: number;
+  enforceSustenanceSchedule: boolean;
+  defaultTargetDays: number;
+  ppsrDefaultDays: number;
+  redTagDisposalDays: number;
+  formNumber: string;
+  formRevision: string;
+  standardReference: string;
+  maxPhotoMb: number;
+  governanceRules: string[];
+}
+
+export interface EnumChoice {
+  value: string;
+  label: string;
+}
+
+export interface LookupsResponse {
+  plants: PlantLookup[];
+  models: ProductModelLookup[];
+  departments: DepartmentLookup[];
+  employees: EmployeeLookup[];
+  enums: {
+    redFlagType: EnumChoice[];
+    severity: EnumChoice[];
+    category5M: EnumChoice[];
+    status: EnumChoice[];
+    containmentStatus: EnumChoice[];
+    qaCustodianStatus: EnumChoice[];
+    repetitive: EnumChoice[];
+    checkStatus: EnumChoice[];
+    escalationModule: EnumChoice[];
+  };
+  config: RedFlagConfigLookup;
+}
+
+// Analytics Models from /api/redflags/analytics/
+export interface RedFlagDashboardAnalytics {
+  kpis: {
+    total: number;
+    openCount: number;
+    unresolvedCount: number;
+    containedCount: number;
+    inProgressCount: number;
+    underSustenanceCount: number;
+    closedCount: number;
+    closedSustainedCount: number;
+    criticalCount: number;
+    stage1PendingTarget: number;
+    stage2PendingQuality: number;
+    containmentVerifiedCount: number;
+    containmentRatePct: number;
+    linkedPpsrCount: number;
+    linkedKaizenCount: number;
+    linkedFiveSRedTagCount: number;
+  };
+  quarantine: {
+    suspectQtyQuarantined: number;
+    sortingQtyInspected: number;
+    sortingQtyOk: number;
+    sortingQtyRejected: number;
+  };
+  timeGap: {
+    avgMinutes: number;
+    completedCount: number;
+    slaMinutes: number;
+    slaCompliancePct: number;
+    buckets: { label: string; count: number }[] | {
+      under30m?: number;
+      from30to60m?: number;
+      from60to120m?: number;
+      over120m?: number;
+      pending?: number;
+      [key: string]: number | undefined;
+    };
+  };
+  pareto5M: { category: string; count: number; pct: number; cumulativePct: number }[];
+  matrix: { originatingDept: string; targetDept: string; count: number }[];
+  topDefects: { subType: string; count: number }[];
+  targetPeople: { name: string; dept: string; open: number; contained: number; closed: number; total: number }[];
+  stationHotspots: { plant: string; line: string; station: string; count: number }[];
+}
+
+export interface RedFlagExecutiveAnalytics {
+  scorecard: {
+    total: number;
+    open: number;
+    underSustenance: number;
+    sustainedAndClosed: number;
+    containmentSlaCompliancePct: number;
+    avgContainmentGapHours: number;
+  };
+  governance: {
+    rule1Label: string;
+    rule1Status: string;
+    rule2Label: string;
+    rule2Status: string;
+    rule3Label: string;
+    rule3Status: string;
+  };
+  topRecurringDefects: { subType: string; count: number }[];
+  hotspotStations: { station: string; line: string; count: number }[];
+}
+
+export interface RedFlagSummaryAnalytics {
+  total: number;
+  open: number;
+  contained: number;
+  inProgress: number;
+  underSustenance: number;
+  closed: number;
+  critical: number;
+  slaBreachedCount: number;
+}
+
 
 export interface FiveSAudit {
   id: string;
@@ -225,6 +503,15 @@ export interface SafetyIncident {
   createdAt: string;
 }
 
+export type {
+  SafetyObservation,
+  NearMissReport,
+  AccidentWitness,
+  AccidentIshikawaCauses,
+  AccidentCorrectiveAction,
+  AccidentReport
+} from './safety/types';
+
 export interface PpsrReport {
   id: string;
   ppsrNo: string;
@@ -234,10 +521,12 @@ export interface PpsrReport {
   containmentAction: string; // fallback string
   permanentCorrectiveAction: string; // fallback string
   validationCheck: string; // fallback string
-  status: 'Open' | 'In-Progress' | 'Closed';
+  status: 'Draft' | 'Open' | 'In-Progress' | 'Closed';
   targetDate: string;
   leadOwner: string;
   createdAt: string;
+  updatedAt?: string;
+  lastSavedStep?: number;
 
   // Expanded BE detailed fields
   projectLeader?: string;
@@ -275,7 +564,14 @@ export interface PpsrReport {
     measurement: string[];
   };
 
-  fiveWhysList?: {
+  ishikawaRootCauses?: Array<{ category: string; text: string }>;
+
+  fiveWhysList?: Array<{
+    heading: string;
+    whys: string[];
+  }>;
+
+  fiveWhys?: {
     column1: string[];
     column2: string[];
     column3: string[];
@@ -355,10 +651,15 @@ export interface PpsrReport {
   defectTrendData?: Array<{ date: string; defectsCount: number }>;
   initialDefectTrendData?: Array<{ date: string; defectsCount: number }>;
 
+  // Spec-Limit Trend Graph data
+  initialSpecLimitGraph?: { usl: number; lsl: number; measurements: number[] };
+  effectivenessSpecLimitGraph?: { usl: number; lsl: number; measurements: number[] };
+
   // Committee Presentation & Review Feedback
   presentationFeedback?: PpsrCommitteeFeedback[];
   committeeDecision?: 'Approved' | 'Re-work Needed' | 'In Review';
   committeeDecisionDate?: string;
+  steeringCommitteeSign?: string;
 }
 
 export interface PpsrCommitteeFeedback {
@@ -383,5 +684,177 @@ export interface PpsrMeetingLog {
   createdAt: string;
 }
 
-export type UserPersona = 'operator' | 'committee' | 'manager';
+export type UserPersona = 'operator' | 'coordinator' | 'doctor' | 'committee' | 'manager';
+
+// ─── Kaizen Live Analytics Types ───────────────────────────────────────────────
+
+export interface AnalyticsFilters {
+  year?: number | string;
+  month?: number | string;
+  type?: 'ALL' | 'Idea' | 'Kaizen';
+  status?: 'ALL' | 'Closed' | 'Open' | 'Reject';
+  dept?: string;
+  minifactory?: string;
+  sort?: 'total' | 'savings' | 'approved';
+  from?: string;
+  to?: string;
+}
+
+export interface MonthlyTrendPoint {
+  month: string | number;
+  label: string;
+  count: number;
+}
+
+export interface PqcdsmItem {
+  key: string;
+  name: string;
+  count: number;
+  pct: number;
+}
+
+export interface DepartmentStat {
+  code: string;
+  name?: string;
+  description: string;
+  count: number;
+  pct: number;
+  color?: string;
+}
+
+export interface TopSavingsKaizen {
+  id: string;
+  srNo: string;
+  title: string;
+  ideaBy: string;
+  minifactory: string;
+  costSave: number;
+  classification: string;
+  suggestionDate: string;
+  month: string;
+}
+
+export interface DashboardAnalytics {
+  scope: {
+    from: string;
+    to: string;
+    minifactory: string | null;
+  };
+  summary: {
+    total: number;
+    pending: number;
+    approved: number;
+    rejected: number;
+    approvalRate: number | null;
+    totalSavings: number;
+  };
+  monthlyTrend: MonthlyTrendPoint[];
+  pqcdsm: PqcdsmItem[];
+  byMinifactory: DepartmentStat[];
+  topSavings: TopSavingsKaizen[];
+  pending: TopSavingsKaizen[];
+  recentApprovals: TopSavingsKaizen[];
+  generatedAt: string;
+}
+
+export interface ExecutiveYoYPoint {
+  year: number;
+  label: string;
+  kaizens: number;
+  headcount: number | null;
+  perEmployee: number | null;
+  savings: number;
+  isYtd: boolean;
+}
+
+export interface ExecutiveTypeSplit {
+  key: string;
+  count: number;
+  pct: number;
+}
+
+export interface ExecutiveStatusSummary {
+  key: string;
+  count: number;
+}
+
+export interface ExecutiveDeptVolume {
+  code: string;
+  name: string;
+  count: number;
+  pct: number;
+  color: string;
+}
+
+export interface ExecutiveDeptSavings {
+  code: string;
+  name: string;
+  savings: number;
+  pct: number;
+  color: string;
+}
+
+export interface ExecutiveAnalytics {
+  filters: {
+    year: number | string;
+    month: number | string;
+    type: string;
+    status: string;
+    dept: string;
+  };
+  options: {
+    years: number[];
+    departments: { code: string; name: string; color: string }[];
+  };
+  total: number;
+  yoy: ExecutiveYoYPoint[];
+  typeSplit: ExecutiveTypeSplit[];
+  statusSummary: ExecutiveStatusSummary[];
+  monthTrend: MonthlyTrendPoint[];
+  deptVolume: ExecutiveDeptVolume[];
+  deptSavings: ExecutiveDeptSavings[];
+  generatedAt: string;
+}
+
+export interface LeaderboardEmployee {
+  rank: number;
+  employeeId?: number | string;
+  name: string;
+  total: number;
+  approved: number;
+  goodPoint: number;
+  pending: number;
+  rejected: number;
+  savings: number;
+  departments: string[];
+  latestKaizenId?: number | string;
+}
+
+export type EmployeeLeaderboardItem = LeaderboardEmployee;
+
+export interface EmployeeLeaderboard {
+  scope: {
+    year: number | string;
+    month: number | string;
+    type: string;
+    status: string;
+    dept: string;
+    sort: string;
+  };
+  kpis: {
+    contributors: number;
+    totalKaizens: number;
+    avgPerContributor: number;
+    perEmployee: number | null;
+    savings: number;
+    topContributor: { name: string; total: number } | null;
+  };
+  employees: LeaderboardEmployee[];
+  unassigned: {
+    total: number;
+    savings: number;
+  };
+  generatedAt: string;
+}
+
 

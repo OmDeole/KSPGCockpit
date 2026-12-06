@@ -1,19 +1,23 @@
 import React, { useState, useEffect } from 'react';
-import { AuthUser, clearAuth, logout as authLogout, authFetch } from './shared/utils/auth';
+import { AuthUser, clearAuth, logout as authLogout, authFetch, getUser } from './shared/utils/auth';
 import Header from './shared/components/Header';
 import Sidebar from './shared/components/Sidebar';
 import PpsrSheetInspect from './ppsr/PpsrSheetInspect';
 import GlobalDashboardModule from './dashboard/GlobalDashboardModule';
+import SfcDashboard from './sfc/SfcDashboard';
 import KaizenModule from './kaizen/KaizenModule';
 import RedFlagModule from './redflag/RedFlagModule';
 import FiveSModule from './fiveS/FiveSModule';
 import SafetyModule from './safety/SafetyModule';
 import PpsrModule from './ppsr/PpsrModule';
 import CftAwardsModule from './cft/CftAwardsModule';
-import { Kaizen, UserPersona, RedFlag, FiveSAudit, SafetyIncident, PpsrReport, PpsrMeetingLog, OpenImpactAction } from './types';
-import { Eye, X, Award, Lightbulb, Check, FileText, CheckCircle, HelpCircle, Printer, LayoutDashboard, Flag, Sparkles, ShieldAlert, Compass, Menu } from 'lucide-react';
+import { Kaizen, UserPersona, RedFlag, FiveSAudit, SafetyIncident, PpsrReport, PpsrMeetingLog, OpenImpactAction, KaizenImpactAssessment } from './types';
+import { Eye, X, Award, Lightbulb, Check, FileText, CheckCircle, HelpCircle, Printer, LayoutDashboard, Flag, Sparkles, ShieldAlert, Compass, Menu, Loader2, BarChart3 } from 'lucide-react';
 import { formatIndianRupees } from './utils';
-import { RoleCategory, KaizenSubTab, canAccessTab, getRoleBadge } from './shared/utils/rbac';
+import AccessDeniedModal from './shared/components/AccessDeniedModal';
+import { RoleCategory, KaizenSubTab, PpsrSubTab, canAccessTab, canAccessPpsrTab, getRoleBadge, getUserModuleRole, hasModuleAccess, getModuleFriendlyName } from './shared/utils/rbac';
+import { downloadElementAsPdf } from './shared/utils/pdfExporter';
+import { triggerAnalyticsInvalidation } from './api/analytics';
 
 interface AppProps {
   loggedInUser?: AuthUser | null;
@@ -37,14 +41,40 @@ export default function App({ loggedInUser, onLogout, onBackToLanding, onNavigat
   // Kaizen internal tab state
   const [activeTab, setActiveTab] = useState<KaizenSubTab>('dashboard');
 
-  const userRole: RoleCategory = loggedInUser?.role_category || 'initiator';
+  const [deniedModal, setDeniedModal] = useState<{ moduleName: string } | null>(null);
 
-  // Auto-guard activeTab on userRole change or initial load
+  // Dynamic module-specific role resolution
+  const effectiveUser = loggedInUser || getUser();
+  const kaizenRole: RoleCategory = getUserModuleRole(effectiveUser, 'kaizen');
+  const ppsrRole: RoleCategory = getUserModuleRole(effectiveUser, 'ppsr');
+  const currentModule = activeModule === 'global-dashboard' ? 'kaizen' : activeModule;
+  const activeModuleRole: RoleCategory = getUserModuleRole(effectiveUser, currentModule);
+  const userRole: RoleCategory = activeModuleRole;
+
+  // PPSR internal tab state
+  const [activePpsrTab, setActivePpsrTab] = useState<PpsrSubTab>(ppsrRole === 'committee' ? 'meeting' : 'initiate');
+
+  // Auto-guard activeTab on kaizenRole change or initial load
   useEffect(() => {
-    if (activeModule === 'kaizen' && !canAccessTab(userRole, 'kaizen', activeTab)) {
+    if (activeModule === 'kaizen' && !canAccessTab(kaizenRole, 'kaizen', activeTab)) {
       setActiveTab('dashboard');
     }
-  }, [userRole, activeModule, activeTab]);
+  }, [kaizenRole, activeModule, activeTab]);
+
+  // Auto-guard activePpsrTab on ppsrRole change or initial load
+  useEffect(() => {
+    if (!canAccessPpsrTab(ppsrRole, activePpsrTab)) {
+      setActivePpsrTab(ppsrRole === 'committee' ? 'meeting' : 'initiate');
+    }
+  }, [ppsrRole, activePpsrTab]);
+
+  // Auto-guard activeModule on role change or initial load
+  useEffect(() => {
+    if (activeModule !== 'global-dashboard' && effectiveUser && !hasModuleAccess(effectiveUser, activeModule)) {
+      setDeniedModal({ moduleName: getModuleFriendlyName(activeModule) });
+      setActiveModule('global-dashboard');
+    }
+  }, [activeModule, effectiveUser]);
 
   // Mobile drawer state
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
@@ -58,6 +88,7 @@ export default function App({ loggedInUser, onLogout, onBackToLanding, onNavigat
   const [safetyIncidents, setSafetyIncidents] = useState<SafetyIncident[]>([]);
   const [ppsrReports, setPpsrReports] = useState<PpsrReport[]>([]);
   const [ppsrMeetings, setPpsrMeetings] = useState<PpsrMeetingLog[]>([]);
+  const [ppsrDrafts, setPpsrDrafts] = useState<PpsrReport[]>([]);
   const [impactActions, setImpactActions] = useState<OpenImpactAction[]>([]);
 
   // Safe custom notification state to replace iframe-blocked alert() calls
@@ -95,6 +126,20 @@ export default function App({ loggedInUser, onLogout, onBackToLanding, onNavigat
   const [isLoading, setIsLoading] = useState(true);
   const [inspectKaizen, setInspectKaizen] = useState<Kaizen | null>(null);
   const [inspectPpsr, setInspectPpsr] = useState<PpsrReport | null>(null);
+  const [isPrintingInspectKaizen, setIsPrintingInspectKaizen] = useState(false);
+
+  // Handle direct A3 PDF export for inspected Kaizen sheet
+  const handlePrintInspectKaizen = async () => {
+    if (!inspectKaizen) return;
+    setIsPrintingInspectKaizen(true);
+    await downloadElementAsPdf('kaizen-inspect-sheet-document', {
+      filename: `Kaizen_A3_Sheet_${inspectKaizen.srNo}.pdf`,
+      orientation: 'landscape',
+      format: 'a3',
+      scale: 2
+    });
+    setIsPrintingInspectKaizen(false);
+  };
 
   // Submenu Quick triggers
   const [initialRedFlagAction, setInitialRedFlagAction] = useState<string | null>(null);
@@ -174,6 +219,191 @@ export default function App({ loggedInUser, onLogout, onBackToLanding, onNavigat
       photoBeforeUrl: k.photoBeforeUrl || k.photo_before_url || k.photoBefore || k.photo_before || null,
       photoAfterUrl: k.photoAfterUrl || k.photo_after_url || k.photoAfter || k.photo_after || null,
       createdAt: k.createdAt || k.created_at || new Date().toISOString(),
+      impactAssessment: normalizeImpactAssessment(k.impactAssessment || k.impact_assessment),
+    };
+  };
+
+  const normalizeImpactAssessment = (ia: any): KaizenImpactAssessment | undefined => {
+    if (!ia) return undefined;
+    return {
+      decidedInReview: Boolean(ia.decidedInReview ?? ia.decided_in_review),
+      reviewedDate: ia.reviewedDate || ia.reviewed_date || '',
+      reviewedBy: ia.reviewedBy || ia.reviewed_by_name || 'CFT Committee Lead',
+      overallClosureStatus: ia.overallClosureStatus || ia.overall_closure_status || 'Pending Review',
+      closedBy: ia.closedBy || ia.closed_by_name || '',
+      closureDate: ia.closureDate || ia.closure_date || '',
+      closureRemarks: ia.closureRemarks || ia.closure_remarks || '',
+      fiveMChange: ia.fiveMChange || {
+        required: true,
+        description: 'Check 5M changes & revise standard parameters',
+        assignedTo: 'Kaizen Initiator',
+        status: 'Pending',
+        notes: ''
+      },
+      safetyImpact: ia.safetyImpact || {
+        required: true,
+        description: 'Perform EHS risk assessment & safety SOP check',
+        assignedTo: 'Kaizen Initiator',
+        status: 'Pending',
+        notes: ''
+      },
+      pfdUpdate: ia.pfdUpdate || {
+        required: true,
+        description: 'Revise Process Flow Diagram (PFD) drawing',
+        assignedTo: 'Kaizen Initiator',
+        status: 'Pending',
+        notes: ''
+      },
+      pfmeaUpdate: ia.pfmeaUpdate || {
+        required: true,
+        description: 'Update PFMEA failure mode RPN score & control measures',
+        assignedTo: 'Kaizen Initiator',
+        status: 'Pending',
+        notes: ''
+      },
+      allocatedResources: Array.isArray(ia.allocatedResources) 
+        ? ia.allocatedResources 
+        : (Array.isArray(ia.allocated_resources) 
+            ? ia.allocated_resources.map((r: any) => ({
+                id: String(r.id),
+                name: r.employee_name || r.name || '',
+                role: r.role_description || r.role || '',
+                taskAssigned: r.task_assigned || r.taskAssigned || '',
+              }))
+            : [])
+    };
+  };
+
+  const normalizeImpactAction = (a: any): OpenImpactAction => {
+    let cat = a.category || 'Method';
+    const catMap: Record<string, OpenImpactAction['category']> = {
+      'man': 'Man',
+      'machine': 'Machine',
+      'material': 'Material',
+      'method': 'Method',
+      'measurement': 'Measurement',
+      'safety': 'Safety',
+      'horizontal_deployment': 'Horizontal Deployment',
+      'five_m': 'Method',
+      'pfd': 'Method',
+      'pfmea': 'Method',
+    };
+    if (typeof cat === 'string' && catMap[cat.toLowerCase().replace(' ', '_')]) {
+      cat = catMap[cat.toLowerCase().replace(' ', '_')];
+    }
+
+    let stat: OpenImpactAction['status'] = 'Open';
+    const sLower = String(a.status || '').toLowerCase().replace(' ', '_');
+    if (sLower === 'closed' || sLower === 'completed') stat = 'Closed';
+    else if (sLower === 'in_progress') stat = 'In Progress';
+    else stat = 'Open';
+
+    return {
+      id: String(a.id),
+      kaizenSrNo: a.kaizenSrNo || a.kaizen_sr_no || 'KZ-GEN',
+      kaizenTitle: a.kaizenTitle || a.kaizen_title || 'Shopfloor Continuous Improvement Action',
+      department: a.department || 'MF1',
+      category: cat as OpenImpactAction['category'],
+      impactDescription: a.impactDescription || a.description || '',
+      assignedOwner: a.assignedOwner || a.assigned_owner_name || 'Unassigned',
+      targetDate: a.targetDate || a.target_date || '',
+      status: stat,
+      actionTaken: a.actionTaken || a.action_taken || '',
+      closedDate: a.closedDate || a.completed_date || '',
+      verifiedBy: a.verifiedBy || a.verified_by_name || '',
+      createdAt: a.createdAt || a.created_at || new Date().toISOString(),
+    };
+  };
+
+  // Migrate old { column1, column2, column3 } five-whys format to new array format
+  const migrateOldFiveWhys = (old: any): Array<{ heading: string; whys: string[] }> => {
+    if (!old) return [];
+    const result: Array<{ heading: string; whys: string[] }> = [];
+    if (old.column1 && old.column1.length > 0) result.push({ heading: 'Root Cause 1', whys: old.column1 });
+    if (old.column2 && old.column2.length > 0) result.push({ heading: 'Root Cause 2', whys: old.column2 });
+    if (old.column3 && old.column3.length > 0) result.push({ heading: 'Root Cause 3', whys: old.column3 });
+    return result;
+  };
+
+  const normalizePpsrReport = (p: any): PpsrReport => {
+    return {
+      ...p,
+      id: p.id || '',
+      ppsrNo: p.ppsrNo || p.ppsr_no || '',
+      title: p.title || '',
+      problemStatement: p.problemStatement || p.problem_statement || '',
+      rootCauseAnalysis: p.rootCauseAnalysis || p.root_cause_analysis || '',
+      containmentAction: p.containmentAction || (p.containment_actions && p.containment_actions[0]?.action) || (p.containmentActionsList && p.containmentActionsList[0]?.action) || '',
+      permanentCorrectiveAction: p.permanentCorrectiveAction || (p.corrective_actions && p.corrective_actions[0]?.measure) || (p.correctiveActionsList && p.correctiveActionsList[0]?.measure) || '',
+      validationCheck: p.validationCheck || p.effectiveness_evidence || p.effectivenessEvidence || '',
+      status: p.status || 'Open',
+      targetDate: p.targetDate || p.target_date || '',
+      leadOwner: p.leadOwner || p.lead_owner || '',
+      createdAt: p.createdAt || p.created_at || new Date().toISOString(),
+
+      projectLeader: p.projectLeader || p.project_leader || p.leadOwner || p.lead_owner || '',
+      teamMembers: p.teamMembers || p.team_members || '',
+      plant: p.plant || 'Pune Assembly & Paint Complex',
+      lineStation: p.lineStation || p.line_station || '',
+      productComponent: p.productComponent || p.product_component || '',
+      amountDefects: p.amountDefects || p.amount_defects || '',
+      discoveredOn: p.discoveredOn || p.discovered_on || '',
+      discoveredBy: p.discoveredBy || p.discovered_by || '',
+      repeatCase: p.repeatCase || p.repeat_case || 'no',
+      sketchPhoto: p.sketchPhoto || p.sketch_photo || '',
+      initialEvidenceType: p.initialEvidenceType || p.initial_evidence_type || 'data',
+      initialDefectTrendData: p.initialDefectTrendData || p.initial_defect_trend_data || [],
+
+      factsAnalysis: p.factsAnalysis || p.facts_analysis || {},
+      causeLocalizationApproach: p.causeLocalizationApproach || p.cause_localization_approach || 'both',
+      containmentActionsList: p.containmentActionsList || p.containment_actions || [],
+      ishikawa: p.ishikawa || {},
+      psqTreeData: p.psqTreeData || p.psq_tree_data || {},
+      standardWorksheet: p.standardWorksheet || p.standard_worksheet || [],
+      fiveWhysList: Array.isArray(p.fiveWhysList || p.five_whys)
+        ? (p.fiveWhysList || p.five_whys)
+        : migrateOldFiveWhys(p.fiveWhysList || p.five_whys),
+      correctiveActionsList: p.correctiveActionsList || p.corrective_actions || [],
+      effectivenessEvidence: p.effectivenessEvidence || p.effectiveness_evidence || '',
+      evidenceType: p.evidenceType || p.evidence_type || 'data',
+      effectivenessChartData: p.effectivenessChartData || p.effectiveness_chart_data || [],
+      defectTrendData: p.defectTrendData || p.defect_trend_data || [],
+      standardizationList: p.standardizationList || p.standardization_items || [],
+      readAcrossList: p.readAcrossList || p.read_across_items || [],
+      readAcrossExplanation: p.readAcrossExplanation || p.read_across_explanation || '',
+      completionSignatures: p.completionSignatures || p.completion_signatures || {},
+
+      jiraNumber: p.jiraNumber || p.jira_number || '',
+      week: p.week || '',
+      coach: p.coach || '',
+      cft: p.cft || '',
+      stdStatusMF: p.stdStatusMF || p.std_status_mf || 'Pending',
+      stdDate: p.stdDate || p.std_date || '',
+      effDaysStd: p.effDaysStd ?? p.eff_days_std ?? undefined,
+      responsibility: p.responsibility || '',
+      ppsrEndDate: p.ppsrEndDate || p.ppsr_end_date || '',
+      effDaysClosePpsr: p.effDaysClosePpsr ?? p.eff_days_close_ppsr ?? undefined,
+      prodQtyBefore: p.prodQtyBefore ?? p.prod_qty_before ?? undefined,
+      rejectedQtyBefore: p.rejectedQtyBefore ?? p.rejected_qty_before ?? undefined,
+      pctBefore: p.pctBefore ?? p.pct_before ?? undefined,
+      prodQtyAfter: p.prodQtyAfter ?? p.prod_qty_after ?? undefined,
+      rejectedQtyAfter: p.rejectedQtyAfter ?? p.rejected_qty_after ?? undefined,
+      pctAfter: p.pctAfter ?? p.pct_after ?? undefined,
+      effectivityText: p.effectivityText || p.effectivity_text || '',
+      custDemandQtyMonth: p.custDemandQtyMonth ?? p.cust_demand_qty_month ?? undefined,
+      custDemandQtyAnnum: p.custDemandQtyAnnum ?? p.cust_demand_qty_annum ?? undefined,
+      qtyMonthBeforeRejPct: p.qtyMonthBeforeRejPct ?? p.qty_month_before_rej_pct ?? undefined,
+      qtyMonthAfterRejPct: p.qtyMonthAfterRejPct ?? p.qty_month_after_rej_pct ?? undefined,
+      qtyMonthSavedRejPct: p.qtyMonthSavedRejPct ?? p.qty_month_saved_rej_pct ?? undefined,
+      perSetRejectionCost: p.perSetRejectionCost ?? (p.per_set_rejection_cost ? parseFloat(p.per_set_rejection_cost) : undefined),
+      costSavePerMonth: p.costSavePerMonth ?? (p.cost_save_per_month ? parseFloat(p.cost_save_per_month) : undefined),
+      costSavePerAnnum: p.costSavePerAnnum ?? (p.cost_save_per_annum ? parseFloat(p.cost_save_per_annum) : undefined),
+      remarks: p.remarks || '',
+      committeeDecision: p.committeeDecision || p.committee_decision || 'In Review',
+      committeeDecisionDate: p.committeeDecisionDate || p.committee_decision_date || '',
+      steeringCommitteeSign: p.steeringCommitteeSign || p.steering_committee_sign || '',
+      lastSavedStep: p.lastSavedStep ?? p.last_saved_step ?? 1,
+      updatedAt: p.updatedAt || p.updated_at || '',
     };
   };
 
@@ -197,16 +427,30 @@ export default function App({ loggedInUser, onLogout, onBackToLanding, onNavigat
     try {
       setIsLoading(true);
       
-      // Fetch Kaizens from Django Backend
-      const dataK = await fetchJsonSafe('/api/v1/kaizens/');
+      // Fetch Kaizens from Django Backend (all Kaizens for Review Board & Spreadsheet)
+      const dataK = await fetchJsonSafe('/api/v1/kaizens/?all=true');
       if (dataK) {
         let rawList: any[] = [];
-        if (dataK.results && Array.isArray(dataK.results)) {
-          rawList = dataK.results;
+        if (Array.isArray(dataK)) {
+          rawList = dataK;
         } else if (dataK.data && Array.isArray(dataK.data)) {
           rawList = dataK.data;
-        } else if (Array.isArray(dataK)) {
-          rawList = dataK;
+        } else if (dataK.results && Array.isArray(dataK.results)) {
+          rawList = [...dataK.results];
+          // Follow pagination if multiple pages exist
+          let nextUrl = dataK.next;
+          while (nextUrl) {
+            const nextPage = await fetchJsonSafe(nextUrl);
+            if (nextPage?.results && Array.isArray(nextPage.results)) {
+              rawList.push(...nextPage.results);
+              nextUrl = nextPage.next;
+            } else if (Array.isArray(nextPage)) {
+              rawList.push(...nextPage);
+              break;
+            } else {
+              break;
+            }
+          }
         }
         setKaizens(rawList.map(normalizeKaizen));
       }
@@ -235,17 +479,53 @@ export default function App({ loggedInUser, onLogout, onBackToLanding, onNavigat
       const dataS = await fetchJsonSafe('/api/safetyincidents');
       if (dataS?.success && Array.isArray(dataS.data)) setSafetyIncidents(dataS.data);
 
-      // Fetch PPSRs
-      const dataP = await fetchJsonSafe('/api/ppsrreports');
-      if (dataP?.success && Array.isArray(dataP.data)) setPpsrReports(dataP.data);
+      // Fetch PPSRs from Django Backend
+      const dataP = await fetchJsonSafe('/api/v1/ppsr/reports/');
+      if (dataP) {
+        let rawReports: any[] = [];
+        if (dataP.results && Array.isArray(dataP.results)) {
+          rawReports = dataP.results;
+        } else if (dataP.data && Array.isArray(dataP.data)) {
+          rawReports = dataP.data;
+        } else if (Array.isArray(dataP)) {
+          rawReports = dataP;
+        }
+        setPpsrReports(rawReports.map(normalizePpsrReport));
+      }
 
-      // Fetch PPSR Meetings
-      const dataM = await fetchJsonSafe('/api/ppsrmeetings');
-      if (dataM?.success && Array.isArray(dataM.data)) setPpsrMeetings(dataM.data);
+      // Fetch PPSR Meetings from Django Backend
+      const dataM = await fetchJsonSafe('/api/v1/ppsr/meetings/');
+      if (dataM) {
+        let rawMtgs: any[] = [];
+        if (dataM.results && Array.isArray(dataM.results)) {
+          rawMtgs = dataM.results;
+        } else if (dataM.data && Array.isArray(dataM.data)) {
+          rawMtgs = dataM.data;
+        } else if (Array.isArray(dataM)) {
+          rawMtgs = dataM;
+        }
+        setPpsrMeetings(rawMtgs);
+      }
 
-      // Fetch Open Impact Actions
-      const dataI = await fetchJsonSafe('/api/impactactions');
-      if (dataI?.success && Array.isArray(dataI.data)) setImpactActions(dataI.data);
+      // Fetch PPSR Drafts
+      const dataPpsrDrafts = await fetchJsonSafe('/api/v1/ppsr/reports/drafts/');
+      if (dataPpsrDrafts) {
+        let rawDrafts: any[] = [];
+        if (Array.isArray(dataPpsrDrafts)) rawDrafts = dataPpsrDrafts;
+        else if (dataPpsrDrafts.results && Array.isArray(dataPpsrDrafts.results)) rawDrafts = dataPpsrDrafts.results;
+        else if (dataPpsrDrafts.data && Array.isArray(dataPpsrDrafts.data)) rawDrafts = dataPpsrDrafts.data;
+        setPpsrDrafts(rawDrafts.map(normalizePpsrReport));
+      }
+
+      // Fetch Open Impact Actions from Django Backend
+      const dataI = await fetchJsonSafe('/api/v1/impact-actions/');
+      if (dataI) {
+        let rawActions: any[] = [];
+        if (Array.isArray(dataI)) rawActions = dataI;
+        else if (dataI.data && Array.isArray(dataI.data)) rawActions = dataI.data;
+        else if (dataI.results && Array.isArray(dataI.results)) rawActions = dataI.results;
+        setImpactActions(rawActions.map(normalizeImpactAction));
+      }
 
     } catch (err) {
       console.error('Error loading SFMS data from backend:', err);
@@ -379,7 +659,7 @@ export default function App({ loggedInUser, onLogout, onBackToLanding, onNavigat
         prepared_by: newKaizen.preparedBy,
         remark: newKaizen.remark || '',
         result: newKaizen.result || '',
-        status: 'submitted',
+        status: 'draft', // Save initially as draft so photos can be attached before submission
         classification: 'pending',
       };
 
@@ -412,47 +692,85 @@ export default function App({ loggedInUser, onLogout, onBackToLanding, onNavigat
       }
 
       const data = await res.json();
-      if (data.success || data.id) {
-        kaizenId = data.data?.id || data.id || kaizenId;
+      if (!res.ok && !data.success && !data.id) {
+        console.error('Kaizen save failed:', data);
+        const errMsg = data.details ? Object.values(data.details).join('\n• ') : (data.message || JSON.stringify(data));
+        alert(`Cannot submit Kaizen:\n• ${errMsg}`);
+        return;
+      }
 
-        // Upload Before photo if a real file was selected
-        if (kaizenId && newKaizen.photoBeforeFile) {
-          try {
-            const formData = new FormData();
-            formData.append('photo_type', 'before');
-            formData.append('image', newKaizen.photoBeforeFile);
-            await authFetch(`/api/v1/kaizens/${kaizenId}/upload-photo/`, {
-              method: 'POST',
-              body: formData,
-            });
-          } catch (photoErr) {
-            console.warn('Before photo upload failed (non-critical):', photoErr);
+      kaizenId = data.data?.id || data.id || kaizenId;
+      if (!kaizenId) {
+        alert('Error: Could not determine Kaizen ID for submission.');
+        return;
+      }
+
+      // Upload Before photo if a real file was selected
+      if (newKaizen.photoBeforeFile) {
+        try {
+          const formData = new FormData();
+          formData.append('photo_type', 'before');
+          formData.append('image', newKaizen.photoBeforeFile);
+          const photoRes = await authFetch(`/api/v1/kaizens/${kaizenId}/upload-photo/`, {
+            method: 'POST',
+            body: formData,
+          });
+          if (!photoRes.ok) {
+            const photoData = await photoRes.json().catch(() => ({}));
+            const photoErr = photoData?.error?.message || photoData?.message || 'Failed to upload Before photo';
+            alert(`Cannot submit Kaizen:\n• ${photoErr}`);
+            return;
           }
+        } catch (photoErr: any) {
+          console.error('Before photo upload failed:', photoErr);
+          alert(`Before photo upload failed: ${photoErr?.message || 'Network error'}`);
+          return;
         }
+      }
 
-        // Upload After photo if a real file was selected
-        if (kaizenId && newKaizen.photoAfterFile) {
-          try {
-            const formData = new FormData();
-            formData.append('photo_type', 'after');
-            formData.append('image', newKaizen.photoAfterFile);
-            await authFetch(`/api/v1/kaizens/${kaizenId}/upload-photo/`, {
-              method: 'POST',
-              body: formData,
-            });
-          } catch (photoErr) {
-            console.warn('After photo upload failed (non-critical):', photoErr);
+      // Upload After photo if a real file was selected
+      if (newKaizen.photoAfterFile) {
+        try {
+          const formData = new FormData();
+          formData.append('photo_type', 'after');
+          formData.append('image', newKaizen.photoAfterFile);
+          const photoRes = await authFetch(`/api/v1/kaizens/${kaizenId}/upload-photo/`, {
+            method: 'POST',
+            body: formData,
+          });
+          if (!photoRes.ok) {
+            const photoData = await photoRes.json().catch(() => ({}));
+            const photoErr = photoData?.error?.message || photoData?.message || 'Failed to upload After photo';
+            alert(`Cannot submit Kaizen:\n• ${photoErr}`);
+            return;
           }
+        } catch (photoErr: any) {
+          console.error('After photo upload failed:', photoErr);
+          alert(`After photo upload failed: ${photoErr?.message || 'Network error'}`);
+          return;
         }
+      }
 
+      // Submit the Kaizen for review via POST /api/v1/kaizens/<id>/submit/
+      const submitRes = await authFetch(`/api/v1/kaizens/${kaizenId}/submit/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}),
+      });
+
+      const submitData = await submitRes.json();
+      if (submitRes.ok && (submitData.success || submitData.data)) {
         // Refresh list to get updated data and remove from drafts
         await fetchAllData();
+        triggerAnalyticsInvalidation();
         setEditingDraft(null);
         setActiveTab('dashboard');
         alert('🎉 Your Kaizen Sheet was successfully submitted for committee review!');
       } else {
-        console.error('Kaizen submit failed:', data);
-        const errMsg = data.details ? Object.values(data.details).join('\n• ') : (data.message || JSON.stringify(data));
+        console.error('Kaizen submit failed:', submitData);
+        const errMsg = submitData.details 
+          ? Object.values(submitData.details).join('\n• ') 
+          : (submitData.message || submitData.error?.message || JSON.stringify(submitData));
         alert(`Cannot submit Kaizen:\n• ${errMsg}`);
       }
     } catch (err) {
@@ -538,17 +856,35 @@ export default function App({ loggedInUser, onLogout, onBackToLanding, onNavigat
         };
       }
 
-      const res = await authFetch(`/api/v1/kaizens/${id}/`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(djangoPayload)
-      });
-      const data = await res.json();
+      if (updatedFields.impactAssessment) {
+        try {
+          await authFetch(`/api/v1/kaizens/${id}/impact-assessment/`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(updatedFields.impactAssessment),
+          });
+        } catch (impactErr) {
+          console.error('Error saving impact assessment:', impactErr);
+        }
+      }
+
+      let patchOk = true;
+      let data: any = {};
+      if (Object.keys(djangoPayload).length > 0) {
+        const res = await authFetch(`/api/v1/kaizens/${id}/`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(djangoPayload)
+        });
+        data = await res.json();
+        patchOk = Boolean(res.ok || data.success || data.id);
+      }
       
-      if (res.ok || data.success || data.id) {
+      if (patchOk) {
         // Optimistically update state immediately
         setKaizens(prev => prev.map(k => String(k.id) === String(id) ? normalizeKaizen({ ...k, ...updatedFields }) : k));
         await fetchAllData();
+        triggerAnalyticsInvalidation();
         if (inspectKaizen && String(inspectKaizen.id) === String(id)) {
           setInspectKaizen(prev => prev ? normalizeKaizen({ ...prev, ...updatedFields }) : null);
         }
@@ -563,15 +899,27 @@ export default function App({ loggedInUser, onLogout, onBackToLanding, onNavigat
 
   // Red Flags
   const handleAddRedFlag = async (rfData: Partial<RedFlag>) => {
+    if (!rfData) return;
+    // If flag already created by RedFlagContext (has id), simply update local list
+    if (rfData.id) {
+      setRedFlags(prev => [rfData as RedFlag, ...(Array.isArray(prev) ? prev.filter(r => r && r.id !== rfData.id) : [])]);
+      return;
+    }
+
     try {
       const res = await authFetch('/api/redflags', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(rfData)
       });
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        console.warn('Server returned non-JSON response for /api/redflags');
+        return;
+      }
       const data = await res.json();
-      if (data.success) {
-        setRedFlags(prev => [data.data, ...prev]);
+      if (data && data.success && data.data) {
+        setRedFlags(prev => [data.data, ...(Array.isArray(prev) ? prev : [])]);
         alert(`Red Flag raised on shopfloor! Serial Number: ${data.data.redFlagNo}. Under responsible team: ${data.data.responsibleDepartment}`);
       }
     } catch (err) {
@@ -580,19 +928,8 @@ export default function App({ loggedInUser, onLogout, onBackToLanding, onNavigat
   };
 
   const handleUpdateRedFlag = async (id: string, rfData: Partial<RedFlag>) => {
-    try {
-      const res = await authFetch(`/api/redflags/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(rfData)
-      });
-      const data = await res.json();
-      if (data.success) {
-        setRedFlags(prev => prev.map(r => r.id === id ? data.data : r));
-      }
-    } catch (err) {
-      console.error('Error updating Redflag:', err);
-    }
+    if (!id || !rfData) return;
+    setRedFlags(prev => (Array.isArray(prev) ? prev.map(r => (r && r.id === id ? { ...r, ...rfData } : r)) : []));
   };
 
   // 5S Audits
@@ -648,14 +985,21 @@ export default function App({ loggedInUser, onLogout, onBackToLanding, onNavigat
   // PPSR Problem solver
   const handleAddPpsrReport = async (ppsrData: Partial<PpsrReport>) => {
     try {
-      const res = await authFetch('/api/ppsrreports', {
+      const res = await authFetch('/api/v1/ppsr/reports/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(ppsrData)
       });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        console.error('Error adding PPSR to backend:', err);
+        alert(`Failed to save PPSR: ${JSON.stringify(err)}`);
+        return;
+      }
       const data = await res.json();
-      if (data.success) {
-        setPpsrReports(prev => [data.data, ...prev]);
+      const report = data.data || (data.id ? data : null);
+      if (report) {
+        setPpsrReports(prev => [normalizePpsrReport(report), ...prev]);
       }
     } catch (err) {
       console.error('Error adding PPSR:', err);
@@ -664,30 +1008,114 @@ export default function App({ loggedInUser, onLogout, onBackToLanding, onNavigat
 
   const handleUpdatePpsrReport = async (id: string, ppsrData: Partial<PpsrReport>) => {
     try {
-      const res = await authFetch(`/api/ppsrreports/${id}`, {
-        method: 'PUT',
+      const res = await authFetch(`/api/v1/ppsr/reports/${id}/`, {
+        method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(ppsrData)
       });
+      if (!res.ok) return;
       const data = await res.json();
-      if (data.success) {
-        setPpsrReports(prev => prev.map(p => p.id === id ? data.data : p));
+      const report = data.data || (data.id ? data : null);
+      if (report) {
+        setPpsrReports(prev => prev.map(p => p.id === id ? normalizePpsrReport(report) : p));
       }
     } catch (err) {
       console.error('Error updating PPSR:', err);
     }
   };
 
+  // ── PPSR Draft API Handlers ──
+  const fetchPpsrDrafts = async () => {
+    try {
+      const res = await authFetch('/api/v1/ppsr/reports/drafts/');
+      if (!res.ok) return;
+      const data = await res.json();
+      const results = Array.isArray(data) ? data : (data.results || []);
+      setPpsrDrafts(results.map(normalizePpsrReport));
+    } catch (err) {
+      console.error('Error fetching PPSR drafts:', err);
+    }
+  };
+
+  const handleSavePpsrDraft = async (draftData: Partial<PpsrReport>) => {
+    try {
+      const res = await authFetch('/api/v1/ppsr/reports/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(draftData)
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        console.error('Error saving PPSR draft:', err);
+        alert(`Failed to save draft: ${JSON.stringify(err)}`);
+        return;
+      }
+      // Refresh drafts list
+      fetchPpsrDrafts();
+    } catch (err) {
+      console.error('Error saving PPSR draft:', err);
+    }
+  };
+
+  const handleUpdatePpsrDraft = async (id: string, draftData: Partial<PpsrReport>) => {
+    try {
+      const res = await authFetch(`/api/v1/ppsr/reports/${id}/`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(draftData)
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        console.error('Error updating PPSR draft:', err);
+        return;
+      }
+      // If status changed from Draft → Open, also refresh the reports list
+      if (draftData.status && draftData.status !== 'Draft') {
+        // Refresh both reports and drafts
+        fetchPpsrDrafts();
+        // The report will now appear in the main list — refresh it
+        const data = await res.json().catch(() => null);
+        if (data) {
+          const report = data.data || (data.id ? data : null);
+          if (report) {
+            setPpsrReports(prev => [normalizePpsrReport(report), ...prev]);
+          }
+        }
+      } else {
+        fetchPpsrDrafts();
+      }
+    } catch (err) {
+      console.error('Error updating PPSR draft:', err);
+    }
+  };
+
+  const handleDeletePpsrDraft = async (id: string) => {
+    try {
+      const res = await authFetch(`/api/v1/ppsr/reports/${id}/`, {
+        method: 'DELETE'
+      });
+      if (!res.ok) {
+        console.error('Error deleting PPSR draft');
+        return;
+      }
+      setPpsrDrafts(prev => prev.filter(d => d.id !== id));
+    } catch (err) {
+      console.error('Error deleting PPSR draft:', err);
+    }
+  };
+
   const handleAddPpsrMeeting = async (mtgData: Partial<PpsrMeetingLog>) => {
     try {
-      const res = await authFetch('/api/ppsrmeetings', {
+      const res = await authFetch('/api/v1/ppsr/meetings/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(mtgData)
       });
+      if (!res.ok) return;
       const data = await res.json();
-      if (data.success) {
-        setPpsrMeetings(prev => [data.data, ...prev]);
+      const mtg = data.data || (data.id ? data : null);
+      if (mtg) {
+        setPpsrMeetings(prev => [mtg, ...prev]);
       }
     } catch (err) {
       console.error('Error adding PPSR meeting:', err);
@@ -697,15 +1125,17 @@ export default function App({ loggedInUser, onLogout, onBackToLanding, onNavigat
   // Open Impact Action handlers
   const handleAddImpactAction = async (actData: Partial<OpenImpactAction>) => {
     try {
-      const res = await authFetch('/api/impactactions', {
+      const res = await authFetch('/api/v1/impact-actions/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(actData)
       });
       const data = await res.json();
-      if (data.success) {
-        setImpactActions(prev => [data.data, ...prev]);
+      const raw = data.data || (data.id ? data : null);
+      if (raw) {
+        setImpactActions(prev => [normalizeImpactAction(raw), ...prev]);
       }
+      await fetchAllData();
     } catch (err) {
       console.error('Error adding Impact Action:', err);
     }
@@ -713,15 +1143,18 @@ export default function App({ loggedInUser, onLogout, onBackToLanding, onNavigat
 
   const handleUpdateImpactAction = async (id: string, updates: Partial<OpenImpactAction>) => {
     try {
-      const res = await authFetch(`/api/impactactions/${id}`, {
+      const res = await authFetch(`/api/v1/impact-actions/${id}/`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(updates)
       });
       const data = await res.json();
-      if (data.success) {
-        setImpactActions(prev => prev.map(a => a.id === id ? data.data : a));
+      const raw = data.data || (data.id ? data : null);
+      if (raw) {
+        const normalized = normalizeImpactAction(raw);
+        setImpactActions(prev => prev.map(a => a.id === id ? normalized : a));
       }
+      await fetchAllData();
     } catch (err) {
       console.error('Error updating Impact Action:', err);
     }
@@ -729,17 +1162,85 @@ export default function App({ loggedInUser, onLogout, onBackToLanding, onNavigat
 
   const handleDeleteImpactAction = async (id: string) => {
     try {
-      const res = await authFetch(`/api/impactactions/${id}`, { method: 'DELETE' });
-      const data = await res.json();
-      if (data.success) {
-        setImpactActions(prev => prev.filter(a => a.id !== id));
-      }
+      const res = await authFetch(`/api/v1/impact-actions/${id}/`, { method: 'DELETE' });
+      setImpactActions(prev => prev.filter(a => a.id !== id));
+      await fetchAllData();
     } catch (err) {
       console.error('Error deleting Impact Action:', err);
     }
   };
 
   const openRedflagsCount = redFlags.filter(r => r.status === 'Open' || r.status === 'In-Progress').length;
+
+  // Render Full-Screen SFC Cockpit Dashboard when activeModule is 'global-dashboard'
+  if (activeModule === 'global-dashboard') {
+    if (isLoading) {
+      return (
+        <div className="min-h-screen bg-[#0E1626] flex items-center justify-center font-mono">
+          <div className="text-center space-y-4">
+            <div className="w-12 h-12 border-4 border-[#4C7FFF] border-t-transparent rounded-full animate-spin mx-auto shadow-lg shadow-[#4C7FFF]/30" />
+            <p className="text-xs font-bold text-[#F2F2F2]/80 tracking-widest uppercase">
+              INITIALIZING SFC INTELLIGENCE TERMINAL...
+            </p>
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <>
+        <SfcDashboard
+          currentUser={effectiveUser}
+          kaizens={kaizens}
+          redFlags={redFlags}
+          fiveSAudits={fiveSAudits}
+          safetyIncidents={safetyIncidents}
+          ppsrReports={ppsrReports}
+          onNavigateToModule={(mod, subAction) => {
+          if (!hasModuleAccess(effectiveUser, mod)) {
+            setDeniedModal({ moduleName: getModuleFriendlyName(mod) });
+            return;
+          }
+          setActiveModule(mod);
+          if (mod === 'kaizen') {
+            if (subAction) {
+              setActiveTab(subAction as any);
+            } else {
+              setActiveTab('dashboard');
+            }
+          } else if (mod === 'redflag') {
+            if (subAction) {
+              setInitialRedFlagAction(subAction);
+            }
+          } else if (mod === 'fives') {
+            if (subAction) {
+              setInitialFiveSAction(subAction);
+            }
+          } else if (mod === 'safety') {
+            if (subAction) {
+              setInitialSafetyAction(subAction);
+            }
+          } else if (mod === 'ppsr') {
+            if (subAction) {
+              setInitialPpsrAction(subAction);
+              setActivePpsrTab(subAction as PpsrSubTab);
+            } else {
+              setActivePpsrTab(ppsrRole === 'committee' ? 'meeting' : 'initiate');
+            }
+          }
+        }}
+        onBackToLanding={onBackToLanding}
+        onLogout={handleLogout}
+        onNavigateToSuperadmin={onNavigateToSuperadmin}
+      />
+      <AccessDeniedModal
+        isOpen={Boolean(deniedModal)}
+        moduleName={deniedModal?.moduleName || ''}
+        onClose={() => setDeniedModal(null)}
+      />
+    </>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-slate-50 flex font-sans text-slate-800">
@@ -753,8 +1254,16 @@ export default function App({ loggedInUser, onLogout, onBackToLanding, onNavigat
         persona={persona}
         setPersona={handleSetPersona}
         openRedflagsCount={openRedflagsCount}
+        currentUser={effectiveUser}
+        onAccessDenied={(modName) => setDeniedModal({ moduleName: modName })}
         draftsCount={drafts.length}
         userRole={userRole}
+        kaizenRole={kaizenRole}
+        ppsrRole={ppsrRole}
+        activePpsrTab={activePpsrTab}
+        setActivePpsrTab={setActivePpsrTab}
+        openPpsrCount={ppsrReports.length}
+        ppsrMeetingsCount={ppsrMeetings.length}
         setInitialRedFlagAction={setInitialRedFlagAction}
         setInitialFiveSAction={setInitialFiveSAction}
         setInitialSafetyAction={setInitialSafetyAction}
@@ -778,6 +1287,15 @@ export default function App({ loggedInUser, onLogout, onBackToLanding, onNavigat
               <span>SFMS MENU</span>
             </button>
             <div className="flex items-center space-x-2">
+              <button
+                type="button"
+                onClick={() => setActiveModule('global-dashboard')}
+                className="flex items-center space-x-1 px-2.5 py-1 bg-[#191B40] hover:bg-[#4C7FFF] border border-[#4C7FFF]/40 rounded-lg text-[11px] font-semibold text-[#F2F2F2]"
+                title="Return to SFC Dashboard"
+              >
+                <BarChart3 className="w-3.5 h-3.5 text-[#4C7FFF]" />
+                <span>SFC</span>
+              </button>
               {onBackToLanding && (
                 <button
                   type="button"
@@ -800,25 +1318,25 @@ export default function App({ loggedInUser, onLogout, onBackToLanding, onNavigat
         <div className="print:hidden shrink-0 bg-slate-900 text-white px-4 py-2 flex items-center justify-between border-b border-slate-800">
           <div className="flex items-center space-x-3">
             <div className="w-7 h-7 bg-emerald-500 rounded-full flex items-center justify-center text-xs font-black text-white uppercase shadow-sm">
-              {loggedInUser?.full_name?.[0] || loggedInUser?.username?.[0] || 'U'}
+              {effectiveUser?.full_name?.[0] || effectiveUser?.username?.[0] || 'U'}
             </div>
             <div className="leading-none flex items-center space-x-2">
               <div>
                 <span className="text-xs font-bold text-slate-200">
-                  {loggedInUser?.full_name || loggedInUser?.username || 'User'}
+                  {effectiveUser?.full_name || effectiveUser?.username || 'User'}
                 </span>
-                {loggedInUser?.employee_id && (
-                  <span className="text-[10px] text-slate-500 font-mono ml-2">#{loggedInUser.employee_id}</span>
+                {effectiveUser?.employee_id && (
+                  <span className="text-[10px] text-slate-500 font-mono ml-2">#{effectiveUser.employee_id}</span>
                 )}
               </div>
               <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border flex items-center space-x-1 ${getRoleBadge(userRole).colorClass}`}>
                 <span>{getRoleBadge(userRole).icon}</span>
-                <span>{getRoleBadge(userRole).label}</span>
+                <span>{getRoleBadge(userRole, currentModule === 'kaizen' ? 'Kaizen' : currentModule === 'ppsr' ? 'PPSR' : currentModule === 'tpm' ? 'TPM' : undefined).label}</span>
               </span>
             </div>
           </div>
           <div className="flex items-center space-x-2">
-            {(loggedInUser?.is_superadmin || loggedInUser?.role_category === 'superadmin') && onNavigateToSuperadmin && (
+            {(effectiveUser?.is_superadmin || effectiveUser?.role_category === 'superadmin') && onNavigateToSuperadmin && (
               <button
                 id="superadmin-portal-btn"
                 type="button"
@@ -830,6 +1348,16 @@ export default function App({ loggedInUser, onLogout, onBackToLanding, onNavigat
                 <span>SuperAdmin</span>
               </button>
             )}
+            <button
+              id="back-to-sfc-btn"
+              type="button"
+              onClick={() => setActiveModule('global-dashboard')}
+              className="flex items-center space-x-1.5 px-3 py-1 bg-[#191B40] hover:bg-[#4C7FFF] border border-[#4C7FFF]/40 rounded-lg text-[11px] font-semibold text-[#F2F2F2] hover:text-white transition-all duration-200 cursor-pointer shadow-xs"
+              title="Return to SFC Intelligence Dashboard"
+            >
+              <BarChart3 className="w-3.5 h-3.5 text-[#4C7FFF] group-hover:text-white" />
+              <span>← SFC Dashboard</span>
+            </button>
             {onBackToLanding && (
               <button
                 id="back-to-landing-btn"
@@ -896,6 +1424,9 @@ export default function App({ loggedInUser, onLogout, onBackToLanding, onNavigat
                   } else if (mod === 'ppsr') {
                     if (subAction) {
                       setInitialPpsrAction(subAction);
+                      setActivePpsrTab(subAction as PpsrSubTab);
+                    } else {
+                      setActivePpsrTab(ppsrRole === 'committee' ? 'meeting' : 'initiate');
                     }
                   }
                 }}
@@ -904,94 +1435,159 @@ export default function App({ loggedInUser, onLogout, onBackToLanding, onNavigat
 
             {/* 2. Kaizen Continuous Improvement Module */}
             {activeModule === 'kaizen' && (
-              <KaizenModule
-                activeTab={activeTab}
-                setActiveTab={setActiveTab}
-                kaizens={kaizens}
-                drafts={drafts}
-                editingDraft={editingDraft}
-                setEditingDraft={setEditingDraft}
-                ppsrReports={ppsrReports}
-                impactActions={impactActions}
-                userRole={userRole}
-                onAddKaizen={handleAddKaizen}
-                onSaveDraft={handleSaveDraft}
-                onSubmitKaizen={handleSubmitKaizen}
-                onDeleteDraft={handleDeleteDraft}
-                onUpdateKaizen={handleUpdateKaizen}
-                onAddImpactAction={handleAddImpactAction}
-                onUpdateImpactAction={handleUpdateImpactAction}
-                onDeleteImpactAction={handleDeleteImpactAction}
-                onUpdatePpsrReport={handleUpdatePpsrReport}
-                onSelectKaizen={setInspectKaizen}
-                handleSetPersona={handleSetPersona}
-              />
+              hasModuleAccess(effectiveUser, 'kaizen') ? (
+                <KaizenModule
+                  activeTab={activeTab}
+                  setActiveTab={setActiveTab}
+                  kaizens={kaizens}
+                  drafts={drafts}
+                  editingDraft={editingDraft}
+                  setEditingDraft={setEditingDraft}
+                  ppsrReports={ppsrReports}
+                  impactActions={impactActions}
+                  userRole={kaizenRole}
+                  onAddKaizen={handleAddKaizen}
+                  onSaveDraft={handleSaveDraft}
+                  onSubmitKaizen={handleSubmitKaizen}
+                  onDeleteDraft={handleDeleteDraft}
+                  onUpdateKaizen={handleUpdateKaizen}
+                  onAddImpactAction={handleAddImpactAction}
+                  onUpdateImpactAction={handleUpdateImpactAction}
+                  onDeleteImpactAction={handleDeleteImpactAction}
+                  onUpdatePpsrReport={handleUpdatePpsrReport}
+                  onSelectKaizen={setInspectKaizen}
+                  handleSetPersona={handleSetPersona}
+                />
+              ) : (
+                <AccessDeniedModal
+                  isOpen={true}
+                  moduleName={getModuleFriendlyName('kaizen')}
+                  onClose={() => setActiveModule('global-dashboard')}
+                  onBackToDashboard={() => setActiveModule('global-dashboard')}
+                />
+              )
             )}
 
             {/* 3. Red Flag Quality Portal Module */}
             {activeModule === 'redflag' && (
-              <RedFlagModule
-                redFlags={redFlags}
-                onAddRedFlag={handleAddRedFlag}
-                onUpdateRedFlag={handleUpdateRedFlag}
-                currentPersona={persona}
-                initialAction={initialRedFlagAction}
-                onClearInitialAction={() => setInitialRedFlagAction(null)}
-              />
+              hasModuleAccess(effectiveUser, 'redflag') ? (
+                <RedFlagModule
+                  redFlags={redFlags}
+                  onAddRedFlag={handleAddRedFlag}
+                  onUpdateRedFlag={handleUpdateRedFlag}
+                  onFlagListChanged={setRedFlags}
+                  onNavigateToModule={(mod) => setActiveModule(mod as any)}
+                  currentPersona={persona}
+                  initialAction={initialRedFlagAction}
+                  onClearInitialAction={() => setInitialRedFlagAction(null)}
+                />
+              ) : (
+                <AccessDeniedModal
+                  isOpen={true}
+                  moduleName={getModuleFriendlyName('redflag')}
+                  onClose={() => setActiveModule('global-dashboard')}
+                  onBackToDashboard={() => setActiveModule('global-dashboard')}
+                />
+              )
             )}
 
             {/* 4. 5S Audit System Module */}
             {activeModule === 'fives' && (
-              <FiveSModule
-                audits={fiveSAudits}
-                onAddAudit={handleAddFiveSAudit}
-                initialAction={initialFiveSAction}
-                onClearInitialAction={() => setInitialFiveSAction(null)}
-              />
+              hasModuleAccess(effectiveUser, 'fives') ? (
+                <FiveSModule
+                  audits={fiveSAudits}
+                  onAddAudit={handleAddFiveSAudit}
+                  initialAction={initialFiveSAction}
+                  onClearInitialAction={() => setInitialFiveSAction(null)}
+                />
+              ) : (
+                <AccessDeniedModal
+                  isOpen={true}
+                  moduleName={getModuleFriendlyName('fives')}
+                  onClose={() => setActiveModule('global-dashboard')}
+                  onBackToDashboard={() => setActiveModule('global-dashboard')}
+                />
+              )
             )}
 
             {/* 5. Safety Tracker Module */}
             {activeModule === 'safety' && (
-              <SafetyModule
-                incidents={safetyIncidents}
-                onAddIncident={handleAddSafetyIncident}
-                onUpdateIncident={handleUpdateSafetyIncident}
-                initialAction={initialSafetyAction}
-                onClearInitialAction={() => setInitialSafetyAction(null)}
-              />
+              hasModuleAccess(effectiveUser, 'safety') ? (
+                <SafetyModule
+                  incidents={safetyIncidents}
+                  onAddIncident={handleAddSafetyIncident}
+                  onUpdateIncident={handleUpdateSafetyIncident}
+                  initialAction={initialSafetyAction}
+                  onClearInitialAction={() => setInitialSafetyAction(null)}
+                  persona={persona}
+                  setPersona={handleSetPersona}
+                  onNavigateToModule={(mod) => setActiveModule(mod as any)}
+                />
+              ) : (
+                <AccessDeniedModal
+                  isOpen={true}
+                  moduleName={getModuleFriendlyName('safety')}
+                  onClose={() => setActiveModule('global-dashboard')}
+                  onBackToDashboard={() => setActiveModule('global-dashboard')}
+                />
+              )
             )}
 
             {/* 6. PPSR Root Cause Problem Solver Module */}
             {activeModule === 'ppsr' && (
-              <PpsrModule
-                reports={ppsrReports}
-                kaizens={kaizens}
-                userRole={userRole}
-                onAddReport={handleAddPpsrReport}
-                onUpdateReport={handleUpdatePpsrReport}
-                onUpdateKaizen={handleUpdateKaizen}
-                initialAction={initialPpsrAction}
-                onClearInitialAction={() => setInitialPpsrAction(null)}
-                onInspectReport={(report) => setInspectPpsr(report)}
-                meetings={ppsrMeetings}
-                onAddMeeting={handleAddPpsrMeeting}
-              />
+              hasModuleAccess(effectiveUser, 'ppsr') ? (
+                <PpsrModule
+                  reports={ppsrReports}
+                  kaizens={kaizens}
+                  userRole={ppsrRole}
+                  activePpsrTab={activePpsrTab}
+                  setActivePpsrTab={setActivePpsrTab}
+                  onAddReport={handleAddPpsrReport}
+                  onUpdateReport={handleUpdatePpsrReport}
+                  onUpdateKaizen={handleUpdateKaizen}
+                  initialAction={initialPpsrAction}
+                  onClearInitialAction={() => setInitialPpsrAction(null)}
+                  onInspectReport={(report) => setInspectPpsr(report)}
+                  meetings={ppsrMeetings}
+                  onAddMeeting={handleAddPpsrMeeting}
+                  drafts={ppsrDrafts}
+                  onSaveDraft={handleSavePpsrDraft}
+                  onUpdateDraft={handleUpdatePpsrDraft}
+                  onDeleteDraft={handleDeletePpsrDraft}
+                />
+              ) : (
+                <AccessDeniedModal
+                  isOpen={true}
+                  moduleName={getModuleFriendlyName('ppsr')}
+                  onClose={() => setActiveModule('global-dashboard')}
+                  onBackToDashboard={() => setActiveModule('global-dashboard')}
+                />
+              )
             )}
 
             {/* 7. CFT Monthly Best Awards Module (Super Admin & Kaizen Coordinator only) */}
             {activeModule === 'cft-awards' && (
-              <CftAwardsModule
-                kaizens={kaizens}
-                ppsrReports={ppsrReports}
-                userRole={userRole}
-                onUpdateKaizen={handleUpdateKaizen}
-                onUpdatePpsrReport={handleUpdatePpsrReport}
-                onNavigateHome={() => setActiveModule('global-dashboard')}
-                onNavigateKaizen={() => {
-                  setActiveModule('kaizen');
-                  setActiveTab('dashboard');
-                }}
-              />
+              hasModuleAccess(effectiveUser, 'cft-awards') ? (
+                <CftAwardsModule
+                  kaizens={kaizens}
+                  ppsrReports={ppsrReports}
+                  userRole={kaizenRole}
+                  onUpdateKaizen={handleUpdateKaizen}
+                  onUpdatePpsrReport={handleUpdatePpsrReport}
+                  onNavigateHome={() => setActiveModule('global-dashboard')}
+                  onNavigateKaizen={() => {
+                    setActiveModule('kaizen');
+                    setActiveTab('dashboard');
+                  }}
+                />
+              ) : (
+                <AccessDeniedModal
+                  isOpen={true}
+                  moduleName={getModuleFriendlyName('cft-awards')}
+                  onClose={() => setActiveModule('global-dashboard')}
+                  onBackToDashboard={() => setActiveModule('global-dashboard')}
+                />
+              )
             )}
 
           </div>
@@ -1012,12 +1608,22 @@ export default function App({ loggedInUser, onLogout, onBackToLanding, onNavigat
               <div className="flex items-center space-x-2">
                 <button
                   type="button"
-                  onClick={() => window.print()}
-                  className="flex items-center space-x-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold transition shadow-xs cursor-pointer"
-                  title="Print Kaizen Sheet"
+                  disabled={isPrintingInspectKaizen}
+                  onClick={handlePrintInspectKaizen}
+                  className="flex items-center space-x-1.5 px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white rounded-lg text-xs font-bold transition shadow-xs cursor-pointer"
+                  title="Save specific A3 Kaizen Sheet as PDF"
                 >
-                  <Printer className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Print to PDF</span>
+                  {isPrintingInspectKaizen ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      <span className="hidden sm:inline">Saving PDF...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Printer className="w-3.5 h-3.5" />
+                      <span className="hidden sm:inline">Print / Save A3 PDF</span>
+                    </>
+                  )}
                 </button>
                 <button
                   onClick={() => setInspectKaizen(null)}
@@ -1032,7 +1638,10 @@ export default function App({ loggedInUser, onLogout, onBackToLanding, onNavigat
             <div className="p-6 overflow-y-auto bg-slate-100/50 space-y-6 print:p-0 print:bg-white print:overflow-visible print:space-y-8">
               
               {/* Paper Layout Card */}
-              <div className="bg-white border border-slate-300 rounded-2xl shadow-sm overflow-hidden text-slate-800 font-sans print:border print:border-slate-400 print:rounded-none print:shadow-none">
+              <div 
+                id="kaizen-inspect-sheet-document" 
+                className="bg-white border border-slate-300 rounded-2xl shadow-sm overflow-hidden text-slate-800 font-sans print:border print:border-slate-400 print:rounded-none print:shadow-none"
+              >
                 
                 {/* 1. Header Banner */}
                 <div className="border-b border-slate-300 text-center py-5 px-4 bg-white">
@@ -1259,11 +1868,22 @@ export default function App({ loggedInUser, onLogout, onBackToLanding, onNavigat
             <div className="bg-slate-50 px-6 py-4 border-t border-slate-200 flex justify-end shrink-0 gap-3 print:hidden">
               <button
                 type="button"
-                onClick={() => window.print()}
-                className="flex items-center space-x-1.5 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition shadow-sm cursor-pointer"
+                disabled={isPrintingInspectKaizen}
+                onClick={handlePrintInspectKaizen}
+                className="flex items-center space-x-1.5 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white rounded-xl text-xs font-bold transition shadow-sm cursor-pointer"
+                title="Save specific A3 Kaizen Sheet as PDF"
               >
-                <Printer className="w-4 h-4" />
-                <span>Print / Save PDF</span>
+                {isPrintingInspectKaizen ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>SAVING A3 PDF...</span>
+                  </>
+                ) : (
+                  <>
+                    <Printer className="w-4 h-4" />
+                    <span>PRINT / SAVE A3 PDF</span>
+                  </>
+                )}
               </button>
               <button
                 type="button"
@@ -1312,6 +1932,12 @@ export default function App({ loggedInUser, onLogout, onBackToLanding, onNavigat
         </div>
       )}
 
+      {/* Access Denied Modal */}
+      <AccessDeniedModal
+        isOpen={Boolean(deniedModal)}
+        moduleName={deniedModal?.moduleName || ''}
+        onClose={() => setDeniedModal(null)}
+      />
       </div>
     </div>
   );

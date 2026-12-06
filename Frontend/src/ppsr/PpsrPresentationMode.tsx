@@ -24,6 +24,7 @@ import {
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import IshikawaFishbone from './IshikawaFishbone';
 import { PsqEliminationTree, DEFAULT_PSQ_TREE_DATA } from './PsqEliminationTree';
+import SpecLimitTrendGraph from './SpecLimitTrendGraph';
 
 interface PpsrPresentationModeProps {
   report: PpsrReport;
@@ -142,15 +143,31 @@ export default function PpsrPresentationMode({
     { no: 1, action: report.containmentAction, responsible: report.leadOwner || 'TBD', date: report.targetDate || '', status: 'implemented' as const }
   ] : []);
 
-  const ishikawa = report.ishikawa || {
-    man: [], machine: [], material: [], methods: [], milieu: [], measurement: []
+  const rawIshikawa = report.ishikawa || (report as any).fishbone || {};
+  const ishikawa = {
+    man: rawIshikawa.man || [],
+    machine: rawIshikawa.machine || [],
+    material: rawIshikawa.material || [],
+    methods: rawIshikawa.methods || rawIshikawa.method || [],
+    milieu: rawIshikawa.milieu || rawIshikawa.environment || [],
+    measurement: rawIshikawa.measurement || rawIshikawa.measurements || []
   };
 
-  const fiveWhys = report.fiveWhysList || {
-    column1: report.rootCauseAnalysis ? report.rootCauseAnalysis.split('\n') : [],
-    column2: [],
-    column3: []
-  };
+  const ishikawaRootCauses = report.ishikawaRootCauses || [];
+
+  // Migrate old column-based format to new array format
+  const rawFiveWhys = report.fiveWhysList;
+  const fiveWhys: Array<{ heading: string; whys: string[] }> = Array.isArray(rawFiveWhys)
+    ? rawFiveWhys
+    : rawFiveWhys && typeof rawFiveWhys === 'object' && ('column1' in rawFiveWhys || 'column2' in rawFiveWhys || 'column3' in rawFiveWhys)
+      ? [
+          ...((rawFiveWhys as any).column1?.length ? [{ heading: 'Root Cause 1', whys: (rawFiveWhys as any).column1 }] : []),
+          ...((rawFiveWhys as any).column2?.length ? [{ heading: 'Root Cause 2', whys: (rawFiveWhys as any).column2 }] : []),
+          ...((rawFiveWhys as any).column3?.length ? [{ heading: 'Root Cause 3', whys: (rawFiveWhys as any).column3 }] : []),
+        ]
+      : report.rootCauseAnalysis
+        ? [{ heading: 'Root Cause 1', whys: report.rootCauseAnalysis.split('\n') }]
+        : [];
 
   const correctiveList = report.correctiveActionsList || (report.permanentCorrectiveAction ? [
     { no: 1, measure: report.permanentCorrectiveAction, responsible: report.leadOwner || 'TBD', deadline: report.targetDate || '', status: 'completed' as const }
@@ -160,14 +177,22 @@ export default function PpsrPresentationMode({
   const readAcrossList = report.readAcrossList || [];
 
   const chartData = report.defectTrendData && report.defectTrendData.length > 0
-    ? report.defectTrendData.map(d => ({ name: d.date, value: d.defectsCount }))
-    : (report.effectivenessChartData || [
-      { name: 'Day 1 (Initial)', value: report.pctBefore || 6.2 },
-      { name: 'Day 2 (Manual)', value: 3.5 },
-      { name: 'Day 3 (Fluid Revert)', value: 1.1 },
-      { name: 'Day 4 (PLC Cycle)', value: 0.3 },
-      { name: 'Day 5 (Current)', value: report.pctAfter || 0.1 }
-    ]);
+    ? report.defectTrendData.map(d => ({
+        name: d.date || (d as any).name || (d as any).stage || 'Stage',
+        value: Number(d.defectsCount ?? (d as any).defects_count ?? (d as any).value ?? 0)
+      }))
+    : ((report.effectivenessChartData && report.effectivenessChartData.length > 0)
+      ? report.effectivenessChartData.map(d => ({
+          name: d.name || (d as any).date || 'Stage',
+          value: Number(d.value ?? (d as any).defectsCount ?? (d as any).defects_count ?? 0)
+        }))
+      : [
+        { name: 'Day 1 (Initial)', value: report.pctBefore || 6.2 },
+        { name: 'Day 2 (Manual)', value: 3.5 },
+        { name: 'Day 3 (Fluid Revert)', value: 1.1 },
+        { name: 'Day 4 (PLC Cycle)', value: 0.3 },
+        { name: 'Day 5 (Current)', value: report.pctAfter || 0.1 }
+      ]);
 
   const totalFeedbackCount = (report.presentationFeedback || []).length;
   const unresolvedFeedbackCount = (report.presentationFeedback || []).filter(f => !f.resolved).length;
@@ -558,7 +583,7 @@ export default function PpsrPresentationMode({
                   {report.problemStatement || 'No detailed problem statement entered.'}
                 </div>
 
-                {/* Initial Evidence: Baseline Graph & Defect Photo */}
+                {/* Initial Evidence: Baseline Graph & Spec-Limit Trend Graph (Side-by-Side) */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
                   {/* Option 1: Initial Baseline Chart */}
                   <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
@@ -568,7 +593,10 @@ export default function PpsrPresentationMode({
                     {report.initialDefectTrendData && report.initialDefectTrendData.length > 0 ? (
                       <div className="h-44 bg-white p-2 rounded-xl border border-slate-200">
                         <ResponsiveContainer width="100%" height="100%">
-                          <LineChart data={report.initialDefectTrendData.map(d => ({ name: d.date, value: d.defectsCount }))}>
+                          <LineChart data={report.initialDefectTrendData.map(d => ({
+                            name: d.date || (d as any).name || (d as any).stage || 'Stage',
+                            value: Number(d.defectsCount ?? (d as any).defects_count ?? (d as any).value ?? 0)
+                          }))}>
                             <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                             <XAxis dataKey="name" stroke="#64748b" fontSize={10} />
                             <YAxis stroke="#64748b" fontSize={10} />
@@ -584,18 +612,33 @@ export default function PpsrPresentationMode({
                     )}
                   </div>
 
-                  {/* Option 2: Photo Evidence */}
+                  {/* Specification-Limit Trend Graph (Replaced Option 2 Photo) */}
                   <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
-                    <span className="text-xs font-black uppercase tracking-wider text-indigo-800 font-mono block">
-                      📷 Option 2: Defect Photo Evidence
-                    </span>
-                    {report.sketchPhoto ? (
-                      <div className="h-44 bg-white rounded-xl border border-slate-200 overflow-hidden flex items-center justify-center p-2">
-                        <img src={report.sketchPhoto} alt="Defect Evidence" className="max-h-40 object-contain rounded-lg" />
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-black uppercase tracking-wider text-teal-800 font-mono flex items-center space-x-1.5">
+                        <TrendingDown className="w-4 h-4 text-teal-600" />
+                        <span>Specification-Limit Trend Graph</span>
+                      </span>
+                      {report.initialSpecLimitGraph && report.initialSpecLimitGraph.measurements && report.initialSpecLimitGraph.measurements.length > 0 && (
+                        <div className="flex items-center space-x-1 text-[10px] font-mono font-bold">
+                          <span className="text-red-600 bg-red-50 border border-red-200 px-1.5 py-0.5 rounded">USL {report.initialSpecLimitGraph.usl}</span>
+                          <span className="text-blue-600 bg-blue-50 border border-blue-200 px-1.5 py-0.5 rounded">LSL {report.initialSpecLimitGraph.lsl}</span>
+                          <span className="text-emerald-600 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">CL {((report.initialSpecLimitGraph.usl + report.initialSpecLimitGraph.lsl) / 2).toFixed(2)}</span>
+                        </div>
+                      )}
+                    </div>
+                    {report.initialSpecLimitGraph && report.initialSpecLimitGraph.measurements && report.initialSpecLimitGraph.measurements.length > 0 ? (
+                      <div className="h-44 bg-white p-2 rounded-xl border border-slate-200">
+                        <SpecLimitTrendGraph
+                          usl={report.initialSpecLimitGraph.usl}
+                          lsl={report.initialSpecLimitGraph.lsl}
+                          measurements={report.initialSpecLimitGraph.measurements}
+                          height={160}
+                        />
                       </div>
                     ) : (
                       <div className="h-44 bg-white/70 rounded-xl border border-dashed border-slate-300 flex items-center justify-center text-xs text-slate-400 font-mono">
-                        No photo uploaded
+                        No specification limit data recorded
                       </div>
                     )}
                   </div>
@@ -769,8 +812,23 @@ export default function PpsrPresentationMode({
                   </h3>
 
                   <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 overflow-x-auto">
-                    <IshikawaFishbone ishikawa={ishikawa} problemTitle={report.title} />
+                    <IshikawaFishbone ishikawa={ishikawa} problemTitle={report.title} rootCauses={ishikawaRootCauses} />
                   </div>
+
+                  {/* Root Cause Summary Badges */}
+                  {ishikawaRootCauses.length > 0 && (
+                    <div className="bg-red-50 border border-red-200 rounded-xl p-4 space-y-2">
+                      <span className="text-xs font-black uppercase text-red-700 font-mono">🎯 Identified Root Causes ({ishikawaRootCauses.length})</span>
+                      <div className="flex flex-wrap gap-2">
+                        {ishikawaRootCauses.map((rc: any, idx: number) => (
+                          <span key={idx} className="inline-flex items-center gap-1.5 bg-red-100 border border-red-300 text-red-800 text-sm font-bold font-mono px-3 py-1.5 rounded-lg shadow-sm">
+                            <span className="w-2 h-2 rounded-full bg-red-500" />
+                            [{rc.category?.toUpperCase()}] {rc.text}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -784,8 +842,8 @@ export default function PpsrPresentationMode({
 
                   <div className="bg-slate-50/50 border border-slate-200 rounded-xl p-4 overflow-x-auto">
                     <PsqEliminationTree
-                      data={report.psqTreeData || DEFAULT_PSQ_TREE_DATA}
-                      standardWorksheet={report.standardWorksheet || []}
+                      data={report.psqTreeData || (report as any).psq_tree_data || DEFAULT_PSQ_TREE_DATA}
+                      standardWorksheet={report.standardWorksheet || (report as any).standard_worksheet || []}
                       isEditable={false}
                     />
                   </div>
@@ -799,31 +857,31 @@ export default function PpsrPresentationMode({
                   <span>5-Why Root Cause Drilldown</span>
                 </h3>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                  {[
-                    { title: 'Pathway 1 (Process / Method)', items: fiveWhys.column1 },
-                    { title: 'Pathway 2 (Machine / Tooling)', items: fiveWhys.column2 },
-                    { title: 'Pathway 3 (Detection System)', items: fiveWhys.column3 }
-                  ].map((col, idx) => (
-                    <div key={idx} className="bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-3">
-                      <h4 className="text-xs font-black text-indigo-900 font-mono uppercase border-b border-slate-300 pb-2">
-                        {col.title}
-                      </h4>
-                      <div className="space-y-2">
-                        {col.items && col.items.length > 0 ? (
-                          col.items.map((why, wIdx) => (
-                            <div key={wIdx} className="text-sm p-3 bg-white rounded-lg border border-slate-200 text-slate-900 font-medium shadow-2xs">
-                              <span className="font-mono text-indigo-700 font-extrabold mr-2">Why {wIdx + 1}:</span>
-                              {why}
-                            </div>
-                          ))
-                        ) : (
-                          <div className="text-xs text-slate-500 italic p-3">No 5-why entries logged.</div>
-                        )}
+                {fiveWhys.length > 0 ? (
+                  <div className={`grid grid-cols-1 ${fiveWhys.length === 1 ? 'md:grid-cols-1 max-w-xl' : fiveWhys.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3'} gap-5`}>
+                    {fiveWhys.map((rc, idx) => (
+                      <div key={idx} className="bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-3">
+                        <h4 className="text-xs font-black text-indigo-900 font-mono uppercase border-b border-slate-300 pb-2">
+                          {rc.heading || `Root Cause ${idx + 1}`}
+                        </h4>
+                        <div className="space-y-2">
+                          {rc.whys && rc.whys.length > 0 ? (
+                            rc.whys.map((why, wIdx) => (
+                              <div key={wIdx} className="text-sm p-3 bg-white rounded-lg border border-slate-200 text-slate-900 font-medium shadow-2xs">
+                                <span className="font-mono text-indigo-700 font-extrabold mr-2">Why {wIdx + 1}:</span>
+                                {why}
+                              </div>
+                            ))
+                          ) : (
+                            <div className="text-xs text-slate-500 italic p-3">No 5-why entries logged.</div>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-sm text-slate-500 italic p-4 text-center">No root cause analysis recorded.</div>
+                )}
               </div>
             </div>
           )}
@@ -925,25 +983,59 @@ export default function PpsrPresentationMode({
                 </div>
               </div>
 
-              {/* Defect Trend Chart */}
-              <div className="bg-white border border-slate-300 rounded-2xl p-6 shadow-sm space-y-4">
-                <h3 className="text-sm font-black uppercase tracking-wider text-indigo-800 font-mono flex items-center space-x-2">
-                  <TrendingDown className="w-5 h-5 text-indigo-600" />
-                  <span>Defect Reduction Trend Chart</span>
-                </h3>
+              {/* Defect Trend Chart & Spec-Limit Trend Graph (Side-by-Side) */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* Defect Trend Chart */}
+                <div className="bg-white border border-slate-300 rounded-2xl p-6 shadow-sm space-y-4">
+                  <h3 className="text-sm font-black uppercase tracking-wider text-indigo-800 font-mono flex items-center space-x-2">
+                    <TrendingDown className="w-5 h-5 text-indigo-600" />
+                    <span>Defect Reduction Trend Chart</span>
+                  </h3>
 
-                <div className="h-80 w-full pt-2">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={chartData}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                      <XAxis dataKey="name" stroke="#475569" tick={{ fontSize: 13, fontWeight: 600 }} />
-                      <YAxis stroke="#475569" tick={{ fontSize: 13, fontWeight: 600 }} />
-                      <Tooltip
-                        contentStyle={{ backgroundColor: '#ffffff', borderColor: '#cbd5e1', color: '#0f172a', borderRadius: '12px', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
+                  <div className="h-80 w-full pt-2">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <LineChart data={chartData}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                        <XAxis dataKey="name" stroke="#475569" tick={{ fontSize: 13, fontWeight: 600 }} />
+                        <YAxis stroke="#475569" tick={{ fontSize: 13, fontWeight: 600 }} />
+                        <Tooltip
+                          contentStyle={{ backgroundColor: '#ffffff', borderColor: '#cbd5e1', color: '#0f172a', borderRadius: '12px', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
+                        />
+                        <Line type="monotone" dataKey="value" stroke="#059669" strokeWidth={4} dot={{ r: 8, fill: '#059669' }} />
+                      </LineChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+
+                {/* Spec-Limit Trend Graph (Effectiveness Verification) */}
+                <div className="bg-white border border-slate-300 rounded-2xl p-6 shadow-sm space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-sm font-black uppercase tracking-wider text-teal-800 font-mono flex items-center space-x-2">
+                      <TrendingDown className="w-5 h-5 text-teal-600" />
+                      <span>Specification-Limit Verification</span>
+                    </h3>
+                    {report.effectivenessSpecLimitGraph && report.effectivenessSpecLimitGraph.measurements && report.effectivenessSpecLimitGraph.measurements.length > 0 && (
+                      <div className="flex items-center space-x-2 text-xs font-mono font-bold">
+                        <span className="text-red-600 bg-red-50 border border-red-200 px-2 py-0.5 rounded">USL {report.effectivenessSpecLimitGraph.usl}</span>
+                        <span className="text-blue-600 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded">LSL {report.effectivenessSpecLimitGraph.lsl}</span>
+                        <span className="text-emerald-600 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">CL {((report.effectivenessSpecLimitGraph.usl + report.effectivenessSpecLimitGraph.lsl) / 2).toFixed(2)}</span>
+                      </div>
+                    )}
+                  </div>
+                  {report.effectivenessSpecLimitGraph && report.effectivenessSpecLimitGraph.measurements && report.effectivenessSpecLimitGraph.measurements.length > 0 ? (
+                    <div className="h-80 w-full pt-2">
+                      <SpecLimitTrendGraph
+                        usl={report.effectivenessSpecLimitGraph.usl}
+                        lsl={report.effectivenessSpecLimitGraph.lsl}
+                        measurements={report.effectivenessSpecLimitGraph.measurements}
+                        height={300}
                       />
-                      <Line type="monotone" dataKey="value" stroke="#059669" strokeWidth={4} dot={{ r: 8, fill: '#059669' }} />
-                    </LineChart>
-                  </ResponsiveContainer>
+                    </div>
+                  ) : (
+                    <div className="h-80 w-full flex flex-col items-center justify-center border border-dashed border-slate-300 rounded-xl bg-slate-50/50 text-slate-400 font-mono text-xs">
+                      No effectiveness specification limit data recorded
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

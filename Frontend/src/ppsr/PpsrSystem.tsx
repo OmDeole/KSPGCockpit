@@ -6,6 +6,10 @@ import { PsqEliminationTree, BLANK_PSQ_TREE_DATA, DEFAULT_PSQ_TREE_DATA } from '
 import PpsrPresentationMode from './PpsrPresentationMode';
 import PpsrMonthlyAwards from './PPSRMonthlyAwards';
 import PpsrReviewBoard from './PpsrReviewBoard';
+import PpsrMyDrafts from './PpsrMyDrafts';
+import SpecLimitInputPanel from './SpecLimitInputPanel';
+import type { RoleCategory, PpsrSubTab } from '../shared/utils/rbac';
+import { canAccessPpsrTab } from '../shared/utils/rbac';
 import {
   Compass,
   Plus,
@@ -44,7 +48,9 @@ import {
   Upload,
   PlusCircle,
   ClipboardList,
-  Trophy
+  Trophy,
+  Save,
+  FileEdit
 } from 'lucide-react';
 import { PpsrMeetingLog } from '../types';
 
@@ -61,9 +67,13 @@ interface PpsrSystemProps {
   onInspectReport?: (report: PpsrReport) => void;
   meetings?: PpsrMeetingLog[];
   onAddMeeting?: (data: Partial<PpsrMeetingLog>) => void;
+  userRole?: RoleCategory;
+  // Draft support
+  drafts?: PpsrReport[];
+  onSaveDraft?: (data: Partial<PpsrReport>) => void;
+  onUpdateDraft?: (id: string, data: Partial<PpsrReport>) => void;
+  onDeleteDraft?: (id: string) => void;
 }
-
-type PpsrSubTab = 'initiate' | 'meeting' | 'cft-awards' | 'register';
 
 export default function PpsrSystem({
   reports,
@@ -77,41 +87,58 @@ export default function PpsrSystem({
   onClearInitialAction,
   onInspectReport,
   meetings,
-  onAddMeeting
+  onAddMeeting,
+  userRole = 'initiator',
+  drafts = [],
+  onSaveDraft,
+  onUpdateDraft,
+  onDeleteDraft,
 }: PpsrSystemProps) {
 
-  const [internalTab, setInternalTab] = useState<PpsrSubTab>('initiate');
+  const resolvedRole: RoleCategory = userRole || 'initiator';
+  const defaultTab: PpsrSubTab = resolvedRole === 'committee' ? 'meeting' : 'initiate';
+
+  const [internalTab, setInternalTab] = useState<PpsrSubTab>(defaultTab);
   const currentTab = activePpsrTab || internalTab;
 
   const handleSetTab = (tab: PpsrSubTab) => {
+    if (!canAccessPpsrTab(resolvedRole, tab)) {
+      return;
+    }
     setInternalTab(tab);
     if (setActivePpsrTab) setActivePpsrTab(tab);
   };
 
+  // Guard currentTab against unauthorized access whenever role or tab changes
+  useEffect(() => {
+    if (!canAccessPpsrTab(resolvedRole, currentTab)) {
+      const fallbackTab: PpsrSubTab = resolvedRole === 'committee' ? 'meeting' : 'initiate';
+      handleSetTab(fallbackTab);
+    }
+  }, [resolvedRole, currentTab]);
+
   const [selectedReport, setSelectedReport] = useState<PpsrReport | null>(null);
   const [presentingReport, setPresentingReport] = useState<PpsrReport | null>(null);
+  const [editingDraftId, setEditingDraftId] = useState<string | null>(null);
 
   // Trigger from sidebar menu navigation or global dashboard links
   useEffect(() => {
     if (!initialAction) return;
 
     if (initialAction === 'initiate-ppsr' || initialAction === 'initiate') {
-      handleSetTab('initiate');
+      if (canAccessPpsrTab(resolvedRole, 'initiate')) handleSetTab('initiate');
       if (onClearInitialAction) onClearInitialAction();
     } else if (initialAction === 'meeting' || initialAction === 'committee') {
-      handleSetTab('meeting');
+      if (canAccessPpsrTab(resolvedRole, 'meeting')) handleSetTab('meeting');
       if (onClearInitialAction) onClearInitialAction();
-    } else if (initialAction === 'register') {
-      handleSetTab('register');
-      if (onClearInitialAction) onClearInitialAction();
-    } else if (initialAction === 'board') {
-      handleSetTab('register');
+    } else if (initialAction === 'register' || initialAction === 'board') {
+      if (canAccessPpsrTab(resolvedRole, 'register')) handleSetTab('register');
       if (onClearInitialAction) onClearInitialAction();
     } else if (initialAction === 'cft-awards') {
-      handleSetTab('cft-awards');
+      if (canAccessPpsrTab(resolvedRole, 'cft-awards')) handleSetTab('cft-awards');
       if (onClearInitialAction) onClearInitialAction();
     }
-  }, [initialAction]);
+  }, [initialAction, resolvedRole]);
 
   // Set default selected report if none selected
   useEffect(() => {
@@ -338,6 +365,11 @@ export default function PpsrSystem({
     { date: '18-12-2027', defectsCount: 0.1, stage: 'Pre-countermeasure' }
   ]);
 
+  // Step 1 — Initial Spec-Limit Trend Graph state
+  const [initialSpecUsl, setInitialSpecUsl] = useState<number>(7.25);
+  const [initialSpecLsl, setInitialSpecLsl] = useState<number>(5.50);
+  const [initialSpecMeasurements, setInitialSpecMeasurements] = useState<number[]>([6.19, 6.39, 8.24, 6.22, 6.19]);
+
   const handleAddInitialDefectRow = () => {
     const nextNum = initialDefectTrendData.length + 1;
     setInitialDefectTrendData(prev => [
@@ -384,32 +416,108 @@ export default function PpsrSystem({
   const [standardWorksheet, setStandardWorksheet] = useState<StandardWorksheetRow[]>([]);
   const [psqTreeData, setPsqTreeData] = useState<PsqTreeData>(BLANK_PSQ_TREE_DATA);
 
-  // Ishikawa state
-  const [ishikawaMan, setIshikawaMan] = useState('');
-  const [ishikawaMachine, setIshikawaMachine] = useState('');
-  const [ishikawaMaterial, setIshikawaMaterial] = useState('');
-  const [ishikawaMethods, setIshikawaMethods] = useState('');
-  const [ishikawaMilieu, setIshikawaMilieu] = useState('');
-  const [ishikawaMeasurement, setIshikawaMeasurement] = useState('');
+  // Ishikawa state — point-based input per category
+  const [ishikawaPoints, setIshikawaPoints] = useState<Record<string, string[]>>({
+    man: [], machine: [], material: [], methods: [], milieu: [], measurement: []
+  });
+  const [ishikawaRootCauses, setIshikawaRootCauses] = useState<Array<{ category: string; text: string }>>([]);
 
-  // Step 4b: 5-Whys
-  const [why1_col1, setWhy1_col1] = useState('');
-  const [why2_col1, setWhy2_col1] = useState('');
-  const [why3_col1, setWhy3_col1] = useState('');
-  const [why4_col1, setWhy4_col1] = useState('');
-  const [why5_col1, setWhy5_col1] = useState('');
+  const handleAddIshikawaPoint = (category: string) => {
+    setIshikawaPoints(prev => ({ ...prev, [category]: [...(prev[category] || []), ''] }));
+  };
 
-  const [why1_col2, setWhy1_col2] = useState('');
-  const [why2_col2, setWhy2_col2] = useState('');
-  const [why3_col2, setWhy3_col2] = useState('');
-  const [why4_col2, setWhy4_col2] = useState('');
-  const [why5_col2, setWhy5_col2] = useState('');
+  const handleUpdateIshikawaPoint = (category: string, index: number, value: string) => {
+    setIshikawaPoints(prev => ({
+      ...prev,
+      [category]: (prev[category] || []).map((p, i) => i === index ? value : p)
+    }));
+    // If this point was a root cause, update its text in rootCauses too
+    const oldText = ishikawaPoints[category]?.[index];
+    if (oldText) {
+      setIshikawaRootCauses(prev =>
+        prev.map(rc => rc.category === category && rc.text === oldText ? { ...rc, text: value } : rc)
+      );
+      // Also update the matching 5-Whys heading
+      setRootCauses(prevRC =>
+        prevRC.map(rc => rc.heading === `[${category.toUpperCase()}] ${oldText}` ? { ...rc, heading: `[${category.toUpperCase()}] ${value}` } : rc)
+      );
+    }
+  };
 
-  const [why1_col3, setWhy1_col3] = useState('');
-  const [why2_col3, setWhy2_col3] = useState('');
-  const [why3_col3, setWhy3_col3] = useState('');
-  const [why4_col3, setWhy4_col3] = useState('');
-  const [why5_col3, setWhy5_col3] = useState('');
+  const handleRemoveIshikawaPoint = (category: string, index: number) => {
+    const removedText = ishikawaPoints[category]?.[index];
+    setIshikawaPoints(prev => ({
+      ...prev,
+      [category]: (prev[category] || []).filter((_, i) => i !== index)
+    }));
+    // Also remove from root causes if it was selected
+    if (removedText) {
+      setIshikawaRootCauses(prev => prev.filter(rc => !(rc.category === category && rc.text === removedText)));
+      // Remove matching 5-Whys entry
+      setRootCauses(prevRC => {
+        const filtered = prevRC.filter(rc => rc.heading !== `[${category.toUpperCase()}] ${removedText}`);
+        return filtered.length > 0 ? filtered : [{ heading: '', whys: ['', '', '', '', ''] }];
+      });
+    }
+  };
+
+  const handleToggleRootCause = (category: string, text: string) => {
+    if (!text.trim()) return;
+    const exists = ishikawaRootCauses.some(rc => rc.category === category && rc.text === text);
+    if (exists) {
+      // Remove from root causes
+      setIshikawaRootCauses(prev => prev.filter(rc => !(rc.category === category && rc.text === text)));
+      // Remove matching 5-Whys entry
+      setRootCauses(prevRC => {
+        const filtered = prevRC.filter(rc => rc.heading !== `[${category.toUpperCase()}] ${text}`);
+        return filtered.length > 0 ? filtered : [{ heading: '', whys: ['', '', '', '', ''] }];
+      });
+    } else {
+      // Add to root causes
+      setIshikawaRootCauses(prev => [...prev, { category, text }]);
+      // Auto-add 5-Whys entry with heading pre-filled
+      setRootCauses(prevRC => {
+        const hasEmpty = prevRC.length === 1 && !prevRC[0].heading && prevRC[0].whys.every(w => !w);
+        if (hasEmpty) {
+          return [{ heading: `[${category.toUpperCase()}] ${text}`, whys: ['', '', '', '', ''] }];
+        }
+        return [...prevRC, { heading: `[${category.toUpperCase()}] ${text}`, whys: ['', '', '', '', ''] }];
+      });
+    }
+  };
+
+  // Step 4b: 5-Whys (Dynamic root causes with user-defined headings)
+  const [rootCauses, setRootCauses] = useState<Array<{ heading: string; whys: string[] }>>([
+    { heading: '', whys: ['', '', '', '', ''] }
+  ]);
+
+  const handleAddRootCause = () => {
+    setRootCauses(prev => [...prev, { heading: '', whys: ['', '', '', '', ''] }]);
+  };
+
+  const handleRemoveRootCause = (index: number) => {
+    if (rootCauses.length > 1) {
+      const removed = rootCauses[index];
+      setRootCauses(prev => prev.filter((_, i) => i !== index));
+      // If the removed heading matches a root cause, also unmark it
+      if (removed?.heading) {
+        setIshikawaRootCauses(prev =>
+          prev.filter(rc => `[${rc.category.toUpperCase()}] ${rc.text}` !== removed.heading)
+        );
+      }
+    }
+  };
+
+  const handleUpdateRootCauseHeading = (index: number, heading: string) => {
+    setRootCauses(prev => prev.map((rc, i) => i === index ? { ...rc, heading } : rc));
+  };
+
+  const handleUpdateRootCauseWhy = (rcIndex: number, whyIndex: number, value: string) => {
+    setRootCauses(prev => prev.map((rc, i) =>
+      i === rcIndex ? { ...rc, whys: rc.whys.map((w, wi) => wi === whyIndex ? value : w) } : rc
+    ));
+  };
+
 
   // Step 5: Corrective actions
   const [correctiveActions, setCorrectiveActions] = useState<Array<{ measure: string, responsible: string, deadline: string, status: 'planned' | 'in-progress' | 'completed' | 'proven' }>>([
@@ -430,6 +538,11 @@ export default function PpsrSystem({
     { date: 'Day 4 (PLC Cycle)', defectsCount: 0.3, stage: 'PLC Cycle' },
     { date: 'Day 5 (Current)', defectsCount: 0.1, stage: 'Current Standardized' },
   ]);
+
+  // Step 4 — Effectiveness Spec-Limit Trend Graph state
+  const [effSpecUsl, setEffSpecUsl] = useState<number>(7.25);
+  const [effSpecLsl, setEffSpecLsl] = useState<number>(5.50);
+  const [effSpecMeasurements, setEffSpecMeasurements] = useState<number[]>([6.19, 6.39, 8.24, 6.22, 6.19]);
 
   const handleAddDefectRow = () => {
     const nextNum = defectTrendData.length + 1;
@@ -474,99 +587,96 @@ export default function PpsrSystem({
   const [leadOwner, setLeadOwner] = useState('');
   const [steeringCommittee, setSteeringCommittee] = useState('Rajesh Patil (Supervisor)');
 
-  const handleFormSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!title || !problemStatement || !leadOwner) {
-      alert("Please enter a Title, Problem description and Lead Owner (Project Leader) to initiate the BE report.");
-      return;
-    }
+  // ── Shared payload builder (used by both Submit and Save Draft) ──
+  const buildPayload = (): Partial<PpsrReport> => ({
+    title,
+    problemStatement,
+    leadOwner,
+    targetDate: discoveredOn,
+    rootCauseAnalysis: rootCauses[0]?.whys[0] ? rootCauses.map((rc, i) => `[${rc.heading || `Root Cause ${i + 1}`}] ${rc.whys.filter(Boolean).map((w, wi) => `${wi + 1}. Why? ${w}`).join(' → ')}`).join('\n') : '',
+    containmentAction: containmentActions[0]?.action || '',
+    permanentCorrectiveAction: correctiveActions[0]?.measure || '',
+    validationCheck: effectivenessEvidence || '',
 
-    // Assemble complex BE structure
-    const ppsrPayload: Partial<PpsrReport> = {
-      title,
-      problemStatement,
-      leadOwner,
-      status: 'Open',
-      targetDate: discoveredOn,
-      rootCauseAnalysis: why1_col1 ? `1. Why? ${why1_col1}\n2. Why? ${why2_col1}\n3. Why? ${why3_col1}\n4. Why? ${why4_col1}\n5. Why? ${why5_col1}` : 'Root cause analysis in progress.',
-      containmentAction: containmentActions[0]?.action || 'Containment action pending.',
-      permanentCorrectiveAction: correctiveActions[0]?.measure || 'Corrective actions scheduled.',
-      validationCheck: effectivenessEvidence || 'Validation check scheduled.',
+    projectLeader: leadOwner,
+    teamMembers: 'Rahul Sharma, Sunita Rao (Assigned Quality Team)',
+    plant,
+    lineStation,
+    productComponent,
+    amountDefects,
+    discoveredOn,
+    discoveredBy,
+    repeatCase,
+    sketchPhoto: sketchPhoto || undefined,
+    initialEvidenceType,
+    initialDefectTrendData,
+    initialSpecLimitGraph: { usl: initialSpecUsl, lsl: initialSpecLsl, measurements: initialSpecMeasurements },
 
+    factsAnalysis: {
+      whatIs, whatIsNot,
+      whereIs, whereIsNot,
+      howIs, howIsNot,
+      whenIs, whenIsNot
+    },
+
+    containmentActionsList: containmentActions
+      .filter(c => c.action.trim() !== '')
+      .map((c, i) => ({ no: i + 1, ...c })),
+
+    ishikawa: {
+      man: (ishikawaPoints.man || []).filter(Boolean),
+      machine: (ishikawaPoints.machine || []).filter(Boolean),
+      material: (ishikawaPoints.material || []).filter(Boolean),
+      methods: (ishikawaPoints.methods || []).filter(Boolean),
+      milieu: (ishikawaPoints.milieu || []).filter(Boolean),
+      measurement: (ishikawaPoints.measurement || []).filter(Boolean)
+    },
+
+    ishikawaRootCauses: ishikawaRootCauses.filter(rc => rc.text.trim()),
+
+    causeLocalizationApproach,
+    standardWorksheet,
+    psqTreeData,
+
+    fiveWhysList: rootCauses
+      .filter(rc => rc.heading.trim() || rc.whys.some(w => w.trim()))
+      .map(rc => ({ heading: rc.heading, whys: rc.whys.filter(Boolean) })),
+    fiveWhys: {
+      column1: rootCauses[0]?.whys.filter(Boolean) || [],
+      column2: rootCauses[1]?.whys.filter(Boolean) || [],
+      column3: rootCauses[2]?.whys.filter(Boolean) || []
+    },
+
+    correctiveActionsList: correctiveActions
+      .filter(ca => ca.measure.trim() !== '')
+      .map((ca, i) => ({ no: i + 1, ...ca })),
+
+    effectivenessEvidence,
+    evidenceType,
+    defectTrendData,
+    effectivenessSpecLimitGraph: { usl: effSpecUsl, lsl: effSpecLsl, measurements: effSpecMeasurements },
+    effectivenessChartData: defectTrendData.map(d => ({
+      name: d.date,
+      value: Number(d.defectsCount) || 0
+    })),
+
+    standardizationList: standardizationActions
+      .filter(s => s.measure.trim() !== '')
+      .map((s, i) => ({ no: i + 1, ...s, status: 'completed' })),
+
+    readAcrossList: readAcrossActions
+      .filter(r => r.proposal.trim() !== ''),
+    readAcrossExplanation,
+
+    completionSignatures: {
       projectLeader: leadOwner,
-      teamMembers: 'Rahul Sharma, Sunita Rao (Assigned Quality Team)',
-      plant,
-      lineStation,
-      productComponent,
-      amountDefects,
-      discoveredOn,
-      discoveredBy,
-      repeatCase,
-      sketchPhoto: sketchPhoto || undefined,
-      initialEvidenceType,
-      initialDefectTrendData,
+      steeringCommittee,
+      completedOn: new Date().toISOString().split('T')[0]
+    }
+  });
 
-      factsAnalysis: {
-        whatIs, whatIsNot,
-        whereIs, whereIsNot,
-        howIs, howIsNot,
-        whenIs, whenIsNot
-      },
-
-      containmentActionsList: containmentActions
-        .filter(c => c.action.trim() !== '')
-        .map((c, i) => ({ no: i + 1, ...c })),
-
-      ishikawa: {
-        man: ishikawaMan ? ishikawaMan.split(',').map(s => s.trim()) : [],
-        machine: ishikawaMachine ? ishikawaMachine.split(',').map(s => s.trim()) : [],
-        material: ishikawaMaterial ? ishikawaMaterial.split(',').map(s => s.trim()) : [],
-        methods: ishikawaMethods ? ishikawaMethods.split(',').map(s => s.trim()) : [],
-        milieu: ishikawaMilieu ? ishikawaMilieu.split(',').map(s => s.trim()) : [],
-        measurement: ishikawaMeasurement ? ishikawaMeasurement.split(',').map(s => s.trim()) : []
-      },
-
-      causeLocalizationApproach,
-      standardWorksheet,
-      psqTreeData,
-
-      fiveWhysList: {
-        column1: [why1_col1, why2_col1, why3_col1, why4_col1, why5_col1].filter(Boolean),
-        column2: [why1_col2, why2_col2, why3_col2, why4_col2, why5_col2].filter(Boolean),
-        column3: [why1_col3, why2_col3, why3_col3, why4_col3, why5_col3].filter(Boolean)
-      },
-
-      correctiveActionsList: correctiveActions
-        .filter(ca => ca.measure.trim() !== '')
-        .map((ca, i) => ({ no: i + 1, ...ca })),
-
-      effectivenessEvidence,
-      evidenceType,
-      defectTrendData,
-      effectivenessChartData: defectTrendData.map(d => ({
-        name: d.date,
-        value: Number(d.defectsCount) || 0
-      })),
-
-      standardizationList: standardizationActions
-        .filter(s => s.measure.trim() !== '')
-        .map((s, i) => ({ no: i + 1, ...s, status: 'completed' })),
-
-      readAcrossList: readAcrossActions
-        .filter(r => r.proposal.trim() !== ''),
-      readAcrossExplanation,
-
-      completionSignatures: {
-        projectLeader: leadOwner,
-        steeringCommittee,
-        completedOn: new Date().toISOString().split('T')[0]
-      }
-    };
-
-    onAddReport(ppsrPayload);
-    alert('SUCCESS: Practical Problem Solving Report (PPSR) initiated and logged to server!');
-
-    // Clear states
+  // ── Reset form to blank state ──
+  const resetFormState = () => {
     setTitle('');
     setLineStation('');
     setProductComponent('');
@@ -576,16 +686,197 @@ export default function PpsrSystem({
     setWhereIs(''); setWhereIsNot('');
     setHowIs(''); setHowIsNot('');
     setWhenIs(''); setWhenIsNot('');
-    setIshikawaMan(''); setIshikawaMachine(''); setIshikawaMaterial('');
-    setIshikawaMethods(''); setIshikawaMilieu(''); setIshikawaMeasurement('');
-    setWhy1_col1(''); setWhy2_col1(''); setWhy3_col1(''); setWhy4_col1(''); setWhy5_col1('');
+    setIshikawaPoints({ man: [], machine: [], material: [], methods: [], milieu: [], measurement: [] });
+    setIshikawaRootCauses([]);
+    setRootCauses([{ heading: '', whys: ['', '', '', '', ''] }]);
+    setContainmentActions([{ action: '', responsible: '', date: new Date().toISOString().split('T')[0], status: 'implemented' }]);
+    setCorrectiveActions([{ measure: '', responsible: '', deadline: new Date().toISOString().split('T')[0], status: 'completed' }]);
+    setStandardizationActions([{ measure: '', responsible: '', date: new Date().toISOString().split('T')[0], status: 'completed' }]);
+    setReadAcrossActions([{ proposal: '', responsible: '', deadline: new Date().toISOString().split('T')[0] }]);
+    setReadAcrossExplanation('');
     setStandardWorksheet([]);
     setPsqTreeData(BLANK_PSQ_TREE_DATA);
     setEffectivenessEvidence('');
+    setInitialSpecUsl(7.25); setInitialSpecLsl(5.50); setInitialSpecMeasurements([]);
+    setEffSpecUsl(7.25); setEffSpecLsl(5.50); setEffSpecMeasurements([]);
     setLeadOwner('');
+    setPlant('Pune Assembly & Paint Complex');
+    setDiscoveredBy('');
+    setDiscoveredOn(new Date().toISOString().split('T')[0]);
+    setRepeatCase('no');
+    setSketchPhoto('');
     setFormStep(1);
+    setEditingDraftId(null);
+  };
 
-    handleSetTab('register');
+  // ── Save Draft handler ──
+  const handleSaveDraft = () => {
+    const draftPayload: Partial<PpsrReport> = {
+      ...buildPayload(),
+      status: 'Draft',
+      lastSavedStep: formStep,
+    };
+
+    if (editingDraftId) {
+      // Update existing draft
+      onUpdateDraft?.(editingDraftId, draftPayload);
+      alert('Draft updated successfully!');
+    } else {
+      // Create new draft
+      onSaveDraft?.(draftPayload);
+      alert('Draft saved successfully!');
+    }
+
+    resetFormState();
+    handleSetTab('drafts');
+  };
+
+  // ── Continue Editing a draft ──
+  const handleContinueEditing = (draft: PpsrReport) => {
+    setEditingDraftId(draft.id);
+    setTitle(draft.title || '');
+    setProblemStatement(draft.problemStatement || '');
+    setLeadOwner(draft.leadOwner || '');
+    setPlant(draft.plant || 'Pune Assembly & Paint Complex');
+    setLineStation(draft.lineStation || '');
+    setProductComponent(draft.productComponent || '');
+    setAmountDefects(draft.amountDefects || '');
+    setDiscoveredBy(draft.discoveredBy || '');
+    setDiscoveredOn(draft.discoveredOn || new Date().toISOString().split('T')[0]);
+    setRepeatCase(draft.repeatCase || 'no');
+    setSketchPhoto(draft.sketchPhoto || '');
+
+    // Facts analysis
+    if (draft.factsAnalysis) {
+      setWhatIs(draft.factsAnalysis.whatIs || '');
+      setWhatIsNot(draft.factsAnalysis.whatIsNot || '');
+      setWhereIs(draft.factsAnalysis.whereIs || '');
+      setWhereIsNot(draft.factsAnalysis.whereIsNot || '');
+      setHowIs(draft.factsAnalysis.howIs || '');
+      setHowIsNot(draft.factsAnalysis.howIsNot || '');
+      setWhenIs(draft.factsAnalysis.whenIs || '');
+      setWhenIsNot(draft.factsAnalysis.whenIsNot || '');
+    }
+
+    // Ishikawa
+    if (draft.ishikawa && typeof draft.ishikawa === 'object') {
+      setIshikawaPoints(draft.ishikawa as Record<string, string[]>);
+    }
+    if (draft.ishikawaRootCauses) {
+      setIshikawaRootCauses(draft.ishikawaRootCauses);
+    }
+
+    // 5-Whys
+    if (draft.fiveWhysList && draft.fiveWhysList.length > 0) {
+      setRootCauses(draft.fiveWhysList.map(fw => ({
+        heading: fw.heading || '',
+        whys: [...(fw.whys || []), '', '', '', '', ''].slice(0, 5)
+      })));
+    }
+
+    // Containment actions
+    if (draft.containmentActionsList && draft.containmentActionsList.length > 0) {
+      setContainmentActions(draft.containmentActionsList.map(c => ({
+        action: c.action || '',
+        responsible: c.responsible || '',
+        date: c.date || new Date().toISOString().split('T')[0],
+        status: (c.status as any) || 'implemented'
+      })));
+    }
+
+    // Corrective actions
+    if (draft.correctiveActionsList && draft.correctiveActionsList.length > 0) {
+      setCorrectiveActions(draft.correctiveActionsList.map(ca => ({
+        measure: ca.measure || '',
+        responsible: ca.responsible || '',
+        deadline: ca.deadline || new Date().toISOString().split('T')[0],
+        status: (ca.status as any) || 'completed'
+      })));
+    }
+
+    // Standardization
+    if (draft.standardizationList && draft.standardizationList.length > 0) {
+      setStandardizationActions(draft.standardizationList.map(s => ({
+        measure: s.measure || '',
+        responsible: s.responsible || '',
+        date: s.date || new Date().toISOString().split('T')[0],
+        status: 'completed' as const
+      })));
+    }
+
+    // Read across
+    if (draft.readAcrossList && draft.readAcrossList.length > 0) {
+      setReadAcrossActions(draft.readAcrossList.map(r => ({
+        proposal: r.proposal || '',
+        responsible: r.responsible || '',
+        deadline: r.deadline || new Date().toISOString().split('T')[0]
+      })));
+    }
+    setReadAcrossExplanation(draft.readAcrossExplanation || '');
+
+    // Effectiveness evidence
+    setEffectivenessEvidence(draft.effectivenessEvidence || '');
+
+    // Spec limit graphs
+    if (draft.initialSpecLimitGraph) {
+      setInitialSpecUsl(draft.initialSpecLimitGraph.usl);
+      setInitialSpecLsl(draft.initialSpecLimitGraph.lsl);
+      setInitialSpecMeasurements(draft.initialSpecLimitGraph.measurements || []);
+    }
+    if (draft.effectivenessSpecLimitGraph) {
+      setEffSpecUsl(draft.effectivenessSpecLimitGraph.usl);
+      setEffSpecLsl(draft.effectivenessSpecLimitGraph.lsl);
+      setEffSpecMeasurements(draft.effectivenessSpecLimitGraph.measurements || []);
+    }
+
+    // Defect trend data
+    if (draft.initialDefectTrendData && draft.initialDefectTrendData.length > 0) {
+      setInitialDefectTrendData(draft.initialDefectTrendData);
+    }
+    if (draft.defectTrendData && draft.defectTrendData.length > 0) {
+      setDefectTrendData(draft.defectTrendData);
+    }
+
+    // PSQ / standard worksheet
+    if (draft.psqTreeData) setPsqTreeData(draft.psqTreeData);
+    if (draft.standardWorksheet) setStandardWorksheet(draft.standardWorksheet);
+    if (draft.causeLocalizationApproach) setCauseLocalizationApproach(draft.causeLocalizationApproach as any);
+
+    // Set form step and switch to initiate tab
+    setFormStep(draft.lastSavedStep || 1);
+    handleSetTab('initiate');
+  };
+
+  // ── Submit handler ──
+  const handleFormSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title || !problemStatement || !leadOwner) {
+      alert("Please enter a Title, Problem description and Lead Owner (Project Leader) to initiate the BE report.");
+      return;
+    }
+
+    const ppsrPayload: Partial<PpsrReport> = {
+      ...buildPayload(),
+      status: 'Open',
+    };
+
+    if (editingDraftId) {
+      // Submitting a draft — update it with status: Open
+      onUpdateReport(editingDraftId, ppsrPayload);
+      alert('SUCCESS: Draft submitted! PPSR report initiated and logged to server.');
+    } else {
+      // Brand new submission
+      onAddReport(ppsrPayload);
+      alert('SUCCESS: Practical Problem Solving Report (PPSR) initiated and logged to server!');
+    }
+
+    resetFormState();
+
+    if (canAccessPpsrTab(resolvedRole, 'register')) {
+      handleSetTab('register');
+    } else {
+      handleSetTab('initiate');
+    }
   };
 
   return (
@@ -594,67 +885,96 @@ export default function PpsrSystem({
       {/* PPSR Workflow Sub-Tabs Navigation */}
       <div className="bg-white border border-slate-200/80 rounded-xl p-1 shadow-2xs flex items-center justify-between gap-1 overflow-x-auto select-none">
         <div className="flex items-center gap-1 min-w-max">
-          {/* 1. Initiate PPSR */}
-          <button
-            id="tab-ppsr-initiate"
-            onClick={() => handleSetTab('initiate')}
-            className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${currentTab === 'initiate'
+          {/* 1. Initiate PPSR — Initiator, Coordinator, Admin */}
+          {canAccessPpsrTab(resolvedRole, 'initiate') && (
+            <button
+              id="tab-ppsr-initiate"
+              onClick={() => handleSetTab('initiate')}
+              className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${currentTab === 'initiate'
                 ? 'bg-violet-600 text-white shadow-xs'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-              }`}
-          >
-            <PlusCircle className="w-3.5 h-3.5 shrink-0 text-violet-300" />
-            <span>1. Initiate PPSR</span>
-          </button>
+                }`}
+            >
+              <PlusCircle className="w-3.5 h-3.5 shrink-0 text-violet-300" />
+              <span>1. Initiate PPSR</span>
+            </button>
+          )}
 
-          {/* 2. Committee Review */}
-          <button
-            id="tab-ppsr-meeting"
-            onClick={() => handleSetTab('meeting')}
-            className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${currentTab === 'meeting'
-                ? 'bg-emerald-600 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-              }`}
-          >
-            <Users className="w-3.5 h-3.5 shrink-0 text-emerald-300" />
-            <span>2. Committee Review</span>
-            {meetings && meetings.length > 0 && (
-              <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono font-bold ${currentTab === 'meeting' ? 'bg-emerald-800 text-emerald-100' : 'bg-slate-200 text-slate-700'
-                }`}>
-                {meetings.length}
-              </span>
-            )}
-          </button>
-
-          {/* 3. Monthly Awards */}
-          <button
-            id="tab-ppsr-awards"
-            onClick={() => handleSetTab('cft-awards')}
-            className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${currentTab === 'cft-awards'
+          {/* 1b. My Saved Drafts — Initiator, Coordinator, Admin */}
+          {canAccessPpsrTab(resolvedRole, 'drafts') && (
+            <button
+              id="tab-ppsr-drafts"
+              onClick={() => handleSetTab('drafts')}
+              className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${currentTab === 'drafts'
                 ? 'bg-amber-500 text-white shadow-xs'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-              }`}
-          >
-            <Trophy className="w-3.5 h-3.5 shrink-0 text-amber-200" />
-            <span>3. Monthly Awards</span>
-          </button>
+                }`}
+            >
+              <FileEdit className="w-3.5 h-3.5 shrink-0 text-amber-300" />
+              <span>My Drafts</span>
+              {drafts.length > 0 && (
+                <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono font-bold ${currentTab === 'drafts' ? 'bg-amber-700 text-amber-100' : 'bg-amber-100 text-amber-700'
+                  }`}>
+                  {drafts.length}
+                </span>
+              )}
+            </button>
+          )}
 
-          {/* 4. PPSR Register */}
-          <button
-            id="tab-ppsr-register"
-            onClick={() => handleSetTab('register')}
-            className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${currentTab === 'register'
+          {/* 2. Committee Review — Committee, Coordinator, Admin */}
+          {canAccessPpsrTab(resolvedRole, 'meeting') && (
+            <button
+              id="tab-ppsr-meeting"
+              onClick={() => handleSetTab('meeting')}
+              className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${currentTab === 'meeting'
+                ? 'bg-emerald-600 text-white shadow-xs'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                }`}
+            >
+              <Users className="w-3.5 h-3.5 shrink-0 text-emerald-300" />
+              <span>2. Committee Review</span>
+              {meetings && meetings.length > 0 && (
+                <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono font-bold ${currentTab === 'meeting' ? 'bg-emerald-800 text-emerald-100' : 'bg-slate-200 text-slate-700'
+                  }`}>
+                  {meetings.length}
+                </span>
+              )}
+            </button>
+          )}
+
+          {/* 3. Monthly Awards — Coordinator & Admin only */}
+          {canAccessPpsrTab(resolvedRole, 'cft-awards') && (
+            <button
+              id="tab-ppsr-awards"
+              onClick={() => handleSetTab('cft-awards')}
+              className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${currentTab === 'cft-awards'
+                ? 'bg-amber-500 text-white shadow-xs'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                }`}
+            >
+              <Trophy className="w-3.5 h-3.5 shrink-0 text-amber-200" />
+              <span>3. Monthly Awards</span>
+            </button>
+          )}
+
+          {/* 4. PPSR Register — Coordinator & Admin only */}
+          {canAccessPpsrTab(resolvedRole, 'register') && (
+            <button
+              id="tab-ppsr-register"
+              onClick={() => handleSetTab('register')}
+              className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${currentTab === 'register'
                 ? 'bg-blue-600 text-white shadow-xs'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-              }`}
-          >
-            <ClipboardList className="w-3.5 h-3.5 shrink-0 text-blue-300" />
-            <span>4. PPSR Register</span>
-            <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono font-bold ${currentTab === 'register' ? 'bg-blue-800 text-blue-100' : 'bg-slate-200 text-slate-700'
-              }`}>
-              {reports.length}
-            </span>
-          </button>
+                }`}
+            >
+              <ClipboardList className="w-3.5 h-3.5 shrink-0 text-blue-300" />
+              <span>4. PPSR Register</span>
+              <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono font-bold ${currentTab === 'register' ? 'bg-blue-800 text-blue-100' : 'bg-slate-200 text-slate-700'
+                }`}>
+                {reports.length}
+              </span>
+            </button>
+          )}
         </div>
 
         <div className="hidden lg:flex items-center space-x-2 px-3 text-[11px] font-mono text-slate-400">
@@ -663,9 +983,26 @@ export default function PpsrSystem({
         </div>
       </div>
 
+      {/* Fallback Access Restricted notice if unauthorized tab accessed */}
+      {!canAccessPpsrTab(resolvedRole, currentTab) && (
+        <div className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-8 text-center max-w-lg mx-auto my-8">
+          <AlertTriangle className="w-10 h-10 text-amber-500 mx-auto mb-3" />
+          <h3 className="text-base font-bold text-slate-800">Access Restricted</h3>
+          <p className="text-xs text-slate-600 mt-1">
+            Your current role (<strong className="capitalize">{resolvedRole}</strong>) does not have access to this section.
+          </p>
+          <button
+            onClick={() => handleSetTab(resolvedRole === 'committee' ? 'meeting' : 'initiate')}
+            className="mt-4 px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-bold transition"
+          >
+            Go to {resolvedRole === 'committee' ? 'Committee Review' : 'Initiate PPSR'}
+          </button>
+        </div>
+      )}
+
       {/* 2. Render Active Tab */}
 
-      {currentTab === 'cft-awards' && (
+      {currentTab === 'cft-awards' && canAccessPpsrTab(resolvedRole, 'cft-awards') && (
         <PpsrMonthlyAwards
           ppsrReports={reports}
           onUpdatePpsrReport={onUpdateReport}
@@ -673,7 +1010,7 @@ export default function PpsrSystem({
       )}
 
       {/* SUB-TAB 2: REGISTER SPREADSHEET */}
-      {currentTab === 'register' && (
+      {currentTab === 'register' && canAccessPpsrTab(resolvedRole, 'register') && (
         <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-2xs space-y-6">
 
           {/* Filtering row */}
@@ -756,8 +1093,8 @@ export default function PpsrSystem({
                       </td>
                       <td className="p-3 text-center">
                         <span className={`px-2 py-0.5 rounded text-[9px] font-bold uppercase font-mono ${r.status === 'Open' ? 'bg-rose-50 text-rose-700 border border-rose-100' :
-                            r.status === 'In-Progress' ? 'bg-amber-50 text-amber-700 border border-amber-100' :
-                              'bg-emerald-50 text-emerald-700 border border-emerald-100'
+                          r.status === 'In-Progress' ? 'bg-amber-50 text-amber-700 border border-amber-100' :
+                            'bg-emerald-50 text-emerald-700 border border-emerald-100'
                           }`}>
                           {r.status}
                         </span>
@@ -798,14 +1135,31 @@ export default function PpsrSystem({
       )}
 
       {/* SUB-TAB 3: LOG NEW BE FORM */}
-      {currentTab === 'initiate' && (
+      {currentTab === 'initiate' && canAccessPpsrTab(resolvedRole, 'initiate') && (
         <form onSubmit={handleFormSubmit} className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-4 max-w-4xl mx-auto text-left" id="ppsr-initiate-form-wizard">
+
+          {/* Draft Editing Banner */}
+          {editingDraftId && (
+            <div className="flex items-center justify-between bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5">
+              <div className="flex items-center space-x-2 text-xs text-amber-800 font-medium">
+                <FileEdit className="w-4 h-4 text-amber-600" />
+                <span>Continuing draft — <strong>{title || 'Untitled Draft'}</strong></span>
+              </div>
+              <button
+                type="button"
+                onClick={() => { resetFormState(); }}
+                className="text-[10px] text-amber-600 hover:text-amber-800 font-bold uppercase font-mono"
+              >
+                ✕ Discard & Start New
+              </button>
+            </div>
+          )}
 
           {/* Form Header */}
           <div className="border-b pb-2 flex items-center justify-between gap-2">
             <div className="flex items-center space-x-2">
               <span className="text-sm font-black text-slate-800 uppercase tracking-tight">
-                🧠 Initiate PPSR Report
+                🧠 {editingDraftId ? 'Continue PPSR Draft' : 'Initiate PPSR Report'}
               </span>
               <span className="text-[10px] text-slate-400 font-mono hidden sm:inline">
                 8D Problem Solving Wizard
@@ -834,8 +1188,8 @@ export default function PpsrSystem({
                   className="flex items-center space-x-1.5 min-w-[120px] shrink-0 cursor-pointer hover:opacity-95"
                 >
                   <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black transition-all ${isPassed ? 'bg-emerald-600 text-white' :
-                      isActive ? 'bg-violet-600 text-white shadow-xs ring-2 ring-violet-200' :
-                        'bg-slate-200 text-slate-500'
+                    isActive ? 'bg-violet-600 text-white shadow-xs ring-2 ring-violet-200' :
+                      'bg-slate-200 text-slate-500'
                     }`}>
                     {isPassed ? "✓" : step.num}
                   </div>
@@ -878,9 +1232,7 @@ export default function PpsrSystem({
                       onChange={(e) => setPlant(e.target.value)}
                       className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs focus:bg-white focus:outline-none font-semibold text-slate-700"
                     >
-                      <option value="Pune Assembly & Paint Complex">Pune Assembly & Paint Complex</option>
-                      <option value="Chennai Main frame Plant">Chennai Main frame Plant</option>
-                      <option value="Hosur Machining Section C">Hosur Machining Section C</option>
+                      <option value="Division Power System Takwe Pune">Division Power System Takwe Pune</option>
                     </select>
                   </div>
                 </div>
@@ -969,8 +1321,8 @@ export default function PpsrSystem({
                         type="button"
                         onClick={() => setInitialEvidenceType('data')}
                         className={`px-3 py-1.5 rounded-lg transition flex items-center space-x-1.5 ${initialEvidenceType === 'data'
-                            ? 'bg-emerald-600 text-white shadow-xs font-black'
-                            : 'text-slate-600 hover:text-slate-900'
+                          ? 'bg-emerald-600 text-white shadow-xs font-black'
+                          : 'text-slate-600 hover:text-slate-900'
                           }`}
                       >
                         <TrendingDown className="w-3.5 h-3.5" />
@@ -981,8 +1333,8 @@ export default function PpsrSystem({
                         type="button"
                         onClick={() => setInitialEvidenceType('photo')}
                         className={`px-3 py-1.5 rounded-lg transition flex items-center space-x-1.5 ${initialEvidenceType === 'photo'
-                            ? 'bg-indigo-600 text-white shadow-xs font-black'
-                            : 'text-slate-600 hover:text-slate-900'
+                          ? 'bg-indigo-600 text-white shadow-xs font-black'
+                          : 'text-slate-600 hover:text-slate-900'
                           }`}
                       >
                         <Camera className="w-3.5 h-3.5" />
@@ -1093,6 +1445,17 @@ export default function PpsrSystem({
                           </ResponsiveContainer>
                         </div>
                       </div>
+
+                      {/* SPEC-LIMIT TREND GRAPH — Initial (Step 1) */}
+                      <SpecLimitInputPanel
+                        usl={initialSpecUsl}
+                        lsl={initialSpecLsl}
+                        measurements={initialSpecMeasurements}
+                        onUslChange={setInitialSpecUsl}
+                        onLslChange={setInitialSpecLsl}
+                        onMeasurementsChange={setInitialSpecMeasurements}
+                        title="Specification-Limit Trend Graph (Initial Baseline)"
+                      />
                     </div>
                   )}
 
@@ -1358,8 +1721,8 @@ export default function PpsrSystem({
                       type="button"
                       onClick={() => setCauseLocalizationApproach('fishbone')}
                       className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition cursor-pointer ${causeLocalizationApproach === 'fishbone'
-                          ? 'bg-violet-600 text-white shadow-xs'
-                          : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-violet-600 text-white shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
                         }`}
                     >
                       🐟 Ishikawa (6M)
@@ -1368,8 +1731,8 @@ export default function PpsrSystem({
                       type="button"
                       onClick={() => setCauseLocalizationApproach('psq')}
                       className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition cursor-pointer ${causeLocalizationApproach === 'psq'
-                          ? 'bg-violet-600 text-white shadow-xs'
-                          : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-violet-600 text-white shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
                         }`}
                     >
                       🌳 PSQ Elimination Tree
@@ -1378,8 +1741,8 @@ export default function PpsrSystem({
                       type="button"
                       onClick={() => setCauseLocalizationApproach('both')}
                       className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition cursor-pointer ${causeLocalizationApproach === 'both'
-                          ? 'bg-violet-600 text-white shadow-xs'
-                          : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-violet-600 text-white shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
                         }`}
                     >
                       🔄 Both Approaches
@@ -1416,109 +1779,184 @@ export default function PpsrSystem({
               {(causeLocalizationApproach === 'fishbone' || causeLocalizationApproach === 'both') && (
                 <div className="bg-slate-50/50 p-6 rounded-2xl border border-slate-100 space-y-4">
                   <h4 className="text-xs font-black text-violet-600 uppercase tracking-widest font-mono border-b pb-2 flex items-center gap-1.5">
-                    <span>📐 Step 3.1: Ishikawa 6M Localization categories (Separate causes by commas)</span>
+                    <span>📐 Step 3.1: Ishikawa 6M Localization Categories</span>
                   </h4>
+                  <div className="flex items-center gap-2 text-[10px] text-slate-500 font-mono bg-amber-50 border border-amber-100 rounded-lg px-3 py-2">
+                    <span className="w-2.5 h-2.5 rounded-full bg-red-500 shrink-0 ring-2 ring-red-200" />
+                    <span><strong>Tip:</strong> Click the dot (●) next to any point to mark it as a <strong className="text-red-600">Root Cause</strong>. It will auto-appear in Step 3.2 below.</span>
+                  </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                    <div className="bg-white p-3 rounded-xl border border-slate-200 space-y-1">
-                      <label className="block text-[9px] font-black uppercase text-indigo-600 font-mono">👷 MAN (People)</label>
-                      <textarea
-                        value={ishikawaMan}
-                        onChange={(e) => setIshikawaMan(e.target.value)}
-                        placeholder="e.g. Operator fatigue, lack of spray SOP check, rushing"
-                        rows={2}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-2 py-1 text-xs focus:bg-white"
-                      />
-                    </div>
-                    <div className="bg-white p-3 rounded-xl border border-slate-200 space-y-1">
-                      <label className="block text-[9px] font-black uppercase text-emerald-600 font-mono">⚙️ MACHINE (Hardware)</label>
-                      <textarea
-                        value={ishikawaMachine}
-                        onChange={(e) => setIshikawaMachine(e.target.value)}
-                        placeholder="e.g. Ruptured pre-filter box, spray gun residue"
-                        rows={2}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-2 py-1 text-xs focus:bg-white"
-                      />
-                    </div>
-                    <div className="bg-white p-3 rounded-xl border border-slate-200 space-y-1">
-                      <label className="block text-[9px] font-black uppercase text-amber-600 font-mono">📦 MATERIAL (Stock)</label>
-                      <textarea
-                        value={ishikawaMaterial}
-                        onChange={(e) => setIshikawaMaterial(e.target.value)}
-                        placeholder="e.g. High static doors attracting dust particles"
-                        rows={2}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-2 py-1 text-xs focus:bg-white"
-                      />
-                    </div>
-                    <div className="bg-white p-3 rounded-xl border border-slate-200 space-y-1">
-                      <label className="block text-[9px] font-black uppercase text-violet-600 font-mono">📋 METHODS (SOPs)</label>
-                      <textarea
-                        value={ishikawaMethods}
-                        onChange={(e) => setIshikawaMethods(e.target.value)}
-                        placeholder="e.g. PMC maintenance schedule skipped, no checklist"
-                        rows={2}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-2 py-1 text-xs focus:bg-white"
-                      />
-                    </div>
-                    <div className="bg-white p-3 rounded-xl border border-slate-200 space-y-1">
-                      <label className="block text-[9px] font-black uppercase text-rose-600 font-mono">🌍 MILIEU (Environment)</label>
-                      <textarea
-                        value={ishikawaMilieu}
-                        onChange={(e) => setIshikawaMilieu(e.target.value)}
-                        placeholder="e.g. Ambient draft in paint zone, static charge levels"
-                        rows={2}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-2 py-1 text-xs focus:bg-white"
-                      />
-                    </div>
-                    <div className="bg-white p-3 rounded-xl border border-slate-200 space-y-1">
-                      <label className="block text-[9px] font-black uppercase text-cyan-600 font-mono">📏 MEASUREMENT</label>
-                      <textarea
-                        value={ishikawaMeasurement}
-                        onChange={(e) => setIshikawaMeasurement(e.target.value)}
-                        placeholder="e.g. Visual inspection only, missing automated scanner"
-                        rows={2}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-2 py-1 text-xs focus:bg-white"
-                      />
-                    </div>
+                    {[
+                      { key: 'man', label: '👷 MAN (People)', color: 'indigo', placeholder: 'e.g. Operator fatigue' },
+                      { key: 'machine', label: '⚙️ MACHINE (Hardware)', color: 'emerald', placeholder: 'e.g. Ruptured pre-filter' },
+                      { key: 'material', label: '📦 MATERIAL (Stock)', color: 'amber', placeholder: 'e.g. High static doors' },
+                      { key: 'methods', label: '📋 METHODS (SOPs)', color: 'violet', placeholder: 'e.g. PMC schedule skipped' },
+                      { key: 'milieu', label: '🌍 MILIEU (Environment)', color: 'rose', placeholder: 'e.g. Ambient draft' },
+                      { key: 'measurement', label: '📏 MEASUREMENT', color: 'cyan', placeholder: 'e.g. Visual inspection only' },
+                    ].map(cat => {
+                      const points = ishikawaPoints[cat.key] || [];
+                      return (
+                        <div key={cat.key} className="bg-white p-3 rounded-xl border border-slate-200 space-y-2">
+                          <div className="flex items-center justify-between">
+                            <label className={`block text-[9px] font-black uppercase text-${cat.color}-600 font-mono`}>{cat.label}</label>
+                            <button
+                              type="button"
+                              onClick={() => handleAddIshikawaPoint(cat.key)}
+                              className={`text-[9px] font-bold text-${cat.color}-600 hover:text-${cat.color}-800 bg-${cat.color}-50 hover:bg-${cat.color}-100 px-2 py-0.5 rounded-md border border-${cat.color}-200 transition font-mono`}
+                            >
+                              + Point
+                            </button>
+                          </div>
+
+                          {points.length === 0 ? (
+                            <div className="text-[10px] text-slate-400 italic font-mono py-2 text-center border border-dashed border-slate-200 rounded-lg">
+                              No points added yet. Click "+ Point" above.
+                            </div>
+                          ) : (
+                            <div className="space-y-1.5">
+                              {points.map((point, pIdx) => {
+                                const isRootCause = ishikawaRootCauses.some(rc => rc.category === cat.key && rc.text === point);
+                                return (
+                                  <div key={pIdx} className={`flex items-center gap-1.5 group rounded-lg p-1 transition-colors ${isRootCause ? 'bg-red-50 border border-red-200' : 'hover:bg-slate-50'}`}>
+                                    {/* Root cause toggle dot */}
+                                    <button
+                                      type="button"
+                                      onClick={() => handleToggleRootCause(cat.key, point)}
+                                      className={`w-3.5 h-3.5 rounded-full shrink-0 border-2 transition-all cursor-pointer ${isRootCause
+                                          ? 'bg-red-500 border-red-600 ring-2 ring-red-200 scale-110'
+                                          : 'bg-slate-200 border-slate-300 hover:bg-slate-400 hover:border-slate-500'
+                                        }`}
+                                      title={isRootCause ? 'Unmark as root cause' : 'Mark as root cause'}
+                                    />
+                                    <input
+                                      type="text"
+                                      value={point}
+                                      onChange={(e) => handleUpdateIshikawaPoint(cat.key, pIdx, e.target.value)}
+                                      placeholder={cat.placeholder}
+                                      className={`flex-1 bg-transparent border-0 border-b text-xs px-1 py-0.5 focus:outline-none focus:border-${cat.color}-400 transition ${isRootCause ? 'border-red-300 text-red-800 font-bold' : 'border-slate-200 text-slate-700'
+                                        }`}
+                                    />
+                                    <button
+                                      type="button"
+                                      onClick={() => handleRemoveIshikawaPoint(cat.key, pIdx)}
+                                      className="text-slate-300 hover:text-rose-500 opacity-0 group-hover:opacity-100 transition shrink-0"
+                                    >
+                                      <X className="w-3 h-3" />
+                                    </button>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
+
+                  {/* Root Cause Summary */}
+                  {ishikawaRootCauses.length > 0 && (
+                    <div className="bg-red-50 border border-red-200 rounded-xl p-3 space-y-2">
+                      <span className="text-[9px] font-black uppercase text-red-700 font-mono">🎯 Identified Root Causes ({ishikawaRootCauses.length})</span>
+                      <div className="flex flex-wrap gap-2">
+                        {ishikawaRootCauses.map((rc, idx) => (
+                          <span key={idx} className="inline-flex items-center gap-1 bg-red-100 border border-red-300 text-red-800 text-[10px] font-bold font-mono px-2 py-1 rounded-lg">
+                            <span className="w-1.5 h-1.5 rounded-full bg-red-500" />
+                            [{rc.category.toUpperCase()}] {rc.text}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
 
-              {/* Step 3.2: 5-Whys Flow */}
-              <div className="bg-slate-50/50 p-6 rounded-2xl border border-slate-100 space-y-4">
-                <h4 className="text-xs font-black text-violet-600 uppercase tracking-widest font-mono border-b pb-2 flex items-center gap-1.5">
-                  <span>⛓️ Step 3.2: Root Cause Analysis (5-Whys Chain)</span>
-                </h4>
 
-                <div className="max-w-xl mx-auto space-y-3">
-                  {[
-                    { label: "Why 1 (The Defect)", value: why1_col1, setter: setWhy1_col1, placeholder: "e.g. Micro-dust particles on the side door surface" },
-                    { label: "Why 2 (Immediate Cause)", value: why2_col1, setter: setWhy2_col1, placeholder: "e.g. Air flow blower introduced ambient airborne particles" },
-                    { label: "Why 3 (Process Cause)", value: why3_col1, setter: setWhy3_col1, placeholder: "e.g. HEPA intake pre-filter media was torn" },
-                    { label: "Why 4 (Technical Root)", value: why4_col1, setter: setWhy4_col1, placeholder: "e.g. Filter pressure differential check was not carried out" },
-                    { label: "Why 5 (Systemic Root)", value: why5_col1, setter: setWhy5_col1, placeholder: "e.g. Preventative Maintenance schedule did not have the task logged" }
-                  ].map((w, idx) => (
-                    <div key={idx} className="flex flex-col items-center">
-                      <div className="w-full bg-white p-3 rounded-xl border border-slate-200 shadow-3xs flex items-center gap-4">
-                        <div className="w-8 h-8 rounded-lg bg-indigo-50 border border-indigo-100 text-indigo-700 flex items-center justify-center font-black text-xs shrink-0">
-                          W{idx + 1}
+              {/* Step 3.2: 5-Whys Flow (Dynamic Root Causes) */}
+              <div className="bg-slate-50/50 p-6 rounded-2xl border border-slate-100 space-y-4">
+                <div className="flex items-center justify-between border-b pb-2">
+                  <h4 className="text-xs font-black text-violet-600 uppercase tracking-widest font-mono flex items-center gap-1.5">
+                    <span>⛓️ Step 3.2: Root Cause Analysis (5-Whys Chain)</span>
+                  </h4>
+                  <button
+                    type="button"
+                    onClick={handleAddRootCause}
+                    className="bg-violet-50 hover:bg-violet-100 text-violet-700 text-xs px-3 py-1.5 rounded-lg font-black uppercase font-mono transition flex items-center space-x-1 border border-violet-100"
+                  >
+                    <span>+ Add Root Cause</span>
+                  </button>
+                </div>
+
+                <div className="space-y-6">
+                  {rootCauses.map((rc, rcIdx) => (
+                    <div key={rcIdx} className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs space-y-4 relative group">
+                      {/* Remove button */}
+                      {rootCauses.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveRootCause(rcIdx)}
+                          className="absolute right-3 top-3 text-slate-300 hover:text-rose-500 opacity-0 group-hover:opacity-100 transition"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
+
+                      {/* Root Cause Heading Input */}
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-lg bg-violet-100 border border-violet-200 text-violet-700 flex items-center justify-center font-black text-xs shrink-0">
+                          {rcIdx + 1}
                         </div>
                         <div className="flex-1">
-                          <label className="block text-[8px] font-mono font-bold text-slate-400 uppercase tracking-wider mb-1">{w.label}</label>
+                          <label className="block text-[8px] font-mono font-bold text-slate-400 uppercase tracking-wider mb-1">
+                            Root Cause Heading
+                          </label>
                           <input
                             type="text"
-                            value={w.value}
-                            onChange={(e) => w.setter(e.target.value)}
-                            placeholder={w.placeholder}
-                            className="w-full bg-slate-50/40 border border-slate-200 rounded-lg p-1.5 text-xs text-slate-800 font-semibold"
+                            value={rc.heading}
+                            onChange={(e) => handleUpdateRootCauseHeading(rcIdx, e.target.value)}
+                            placeholder={`e.g. Process / Method, Machine / Tooling, Detection System...`}
+                            className="w-full bg-slate-50/50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold text-slate-800 focus:ring-2 focus:ring-violet-200 focus:border-violet-400 transition"
                           />
                         </div>
                       </div>
-                      {idx < 4 && (
-                        <div className="my-1 text-slate-400 font-bold font-mono animate-bounce text-[10px]">
-                          ↓ Why?
-                        </div>
-                      )}
+
+                      {/* 5-Why Chain */}
+                      <div className="max-w-xl mx-auto space-y-3 pt-2">
+                        {[
+                          "Why 1 (The Defect)",
+                          "Why 2 (Immediate Cause)",
+                          "Why 3 (Process Cause)",
+                          "Why 4 (Technical Root)",
+                          "Why 5 (Systemic Root)"
+                        ].map((label, wIdx) => (
+                          <div key={wIdx} className="flex flex-col items-center">
+                            <div className="w-full bg-slate-50/50 p-3 rounded-xl border border-slate-100 flex items-center gap-4">
+                              <div className="w-8 h-8 rounded-lg bg-indigo-50 border border-indigo-100 text-indigo-700 flex items-center justify-center font-black text-xs shrink-0">
+                                W{wIdx + 1}
+                              </div>
+                              <div className="flex-1">
+                                <label className="block text-[8px] font-mono font-bold text-slate-400 uppercase tracking-wider mb-1">{label}</label>
+                                <input
+                                  type="text"
+                                  value={rc.whys[wIdx] || ''}
+                                  onChange={(e) => handleUpdateRootCauseWhy(rcIdx, wIdx, e.target.value)}
+                                  placeholder={wIdx === 0 ? "e.g. Micro-dust particles on the side door surface" :
+                                    wIdx === 1 ? "e.g. Air flow blower introduced ambient airborne particles" :
+                                      wIdx === 2 ? "e.g. HEPA intake pre-filter media was torn" :
+                                        wIdx === 3 ? "e.g. Filter pressure differential check was not carried out" :
+                                          "e.g. Preventative Maintenance schedule did not have the task logged"}
+                                  className="w-full bg-white border border-slate-200 rounded-lg p-1.5 text-xs text-slate-800 font-semibold"
+                                />
+                              </div>
+                            </div>
+                            {wIdx < 4 && (
+                              <div className="my-1 text-slate-400 font-bold font-mono animate-bounce text-[10px]">
+                                ↓ Why?
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -1645,8 +2083,8 @@ export default function PpsrSystem({
                       type="button"
                       onClick={() => setEvidenceType('data')}
                       className={`px-3 py-1.5 rounded-lg transition flex items-center space-x-1.5 ${evidenceType === 'data'
-                          ? 'bg-emerald-600 text-white shadow-xs font-black'
-                          : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-emerald-600 text-white shadow-xs font-black'
+                        : 'text-slate-600 hover:text-slate-900'
                         }`}
                     >
                       <TrendingDown className="w-3.5 h-3.5" />
@@ -1657,8 +2095,8 @@ export default function PpsrSystem({
                       type="button"
                       onClick={() => setEvidenceType('photo')}
                       className={`px-3 py-1.5 rounded-lg transition flex items-center space-x-1.5 ${evidenceType === 'photo'
-                          ? 'bg-indigo-600 text-white shadow-xs font-black'
-                          : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-indigo-600 text-white shadow-xs font-black'
+                        : 'text-slate-600 hover:text-slate-900'
                         }`}
                     >
                       <Camera className="w-3.5 h-3.5" />
@@ -1780,6 +2218,17 @@ export default function PpsrSystem({
                         </ResponsiveContainer>
                       </div>
                     </div>
+
+                    {/* SPEC-LIMIT TREND GRAPH — Effectiveness (Step 4) */}
+                    <SpecLimitInputPanel
+                      usl={effSpecUsl}
+                      lsl={effSpecLsl}
+                      measurements={effSpecMeasurements}
+                      onUslChange={setEffSpecUsl}
+                      onLslChange={setEffSpecLsl}
+                      onMeasurementsChange={setEffSpecMeasurements}
+                      title="Specification-Limit Trend Graph (Effectiveness Verification)"
+                    />
                   </div>
                 )}
 
@@ -2067,6 +2516,18 @@ export default function PpsrSystem({
             </button>
 
             <div className="flex items-center space-x-2">
+              {/* Save Draft button — shown on every step */}
+              {onSaveDraft && (
+                <button
+                  type="button"
+                  onClick={handleSaveDraft}
+                  className="flex items-center space-x-1.5 bg-amber-500 hover:bg-amber-600 text-white px-5 py-2.5 rounded-xl text-xs font-black uppercase font-mono tracking-wider shadow-md shadow-amber-100 transition"
+                >
+                  <Save className="w-3.5 h-3.5" />
+                  <span>{editingDraftId ? 'Update Draft' : 'Save Draft'}</span>
+                </button>
+              )}
+
               {formStep < 5 ? (
                 <button
                   type="button"
@@ -2093,7 +2554,7 @@ export default function PpsrSystem({
                   type="submit"
                   className="bg-emerald-600 hover:bg-emerald-700 text-white px-8 py-2.5 rounded-xl text-xs font-black uppercase font-mono tracking-wider shadow-md shadow-emerald-100 transition"
                 >
-                  Compile & Initiate BE Standard
+                  {editingDraftId ? '✅ Submit Draft' : 'Compile & Initiate BE Standard'}
                 </button>
               )}
             </div>
@@ -2102,7 +2563,20 @@ export default function PpsrSystem({
         </form>
       )}
 
-      {currentTab === 'meeting' && (
+      {/* My Saved Drafts Tab */}
+      {currentTab === 'drafts' && canAccessPpsrTab(resolvedRole, 'drafts') && (
+        <PpsrMyDrafts
+          drafts={drafts}
+          onContinueEditing={handleContinueEditing}
+          onDeleteDraft={(id) => onDeleteDraft?.(id)}
+          onStartNew={() => {
+            resetFormState();
+            handleSetTab('initiate');
+          }}
+        />
+      )}
+
+      {currentTab === 'meeting' && canAccessPpsrTab(resolvedRole, 'meeting') && (
         <PpsrReviewBoard
           reports={reports}
           onUpdateReport={onUpdateReport}

@@ -54,7 +54,11 @@ _redis_pool: redis.ConnectionPool | None = None
 
 
 def get_redis() -> redis.Redis:
-    """Return a shared Redis client (thread-safe connection pool)."""
+    """Return a shared Redis client (thread-safe connection pool or FakeRedis)."""
+    if getattr(settings, "USE_FAKEREDIS", False):
+        from core.fakeredis_pool import get_fake_redis_client
+        return get_fake_redis_client(decode_responses=True)
+
     global _redis_pool
     if _redis_pool is None:
         url = _build_redis_url()
@@ -86,11 +90,11 @@ def _user_sessions_key(user_id: int) -> str:
 # ─── Session TTL ──────────────────────────────────────────────────────────────
 
 def _get_ttl() -> int:
-    return getattr(settings, "SESSION_COOKIE_AGE", 3600)
+    return getattr(settings, "SESSION_COOKIE_AGE", 7200)
 
 
 def _get_idle_timeout() -> int:
-    return getattr(settings, "SESSION_IDLE_TIMEOUT_SECONDS", 1800)  # 30 min
+    return getattr(settings, "SESSION_IDLE_TIMEOUT_SECONDS", 7200)  # 2 hours (120 min)
 
 
 def _get_absolute_timeout() -> int:

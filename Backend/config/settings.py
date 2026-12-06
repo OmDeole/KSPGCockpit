@@ -6,9 +6,18 @@ All secrets loaded from environment variables via python-decouple.
 """
 
 import os
+import sys
 from pathlib import Path
 from datetime import timedelta
 from decouple import config, Csv
+
+if sys.platform == "win32":
+    gtk_bin = r"C:\Program Files\GTK3-Runtime-Win64\bin"
+    if os.path.exists(gtk_bin):
+        os.add_dll_directory(gtk_bin)
+        os.environ["PATH"] = gtk_bin + ";" + os.environ["PATH"]
+
+import weasyprint
 
 # =============================================================================
 # Paths
@@ -53,22 +62,32 @@ INSTALLED_APPS = [
     'reports',
     'cft_awards',
     'ppsr',
+    'core',
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'corsheaders.middleware.CorsMiddleware',
+    # Unauthenticated rate limit middleware — catches IP flooding early
+    'ppsr.middleware.PpsrUnauthenticatedRateLimitMiddleware',
     # Redis-backed session validation — must be AFTER CORS so preflight passes
     'core.session_middleware.SessionValidationMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    # Authenticated user backstop & response rate limit headers
+    'ppsr.middleware.PpsrAuthenticatedBackstopMiddleware',
+    'ppsr.middleware.PpsrRateLimitHeaderMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
 ROOT_URLCONF = 'config.urls'
+
+# CORS Configuration
+CORS_ALLOW_ALL_ORIGINS = True
+CORS_ALLOW_CREDENTIALS = True
 
 TEMPLATES = [
     {
@@ -123,12 +142,18 @@ elif REDIS_PASSWORD:
 
 REDIS_URL = config('REDIS_URL', default=f'redis://{_redis_user_pass}{REDIS_HOST}:{REDIS_PORT}/{REDIS_DB or 1}')
 
+# Use FakeRedis by default for local development, caching, sessions, and rate-limiting
+USE_FAKEREDIS = config('USE_FAKEREDIS', default=True, cast=bool)
+if USE_FAKEREDIS:
+    DJANGO_REDIS_CONNECTION_FACTORY = 'core.fakeredis_pool.FakeRedisConnectionFactory'
+
 CACHES = {
     'default': {
         'BACKEND': 'django_redis.cache.RedisCache',
         'LOCATION': REDIS_URL,
         'OPTIONS': {
             'CLIENT_CLASS': 'django_redis.client.DefaultClient',
+            'CONNECTION_FACTORY': 'core.fakeredis_pool.FakeRedisConnectionFactory' if USE_FAKEREDIS else 'django_redis.pool.ConnectionFactory',
             # Reconnect on failure rather than crashing the request
             'IGNORE_EXCEPTIONS': True,
             # Connection pool — keep alive for high-throughput periods
@@ -170,11 +195,11 @@ CELERY_TASK_ALWAYS_EAGER = config('CELERY_TASK_ALWAYS_EAGER', default=False, cas
 # =============================================================================
 # Session Security — Redis-backed with HttpOnly / SameSite cookies
 # =============================================================================
-SESSION_COOKIE_AGE = config('SESSION_COOKIE_AGE', default=3600, cast=int)  # 60 min sliding base
+SESSION_COOKIE_AGE = config('SESSION_COOKIE_AGE', default=7200, cast=int)  # 120 min sliding base (2 hours)
 MAX_CONCURRENT_SESSIONS = config('MAX_CONCURRENT_SESSIONS', default=5, cast=int)
 
 # Session Hijacking & Timeout Controls
-SESSION_IDLE_TIMEOUT_SECONDS = config('SESSION_IDLE_TIMEOUT_SECONDS', default=1800, cast=int)      # 30 min idle timeout
+SESSION_IDLE_TIMEOUT_SECONDS = config('SESSION_IDLE_TIMEOUT_SECONDS', default=7200, cast=int)      # 2 hr idle timeout
 SESSION_ABSOLUTE_TIMEOUT_SECONDS = config('SESSION_ABSOLUTE_TIMEOUT_SECONDS', default=43200, cast=int)  # 12 hr absolute timeout
 SESSION_STRICT_DEVICE_CHECK = config('SESSION_STRICT_DEVICE_CHECK', default=True, cast=bool)       # User-Agent anomaly check
 SESSION_STRICT_IP_CHECK = config('SESSION_STRICT_IP_CHECK', default=False, cast=bool)             # Strict IP binding
@@ -214,8 +239,10 @@ AUTH_PASSWORD_VALIDATORS = [
 # =============================================================================
 # Rate Limiting Configuration (django-ratelimit & Redis cache)
 # =============================================================================
+TESTING = 'test' in sys.argv
 RATELIMIT_USE_CACHE = 'default'
-RATELIMIT_ENABLE = True
+RATELIMIT_FAIL_OPEN = False
+RATELIMIT_ENABLE = config('RATELIMIT_ENABLE', default=(not TESTING), cast=bool)
 RATELIMIT_VIEW = 'core.ratelimit.ratelimited_handler'
 
 # =============================================================================
@@ -245,7 +272,7 @@ REST_FRAMEWORK = {
         'file_upload': '30/min',
         'admin_api': '60/min',
     },
-    'EXCEPTION_HANDLER': 'core.exceptions.custom_exception_handler',
+    'EXCEPTION_HANDLER': 'ppsr.exceptions.ppsr_exception_handler',
     'DEFAULT_RENDERER_CLASSES': (
         'djangorestframework_camel_case.render.CamelCaseJSONRenderer',
         'djangorestframework_camel_case.render.CamelCaseBrowsableAPIRenderer',
@@ -263,7 +290,7 @@ REST_FRAMEWORK = {
 # =============================================================================
 SIMPLE_JWT = {
     'ACCESS_TOKEN_LIFETIME': timedelta(
-        minutes=config('ACCESS_TOKEN_LIFETIME_MINUTES', default=60, cast=int)
+        minutes=config('ACCESS_TOKEN_LIFETIME_MINUTES', default=120, cast=int)
     ),
     'REFRESH_TOKEN_LIFETIME': timedelta(
         days=config('REFRESH_TOKEN_LIFETIME_DAYS', default=7, cast=int)
@@ -314,9 +341,7 @@ ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
 DATA_UPLOAD_MAX_MEMORY_SIZE = MAX_UPLOAD_SIZE_BYTES
 
 # =============================================================================
-# MinIO Object Storage Config (kept for future production deployment)
-# Currently using local filesystem storage (Django default).
-# To enable MinIO, uncomment DEFAULT_FILE_STORAGE and the AWS_* settings below.
+# MinIO Object Storage Config
 # =============================================================================
 MINIO_ENDPOINT = config('MINIO_ENDPOINT', default='localhost:9000')
 MINIO_ACCESS_KEY = config('MINIO_ACCESS_KEY', default='minioadmin')
@@ -325,19 +350,17 @@ MINIO_BUCKET_NAME = config('MINIO_BUCKET_NAME', default='kaizenimages')
 MINIO_USE_HTTPS = config('MINIO_USE_HTTPS', default=False, cast=bool)
 MINIO_REGION = config('MINIO_REGION', default='us-east-1')
 
-# Uncomment below to switch to MinIO storage in production:
-# DEFAULT_FILE_STORAGE = 'storages.backends.s3boto3.S3Boto3Storage'
-# AWS_ACCESS_KEY_ID = MINIO_ACCESS_KEY
-# AWS_SECRET_ACCESS_KEY = MINIO_SECRET_KEY
-# AWS_STORAGE_BUCKET_NAME = MINIO_BUCKET_NAME
-# AWS_S3_ENDPOINT_URL = ('https://' if MINIO_USE_HTTPS else 'http://') + MINIO_ENDPOINT
-# AWS_S3_REGION_NAME = 'us-east-1'
-# AWS_DEFAULT_ACL = None
-# AWS_QUERYSTRING_AUTH = True
-# AWS_QUERYSTRING_EXPIRE = 3600
-# AWS_S3_FILE_OVERWRITE = False
-# AWS_S3_VERIFY = False
-# AWS_S3_SIGNATURE_VERSION = 's3v4'
+# Modern Django 4.2+ STORAGES definition with MinIO Media Storage
+STORAGES = {
+    "default": {
+        "BACKEND": "core.storage.MinioMediaStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+    },
+}
+# Note: DEFAULT_FILE_STORAGE is NOT set here because Django 4.2+ uses STORAGES["default"] above.
+# Setting both causes ImproperlyConfigured: DEFAULT_FILE_STORAGE/STORAGES are mutually exclusive.
 
 
 # =============================================================================
