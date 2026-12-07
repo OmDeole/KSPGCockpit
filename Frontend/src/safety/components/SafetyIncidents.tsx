@@ -64,6 +64,7 @@ interface SafetyIncidentsProps {
   onToggleSidebar?: () => void;
   persona?: UserPersona;
   setPersona?: (p: UserPersona) => void;
+  isModuleCoordinator?: boolean;
   activeView?: SafetyViewType;
   setActiveView?: (view: SafetyViewType) => void;
 }
@@ -78,6 +79,7 @@ export default function SafetyIncidents({
   onToggleSidebar,
   persona = 'coordinator',
   setPersona,
+  isModuleCoordinator = false,
   activeView: propActiveView,
   setActiveView: propSetActiveView
 }: SafetyIncidentsProps) {
@@ -95,15 +97,17 @@ export default function SafetyIncidents({
     return 'coordinator';
   };
 
-  const [activeRole, setActiveRole] = useState<'anyone' | 'coordinator' | 'doctor'>(() => deriveRoleFromPersona(persona));
+  const [activeRole, setActiveRole] = useState<'anyone' | 'coordinator' | 'doctor'>(() =>
+    isModuleCoordinator ? 'coordinator' : deriveRoleFromPersona(persona)
+  );
 
   useEffect(() => {
-    const mapped = deriveRoleFromPersona(persona);
+    const mapped = isModuleCoordinator ? 'coordinator' : deriveRoleFromPersona(persona);
     setActiveRole(mapped);
-    if (mapped !== 'doctor' && activeView === 'raise-accident') {
+    if (mapped !== 'doctor' && mapped !== 'coordinator' && activeView === 'raise-accident') {
       setActiveView('accidents');
     }
-  }, [persona]);
+  }, [persona, isModuleCoordinator]);
 
   const handleSelectRole = (role: 'anyone' | 'coordinator' | 'doctor') => {
     setActiveRole(role);
@@ -112,7 +116,7 @@ export default function SafetyIncidents({
       else if (role === 'doctor') setPersona('doctor');
       else setPersona('coordinator');
     }
-    if (role !== 'doctor' && activeView === 'raise-accident') {
+    if (role !== 'doctor' && role !== 'coordinator' && activeView === 'raise-accident') {
       setActiveView('accidents');
     }
   };
@@ -175,7 +179,7 @@ export default function SafetyIncidents({
     } else if (initialAction === 'accidents' || initialAction === 'investigation') {
       setActiveView('accidents');
     } else if (initialAction === 'raise-accident') {
-      if (activeRole === 'doctor') {
+      if (activeRole === 'doctor' || activeRole === 'coordinator') {
         setActiveView('raise-accident');
       } else {
         setActiveView('accidents');
@@ -666,18 +670,18 @@ export default function SafetyIncidents({
           onAddAccident={handleAddAccident}
           onUpdateAccident={handleUpdateAccident}
           isCoordinatorRole={activeRole === 'coordinator'}
-          isDoctorRole={activeRole === 'doctor'}
+          isDoctorRole={activeRole === 'doctor' || activeRole === 'coordinator'}
           onNavigateRaise={() => {
-            if (activeRole === 'doctor') {
+            if (activeRole === 'doctor' || activeRole === 'coordinator') {
               setActiveView('raise-accident');
             }
           }}
         />
       )}
 
-      {/* VIEW 7: SUBMODULE 3 - RAISE DOCTOR ACCIDENT REPORT FORM (STRICTLY DOCTOR ONLY) */}
+      {/* VIEW 7: SUBMODULE 3 - RAISE DOCTOR / COORDINATOR ACCIDENT REPORT FORM */}
       {activeView === 'raise-accident' && (
-        activeRole === 'doctor' ? (
+        (activeRole === 'doctor' || activeRole === 'coordinator') ? (
           <AccidentDoctorForm
             onAddAccident={handleAddAccident}
             onCancel={() => setActiveView('accidents')}

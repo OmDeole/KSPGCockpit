@@ -2,6 +2,7 @@ import React from 'react';
 import SafetyIncidents, { SafetyViewType } from './components/SafetyIncidents';
 import { SafetyIncident, UserPersona } from './types';
 import { isAuthenticated, getUser } from '../shared/utils/auth';
+import { RoleCategory, getUserModuleRole } from '../shared/utils/rbac';
 import { Lock, ShieldAlert, LogIn } from 'lucide-react';
 
 interface SafetyModuleProps {
@@ -14,6 +15,7 @@ interface SafetyModuleProps {
   onToggleSidebar?: () => void;
   persona?: UserPersona;
   setPersona?: (p: UserPersona) => void;
+  userRole?: RoleCategory;
   activeView?: SafetyViewType;
   setActiveView?: (view: SafetyViewType) => void;
   onNavigateToModule?: (moduleKey: any, subAction?: string) => void;
@@ -29,6 +31,7 @@ export default function SafetyModule({
   onToggleSidebar,
   persona,
   setPersona,
+  userRole,
   activeView,
   setActiveView,
 }: SafetyModuleProps) {
@@ -70,15 +73,22 @@ export default function SafetyModule({
     );
   }
 
-  // Derive initial persona from current authenticated user if not explicitly passed
+  // Derive initial persona from current authenticated user & safety_desk module role
   const currentUser = getUser();
-  const effectivePersona: UserPersona = persona || (
-    currentUser?.department?.toLowerCase().includes('medical') || currentUser?.role_category === 'doctor' as any
-      ? 'doctor'
-      : currentUser?.is_superadmin || currentUser?.role_category === 'admin' || currentUser?.role_category === 'coordinator'
-      ? 'coordinator'
-      : 'operator'
-  );
+  const effectiveModuleRole = userRole || getUserModuleRole(currentUser, 'safety');
+  const isModuleCoordinator =
+    effectiveModuleRole === 'coordinator' ||
+    effectiveModuleRole === 'admin' ||
+    effectiveModuleRole === 'superadmin';
+  const effectivePersona: UserPersona = isModuleCoordinator
+    ? 'coordinator'
+    : persona || (
+      currentUser?.department?.toLowerCase().includes('medical') || currentUser?.role_category === 'doctor' as any
+        ? 'doctor'
+        : currentUser?.is_superadmin || currentUser?.role_category === 'admin' || currentUser?.role_category === 'coordinator'
+        ? 'coordinator'
+        : 'operator'
+    );
 
   return (
     <SafetyIncidents
@@ -91,6 +101,7 @@ export default function SafetyModule({
       onToggleSidebar={onToggleSidebar}
       persona={effectivePersona}
       setPersona={setPersona}
+      isModuleCoordinator={isModuleCoordinator}
       activeView={activeView}
       setActiveView={setActiveView}
     />

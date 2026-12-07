@@ -1531,6 +1531,7 @@ export default function App({ loggedInUser, onLogout, onBackToLanding, onNavigat
                   onFlagListChanged={setRedFlags}
                   onNavigateToModule={(mod) => setActiveModule(mod as any)}
                   currentPersona={persona}
+                  userRole={getUserModuleRole(effectiveUser, 'redflag')}
                   initialAction={initialRedFlagAction}
                   onClearInitialAction={() => setInitialRedFlagAction(null)}
                 />
@@ -1574,6 +1575,7 @@ export default function App({ loggedInUser, onLogout, onBackToLanding, onNavigat
                   onClearInitialAction={() => setInitialSafetyAction(null)}
                   persona={persona}
                   setPersona={handleSetPersona}
+                  userRole={getUserModuleRole(effectiveUser, 'safety')}
                   onNavigateToModule={(mod) => setActiveModule(mod as any)}
                 />
               ) : (

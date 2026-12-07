@@ -26,6 +26,8 @@ import {
 import CameraModal from './CameraModal';
 import { useRedFlag, useRedFlagLookups } from '../context/RedFlagContext';
 import * as api from '../api/redflags';
+import { getUser } from '../../shared/utils/auth';
+import { getUserModuleRole } from '../../shared/utils/rbac';
 
 interface RedFlagSheetFormProps {
   redFlags?: RedFlag[];
@@ -318,11 +320,16 @@ export default function RedFlagSheetForm({
   const [successBanner, setSuccessBanner] = useState<string | null>(null);
 
   // Role permissions
-  const isSuperAdmin = activeRole === 'Plant Head' || currentUser?.isPlantHead;
+  const authModuleRole = getUserModuleRole(getUser(), 'redflag');
+  const isSafetyDeskCoordinator =
+    authModuleRole === 'coordinator' ||
+    authModuleRole === 'admin' ||
+    authModuleRole === 'superadmin';
+  const isSuperAdmin = activeRole === 'Plant Head' || currentUser?.isPlantHead || isSafetyDeskCoordinator;
   const isInitiatorAuthorized = isSuperAdmin || activeRole === 'Initiator' || !activeFlag;
-  const isTargetAuthorized = !activeFlag || (activeFlag.allowedActions ? activeFlag.allowedActions.includes('submitContainment') : (isSuperAdmin || activeRole === 'Target Person'));
-  const isRcaAuthorized = !activeFlag || (activeFlag.allowedActions ? activeFlag.allowedActions.includes('saveRootCause') : true);
-  const isQualityAuthorized = !activeFlag || (activeFlag.allowedActions ? (activeFlag.allowedActions.includes('approveContainment') || activeFlag.allowedActions.includes('startSustenance') || activeFlag.allowedActions.includes('rejectContainment')) : (isSuperAdmin || activeRole === 'Quality Custodian' || currentUser?.isQualityCustodian));
+  const isTargetAuthorized = isSuperAdmin || !activeFlag || (activeFlag.allowedActions ? activeFlag.allowedActions.includes('submitContainment') : activeRole === 'Target Person');
+  const isRcaAuthorized = isSuperAdmin || !activeFlag || (activeFlag.allowedActions ? activeFlag.allowedActions.includes('saveRootCause') : true);
+  const isQualityAuthorized = isSuperAdmin || !activeFlag || (activeFlag.allowedActions ? (activeFlag.allowedActions.includes('approveContainment') || activeFlag.allowedActions.includes('startSustenance') || activeFlag.allowedActions.includes('rejectContainment')) : (activeRole === 'Quality Custodian' || currentUser?.isQualityCustodian));
 
   // Demo presets
   const loadInitiatorPreset = (presetType: 'torque' | 'leak') => {

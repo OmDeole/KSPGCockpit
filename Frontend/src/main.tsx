@@ -7,6 +7,7 @@ import SuperAdminDashboard from './SuperAdmin/SuperAdminDashboard.tsx';
 import ChecklistModule from './checklist/ChecklistModule.tsx';
 import DwmDashboard from './dwm/DwmDashboard.tsx';
 import MpsModule from './mps/MpsModule.tsx';
+import FordModule from './ford/FordModule.tsx';
 import { isAuthenticated, AuthUser, getUser, saveUser } from './shared/utils/auth.ts';
 import { hasModuleAccess } from './shared/utils/rbac.ts';
 import AccessDeniedModal from './shared/components/AccessDeniedModal.tsx';
@@ -15,7 +16,7 @@ import './index.css';
 function Root() {
   const [loggedIn, setLoggedIn] = useState<boolean>(() => isAuthenticated());
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(() => getUser());
-    const [currentView, setCurrentView] = useState<'landing' | 'sfc' | 'dwm' | 'checklist' | 'mps' | 'superadmin'>(() => {
+    const [currentView, setCurrentView] = useState<'landing' | 'sfc' | 'dwm' | 'checklist' | 'mps' | 'ford' | 'superadmin'>(() => {
       const user = getUser();
       if (user?.is_superadmin || user?.role_category === 'superadmin') {
         return 'superadmin';
@@ -66,6 +67,7 @@ function Root() {
           onNavigateToSfc={() => setCurrentView('sfc')}
           onNavigateToMps={() => setCurrentView('mps')}
           onNavigateToChecklist={() => setCurrentView('checklist')}
+          onNavigateToFord={() => setCurrentView('ford')}
         />
       );
     }
@@ -77,6 +79,7 @@ function Root() {
           onLaunchSFC={() => setCurrentView('sfc')}
           onLaunchDWM={() => setCurrentView('dwm')}
           onLaunchMPS={() => setCurrentView('mps')}
+          onLaunchFord={() => setCurrentView('ford')}
           onLogout={handleSessionEnd}
           onNavigateToSuperadmin={() => setCurrentView('superadmin')}
         />
@@ -140,6 +143,17 @@ function Root() {
       }
       return (
         <MpsModule
+          currentUser={currentUser}
+          onBackToLanding={() => setCurrentView('landing')}
+          onLogout={handleSessionEnd}
+          onNavigateToSuperadmin={() => setCurrentView('superadmin')}
+        />
+      );
+    }
+
+    if (currentView === 'ford') {
+      return (
+        <FordModule
           currentUser={currentUser}
           onBackToLanding={() => setCurrentView('landing')}
           onLogout={handleSessionEnd}

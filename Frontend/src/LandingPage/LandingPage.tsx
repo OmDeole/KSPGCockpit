@@ -22,7 +22,8 @@ import {
   Sparkles,
   Gauge,
   Database,
-  Radio
+  Radio,
+  QrCode
 } from 'lucide-react';
 
 interface LandingPageProps {
@@ -30,6 +31,7 @@ interface LandingPageProps {
   onLaunchSFC: () => void;
   onLaunchDWM: () => void;
   onLaunchMPS: () => void;
+  onLaunchFord?: () => void;
   onLogout?: () => void;
   onNavigateToSuperadmin?: () => void;
 }
@@ -39,6 +41,7 @@ export default function LandingPage({
   onLaunchSFC,
   onLaunchDWM,
   onLaunchMPS,
+  onLaunchFord,
   onLogout,
   onNavigateToSuperadmin
 }: LandingPageProps) {
@@ -156,6 +159,15 @@ export default function LandingPage({
           >
             <Boxes className="w-3.5 h-3.5 text-amber-400" />
             <span>Supply Chain</span>
+          </button>
+          <button
+            id="nav-ford-btn"
+            onClick={() => onLaunchFord?.()}
+            className="text-[#F2F2F2]/70 hover:text-sky-400 transition-colors cursor-pointer flex items-center gap-1.5"
+            title="Ford Automotive FG Traceability & Dispatch"
+          >
+            <QrCode className="w-3.5 h-3.5 text-sky-400" />
+            <span>FG Traceability</span>
           </button>
           <button
             onClick={() => showModuleNotice('Quality & Metrology')}
@@ -413,7 +425,62 @@ export default function LandingPage({
           </div>
 
 
-          {/* Module Card 4: Quality & Metrology */}
+          {/* Module Card 4: Ford FG Traceability & Dispatch (ACTIVE) */}
+          <div className="bg-[#191B40]/90 backdrop-blur-2xl p-7 relative group flex flex-col h-full rounded-2xl border-2 border-sky-500 shadow-[0_16px_50px_rgba(14,22,38,0.8),0_0_35px_rgba(14,165,233,0.25)] hover:shadow-[0_20px_60px_rgba(14,165,233,0.35)] transition-all duration-300 hover:-translate-y-1">
+            {/* HUD Corner Brackets */}
+            <div className="absolute top-0 left-0 w-3.5 h-3.5 border-t-2 border-l-2 border-sky-500 rounded-tl" />
+            <div className="absolute top-0 right-0 w-3.5 h-3.5 border-t-2 border-r-2 border-sky-500 rounded-tr" />
+            <div className="absolute bottom-0 left-0 w-3.5 h-3.5 border-b-2 border-l-2 border-sky-500 rounded-bl" />
+            <div className="absolute bottom-0 right-0 w-3.5 h-3.5 border-b-2 border-r-2 border-sky-500 rounded-br" />
+
+            <div className="flex justify-between items-start mb-5 border-b border-[#F2F2F2]/10 pb-4">
+              <div>
+                <span className="font-mono text-[10px] font-bold text-sky-400 bg-sky-500/15 px-2.5 py-1 rounded-md border border-sky-500/30 mb-2 inline-flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-sky-400 animate-ping" />
+                  ACTIVE MODULE • 4 STATIONS
+                </span>
+                <h2 className="text-xl md:text-2xl font-black text-[#F2F2F2] font-['Hanken_Grotesk'] mt-1">
+                  Ford FG Traceability
+                </h2>
+              </div>
+              <div className="p-3 rounded-xl bg-sky-500/20 text-sky-400 border border-sky-500/30 group-hover:bg-sky-500 group-hover:text-[#F2F2F2] transition-colors duration-300 shadow-md shadow-sky-500/10">
+                <QrCode className="w-7 h-7" />
+              </div>
+            </div>
+
+            <p className="text-[#F2F2F2]/80 text-sm flex-grow mb-6 leading-relaxed">
+              IATF 16949 &amp; VDA automotive finished-goods traceability across Packaging &amp; Mother QR generation, Factory Dispatch, Sister Concern intercompany marriage, and QA Containment recalls.
+            </p>
+
+            {/* Feature pill row */}
+            <div className="grid grid-cols-2 gap-2 mb-6 font-mono text-[10px]">
+              <div className="px-2.5 py-1.5 rounded-lg bg-[#0E1626]/70 border border-[#F2F2F2]/10 text-[#F2F2F2]/90 flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-sky-400" />
+                <span>Mother QR Pack</span>
+              </div>
+              <div className="px-2.5 py-1.5 rounded-lg bg-[#0E1626]/70 border border-[#F2F2F2]/10 text-[#F2F2F2]/90 flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-indigo-400" />
+                <span>Factory Dispatch</span>
+              </div>
+              <div className="px-2.5 py-1.5 rounded-lg bg-[#0E1626]/70 border border-[#F2F2F2]/10 text-[#F2F2F2]/90 flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-purple-400" />
+                <span>Sister Concern</span>
+              </div>
+              <div className="px-2.5 py-1.5 rounded-lg bg-[#0E1626]/70 border border-[#F2F2F2]/10 text-[#F2F2F2]/90 flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-rose-400" />
+                <span>QA Containment</span>
+              </div>
+            </div>
+
+            <button
+              id="launch-ford-btn"
+              onClick={() => onLaunchFord?.()}
+              className="w-full py-3.5 font-mono text-xs font-bold uppercase tracking-wider rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 active:scale-[0.99] text-[#F2F2F2] shadow-lg shadow-sky-500/30 flex justify-center items-center gap-2 transition-all transform group-hover:translate-x-0.5 cursor-pointer border border-[#F2F2F2]/20"
+            >
+              <span>LAUNCH TRACEABILITY</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
 
 
           {/* Module Card 5: TPM Maintenance */}
@@ -495,6 +562,7 @@ export default function LandingPage({
               <ul className="list-disc list-inside space-y-1.5 text-xs font-mono bg-[#0E1626]/80 p-3.5 rounded-2xl border border-[#F2F2F2]/10 text-[#F2F2F2]/90">
                 <li><strong className="text-[#4C7FFF]">SFC Intelligence:</strong> Kaizen improvement cycle, PPSR problem solving, 5S audits, Safety incidents.</li>
                 <li><strong className="text-emerald-400">DWM Suite:</strong> 5 applications including Operator Checklists, First/Last Piece inspections, and Daily/Hourly production tracking.</li>
+                <li><strong className="text-sky-400">Ford FG Traceability:</strong> End-to-end 4-station barcode/QR traceability, packaging, dispatch, sister concern, and QA containment.</li>
                 <li><strong className="text-emerald-400">Navigation:</strong> When inside any module, click <em className="text-[#F2F2F2]">"← Back to Cockpit"</em> to return here anytime.</li>
               </ul>
             </div>

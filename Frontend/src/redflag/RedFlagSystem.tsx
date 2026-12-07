@@ -1,5 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { RedFlag, RedFlagRole } from '../types';
+import { getUser } from '../shared/utils/auth';
+import { RoleCategory, getUserModuleRole } from '../shared/utils/rbac';
 import CameraModal from './components/CameraModal';
 import { useRedFlag } from './context/RedFlagContext';
 import RedFlagActionModal from './components/RedFlagActionModal';
@@ -51,6 +53,7 @@ interface RedFlagSystemProps {
   onConvertToKaizen?: (id: string) => Promise<void>;
   onLinkToFiveS?: (id: string) => Promise<void>;
   currentPersona: string;
+  userRole?: RoleCategory;
   initialAction?: string | null;
   onClearInitialAction?: () => void;
   onNavigateToModule?: (moduleKey: string) => void;
@@ -67,6 +70,7 @@ export default function RedFlagSystem({
   onConvertToKaizen,
   onLinkToFiveS,
   currentPersona,
+  userRole,
   initialAction,
   onClearInitialAction,
   onNavigateToModule,
@@ -87,7 +91,19 @@ export default function RedFlagSystem({
   const [viewLayout, setViewLayout] = useState<'table' | 'cards'>('table');
 
   // Role-Based Access Control (RBAC) & Presentation states
-  const [currentRole, setCurrentRole] = useState<RedFlagRole>('Initiator');
+  const effectiveModuleRole = userRole || getUserModuleRole(getUser(), 'redflag');
+  const isRedFlagCoordinator =
+    effectiveModuleRole === 'coordinator' ||
+    effectiveModuleRole === 'admin' ||
+    effectiveModuleRole === 'superadmin';
+  const [currentRole, setCurrentRole] = useState<RedFlagRole>(() =>
+    isRedFlagCoordinator ? 'Plant Head' : 'Initiator'
+  );
+  React.useEffect(() => {
+    if (isRedFlagCoordinator) {
+      setCurrentRole('Plant Head');
+    }
+  }, [isRedFlagCoordinator]);
   const [presentingFlag, setPresentingFlag] = useState<RedFlag | null>(null);
 
   // Modals & Workflow Stage Routing across 4 stages

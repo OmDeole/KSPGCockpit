@@ -30,7 +30,8 @@ import {
   X,
   History,
   Flame,
-  Lock
+  Lock,
+  Info
 } from 'lucide-react';
 import {
   BOMItem,

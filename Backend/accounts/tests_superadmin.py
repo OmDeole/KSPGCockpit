@@ -985,3 +985,117 @@ class Phase8RealShapedUsersProtectionTests(TestCase):
         self.assertIsNone(get_user_module_role(user_with_roles, 'kaizen'))
         self.assertEqual(get_role_category(user_with_roles, 'kaizen'), 'initiator')
 
+    def test_safety_desk_coordinator_and_no_access_roles(self):
+        """
+        Verify Safety & Red Flag ('safety_desk') supports strictly 'coordinator' and 'none',
+        and works cleanly in metadata, create user, edit profile (PATCH), and assign-module-role.
+        """
+        self.client.force_authenticate(user=self.superadmin)
+
+        # 1. RBAC metadata lists strictly ['coordinator', 'none'] for safety_desk
+        res_meta = self.client.get('/api/v1/auth/superadmin/rbac-metadata/')
+        self.assertEqual(res_meta.status_code, 200)
+        mod_map = get_field(res_meta.json()['data'], 'module_roles_map', 'moduleRolesMap')
+        sd_roles = get_field(mod_map, 'safety_desk', 'safetyDesk')
+        self.assertEqual(sd_roles, ['coordinator', 'none'])
+
+        # 2. Create user with safety_desk_role='coordinator'
+        res_create_coord = self.client.post(
+            '/api/v1/auth/superadmin/users/',
+            data={
+                'username': 'safety_coord_user',
+                'employee_id': 'EMP-SD-01',
+                'password': 'Password@123',
+                'safety_desk_role': 'coordinator',
+            },
+            format='json'
+        )
+        self.assertEqual(res_create_coord.status_code, 201)
+        created_data = res_create_coord.json()['data']
+        mod_roles = get_field(created_data, 'module_roles', 'moduleRoles')
+        self.assertTrue(
+            any(
+                get_field(r, 'module_code', 'moduleCode') == 'safety_desk'
+                and get_field(r, 'role_name', 'roleName') == 'coordinator'
+                for r in mod_roles
+            )
+        )
+
+        # 3. Invalid role for safety_desk is rejected with 400
+        res_invalid = self.client.post(
+            '/api/v1/auth/superadmin/users/',
+            data={
+                'username': 'safety_invalid_user',
+                'employee_id': 'EMP-SD-02',
+                'password': 'Password@123',
+                'safety_desk_role': 'initiator',
+            },
+            format='json'
+        )
+        self.assertEqual(res_invalid.status_code, 400)
+
+        # 4. Create user with no access ('none') and then update via Edit Profile (PATCH)
+        res_create_none = self.client.post(
+            '/api/v1/auth/superadmin/users/',
+            data={
+                'username': 'safety_none_user',
+                'employee_id': 'EMP-SD-03',
+                'password': 'Password@123',
+                'safety_desk_role': 'none',
+            },
+            format='json'
+        )
+        self.assertEqual(res_create_none.status_code, 201)
+        none_user_id = res_create_none.json()['data']['id']
+
+        # Edit profile: upgrade from no access -> coordinator
+        res_patch_up = self.client.patch(
+            f'/api/v1/auth/superadmin/users/{none_user_id}/',
+            data={'safety_desk_role': 'coordinator'},
+            format='json'
+        )
+        self.assertEqual(res_patch_up.status_code, 200)
+        up_roles = get_field(res_patch_up.json()['data'], 'module_roles', 'moduleRoles')
+        self.assertTrue(
+            any(
+                get_field(r, 'module_code', 'moduleCode') == 'safety_desk'
+                and get_field(r, 'role_name', 'roleName') == 'coordinator'
+                for r in up_roles
+            ),
+            f"Expected safety_desk=coordinator in PATCH response, got: {up_roles}"
+        )
+
+        # Edit profile: downgrade from coordinator -> none (no access)
+        res_patch_down = self.client.patch(
+            f'/api/v1/auth/superadmin/users/{none_user_id}/',
+            data={'safety_desk_role': 'none'},
+            format='json'
+        )
+        self.assertEqual(res_patch_down.status_code, 200)
+        down_roles = get_field(res_patch_down.json()['data'], 'module_roles', 'moduleRoles')
+        self.assertTrue(
+            any(
+                get_field(r, 'module_code', 'moduleCode') == 'safety_desk'
+                and get_field(r, 'role_name', 'roleName') == 'none'
+                for r in down_roles
+            ),
+            f"Expected safety_desk=none in PATCH response, got: {down_roles}"
+        )
+
+        # 5. assign-module-role also returns fresh role state immediately
+        res_assign = self.client.post(
+            f'/api/v1/auth/superadmin/users/{none_user_id}/assign-module-role/',
+            data={'module_code': 'safety_desk', 'role_name': 'coordinator'},
+            format='json'
+        )
+        self.assertEqual(res_assign.status_code, 200)
+        assign_roles = get_field(res_assign.json()['data'], 'module_roles', 'moduleRoles')
+        self.assertTrue(
+            any(
+                get_field(r, 'module_code', 'moduleCode') == 'safety_desk'
+                and get_field(r, 'role_name', 'roleName') == 'coordinator'
+                for r in assign_roles
+            )
+        )
+
+

@@ -195,7 +195,7 @@ MODULE_ROLES_MAP = {
     'kaizen': ['initiator', 'committee', 'coordinator', 'admin', 'none'],
     'ppsr': ['initiator', 'committee', 'coordinator', 'admin', 'none'],
     'fives': ['initiator', 'committee', 'coordinator', 'admin', 'none'],
-    'safety_desk': ['initiator', 'committee', 'coordinator', 'admin', 'none'],
+    'safety_desk': ['coordinator', 'none'],
     'tpm': ['initiator', 'committee', 'coordinator', 'admin', 'none'],
     'mps': ['demand_planner', 'supply_planner', 'production', 'management', 'none'],
     'checklist': ['coordinator', 'operator', 'none'],
@@ -283,10 +283,7 @@ class SuperAdminSummaryView(APIView):
                 'admin': UserModuleRole.objects.filter(module_code='ppsr', role_name='admin').count(),
             },
             'safety_desk': {
-                'initiator': UserModuleRole.objects.filter(module_code='safety_desk', role_name='initiator').count(),
-                'committee': UserModuleRole.objects.filter(module_code='safety_desk', role_name='committee').count(),
                 'coordinator': UserModuleRole.objects.filter(module_code='safety_desk', role_name='coordinator').count(),
-                'admin': UserModuleRole.objects.filter(module_code='safety_desk', role_name='admin').count(),
             },
             'mps': {
                 'demand_planner': UserModuleRole.objects.filter(module_code='mps', role_name='demand_planner').count(),
@@ -623,9 +620,19 @@ class SuperAdminUserViewSet(viewsets.ModelViewSet):
 
         if email:
             try:
+                mod_labels = {
+                    'kaizen': 'Kaizen',
+                    'ppsr': 'PPSR',
+                    'fives': '5S',
+                    'safety_desk': 'Safety & Red Flag Desk',
+                    'tpm': 'TPM',
+                    'mps': 'MPS',
+                    'checklist': 'Checklist',
+                }
                 module_access_lines = []
                 for mod, r_name in module_roles_to_set.items():
-                    module_access_lines.append(f"• {mod.capitalize()} Role: {r_name.capitalize()}")
+                    mod_label = mod_labels.get(mod, mod.capitalize())
+                    module_access_lines.append(f"• {mod_label} Role: {r_name.replace('_', ' ').title()}")
                 module_summary = "\n".join(module_access_lines) if module_access_lines else "None assigned"
 
                 subject = "Your KSPG Shopfloor Platform Account Credentials"
@@ -955,6 +962,9 @@ class SuperAdminUserViewSet(viewsets.ModelViewSet):
                 ip_address=get_client_ip(request),
             )
 
+        if hasattr(user, '_prefetched_objects_cache'):
+            user._prefetched_objects_cache.clear()
+        user.refresh_from_db()
         serializer = SuperAdminUserSerializer(user)
         return Response({
             'success': True,
@@ -1053,6 +1063,9 @@ class SuperAdminUserViewSet(viewsets.ModelViewSet):
                 ip_address=get_client_ip(request),
             )
 
+        if hasattr(user, '_prefetched_objects_cache'):
+            user._prefetched_objects_cache.clear()
+        user.refresh_from_db()
         return Response({
             'success': True,
             'message': f"Mini-Factory scope for {user.username} successfully updated to {new_mf}.",
@@ -1158,6 +1171,9 @@ class SuperAdminUserViewSet(viewsets.ModelViewSet):
                 ip_address=get_client_ip(request),
             )
 
+        if hasattr(user, '_prefetched_objects_cache'):
+            user._prefetched_objects_cache.clear()
+        user.refresh_from_db()
         return Response({
             'success': True,
             'message': f"Successfully {'revoked' if role_name == 'none' else 'assigned'} '{role_name}' role for module {module_code.upper()} to {user.username}.",

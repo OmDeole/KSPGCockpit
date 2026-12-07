@@ -1,19 +1,21 @@
 import React from 'react';
 import RedFlagSystem from './RedFlagSystem';
 import { RedFlag, UserPersona } from '../types';
+import { RoleCategory } from '../shared/utils/rbac';
 import { RedFlagProvider } from './context/RedFlagContext';
 import ErrorBoundary from './components/common/ErrorBoundary';
 
 interface RedFlagModuleProps {
   redFlags: RedFlag[];
-  onAddRedFlag: (flagData: Partial<RedFlag>) => void;
-  onUpdateRedFlag: (id: string, updatedFields: Partial<RedFlag>) => void;
+  onAddRedFlag: (data: Partial<RedFlag>) => void;
+  onUpdateRedFlag: (id: string, data: Partial<RedFlag>) => void;
   onDeleteRedFlag?: (id: string) => void;
   onEscalateToPpsr?: (id: string) => Promise<void>;
   onConvertToKaizen?: (id: string) => Promise<void>;
   onLinkToFiveS?: (id: string) => Promise<void>;
   onFlagListChanged?: (flags: RedFlag[]) => void;
   currentPersona: UserPersona;
+  userRole?: RoleCategory;
   initialAction?: string | null;
   onClearInitialAction?: () => void;
   onNavigateToModule?: (moduleKey: string) => void;

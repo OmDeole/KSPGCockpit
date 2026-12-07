@@ -530,6 +530,107 @@ export function getUserChecklistRole(user: AuthUser | null | undefined): Checkli
   return 'none';
 }
 
+// ─── Safety & Red Flag Desk RBAC ──────────────────────────────────────────────
+export type SafetyDeskRole = 'coordinator';
+
+export interface SafetyDeskRoleDefinition {
+  id: SafetyDeskRole;
+  label: string;
+  shortLabel: string;
+  description: string;
+  colorClass: string;
+  badgeBg: string;
+  icon: string;
+  color: string;
+  hexColor: string;
+  bg: string;
+  border: string;
+  text: string;
+}
+
+export const SAFETY_DESK_ROLE_DEFINITIONS: SafetyDeskRoleDefinition[] = [
+  {
+    id: 'coordinator',
+    label: 'Coordinator',
+    shortLabel: 'Coordinator',
+    description: 'Full access across both Safety Desk (Observations, Near-Miss, Accidents, Risk Matrix) and Red Flag Quality Portal (All 4 workflow stages).',
+    colorClass: 'bg-amber-950/80 text-amber-300 border-amber-500/30',
+    badgeBg: 'bg-amber-600/20 text-amber-400 border border-amber-500/30',
+    icon: '🛡️',
+    color: '#f59e0b',
+    hexColor: '#f59e0b',
+    bg: 'rgba(245, 158, 11, 0.15)',
+    border: 'rgba(245, 158, 11, 0.35)',
+    text: '#fbbf24',
+  },
+];
+
+export function getSafetyDeskRoleBadge(role?: SafetyDeskRole | 'superadmin' | 'none' | string) {
+  const match = SAFETY_DESK_ROLE_DEFINITIONS.find((r) => r.id === role);
+  if (match) {
+    return match;
+  }
+  if (role === 'superadmin') {
+    return {
+      label: 'Super Administrator',
+      shortLabel: 'SuperAdmin',
+      description: 'Global master root access across Safety Desk and Red Flag modules',
+      colorClass: 'bg-rose-600/20 text-rose-400 border border-rose-500/40',
+      badgeBg: 'bg-rose-600/20 text-rose-400 border border-rose-500/40',
+      icon: '⚡',
+      color: '#ef4444',
+      hexColor: '#ef4444',
+      bg: 'rgba(239, 68, 68, 0.2)',
+      border: 'rgba(239, 68, 68, 0.4)',
+      text: '#f87171',
+    };
+  }
+  if (role && role !== 'none') {
+    return {
+      label: role.charAt(0).toUpperCase() + role.slice(1).replace(/_/g, ' '),
+      shortLabel: role,
+      description: 'Assigned Safety Desk role',
+      colorClass: 'bg-slate-800 text-slate-300 border border-slate-700',
+      badgeBg: 'bg-slate-800 text-slate-300 border border-slate-700',
+      icon: '👤',
+      color: '#94a3b8',
+      hexColor: '#94a3b8',
+      bg: 'rgba(148, 163, 184, 0.15)',
+      border: 'rgba(148, 163, 184, 0.35)',
+      text: '#cbd5e1',
+    };
+  }
+  return {
+    label: 'No Access',
+    shortLabel: 'No Access',
+    description: 'No access to Safety Desk or Red Flag modules',
+    colorClass: 'bg-slate-800 text-slate-400 border border-slate-700',
+    badgeBg: 'bg-slate-800 text-slate-400 border border-slate-700',
+    icon: '🚫',
+    color: '#94a3b8',
+    hexColor: '#94a3b8',
+    bg: 'rgba(239, 68, 68, 0.12)',
+    border: 'rgba(239, 68, 68, 0.25)',
+    text: '#f87171',
+  };
+}
+
+export function getUserSafetyDeskRole(user: AuthUser | null | undefined): SafetyDeskRole | 'superadmin' | 'none' {
+  if (!user) return 'none';
+  if (user.is_superadmin || user.role_category === 'superadmin' || (user as any).isSuperadmin) {
+    return 'superadmin';
+  }
+  const rolesList: any[] = user.module_roles || (user as any).moduleRoles || [];
+  if (Array.isArray(rolesList)) {
+    const found = rolesList.find((r: any) => r.module_code === 'safety_desk' || r.moduleCode === 'safety_desk');
+    if (found) {
+      const rName = found.role_name || found.roleName;
+      return (rName || 'none') as SafetyDeskRole | 'none';
+    }
+  }
+  return 'none';
+}
+
 
 
 /**
@@ -580,6 +681,8 @@ export function getModuleFriendlyName(moduleCode: string): string {
       return 'TPM Total Productive Maintenance';
     case 'mps':
       return 'MPS Supply Chain & Inventory';
+    case 'ford':
+      return 'Ford FG Traceability & Dispatch';
     case 'checklist':
       return 'Checklist Daily Work Management';
     case 'cft-awards':
