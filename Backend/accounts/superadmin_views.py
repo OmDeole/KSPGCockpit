@@ -9,6 +9,7 @@ session revocation, audit logging, and KPI summary metrics.
 import secrets
 import string
 import logging
+import threading
 from datetime import timedelta
 
 from django.utils import timezone
@@ -648,16 +649,27 @@ class SuperAdminUserViewSet(viewsets.ModelViewSet):
                     f"Best regards,\n"
                     f"KSPG Administration Team"
                 )
-                send_mail(
-                    subject=subject,
-                    message=msg_body,
-                    from_email=getattr(settings, 'DEFAULT_FROM_EMAIL', 'noreply@kspg.com'),
-                    recipient_list=[email],
-                    fail_silently=True,
-                )
-                logger.info(f"Dispatched credentials email for {username} to {email}")
+                from_email_addr = getattr(settings, 'DEFAULT_FROM_EMAIL', 'noreply@kspg.com')
+
+                def _send_credentials_async():
+                    try:
+                        send_mail(
+                            subject=subject,
+                            message=msg_body,
+                            from_email=from_email_addr,
+                            recipient_list=[email],
+                            fail_silently=True,
+                        )
+                        logger.info(f"Dispatched credentials email for {username} to {email}")
+                    except Exception as bg_err:
+                        logger.warning(f"Could not send credentials email to {email}: {bg_err}")
+
+                if getattr(settings, 'TESTING', False):
+                    _send_credentials_async()
+                else:
+                    threading.Thread(target=_send_credentials_async, daemon=True).start()
             except Exception as em_err:
-                logger.warning(f"Could not send credentials email to {email}: {em_err}")
+                logger.warning(f"Could not schedule credentials email to {email}: {em_err}")
 
         serializer = SuperAdminUserSerializer(user)
         resp_data = {
@@ -839,35 +851,34 @@ class SuperAdminUserViewSet(viewsets.ModelViewSet):
         }
 
         with transaction.atomic():
+            dirty_user_fields = []
+
             # Only fields present in request are changed. A blank value never blocks a save.
-            if 'first_name' in data:
-                user.first_name = clean_param(data.get('first_name'))
-            if 'last_name' in data:
-                user.last_name = clean_param(data.get('last_name'))
-            if 'email' in data:
-                user.email = clean_param(data.get('email'))
-            if 'phone' in data:
-                user.phone = clean_param(data.get('phone'))
-            if 'department' in data:
-                user.department = clean_param(data.get('department'))
-            if 'designation' in data:
-                user.designation = clean_param(data.get('designation'))
-            if 'plant' in data:
-                user.plant = clean_param(data.get('plant'))
-            if 'area' in data:
-                user.area = clean_param(data.get('area'))
+            for field_key in ('first_name', 'last_name', 'email', 'phone', 'department', 'designation', 'plant', 'area'):
+                if field_key in data:
+                    new_val = clean_param(data.get(field_key))
+                    if getattr(user, field_key) != new_val:
+                        setattr(user, field_key, new_val)
+                        dirty_user_fields.append(field_key)
 
             if 'is_active_employee' in data:
                 val = data.get('is_active_employee')
                 if val is not None:
-                    user.is_active_employee = bool(val)
-                    user.is_active = bool(val)
+                    b_val = bool(val)
+                    if user.is_active_employee != b_val:
+                        user.is_active_employee = b_val
+                        dirty_user_fields.append('is_active_employee')
+                    if user.is_active != b_val:
+                        user.is_active = b_val
+                        dirty_user_fields.append('is_active')
 
             # A blank mini_factory in the request does nothing.
             if 'mini_factory' in data:
                 new_mf = clean_param(data.get('mini_factory'))
                 if new_mf:  # Only if non-blank!
-                    user.mini_factory = new_mf
+                    if user.mini_factory != new_mf:
+                        user.mini_factory = new_mf
+                        dirty_user_fields.append('mini_factory')
                     user.module_roles.update(mini_factory=new_mf)
 
             # Kaizen module role & primary role handling:
@@ -899,14 +910,18 @@ class SuperAdminUserViewSet(viewsets.ModelViewSet):
                             }
                             primary_name = db_role_map.get(new_kz, 'initiator')
                             role_obj, _ = Role.objects.get_or_create(name=primary_name)
-                            user.role = role_obj
+                            if user.role_id != role_obj.pk:
+                                user.role = role_obj
+                                dirty_user_fields.append('role')
                         else:
                             # new_kz == 'none' and previously had a role
                             if current_kz_mr:
                                 current_kz_mr.role_name = 'none'
                                 current_kz_mr.save(update_fields=['role_name'])
                             role_obj, _ = Role.objects.get_or_create(name='initiator')
-                            user.role = role_obj
+                            if user.role_id != role_obj.pk:
+                                user.role = role_obj
+                                dirty_user_fields.append('role')
 
             # Other module roles:
             for mod in ('ppsr', 'fives', 'safety_desk', 'tpm', 'mps', 'checklist'):
@@ -934,9 +949,12 @@ class SuperAdminUserViewSet(viewsets.ModelViewSet):
                     r_obj = Role.objects.filter(name=r_val).first()
                     if not r_obj:
                         r_obj, _ = Role.objects.get_or_create(name=r_val)
-                    user.role = r_obj
+                    if user.role_id != r_obj.pk:
+                        user.role = r_obj
+                        dirty_user_fields.append('role')
 
-            user.save()
+            if dirty_user_fields:
+                user.save(update_fields=list(dict.fromkeys(dirty_user_fields)))
 
             new_state = {
                 'first_name': user.first_name,

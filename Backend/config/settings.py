@@ -120,6 +120,7 @@ DATABASES = {
         'PORT': config('DATABASE_PORT', default='5432'),
         'OPTIONS': {
             'connect_timeout': 10,
+            'options': config('DB_PG_OPTIONS', default='-c lock_timeout=5000 -c statement_timeout=60000'),
         },
         'CONN_MAX_AGE': 600,
     }
@@ -156,10 +157,11 @@ CACHES = {
             'CONNECTION_FACTORY': 'core.fakeredis_pool.FakeRedisConnectionFactory' if USE_FAKEREDIS else 'django_redis.pool.ConnectionFactory',
             # Reconnect on failure rather than crashing the request
             'IGNORE_EXCEPTIONS': True,
-            # Connection pool — keep alive for high-throughput periods
+            # Connection pool — keep alive for high-throughput periods (fail fast on hung Redis)
             'CONNECTION_POOL_KWARGS': {
                 'max_connections': 20,
                 'retry_on_timeout': True,
+                **({} if USE_FAKEREDIS else {'socket_connect_timeout': 3, 'socket_timeout': 3}),
             },
             # Compress values larger than 10 KB (leaderboard JSON can be large)
             'COMPRESSOR': 'django_redis.compressors.zlib.ZlibCompressor',
@@ -440,5 +442,6 @@ EMAIL_PORT = config('EMAIL_PORT', default=587, cast=int)
 EMAIL_USE_TLS = config('EMAIL_USE_TLS', default=True, cast=bool)
 EMAIL_HOST_USER = config('EMAIL_HOST_USER', default='')
 EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD', default='').replace(' ', '')
+EMAIL_TIMEOUT = config('EMAIL_TIMEOUT', default=5, cast=int)
 DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default='KSPG Cockpit <no-reply@kspg.local>')
 

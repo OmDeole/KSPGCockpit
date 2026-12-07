@@ -178,6 +178,12 @@ export default function SuperAdminDashboard({
   // Fresh user detail drawer state
   const [loadingUserDetail, setLoadingUserDetail] = useState(false);
 
+  // Modal submit locks (prevent duplicate concurrent requests)
+  const [savingCreate, setSavingCreate] = useState(false);
+  const [savingEdit, setSavingEdit] = useState(false);
+  const [savingMiniFactory, setSavingMiniFactory] = useState(false);
+  const [savingRoleAssign, setSavingRoleAssign] = useState(false);
+
   // Module Role Assign State
   const [moduleAssignForm, setModuleAssignForm] = useState({
     module_code: 'kaizen',
@@ -528,7 +534,8 @@ export default function SuperAdminDashboard({
 
   const handleMiniFactoryChange = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedUserForMiniFactory) return;
+    if (!selectedUserForMiniFactory || savingMiniFactory) return;
+    setSavingMiniFactory(true);
     try {
       const res = await superAdminApi.changeMiniFactory(selectedUserForMiniFactory.id, newMiniFactoryScope);
       setShowMiniFactoryModal(false);
@@ -540,6 +547,8 @@ export default function SuperAdminDashboard({
       fetchSummary();
     } catch (err: any) {
       toast.error(err?.message || 'Failed to update Mini-Factory scope.');
+    } finally {
+      setSavingMiniFactory(false);
     }
   };
 
@@ -560,6 +569,7 @@ export default function SuperAdminDashboard({
 
   const handleCreateUser = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (savingCreate) return;
     setCreateFieldErrors({});
 
     if (!createForm.username.trim()) {
@@ -600,6 +610,7 @@ export default function SuperAdminDashboard({
     if (createForm.checklist_role && createForm.checklist_role !== 'none') payload.checklist_role = createForm.checklist_role;
     if (createForm.safety_desk_role && createForm.safety_desk_role !== 'none') payload.safety_desk_role = createForm.safety_desk_role;
 
+    setSavingCreate(true);
     try {
       const res = await superAdminApi.createUser(payload);
       setShowCreateModal(false);
@@ -642,6 +653,8 @@ export default function SuperAdminDashboard({
         setCreateFieldErrors(flattened);
       }
       toast.error(err?.message || 'Failed to create user.');
+    } finally {
+      setSavingCreate(false);
     }
   };
 
@@ -722,7 +735,7 @@ export default function SuperAdminDashboard({
 
   const handleEditUser = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedUser) return;
+    if (!selectedUser || savingEdit) return;
     setEditFieldErrors({});
 
     const changedFields: Record<string, any> = {};
@@ -759,6 +772,7 @@ export default function SuperAdminDashboard({
       return;
     }
 
+    setSavingEdit(true);
     try {
       const res = await superAdminApi.updateUser(selectedUser.id, changedFields);
       setShowEditModal(false);
@@ -780,12 +794,15 @@ export default function SuperAdminDashboard({
         setEditFieldErrors(flattened);
       }
       toast.error(err?.message || 'Failed to update user.');
+    } finally {
+      setSavingEdit(false);
     }
   };
 
   const handleAssignModuleRole = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedUser) return;
+    if (!selectedUser || savingRoleAssign) return;
+    setSavingRoleAssign(true);
     try {
       const res = await superAdminApi.assignModuleRole(selectedUser.id, moduleAssignForm);
       setShowRoleModal(false);
@@ -803,6 +820,8 @@ export default function SuperAdminDashboard({
       fetchSummary();
     } catch (err: any) {
       toast.error(err?.message || 'Failed to assign module role.');
+    } finally {
+      setSavingRoleAssign(false);
     }
   };
 
@@ -4074,9 +4093,10 @@ export default function SuperAdminDashboard({
                 </button>
                 <button
                   type="submit"
-                  style={{ padding: '0.6rem 1.5rem', borderRadius: '0.5rem', background: '#ef4444', border: 'none', color: '#ffffff', fontWeight: 700, cursor: 'pointer' }}
+                  disabled={savingCreate}
+                  style={{ padding: '0.6rem 1.5rem', borderRadius: '0.5rem', background: '#ef4444', border: 'none', color: '#ffffff', fontWeight: 700, cursor: savingCreate ? 'not-allowed' : 'pointer', opacity: savingCreate ? 0.65 : 1 }}
                 >
-                  Create User
+                  {savingCreate ? 'Creating...' : 'Create User'}
                 </button>
               </div>
             </form>
@@ -4353,9 +4373,10 @@ export default function SuperAdminDashboard({
                 </button>
                 <button
                   type="submit"
-                  style={{ padding: '0.6rem 1.5rem', borderRadius: '0.5rem', background: '#3b82f6', border: 'none', color: '#ffffff', fontWeight: 700, cursor: 'pointer' }}
+                  disabled={savingEdit}
+                  style={{ padding: '0.6rem 1.5rem', borderRadius: '0.5rem', background: '#3b82f6', border: 'none', color: '#ffffff', fontWeight: 700, cursor: savingEdit ? 'not-allowed' : 'pointer', opacity: savingEdit ? 0.65 : 1 }}
                 >
-                  Save Changes
+                  {savingEdit ? 'Saving...' : 'Save Changes'}
                 </button>
               </div>
             </form>
@@ -4413,9 +4434,10 @@ export default function SuperAdminDashboard({
                 </button>
                 <button
                   type="submit"
-                  style={{ padding: '0.6rem 1.5rem', borderRadius: '0.5rem', background: '#0284c7', border: 'none', color: '#ffffff', fontWeight: 700, cursor: 'pointer' }}
+                  disabled={savingMiniFactory}
+                  style={{ padding: '0.6rem 1.5rem', borderRadius: '0.5rem', background: '#0284c7', border: 'none', color: '#ffffff', fontWeight: 700, cursor: savingMiniFactory ? 'not-allowed' : 'pointer', opacity: savingMiniFactory ? 0.65 : 1 }}
                 >
-                  Save New Scope
+                  {savingMiniFactory ? 'Saving...' : 'Save New Scope'}
                 </button>
               </div>
             </form>
@@ -4514,6 +4536,7 @@ export default function SuperAdminDashboard({
                 </button>
                 <button
                   type="submit"
+                  disabled={savingRoleAssign}
                   style={{
                     padding: '0.6rem 1.5rem',
                     borderRadius: '0.5rem',
@@ -4521,10 +4544,15 @@ export default function SuperAdminDashboard({
                     border: 'none',
                     color: '#ffffff',
                     fontWeight: 700,
-                    cursor: 'pointer'
+                    cursor: savingRoleAssign ? 'not-allowed' : 'pointer',
+                    opacity: savingRoleAssign ? 0.65 : 1,
                   }}
                 >
-                  {moduleAssignForm.role_name === 'none' ? 'Revoke Module Access' : 'Apply Role Change'}
+                  {savingRoleAssign
+                    ? 'Saving...'
+                    : moduleAssignForm.role_name === 'none'
+                      ? 'Revoke Module Access'
+                      : 'Apply Role Change'}
                 </button>
               </div>
             </form>
