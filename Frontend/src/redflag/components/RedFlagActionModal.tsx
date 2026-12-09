@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   X, 
   CheckCircle, 
@@ -20,12 +20,18 @@ import {
   Calendar,
   Save,
   RotateCcw,
-  Tv
+  Tv,
+  Lock,
+  MessageSquare,
+  History,
+  UserPlus
 } from 'lucide-react';
-import { RedFlag, MonthSustenanceCheck, RedFlagRole } from '../../types';
+import { RedFlag, RedFlagComment, RedFlagAuditLogEntry, MonthSustenanceCheck, RedFlagRole } from '../../types';
 import CameraModal from './CameraModal';
 import { useRedFlag, useRedFlagLookups } from '../context/RedFlagContext';
 import * as api from '../api/redflags';
+import { getUser } from '../../shared/utils/auth';
+import { getUserRedFlagRole } from '../../shared/utils/rbac';
 
 interface RedFlagActionModalProps {
   redFlag: RedFlag;
@@ -56,16 +62,72 @@ export default function RedFlagActionModal({
   onRoleChange,
   onOpenPresentation
 }: RedFlagActionModalProps) {
-  const [activeTab, setActiveTab] = useState<'details' | 'containment' | 'rca' | 'sustenance' | 'escalation'>('details');
+  const [activeTab, setActiveTab] = useState<'details' | 'containment' | 'rca' | 'sustenance' | 'escalation' | 'comments' | 'governance'>('details');
   const [showCamera, setShowCamera] = useState<'evidence' | 'closure' | null>(null);
   const [isEscalating, setIsEscalating] = useState<string | null>(null);
   const [saveToast, setSaveToast] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const { actions, currentUser, showDevRoleSwitch } = useRedFlag();
-  const { plants } = useRedFlagLookups();
+  const { plants, departments, employees } = useRedFlagLookups();
   const currentPlant = plants.find(p => p.code === redFlag.mfName || p.name === redFlag.mfName);
   const [earlyCloseDialogOpen, setEarlyCloseDialogOpen] = useState<boolean>(false);
   const [earlyCloseReasonInput, setEarlyCloseReasonInput] = useState<string>('');
+
+  // Comments & Clarifications state
+  const [commentsList, setCommentsList] = useState<RedFlagComment[]>(redFlag.comments || []);
+  const [newCommentBody, setNewCommentBody] = useState('');
+  const [newCommentType, setNewCommentType] = useState<RedFlagComment['commentType']>('COMMENT');
+  const [isPostingComment, setIsPostingComment] = useState(false);
+
+  // Governance: Reassign, Reopen & Audit Logs
+  const [auditLogs, setAuditLogs] = useState<RedFlagAuditLogEntry[]>([]);
+  const [loadingAuditLogs, setLoadingAuditLogs] = useState(false);
+  const [reassignTargetPerson, setReassignTargetPerson] = useState(redFlag.targetPersonId || '');
+  const [reassignTargetDept, setReassignTargetDept] = useState(redFlag.targetDepartmentId || '');
+  const [reassignReason, setReassignReason] = useState('');
+  const [reopenReason, setReopenReason] = useState('');
+  const [reopenTargetStatus, setReopenTargetStatus] = useState<string>('Open');
+
+  // Strict RBAC + Workflow-State Authorization derived from server allowedActions
+  const allowed = redFlag.allowedActions || [];
+  const serverModuleRole = (
+    (currentUser?.moduleRole && currentUser.moduleRole !== 'none' ? currentUser.moduleRole : null) ||
+    getUserRedFlagRole(getUser()) ||
+    'none'
+  );
+  const isCoordinator =
+    serverModuleRole === 'coordinator' ||
+    serverModuleRole === 'admin' ||
+    serverModuleRole === 'superadmin' ||
+    Boolean(currentUser?.isPlantHead);
+  const canEditDetails = allowed.includes('editDetails');
+  const canSubmitContainment = allowed.includes('submitContainment');
+  const canApproveContainment = allowed.includes('approveContainment');
+  const canRejectContainment = allowed.includes('rejectContainment');
+  const canSaveRootCause = allowed.includes('saveRootCause');
+  const canSaveActionDraft = allowed.includes('saveActionDraft');
+  const canReturnForCorrections = allowed.includes('returnForCorrections');
+  const canStartSustenance = allowed.includes('startSustenance');
+  const canLogAudit1 = allowed.includes('logAudit:1');
+  const canLogAudit2 = allowed.includes('logAudit:2');
+  const canLogAudit3 = allowed.includes('logAudit:3');
+  const canCloseFlag = allowed.includes('close');
+  const canEarlyClose = allowed.includes('closeEarly');
+  const canReassign = allowed.includes('reassign');
+  const canReopen = allowed.includes('reopen');
+  const canViewAuditLogs = allowed.includes('viewAuditLogs') || isCoordinator;
+  const canComment = allowed.includes('comment');
+  const canEscalate =
+    isCoordinator ||
+    serverModuleRole === 'quality_reviewer' ||
+    canSubmitContainment ||
+    canSaveRootCause;
+
+  const canSaveCurrentTab =
+    (activeTab === 'details' && canEditDetails) ||
+    (activeTab === 'containment' && (canSubmitContainment || canSaveActionDraft || canApproveContainment)) ||
+    (activeTab === 'rca' && (canSaveRootCause || canSaveActionDraft)) ||
+    (activeTab === 'sustenance' && (canStartSustenance || canCloseFlag || canEditDetails));
 
   // Form states initialized with redFlag values
   const [formData, setFormData] = useState({
@@ -141,10 +203,137 @@ export default function RedFlagActionModal({
 
     closureEvidence: redFlag.closureEvidence || '',
     closureDate: redFlag.closureDate || '',
+    validationTrialShifts: redFlag.validationTrialShifts || 5,
+    validationTrialResults: redFlag.validationTrialResults || '',
     approvedByQA: redFlag.approvedByQA || '',
     approvedByProduction: redFlag.approvedByProduction || currentPlant?.plantHeadLabel || '',
     status: redFlag.status || 'Open'
   });
+
+  useEffect(() => {
+    setCommentsList(redFlag.comments || []);
+  }, [redFlag.id, redFlag.comments]);
+
+  useEffect(() => {
+    if (activeTab === 'comments') {
+      actions.fetchComments(redFlag.id).then(setCommentsList).catch(() => {});
+    } else if (activeTab === 'governance' && canViewAuditLogs) {
+      setLoadingAuditLogs(true);
+      actions
+        .fetchAuditLogs(redFlag.id)
+        .then(setAuditLogs)
+        .catch(() => {})
+        .finally(() => setLoadingAuditLogs(false));
+    }
+  }, [activeTab, redFlag.id]);
+
+  const handleSaveDraftInModal = async () => {
+    setSaveError(null);
+    try {
+      const payload: api.ActionDraftPayload =
+        activeTab === 'containment'
+          ? {
+              containment: {
+                actionTakenBy: formData.actionTakenBy,
+                suspectQtyQuarantined: Number(formData.suspectQtyQuarantined) || 0,
+                quarantineTagNo: formData.quarantineTagNo,
+                quarantineLocation: formData.quarantineLocation,
+                sortingQtyInspected: Number(formData.sortingQtyInspected) || 0,
+                sortingQtyOk: Number(formData.sortingQtyOk) || 0,
+                sortingQtyRejected: Number(formData.sortingQtyRejected) || 0,
+                containmentAction: formData.containmentAction,
+              },
+              rowVersion: redFlag.rowVersion,
+            }
+          : {
+              rootCause: {
+                why1: formData.why1,
+                why2: formData.why2,
+                why3: formData.why3,
+                why4: formData.why4,
+                rootCause5Why: formData.rootCause5Why,
+                systematicPermanentAction: formData.systematicPermanentAction,
+                sopUpdated: formData.sopUpdated,
+                pfmeaUpdated: formData.pfmeaUpdated,
+                controlPlanUpdated: formData.controlPlanUpdated,
+                onePointLessonIssued: formData.onePointLessonIssued,
+              },
+              rowVersion: redFlag.rowVersion,
+            };
+      const updated = await actions.saveActionDraft(redFlag.id, payload, redFlag.rowVersion);
+      onUpdate(redFlag.id, updated);
+      setSaveToast(true);
+      setTimeout(() => setSaveToast(false), 2000);
+    } catch (err: any) {
+      setSaveError(err.message || 'Failed to save draft.');
+    }
+  };
+
+  const handlePostComment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newCommentBody.trim() || isPostingComment) return;
+    setIsPostingComment(true);
+    setSaveError(null);
+    try {
+      const created = await actions.addComment(redFlag.id, {
+        body: newCommentBody.trim(),
+        commentType: newCommentType,
+      });
+      setCommentsList((prev) => [...prev, created]);
+      setNewCommentBody('');
+    } catch (err: any) {
+      setSaveError(err.message || 'Failed to post comment.');
+    } finally {
+      setIsPostingComment(false);
+    }
+  };
+
+  const handleCoordinatorReassign = async () => {
+    setSaveError(null);
+    try {
+      const updated = await actions.reassignRedFlag(
+        redFlag.id,
+        {
+          targetPerson: reassignTargetPerson || undefined,
+          targetDepartment: reassignTargetDept || undefined,
+          reason: reassignReason.trim() || undefined,
+          rowVersion: redFlag.rowVersion,
+        },
+        redFlag.rowVersion
+      );
+      onUpdate(redFlag.id, updated);
+      setReassignReason('');
+      setSaveToast(true);
+      setTimeout(() => setSaveToast(false), 2000);
+    } catch (err: any) {
+      setSaveError(err.message || 'Failed to reassign Action Owner.');
+    }
+  };
+
+  const handleCoordinatorReopen = async () => {
+    if (!reopenReason.trim()) {
+      setSaveError('Reopening a Red Flag requires a justification reason.');
+      return;
+    }
+    setSaveError(null);
+    try {
+      const updated = await actions.reopenRedFlag(
+        redFlag.id,
+        {
+          reason: reopenReason.trim(),
+          targetStatus: reopenTargetStatus || 'Open',
+          rowVersion: redFlag.rowVersion,
+        },
+        redFlag.rowVersion
+      );
+      onUpdate(redFlag.id, updated);
+      setReopenReason('');
+      setSaveToast(true);
+      setTimeout(() => setSaveToast(false), 2000);
+    } catch (err: any) {
+      setSaveError(err.message || 'Failed to reopen Red Flag.');
+    }
+  };
 
   const handleSaveAll = async (targetStatus?: RedFlag['status']) => {
     setSaveError(null);
@@ -419,22 +608,45 @@ export default function RedFlagActionModal({
                 <span className="w-1.5 h-1.5 rounded-full bg-blue-600" />
               )}
             </button>
+            <button
+              onClick={() => setActiveTab('comments')}
+              className={`px-3 py-1.5 text-xs font-medium rounded transition-colors cursor-pointer flex items-center gap-1.5 ${
+                activeTab === 'comments' ? 'bg-white text-slate-900 shadow-sm font-semibold' : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <MessageSquare className="w-3.5 h-3.5 text-sky-600" />
+              <span>6. Comments ({commentsList.length})</span>
+              {redFlag.clarificationRequested && (
+                <span className="w-2 h-2 rounded-full bg-amber-500" title="Clarification Requested" />
+              )}
+            </button>
+            {(canReassign || canReopen || canViewAuditLogs || canEarlyClose) && (
+              <button
+                onClick={() => setActiveTab('governance')}
+                className={`px-3 py-1.5 text-xs font-medium rounded transition-colors cursor-pointer flex items-center gap-1.5 ${
+                  activeTab === 'governance' ? 'bg-white text-slate-900 shadow-sm font-semibold text-rose-700' : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <History className="w-3.5 h-3.5 text-rose-600" />
+                <span>7. Governance &amp; Audit</span>
+              </button>
+            )}
           </div>
 
           <div className="flex items-center gap-2">
-            {/* Role indicator */}
-            {onRoleChange && (
+            {/* Dev Role Switcher */}
+            {showDevRoleSwitch && onRoleChange && (
               <div className="flex items-center gap-1.5 text-[11px] font-mono mr-2">
-                <span className="text-slate-500 font-sans text-xs">Role:</span>
+                <span className="text-slate-500 font-sans text-xs">Dev Role:</span>
                 <select
                   value={currentRole}
                   onChange={(e) => onRoleChange(e.target.value as RedFlagRole)}
                   className="bg-white border border-slate-300 rounded px-2 py-1 text-slate-800 font-bold focus:outline-none"
                 >
                   <option value="Initiator">Initiator</option>
-                  <option value="Target Person">Target Person</option>
-                  <option value="Quality Custodian">Quality Custodian</option>
-                  <option value="Plant Head">Plant Head</option>
+                  <option value="Target Person">Action Owner</option>
+                  <option value="Quality Custodian">Quality Reviewer</option>
+                  <option value="Plant Head">Coordinator</option>
                 </select>
               </div>
             )}
@@ -444,13 +656,29 @@ export default function RedFlagActionModal({
                 <Check className="w-3.5 h-3.5" /> Saved
               </span>
             )}
-            <button
-              onClick={() => handleSaveAll()}
-              className="flex items-center gap-1 px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded transition-colors cursor-pointer"
-            >
-              <Save className="w-3.5 h-3.5" />
-              <span>Save Progress</span>
-            </button>
+            {canSaveActionDraft && (activeTab === 'containment' || activeTab === 'rca') && (
+              <button
+                type="button"
+                onClick={handleSaveDraftInModal}
+                className="flex items-center gap-1 px-3 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs font-semibold rounded transition-colors cursor-pointer"
+              >
+                <Save className="w-3.5 h-3.5" />
+                <span>Save Draft</span>
+              </button>
+            )}
+            {canSaveCurrentTab ? (
+              <button
+                onClick={() => handleSaveAll()}
+                className="flex items-center gap-1 px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded transition-colors cursor-pointer"
+              >
+                <Save className="w-3.5 h-3.5" />
+                <span>Save / Submit Stage</span>
+              </button>
+            ) : (
+              <span className="flex items-center gap-1 px-2.5 py-1 bg-slate-200 text-slate-600 text-[11px] font-bold rounded">
+                <Lock className="w-3 h-3" /> Read-Only
+              </span>
+            )}
           </div>
         </div>
 
@@ -834,35 +1062,61 @@ export default function RedFlagActionModal({
               </div>
 
               <div className="flex flex-wrap items-center gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setFormData({
-                      ...formData,
-                      containmentStatus: 'Contained',
-                      status: formData.status === 'Open' ? 'Contained' : formData.status
-                    });
-                  }}
-                  className="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold rounded cursor-pointer transition-colors"
-                >
-                  ✓ Target Person: Log Containment &amp; Quarantine
-                </button>
+                {canSubmitContainment && (
+                  <button
+                    type="button"
+                    onClick={() => handleSaveAll()}
+                    className="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold rounded cursor-pointer transition-colors"
+                  >
+                    ✓ Action Owner: Submit Containment &amp; Quarantine
+                  </button>
+                )}
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setFormData({
-                      ...formData,
-                      containmentStatus: 'Verified',
-                      containmentVerifiedBy: formData.containmentVerifiedBy || formData.qaCustodian,
-                      containmentVerifiedDate: new Date().toISOString().replace('T', ' ').substring(0, 16),
-                      status: formData.status === 'Open' ? 'Contained' : formData.status
-                    });
-                  }}
-                  className="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold rounded cursor-pointer transition-colors"
-                >
-                  ✓ Quality Custodian: Verify Containment
-                </button>
+                {canApproveContainment && (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      setSaveError(null);
+                      try {
+                        const updated = await actions.approveContainment(
+                          redFlag.id,
+                          formData.qaCustodianNotes || 'Containment verified.',
+                          redFlag.rowVersion
+                        );
+                        onUpdate(redFlag.id, updated);
+                        setSaveToast(true);
+                        setTimeout(() => setSaveToast(false), 2000);
+                      } catch (err: any) {
+                        setSaveError(err.message || 'Containment approval failed.');
+                      }
+                    }}
+                    className="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold rounded cursor-pointer transition-colors"
+                  >
+                    ✓ Quality Reviewer: Approve Containment
+                  </button>
+                )}
+
+                {canRejectContainment && (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const reason = window.prompt('Enter Quality rejection remarks for Action Owner:');
+                      if (!reason || !reason.trim()) return;
+                      setSaveError(null);
+                      try {
+                        const updated = await actions.rejectContainment(redFlag.id, reason.trim(), redFlag.rowVersion);
+                        onUpdate(redFlag.id, updated);
+                        setSaveToast(true);
+                        setTimeout(() => setSaveToast(false), 2000);
+                      } catch (err: any) {
+                        setSaveError(err.message || 'Containment rejection failed.');
+                      }
+                    }}
+                    className="px-4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 text-xs font-bold rounded cursor-pointer transition-colors"
+                  >
+                    ✕ Reject &amp; Return to Action Owner
+                  </button>
+                )}
               </div>
             </div>
           )}
@@ -1157,15 +1411,19 @@ export default function RedFlagActionModal({
               {!formData.sustenanceStartDate ? (
                 <div className="p-4 bg-slate-50 border border-slate-200 rounded-lg text-center space-y-3">
                   <p className="text-xs text-slate-700 font-medium">
-                    CAPA has been deployed. Start the official 90-day 3-Month Sustenance tracking window.
+                    {canStartSustenance
+                      ? 'Stage 3 Root Cause & CAPA submitted. Ready to initiate the official 90-day 3-Month Sustenance tracking window.'
+                      : 'Waiting for Action Owner to complete Stage 2 & 3 (status In-Progress) before Quality Reviewer can initiate 3-Month Sustenance.'}
                   </p>
-                  <button
-                    type="button"
-                    onClick={handleStartSustenance}
-                    className="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded cursor-pointer transition-colors shadow-sm"
-                  >
-                    Initiate 3-Month Sustenance Period (Keep Point Open)
-                  </button>
+                  {canStartSustenance && (
+                    <button
+                      type="button"
+                      onClick={handleStartSustenance}
+                      className="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded cursor-pointer transition-colors shadow-sm"
+                    >
+                      Initiate 3-Month Sustenance Period (Keep Point Open)
+                    </button>
+                  )}
                 </div>
               ) : (
                 <div className="space-y-4">
@@ -1208,15 +1466,17 @@ export default function RedFlagActionModal({
                       <div className="pt-2 flex flex-col gap-1.5">
                         <button
                           type="button"
+                          disabled={!canLogAudit1}
                           onClick={() => updateMonthAudit(1, 'Passed')}
-                          className="w-full py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded cursor-pointer transition-colors"
+                          className="w-full py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                           ✓ Month 1 Passed (0 Recurrence)
                         </button>
                         <button
                           type="button"
+                          disabled={!canLogAudit1}
                           onClick={() => updateMonthAudit(1, 'Recurrence Detected', 'Recurrence observed during Month 1 inspection.')}
-                          className="w-full py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-medium rounded cursor-pointer border border-rose-200"
+                          className="w-full py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-medium rounded cursor-pointer border border-rose-200 disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                           ⚠️ Flag Recurrence
                         </button>
@@ -1246,17 +1506,17 @@ export default function RedFlagActionModal({
                       <div className="pt-2 flex flex-col gap-1.5">
                         <button
                           type="button"
-                          disabled={formData.month1Check?.status !== 'Passed'}
+                          disabled={!canLogAudit2 || formData.month1Check?.status !== 'Passed'}
                           onClick={() => updateMonthAudit(2, 'Passed')}
-                          className="w-full py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded cursor-pointer transition-colors disabled:opacity-40"
+                          className="w-full py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                           ✓ Month 2 Passed (0 Recurrence)
                         </button>
                         <button
                           type="button"
-                          disabled={formData.month1Check?.status !== 'Passed'}
+                          disabled={!canLogAudit2 || formData.month1Check?.status !== 'Passed'}
                           onClick={() => updateMonthAudit(2, 'Recurrence Detected', 'Recurrence observed during Month 2 inspection.')}
-                          className="w-full py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-medium rounded cursor-pointer border border-rose-200 disabled:opacity-40"
+                          className="w-full py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-medium rounded cursor-pointer border border-rose-200 disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                           ⚠️ Flag Recurrence
                         </button>
@@ -1286,17 +1546,17 @@ export default function RedFlagActionModal({
                       <div className="pt-2 flex flex-col gap-1.5">
                         <button
                           type="button"
-                          disabled={formData.month2Check?.status !== 'Passed'}
+                          disabled={!canLogAudit3 || formData.month2Check?.status !== 'Passed'}
                           onClick={() => updateMonthAudit(3, 'Passed')}
-                          className="w-full py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded cursor-pointer transition-colors disabled:opacity-40"
+                          className="w-full py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                           ✓ Month 3 Passed (Final 90d)
                         </button>
                         <button
                           type="button"
-                          disabled={formData.month2Check?.status !== 'Passed'}
+                          disabled={!canLogAudit3 || formData.month2Check?.status !== 'Passed'}
                           onClick={() => updateMonthAudit(3, 'Recurrence Detected', 'Recurrence observed during Month 3 inspection.')}
-                          className="w-full py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-medium rounded cursor-pointer border border-rose-200 disabled:opacity-40"
+                          className="w-full py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-medium rounded cursor-pointer border border-rose-200 disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                           ⚠️ Flag Recurrence
                         </button>
@@ -1350,23 +1610,26 @@ export default function RedFlagActionModal({
                         )}
                       </div>
 
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => handleSaveAll('Under-Sustenance')}
-                          className="px-4 py-2 border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold rounded cursor-pointer"
-                        >
-                          Keep Open in Sustenance
-                        </button>
-                        
-                        <button
-                          type="button"
-                          disabled={!formData.sustenanceAchieved}
-                          onClick={() => handleSaveAll('Closed')}
-                          className="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded cursor-pointer transition-colors shadow-sm disabled:opacity-40 disabled:cursor-not-allowed"
-                        >
-                          Approve 3-Month Sustenance &amp; Close Red Flag
-                        </button>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        {canEarlyClose && redFlag.status !== 'Closed' && (
+                          <button
+                            type="button"
+                            onClick={() => setEarlyCloseDialogOpen(true)}
+                            className="px-4 py-2 border border-purple-300 bg-purple-50 hover:bg-purple-100 text-purple-800 text-xs font-bold rounded cursor-pointer"
+                          >
+                            Coordinator: Override Early Closure
+                          </button>
+                        )}
+                        {canCloseFlag && (
+                          <button
+                            type="button"
+                            disabled={!formData.sustenanceAchieved}
+                            onClick={() => handleSaveAll('Closed')}
+                            className="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded cursor-pointer transition-colors shadow-sm disabled:opacity-40 disabled:cursor-not-allowed"
+                          >
+                            Approve 3-Month Sustenance &amp; Close Red Flag
+                          </button>
+                        )}
                       </div>
                     </div>
 
@@ -1375,6 +1638,216 @@ export default function RedFlagActionModal({
                 </div>
               )}
 
+            </div>
+          )}
+
+          {/* TAB 6: Comments & Clarifications */}
+          {activeTab === 'comments' && (
+            <div className="space-y-5">
+              <div className="p-3.5 bg-sky-50 border border-sky-200 rounded-lg flex items-center justify-between text-xs">
+                <div>
+                  <strong className="text-sky-950 uppercase block font-bold">Workflow Comments, Observations &amp; Clarifications</strong>
+                  <span className="text-sky-800">Initiators can reply to clarifications; Action Owners view QA return feedback; Quality Reviewers post verification observations.</span>
+                </div>
+                {redFlag.clarificationRequested && (
+                  <span className="px-2.5 py-1 bg-amber-100 border border-amber-300 text-amber-900 rounded font-bold text-[11px]">
+                    Clarification Requested
+                  </span>
+                )}
+              </div>
+
+              <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+                {commentsList.length === 0 ? (
+                  <div className="p-6 text-center text-xs text-slate-500 border border-dashed border-slate-300 rounded-xl">
+                    No comments or feedback remarks posted yet.
+                  </div>
+                ) : (
+                  commentsList.map((c) => (
+                    <div key={c.id} className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1">
+                      <div className="flex items-center justify-between text-[11px]">
+                        <div className="flex items-center gap-2">
+                          <span className="font-bold text-slate-900">{c.authorName}</span>
+                          <span className="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 font-mono text-[10px]">
+                            {c.authorRole}
+                          </span>
+                          <span className={`px-1.5 py-0.5 rounded font-bold text-[10px] ${
+                            c.commentType === 'RETURN_FEEDBACK' ? 'bg-rose-100 text-rose-800' :
+                            c.commentType === 'CLARIFICATION_REQUEST' ? 'bg-amber-100 text-amber-800' :
+                            c.commentType === 'QUALITY_OBSERVATION' ? 'bg-sky-100 text-sky-800' :
+                            'bg-emerald-100 text-emerald-800'
+                          }`}>
+                            {c.commentType.replace(/_/g, ' ')}
+                          </span>
+                        </div>
+                        <span className="text-slate-400 font-mono">{new Date(c.createdAt).toLocaleString()}</span>
+                      </div>
+                      <p className="text-xs text-slate-800 leading-relaxed">{c.body}</p>
+                    </div>
+                  ))
+                )}
+              </div>
+
+              {canComment && (
+                <form onSubmit={handlePostComment} className="p-4 bg-white border border-slate-200 rounded-xl space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label className="text-xs font-bold text-slate-800">Add Comment / Response</label>
+                    <select
+                      value={newCommentType}
+                      onChange={(e) => setNewCommentType(e.target.value as RedFlagComment['commentType'])}
+                      className="text-xs px-2.5 py-1 border border-slate-300 rounded bg-white font-semibold"
+                    >
+                      <option value="COMMENT">General Comment</option>
+                      <option value="CLARIFICATION_RESPONSE">Clarification Response</option>
+                      {(serverModuleRole === 'quality_reviewer' || isCoordinator) && (
+                        <>
+                          <option value="QUALITY_OBSERVATION">Quality Observation</option>
+                          <option value="CLARIFICATION_REQUEST">Request Initiator / Owner Clarification</option>
+                        </>
+                      )}
+                      {isCoordinator && <option value="COORDINATOR_NOTE">Coordinator Note</option>}
+                    </select>
+                  </div>
+                  <textarea
+                    rows={3}
+                    value={newCommentBody}
+                    onChange={(e) => setNewCommentBody(e.target.value)}
+                    placeholder="Write your clarification, QA observation, or update..."
+                    className="w-full text-xs p-2.5 border border-slate-300 rounded-lg outline-none focus:border-slate-900"
+                  />
+                  <div className="flex justify-end">
+                    <button
+                      type="submit"
+                      disabled={isPostingComment || !newCommentBody.trim()}
+                      className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-lg cursor-pointer disabled:opacity-50"
+                    >
+                      {isPostingComment ? 'Posting...' : 'Post Comment'}
+                    </button>
+                  </div>
+                </form>
+              )}
+            </div>
+          )}
+
+          {/* TAB 7: Governance & Coordinator Controls */}
+          {activeTab === 'governance' && (
+            <div className="space-y-6">
+              {canReassign && (
+                <div className="p-4 bg-white border border-slate-200 rounded-xl space-y-3">
+                  <h4 className="text-xs font-bold text-slate-900 uppercase flex items-center gap-1.5">
+                    <UserPlus className="w-4 h-4 text-rose-600" />
+                    <span>Coordinator: Reassign Action Owner / Target Department</span>
+                  </h4>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                    <select
+                      value={reassignTargetDept}
+                      onChange={(e) => setReassignTargetDept(e.target.value)}
+                      className="px-2.5 py-2 border border-slate-300 rounded-lg bg-white"
+                    >
+                      <option value="">Keep current department ({redFlag.targetDepartment})</option>
+                      {departments.filter(d => d.canBeTarget !== false).map((d) => (
+                        <option key={d.id} value={d.id}>{d.name}</option>
+                      ))}
+                    </select>
+                    <select
+                      value={reassignTargetPerson}
+                      onChange={(e) => setReassignTargetPerson(e.target.value)}
+                      className="px-2.5 py-2 border border-slate-300 rounded-lg bg-white"
+                    >
+                      <option value="">Select new Action Owner...</option>
+                      {employees.map((emp) => (
+                        <option key={emp.id} value={emp.id}>{emp.label} ({emp.department})</option>
+                      ))}
+                    </select>
+                    <input
+                      type="text"
+                      value={reassignReason}
+                      onChange={(e) => setReassignReason(e.target.value)}
+                      placeholder="Reassignment reason (audit logged)"
+                      className="px-2.5 py-2 border border-slate-300 rounded-lg"
+                    />
+                  </div>
+                  <div className="flex justify-end">
+                    <button
+                      type="button"
+                      onClick={handleCoordinatorReassign}
+                      className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-lg cursor-pointer"
+                    >
+                      Confirm Reassignment
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {canReopen && (
+                <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl space-y-3">
+                  <h4 className="text-xs font-bold text-amber-950 uppercase flex items-center gap-1.5">
+                    <RotateCcw className="w-4 h-4 text-amber-700" />
+                    <span>Coordinator: Authorize Record Reopen (Requires Reason)</span>
+                  </h4>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                    <select
+                      value={reopenTargetStatus}
+                      onChange={(e) => setReopenTargetStatus(e.target.value)}
+                      className="px-2.5 py-2 border border-amber-300 rounded-lg bg-white font-semibold"
+                    >
+                      <option value="Open">Reopen to Stage 1/2 (Open)</option>
+                      <option value="Contained">Reopen to Contained</option>
+                      <option value="In-Progress">Reopen to In-Progress (Stage 3)</option>
+                    </select>
+                    <input
+                      type="text"
+                      value={reopenReason}
+                      onChange={(e) => setReopenReason(e.target.value)}
+                      placeholder="Mandatory justification reason for reopening..."
+                      className="md:col-span-2 px-2.5 py-2 border border-amber-300 rounded-lg bg-white"
+                    />
+                  </div>
+                  <div className="flex justify-end">
+                    <button
+                      type="button"
+                      onClick={handleCoordinatorReopen}
+                      className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-lg cursor-pointer"
+                    >
+                      Authorize Reopen
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {canViewAuditLogs && (
+                <div className="p-4 bg-white border border-slate-200 rounded-xl space-y-3">
+                  <h4 className="text-xs font-bold text-slate-900 uppercase flex items-center gap-1.5">
+                    <History className="w-4 h-4 text-slate-700" />
+                    <span>Red Flag Audit Trail ({auditLogs.length})</span>
+                  </h4>
+                  {loadingAuditLogs ? (
+                    <div className="text-xs text-slate-500 p-4">Loading audit history...</div>
+                  ) : auditLogs.length === 0 ? (
+                    <div className="text-xs text-slate-500 p-4 border border-dashed border-slate-200 rounded-lg">
+                      No audit log entries recorded for this record.
+                    </div>
+                  ) : (
+                    <div className="max-h-64 overflow-y-auto divide-y divide-slate-100 border border-slate-200 rounded-lg">
+                      {auditLogs.map((log) => (
+                        <div key={log.id} className="p-2.5 text-xs flex items-start justify-between gap-3">
+                          <div>
+                            <span className="font-mono font-bold text-slate-900">{log.action}</span>
+                            <span className="text-slate-500 ml-2">by <strong>{log.actorName}</strong></span>
+                            {log.changes && Object.keys(log.changes).length > 0 && (
+                              <pre className="text-[10px] text-slate-600 bg-slate-50 p-1.5 rounded mt-1 overflow-x-auto">
+                                {JSON.stringify(log.changes)}
+                              </pre>
+                            )}
+                          </div>
+                          <span className="text-[10px] font-mono text-slate-400 shrink-0">
+                            {new Date(log.at).toLocaleString()}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           )}
 

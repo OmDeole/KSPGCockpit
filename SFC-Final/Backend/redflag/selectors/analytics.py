@@ -17,7 +17,7 @@ from redflag.enums import (
     EscalationModule, AttachmentKind
 )
 from redflag.storage import presign
-from redflag.permissions import allowed_actions
+from redflag.permissions import allowed_actions, filter_flags_for_user
 
 
 KOLKATA_TZ = ZoneInfo("Asia/Kolkata")
@@ -942,8 +942,10 @@ def get_presentation_data(flag, user, filter_params=None):
         }
     }
 
-    # 3. Queue (filtered identically to the tracker)
-    queue_qs = parse_analytics_filters(filter_params or {}).order_by('-raised_at')[:200]
+    # 3. Queue (filtered identically to the tracker AND scoped to user visibility)
+    queue_qs = filter_flags_for_user(
+        parse_analytics_filters(filter_params or {}), user
+    ).order_by('-raised_at')[:200]
     queue = [
         {
             'id': str(f.id),

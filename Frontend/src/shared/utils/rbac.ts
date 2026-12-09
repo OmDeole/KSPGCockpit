@@ -13,7 +13,15 @@
  *   - 'admin'       : Super Administrator — full access to everything.
  */
 
-export type RoleCategory = 'initiator' | 'coordinator' | 'committee' | 'admin' | 'superadmin' | 'none';
+export type RoleCategory =
+  | 'initiator'
+  | 'coordinator'
+  | 'committee'
+  | 'action_owner'
+  | 'quality_reviewer'
+  | 'admin'
+  | 'superadmin'
+  | 'none';
 
 export type AppModule = 
   | 'global-dashboard' 
@@ -175,17 +183,17 @@ export function getUserModuleRole(
     return 'superadmin';
   }
 
-  // Normalise module code (e.g. 'cft-awards' maps to 'kaizen', 'safety'/'redflag' map to 'safety_desk')
+  // Normalise module code (e.g. 'cft-awards' maps to 'kaizen', 'safety' maps to 'safety_desk', 'redflag' uses 'redflag' with safety_desk coordinator fallback)
   let targetCode = moduleCode;
   if (moduleCode === 'cft-awards') targetCode = 'kaizen';
-  if (moduleCode === 'safety' || moduleCode === 'redflag') targetCode = 'safety_desk';
+  if (moduleCode === 'safety') targetCode = 'safety_desk';
 
   const rolesList: any[] = user.module_roles || (user as any).moduleRoles || [];
   if (Array.isArray(rolesList) && rolesList.length > 0) {
     const found = rolesList.find((r: any) => {
       const code = (r.module_code || r.moduleCode || '').toLowerCase();
       if (code === targetCode) return true;
-      if (code === 'safety_desk' && (moduleCode === 'safety' || moduleCode === 'redflag')) return true;
+      if (code === 'safety_desk' && moduleCode === 'safety') return true;
       if (code === 'kaizen' && moduleCode === 'cft-awards') return true;
       return false;
     });
@@ -193,6 +201,13 @@ export function getUserModuleRole(
       const rName = found.role_name || found.roleName;
       if (rName) {
         return rName as RoleCategory;
+      }
+    }
+    if (moduleCode === 'redflag') {
+      const sd = rolesList.find((r: any) => (r.module_code || r.moduleCode || '').toLowerCase() === 'safety_desk');
+      const sdRole = sd ? (sd.role_name || sd.roleName) : null;
+      if (sdRole === 'coordinator') {
+        return 'coordinator';
       }
     }
     // Explicit module_roles list configured on user, but no role for this module -> No Access
@@ -247,6 +262,20 @@ export function getRoleBadge(
         icon: '🛡️',
         colorClass: 'bg-purple-950/80 text-purple-300 border-purple-500/30',
         description: 'Full master access across all modules and settings',
+      };
+    case 'action_owner':
+      return {
+        label: moduleName ? `${prefix}Action Owner` : 'Red Flag Action Owner',
+        icon: '🛠️',
+        colorClass: 'bg-amber-950/80 text-amber-300 border-amber-500/30',
+        description: 'Handles Stage 2 containment & Stage 3 root cause for assigned Red Flags',
+      };
+    case 'quality_reviewer':
+      return {
+        label: moduleName ? `${prefix}Quality Reviewer` : 'Red Flag Quality Reviewer',
+        icon: '🔬',
+        colorClass: 'bg-sky-950/80 text-sky-300 border-sky-500/30',
+        description: 'Verifies Stage 2/3 & performs Stage 4 Quality verification',
       };
     case 'superadmin':
       return {
@@ -631,6 +660,121 @@ export function getUserSafetyDeskRole(user: AuthUser | null | undefined): Safety
   return 'none';
 }
 
+// ─── Red Flag Portal Role Definitions ────────────────────────────────────────
+export type RedFlagModuleRole = 'initiator' | 'action_owner' | 'quality_reviewer' | 'coordinator' | 'none';
+
+export interface RedFlagRoleDefinition {
+  id: RedFlagModuleRole;
+  label: string;
+  shortLabel: string;
+  description: string;
+  colorClass: string;
+  badgeBg: string;
+  icon: string;
+  color: string;
+  hexColor: string;
+  bg: string;
+  border: string;
+  text: string;
+}
+
+export const REDFLAG_ROLE_DEFINITIONS: RedFlagRoleDefinition[] = [
+  {
+    id: 'initiator',
+    label: 'Red Flag Initiator',
+    shortLabel: 'Initiator',
+    description: 'Raises Stage 1 Red Flags, tracks own submissions & adds clarifications',
+    colorClass: 'bg-emerald-950/80 text-emerald-300 border-emerald-500/30',
+    badgeBg: 'bg-emerald-950/80 text-emerald-300 border-emerald-500/30',
+    icon: '🚩',
+    color: '#10b981',
+    hexColor: '#10b981',
+    bg: 'rgba(16, 185, 129, 0.12)',
+    border: 'rgba(16, 185, 129, 0.25)',
+    text: '#34d399',
+  },
+  {
+    id: 'action_owner',
+    label: 'Red Flag Action Owner',
+    shortLabel: 'Action Owner',
+    description: 'Completes Stage 2 Containment & Stage 3 Root Cause for assigned flags',
+    colorClass: 'bg-amber-950/80 text-amber-300 border-amber-500/30',
+    badgeBg: 'bg-amber-950/80 text-amber-300 border-amber-500/30',
+    icon: '🛠️',
+    color: '#f59e0b',
+    hexColor: '#f59e0b',
+    bg: 'rgba(245, 158, 11, 0.12)',
+    border: 'rgba(245, 158, 11, 0.25)',
+    text: '#fbbf24',
+  },
+  {
+    id: 'quality_reviewer',
+    label: 'Red Flag Quality Reviewer',
+    shortLabel: 'Quality Reviewer',
+    description: 'Reviews completed actions, performs Stage 4 QA verification & returns for rework',
+    colorClass: 'bg-sky-950/80 text-sky-300 border-sky-500/30',
+    badgeBg: 'bg-sky-950/80 text-sky-300 border-sky-500/30',
+    icon: '🔬',
+    color: '#38bdf8',
+    hexColor: '#38bdf8',
+    bg: 'rgba(56, 189, 248, 0.12)',
+    border: 'rgba(56, 189, 248, 0.25)',
+    text: '#7dd3fc',
+  },
+  {
+    id: 'coordinator',
+    label: 'Red Flag Coordinator',
+    shortLabel: 'Coordinator',
+    description: 'Full Red Flag administration: cross-stage oversight, reassign, reopen & audit logs',
+    colorClass: 'bg-rose-950/80 text-rose-300 border-rose-500/30',
+    badgeBg: 'bg-rose-950/80 text-rose-300 border-rose-500/30',
+    icon: '👑',
+    color: '#f43f5e',
+    hexColor: '#f43f5e',
+    bg: 'rgba(244, 63, 94, 0.12)',
+    border: 'rgba(244, 63, 94, 0.25)',
+    text: '#fda4af',
+  },
+];
+
+export function getRedFlagRoleBadge(role: RedFlagModuleRole | string = 'none'): RedFlagRoleDefinition {
+  const match = REDFLAG_ROLE_DEFINITIONS.find((r) => r.id === role);
+  if (match) return match;
+  return {
+    id: 'none',
+    label: 'No Access',
+    shortLabel: 'No Access',
+    description: 'No access to the Red Flag Quality Portal',
+    colorClass: 'bg-slate-800 text-slate-400 border border-slate-700',
+    badgeBg: 'bg-slate-800 text-slate-400 border border-slate-700',
+    icon: '🚫',
+    color: '#94a3b8',
+    hexColor: '#94a3b8',
+    bg: 'rgba(148, 163, 184, 0.12)',
+    border: 'rgba(148, 163, 184, 0.25)',
+    text: '#cbd5e1',
+  };
+}
+
+export function getUserRedFlagRole(user: AuthUser | null | undefined): RedFlagModuleRole | 'superadmin' {
+  if (!user) return 'none';
+  if (user.is_superadmin || user.role_category === 'superadmin' || (user as any).isSuperadmin) {
+    return 'superadmin';
+  }
+  const rolesList: any[] = user.module_roles || (user as any).moduleRoles || [];
+  if (Array.isArray(rolesList)) {
+    const rf = rolesList.find((r: any) => (r.module_code || r.moduleCode || '').toLowerCase() === 'redflag');
+    if (rf) {
+      return ((rf.role_name || rf.roleName || 'none') as RedFlagModuleRole);
+    }
+    const sd = rolesList.find((r: any) => (r.module_code || r.moduleCode || '').toLowerCase() === 'safety_desk');
+    if (sd && (sd.role_name || sd.roleName) === 'coordinator') {
+      return 'coordinator';
+    }
+  }
+  return 'none';
+}
+
 
 
 /**
@@ -651,6 +795,12 @@ export function hasModuleAccess(
   }
   if (moduleCode === 'checklist') {
     return getUserChecklistRole(user) !== 'none';
+  }
+  if (moduleCode === 'redflag') {
+    return getUserRedFlagRole(user) !== 'none';
+  }
+  if (moduleCode === 'safety') {
+    return getUserSafetyDeskRole(user) !== 'none';
   }
   if (moduleCode === 'cft-awards') {
     const kaizenRole = getUserModuleRole(user, 'kaizen');

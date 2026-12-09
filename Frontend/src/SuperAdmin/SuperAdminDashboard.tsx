@@ -9,6 +9,7 @@ import {
   ChecklistRole,
   getUserChecklistRole,
   getSafetyDeskRoleBadge,
+  getRedFlagRoleBadge,
   getModuleFriendlyName,
 } from '../shared/utils/rbac';
 import type { UserRow, ModuleRoleItem, SummaryData, AuditLogRow, RbacMetadata } from './types';
@@ -135,6 +136,7 @@ export default function SuperAdminDashboard({
     mps_role: 'none',
     checklist_role: 'none',
     safety_desk_role: 'none',
+    redflag_role: 'none',
   });
   const [createFieldErrors, setCreateFieldErrors] = useState<Record<string, string>>({});
 
@@ -155,6 +157,7 @@ export default function SuperAdminDashboard({
     mps_role: 'none',
     checklist_role: 'none',
     safety_desk_role: 'none',
+    redflag_role: 'none',
   });
   const [initialEditForm, setInitialEditForm] = useState({
     first_name: '',
@@ -172,6 +175,7 @@ export default function SuperAdminDashboard({
     mps_role: 'none',
     checklist_role: 'none',
     safety_desk_role: 'none',
+    redflag_role: 'none',
   });
   const [editFieldErrors, setEditFieldErrors] = useState<Record<string, string>>({});
 
@@ -240,6 +244,7 @@ export default function SuperAdminDashboard({
       if (moduleCode === 'mps') return ['demand_planner', 'supply_planner', 'production', 'management', 'none'];
       if (moduleCode === 'checklist') return ['coordinator', 'operator', 'none'];
       if (moduleCode === 'safety_desk') return ['coordinator', 'none'];
+      if (moduleCode === 'redflag') return ['initiator', 'action_owner', 'quality_reviewer', 'coordinator', 'none'];
       return ['initiator', 'committee', 'coordinator', 'admin', 'none'];
     },
     [rbacMetadata]
@@ -255,7 +260,7 @@ export default function SuperAdminDashboard({
     if (map) {
       return Object.keys(map).map((m) => m.replace(/([A-Z])/g, '_$1').toLowerCase());
     }
-    return ['kaizen', 'ppsr', 'fives', 'safety_desk', 'tpm', 'mps', 'checklist'];
+    return ['kaizen', 'ppsr', 'fives', 'safety_desk', 'redflag', 'tpm', 'mps', 'checklist'];
   }, [rbacMetadata]);
 
   // Normalized summary roles dictionary (supports both camelCase and snake_case from API)
@@ -277,11 +282,19 @@ export default function SuperAdminDashboard({
       if (def) return `${def.icon} ${def.label}`;
     }
     if (moduleCode === 'safety_desk') {
-      if (roleName === 'coordinator') return '🛡️ Coordinator (Full Access — Safety & Red Flag)';
+      if (roleName === 'coordinator') return '🛡️ Safety Desk Coordinator (Full Access)';
+    }
+    if (moduleCode === 'redflag') {
+      const def = getRedFlagRoleBadge(roleName);
+      return `${def.icon} ${def.label}`;
     }
     switch (roleName) {
       case 'initiator':
         return '👷 Initiator / Operator';
+      case 'action_owner':
+        return '🛠️ Red Flag Action Owner';
+      case 'quality_reviewer':
+        return '🔬 Red Flag Quality Reviewer';
       case 'committee':
         return '👥 Committee Member / Reviewer';
       case 'coordinator':
@@ -609,6 +622,7 @@ export default function SuperAdminDashboard({
     if (createForm.mps_role && createForm.mps_role !== 'none') payload.mps_role = createForm.mps_role;
     if (createForm.checklist_role && createForm.checklist_role !== 'none') payload.checklist_role = createForm.checklist_role;
     if (createForm.safety_desk_role && createForm.safety_desk_role !== 'none') payload.safety_desk_role = createForm.safety_desk_role;
+    if (createForm.redflag_role && createForm.redflag_role !== 'none') payload.redflag_role = createForm.redflag_role;
 
     setSavingCreate(true);
     try {
@@ -638,6 +652,7 @@ export default function SuperAdminDashboard({
         mps_role: 'none',
         checklist_role: 'none',
         safety_desk_role: 'none',
+        redflag_role: 'none',
       });
       fetchUsers();
       fetchSummary();
@@ -727,6 +742,7 @@ export default function SuperAdminDashboard({
       mps_role: getModuleRoleForUser(fullUser, 'mps'),
       checklist_role: getModuleRoleForUser(fullUser, 'checklist'),
       safety_desk_role: getModuleRoleForUser(fullUser, 'safety_desk'),
+      redflag_role: getModuleRoleForUser(fullUser, 'redflag'),
     };
     setEditForm(initial);
     setInitialEditForm(initial);
@@ -759,7 +775,7 @@ export default function SuperAdminDashboard({
       }
     }
 
-    const roleKeys = ['kaizen_role', 'ppsr_role', 'mps_role', 'checklist_role', 'safety_desk_role'] as const;
+    const roleKeys = ['kaizen_role', 'ppsr_role', 'mps_role', 'checklist_role', 'safety_desk_role', 'redflag_role'] as const;
     for (const rKey of roleKeys) {
       if (editForm[rKey] !== initialEditForm[rKey]) {
         changedFields[rKey] = editForm[rKey];
@@ -1303,7 +1319,7 @@ export default function SuperAdminDashboard({
               </span>
             </div>
             <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
-              Kaizen: {modRolesSummary?.kaizen?.coordinator ?? 0} Coords • MPS: {(modRolesSummary?.mps?.demand_planner ?? 0) + (modRolesSummary?.mps?.supply_planner ?? 0) + (modRolesSummary?.mps?.production ?? 0) + (modRolesSummary?.mps?.management ?? 0)} Planners • Safety/RF: {modRolesSummary?.safety_desk?.coordinator ?? 0} Coords
+              Kaizen: {modRolesSummary?.kaizen?.coordinator ?? 0} Coords • MPS: {(modRolesSummary?.mps?.demand_planner ?? 0) + (modRolesSummary?.mps?.supply_planner ?? 0) + (modRolesSummary?.mps?.production ?? 0) + (modRolesSummary?.mps?.management ?? 0)} Planners • Safety: {modRolesSummary?.safety_desk?.coordinator ?? 0} • RF: {(modRolesSummary?.redflag?.coordinator ?? 0) + (modRolesSummary?.redflag?.quality_reviewer ?? 0) + (modRolesSummary?.redflag?.action_owner ?? 0) + (modRolesSummary?.redflag?.initiator ?? 0)}
             </div>
           </div>
 
@@ -1701,7 +1717,8 @@ export default function SuperAdminDashboard({
                   <option value="checklist">Checklist Module</option>
                   <option value="fives">5S Module</option>
                   <option value="ppsr">PPSR Module</option>
-                  <option value="safety_desk">Safety &amp; Red Flag Desk</option>
+                  <option value="safety_desk">Safety Desk</option>
+                  <option value="redflag">Red Flag Quality Portal</option>
                 </select>
 
                 {/* Clear Filters CTA */}
@@ -1792,7 +1809,8 @@ export default function SuperAdminDashboard({
                       <th style={{ padding: '0.9rem 1rem' }}>Kaizen Scope</th>
                       <th style={{ padding: '0.9rem 1rem' }}>MPS Role</th>
                       <th style={{ padding: '0.9rem 1rem' }}>Checklist Role</th>
-                      <th style={{ padding: '0.9rem 1rem' }}>Safety &amp; Red Flag</th>
+                      <th style={{ padding: '0.9rem 1rem' }}>Safety Desk</th>
+                      <th style={{ padding: '0.9rem 1rem' }}>Red Flag Role</th>
                       <th style={{ padding: '0.9rem 1rem' }}>Status</th>
                       <th style={{ padding: '0.9rem 1rem', textAlign: 'right' }}>Actions</th>
                     </tr>
@@ -1800,13 +1818,13 @@ export default function SuperAdminDashboard({
                   <tbody>
                     {loadingUsers ? (
                       <tr>
-                        <td colSpan={11} style={{ textAlign: 'center', padding: '3rem', color: '#94a3b8' }}>
+                        <td colSpan={12} style={{ textAlign: 'center', padding: '3rem', color: '#94a3b8' }}>
                           Loading user directory...
                         </td>
                       </tr>
                     ) : users.length === 0 ? (
                       <tr>
-                        <td colSpan={11} style={{ textAlign: 'center', padding: '3rem', color: '#94a3b8' }}>
+                        <td colSpan={12} style={{ textAlign: 'center', padding: '3rem', color: '#94a3b8' }}>
                           No users matched the current search and filter criteria.
                         </td>
                       </tr>
@@ -1981,7 +1999,7 @@ export default function SuperAdminDashboard({
                               })()}
                             </td>
 
-                            {/* Safety & Red Flag Role */}
+                            {/* Safety Desk Role */}
                             <td style={{ padding: '0.8rem 1rem' }}>
                               {(() => {
                                 const sdRole = u.module_roles?.find((r) => r.module_code === 'safety_desk');
@@ -1998,6 +2016,34 @@ export default function SuperAdminDashboard({
                                     <span style={{ padding: '0.2rem 0.55rem', borderRadius: '6px', background: badge.bg, border: `1px solid ${badge.border}`, color: badge.text, fontWeight: 700, fontSize: '0.72rem', display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
                                       <span>{badge.icon}</span>
                                       {badge.label}
+                                    </span>
+                                  );
+                                }
+                                return (
+                                  <span style={{ padding: '0.2rem 0.55rem', borderRadius: '6px', background: 'rgba(255, 255, 255, 0.05)', color: '#64748b', fontSize: '0.72rem' }}>
+                                    Not set
+                                  </span>
+                                );
+                              })()}
+                            </td>
+
+                            {/* Red Flag Role */}
+                            <td style={{ padding: '0.8rem 1rem' }}>
+                              {(() => {
+                                const rfRole = u.module_roles?.find((r) => r.module_code === 'redflag');
+                                if (isSuper) {
+                                  return (
+                                    <span style={{ padding: '0.2rem 0.55rem', borderRadius: '6px', background: 'rgba(239, 68, 68, 0.15)', border: '1px solid rgba(239, 68, 68, 0.3)', color: '#f87171', fontWeight: 800, fontSize: '0.72rem' }}>
+                                      SUPERADMIN
+                                    </span>
+                                  );
+                                }
+                                if (rfRole) {
+                                  const badge = getRedFlagRoleBadge(rfRole.role_name);
+                                  return (
+                                    <span style={{ padding: '0.2rem 0.55rem', borderRadius: '6px', background: badge.bg, border: `1px solid ${badge.border}`, color: badge.text, fontWeight: 700, fontSize: '0.72rem', display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+                                      <span>{badge.icon}</span>
+                                      {badge.shortLabel}
                                     </span>
                                   );
                                 }
@@ -4070,7 +4116,7 @@ export default function SuperAdminDashboard({
                 </div>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.78rem', color: '#94a3b8', marginBottom: '0.4rem', fontWeight: 600 }}>
-                    <span style={{ color: '#f59e0b' }}>🛡️</span> Safety &amp; Red Flag Role
+                    <span style={{ color: '#f59e0b' }}>🛡️</span> Safety Desk Role
                   </label>
                   <select
                     value={createForm.safety_desk_role}
@@ -4079,6 +4125,22 @@ export default function SuperAdminDashboard({
                   >
                     <option value="none">🚫 No Access / Not set</option>
                     <option value="coordinator">🛡️ Coordinator (Full Access)</option>
+                  </select>
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.78rem', color: '#94a3b8', marginBottom: '0.4rem', fontWeight: 600 }}>
+                    <span style={{ color: '#f43f5e' }}>🚩</span> Red Flag Role
+                  </label>
+                  <select
+                    value={createForm.redflag_role}
+                    onChange={(e) => setCreateForm({ ...createForm, redflag_role: e.target.value })}
+                    style={{ width: '100%', padding: '0.65rem', borderRadius: '0.5rem', background: '#0a0f1d', border: '1px solid rgba(244, 63, 94, 0.4)', color: '#ffffff', outline: 'none' }}
+                  >
+                    <option value="none">🚫 No Access / Not set</option>
+                    <option value="initiator">🚩 Red Flag Initiator</option>
+                    <option value="action_owner">🛠️ Red Flag Action Owner</option>
+                    <option value="quality_reviewer">🔬 Red Flag Quality Reviewer</option>
+                    <option value="coordinator">👑 Red Flag Coordinator (Full Access)</option>
                   </select>
                 </div>
               </div>
@@ -4343,7 +4405,7 @@ export default function SuperAdminDashboard({
                 </div>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.78rem', color: '#94a3b8', marginBottom: '0.4rem', fontWeight: 600 }}>
-                    <span style={{ color: '#f59e0b' }}>🛡️</span> Safety &amp; Red Flag Role
+                    <span style={{ color: '#f59e0b' }}>🛡️</span> Safety Desk Role
                   </label>
                   <select
                     value={editForm.safety_desk_role}
@@ -4359,6 +4421,22 @@ export default function SuperAdminDashboard({
                           {getRoleDisplayName('safety_desk', editForm.safety_desk_role)} (Legacy)
                         </option>
                     )}
+                  </select>
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.78rem', color: '#94a3b8', marginBottom: '0.4rem', fontWeight: 600 }}>
+                    <span style={{ color: '#f43f5e' }}>🚩</span> Red Flag Role
+                  </label>
+                  <select
+                    value={editForm.redflag_role}
+                    onChange={(e) => setEditForm({ ...editForm, redflag_role: e.target.value })}
+                    style={{ width: '100%', padding: '0.65rem', borderRadius: '0.5rem', background: '#0a0f1d', border: '1px solid rgba(244, 63, 94, 0.4)', color: '#ffffff', outline: 'none' }}
+                  >
+                    <option value="none">🚫 No Access / Not set</option>
+                    <option value="initiator">🚩 Red Flag Initiator</option>
+                    <option value="action_owner">🛠️ Red Flag Action Owner</option>
+                    <option value="quality_reviewer">🔬 Red Flag Quality Reviewer</option>
+                    <option value="coordinator">👑 Red Flag Coordinator (Full Access)</option>
                   </select>
                 </div>
               </div>

@@ -32,12 +32,12 @@ class Phase4LifecycleTests(TestCase):
         self.qa_group, _ = Group.objects.get_or_create(name=GROUP_QUALITY_CUSTODIAN)
         self.tp_group, _ = Group.objects.get_or_create(name=GROUP_TARGET_PERSON)
 
-        # Users
-        self.user_initiator = User.objects.create_user(username='initiator', password='pw')
-        self.user_target = User.objects.create_user(username='target_person', password='pw')
-        self.user_qa = User.objects.create_user(username='qa_custodian', password='pw')
-        self.user_plant_head = User.objects.create_user(username='plant_head', password='pw')
-        self.user_random = User.objects.create_user(username='random_user', password='pw')
+        # Users (unique employee_id for shared users table)
+        self.user_initiator = User.objects.create_user(username='initiator', password='pw', employee_id='PH4-E001')
+        self.user_target = User.objects.create_user(username='target_person', password='pw', employee_id='PH4-E002')
+        self.user_qa = User.objects.create_user(username='qa_custodian', password='pw', employee_id='PH4-E003')
+        self.user_plant_head = User.objects.create_user(username='plant_head', password='pw', employee_id='PH4-E004')
+        self.user_random = User.objects.create_user(username='random_user', password='pw', employee_id='PH4-E005')
 
         # Assign groups
         self.user_target.groups.add(self.tp_group)

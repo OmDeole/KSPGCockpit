@@ -167,12 +167,15 @@ class UserModuleRole(models.Model):
         ('fives', '5S Workplace Organization'),
         ('ppsr', 'PPSR Problem Solving'),
         ('safety_desk', 'Safety Desk & Red Flags'),
+        ('redflag', 'Red Flag Quality Portal'),
         ('tpm', 'TPM Total Productive Maintenance'),
         ('mps', 'MPS Supply Chain & Inventory'),
         ('checklist', 'Checklist Daily Work Management'),
     ]
     ROLE_CHOICES = [
         ('initiator', 'Initiator / Operator'),
+        ('action_owner', 'Red Flag Action Owner'),
+        ('quality_reviewer', 'Red Flag Quality Reviewer'),
         ('committee', 'Committee Member / Reviewer'),
         ('coordinator', 'Module Coordinator / Lead'),
         ('admin', 'Module Administrator'),

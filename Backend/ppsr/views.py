@@ -9,6 +9,7 @@ and Leaderboard — protected with Redis caching and fine-grained rate limits.
 import os
 from datetime import date
 import logging
+from django.utils import timezone
 from django.conf import settings
 from django.db.models import Avg, Count, Sum, Q
 from django.http import FileResponse, Http404
@@ -215,12 +216,18 @@ class PpsrReportViewSet(PpsrRateLimitMixin, viewsets.ModelViewSet):
         old_status = instance.status
         report = serializer.save()
         # When a draft is submitted (status transitions away from Draft),
-        # assign a real PPSR number to replace the temporary DRAFT-xxx one.
+        # assign a real PPSR number and stamp opening_date if not yet set.
         new_status = report.status
         if old_status == 'Draft' and new_status != 'Draft':
+            update_fields = []
             if report.ppsr_no.startswith('DRAFT-'):
                 report.ppsr_no = generate_ppsr_number()
-                report.save(update_fields=['ppsr_no'])
+                update_fields.append('ppsr_no')
+            if not report.opening_date:
+                report.opening_date = timezone.localdate()
+                update_fields.append('opening_date')
+            if update_fields:
+                report.save(update_fields=update_fields)
         invalidate_all_for_report(str(report.id))
 
     def destroy(self, request, *args, **kwargs):
@@ -292,9 +299,10 @@ class PpsrReportViewSet(PpsrRateLimitMixin, viewsets.ModelViewSet):
                 raise Ratelimited()
 
         report = self.get_object()
-        decision = request.data.get('committee_decision')
-        sign = request.data.get('steering_committee_sign')
-        decision_date = request.data.get('committee_decision_date')
+        decision = request.data.get('committee_decision') or request.data.get('committeeDecision')
+        sign = request.data.get('steering_committee_sign') or request.data.get('steeringCommitteeSign')
+        decision_date = request.data.get('committee_decision_date') or request.data.get('committeeDecisionDate')
+        closing_date = request.data.get('closing_date') or request.data.get('closingDate')
         custom_status = request.data.get('status')
 
         if decision:
@@ -305,13 +313,23 @@ class PpsrReportViewSet(PpsrRateLimitMixin, viewsets.ModelViewSet):
                 report.status = 'Closed'
             elif decision == 'Re-work Needed':
                 report.status = 'In-Progress'
+        elif custom_status:
+            report.status = custom_status
 
         if sign:
             report.steering_committee_sign = sign
         if decision_date:
             report.committee_decision_date = decision_date
         elif decision and not report.committee_decision_date:
-            report.committee_decision_date = date.today()
+            report.committee_decision_date = timezone.localdate()
+
+        if report.status == 'Closed':
+            if closing_date:
+                report.closing_date = closing_date
+            elif not report.closing_date:
+                report.closing_date = report.committee_decision_date or timezone.localdate()
+        else:
+            report.closing_date = None
 
         report.save()
         invalidate_all_for_report(str(report.id))
@@ -359,11 +377,25 @@ class PpsrReportViewSet(PpsrRateLimitMixin, viewsets.ModelViewSet):
         if cached is not None:
             return Response(cached)
 
+        today = timezone.localdate()
         stats = PpsrReport.objects.exclude(status__in=['Archived', 'Draft']).aggregate(
             total=Count('id'),
             open_count=Count('id', filter=Q(status='Open')),
             in_progress_count=Count('id', filter=Q(status='In-Progress')),
             closed_count=Count('id', filter=Q(status='Closed')),
+            opened_this_month=Count(
+                'id',
+                filter=Q(opening_date__year=today.year, opening_date__month=today.month)
+                | Q(opening_date__isnull=True, created_at__year=today.year, created_at__month=today.month),
+            ),
+            closed_this_month=Count(
+                'id',
+                filter=Q(status='Closed')
+                & (
+                    Q(closing_date__year=today.year, closing_date__month=today.month)
+                    | Q(closing_date__isnull=True, committee_decision_date__year=today.year, committee_decision_date__month=today.month)
+                ),
+            ),
             total_cost_save_per_month=Sum('cost_save_per_month'),
             total_cost_save_per_annum=Sum('cost_save_per_annum'),
             repeat_cases_count=Count('id', filter=Q(repeat_case='yes')),
@@ -384,6 +416,8 @@ class PpsrReportViewSet(PpsrRateLimitMixin, viewsets.ModelViewSet):
             'open_count': stats['open_count'] or 0,
             'in_progress_count': stats['in_progress_count'] or 0,
             'closed_count': stats['closed_count'] or 0,
+            'opened_this_month': stats['opened_this_month'] or 0,
+            'closed_this_month': stats['closed_this_month'] or 0,
             'total_cost_save_per_month': float(stats['total_cost_save_per_month'] or 0),
             'total_cost_save_per_annum': float(stats['total_cost_save_per_annum'] or 0),
             'total_monthly_savings': float(stats['total_monthly_savings'] or 0),

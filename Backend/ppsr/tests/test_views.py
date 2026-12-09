@@ -5,11 +5,13 @@ Tests all CRUD endpoints, filters, custom actions, summary aggregation,
 photo uploads, review meetings, feedback notes, and award leaderboard.
 """
 
+from datetime import date
 from decimal import Decimal
 import io
 from PIL import Image
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
+from django.utils import timezone
 from rest_framework.test import APIClient
 from rest_framework import status
 from ppsr.models import (
@@ -166,8 +168,15 @@ class PpsrViewsTestCase(TestCase):
         self.assertEqual(self.report1.committee_decision, 'Approved')
         self.assertEqual(self.report1.status, 'Closed')
         self.assertEqual(self.report1.steering_committee_sign, 'Steering Committee Chair')
+        self.assertEqual(self.report1.closing_date, date(2026, 9, 10))
+        self.assertEqual(response.data['closing_date'], '2026-09-10')
 
     def test_decision_action_rework(self):
+        # First close it so closing_date gets populated, then reopen via Re-work Needed
+        self.client.patch(f'/api/ppsr/reports/{self.report1.id}/decision/', {
+            'committee_decision': 'Approved',
+            'committee_decision_date': '2026-09-10',
+        }, format='json')
         payload = {
             'committee_decision': 'Re-work Needed',
         }
@@ -176,6 +185,17 @@ class PpsrViewsTestCase(TestCase):
         self.report1.refresh_from_db()
         self.assertEqual(self.report1.committee_decision, 'Re-work Needed')
         self.assertEqual(self.report1.status, 'In-Progress')
+        self.assertIsNone(self.report1.closing_date)
+
+    def test_direct_submission_stamps_opening_date(self):
+        res = self.client.post('/api/ppsr/reports/', {
+            'title': 'Direct Non-Draft Submission',
+            'status': 'Open',
+            'plant': 'Plant A',
+        }, format='json')
+        self.assertEqual(res.status_code, status.HTTP_201_CREATED, res.data)
+        self.assertEqual(res.data['opening_date'], timezone.localdate().isoformat())
+        self.assertIsNone(res.data['closing_date'])
 
     # ------------------------------------------------------------------------
     # Task 4.4 Tests — Spreadsheet Metrics Action
@@ -210,6 +230,20 @@ class PpsrViewsTestCase(TestCase):
         self.assertEqual(response.data['total_cost_save_per_annum'], 96000.0)
         self.assertEqual(response.data['repeat_cases_count'], 1)
         self.assertEqual(response.data['std_completed_count'], 1)
+        self.assertIn('opened_this_month', response.data)
+        self.assertIn('closed_this_month', response.data)
+
+        today = timezone.localdate()
+        self.report1.opening_date = today
+        self.report1.save(update_fields=['opening_date'])
+        self.report2.opening_date = today
+        self.report2.closing_date = today
+        self.report2.status = 'Closed'
+        self.report2.save(update_fields=['opening_date', 'closing_date', 'status'])
+        summary_res = self.client.get('/api/ppsr/reports/summary/')
+        self.assertEqual(summary_res.status_code, status.HTTP_200_OK)
+        self.assertEqual(summary_res.data['opened_this_month'], 2)
+        self.assertEqual(summary_res.data['closed_this_month'], 1)
 
     # ------------------------------------------------------------------------
     # Task 4.6 Tests — Sheet Inspect Endpoint

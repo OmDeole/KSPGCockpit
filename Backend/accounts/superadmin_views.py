@@ -197,6 +197,7 @@ MODULE_ROLES_MAP = {
     'ppsr': ['initiator', 'committee', 'coordinator', 'admin', 'none'],
     'fives': ['initiator', 'committee', 'coordinator', 'admin', 'none'],
     'safety_desk': ['coordinator', 'none'],
+    'redflag': ['initiator', 'action_owner', 'quality_reviewer', 'coordinator', 'none'],
     'tpm': ['initiator', 'committee', 'coordinator', 'admin', 'none'],
     'mps': ['demand_planner', 'supply_planner', 'production', 'management', 'none'],
     'checklist': ['coordinator', 'operator', 'none'],
@@ -285,6 +286,12 @@ class SuperAdminSummaryView(APIView):
             },
             'safety_desk': {
                 'coordinator': UserModuleRole.objects.filter(module_code='safety_desk', role_name='coordinator').count(),
+            },
+            'redflag': {
+                'initiator': UserModuleRole.objects.filter(module_code='redflag', role_name='initiator').count(),
+                'action_owner': UserModuleRole.objects.filter(module_code='redflag', role_name='action_owner').count(),
+                'quality_reviewer': UserModuleRole.objects.filter(module_code='redflag', role_name='quality_reviewer').count(),
+                'coordinator': UserModuleRole.objects.filter(module_code='redflag', role_name='coordinator').count(),
             },
             'mps': {
                 'demand_planner': UserModuleRole.objects.filter(module_code='mps', role_name='demand_planner').count(),
@@ -626,6 +633,7 @@ class SuperAdminUserViewSet(viewsets.ModelViewSet):
                     'ppsr': 'PPSR',
                     'fives': '5S',
                     'safety_desk': 'Safety & Red Flag Desk',
+                    'redflag': 'Red Flag Quality Portal',
                     'tpm': 'TPM',
                     'mps': 'MPS',
                     'checklist': 'Checklist',
@@ -924,7 +932,7 @@ class SuperAdminUserViewSet(viewsets.ModelViewSet):
                                 dirty_user_fields.append('role')
 
             # Other module roles:
-            for mod in ('ppsr', 'fives', 'safety_desk', 'tpm', 'mps', 'checklist'):
+            for mod in ('ppsr', 'fives', 'safety_desk', 'redflag', 'tpm', 'mps', 'checklist'):
                 key = f"{mod}_role"
                 if key in data:
                     r_val = clean_param(data.get(key)).lower()

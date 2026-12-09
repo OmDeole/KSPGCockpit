@@ -1200,7 +1200,10 @@ export default function PpsrSystem({
                       </td>
                       <td className="p-3 font-mono text-[10px] text-slate-600">
                         <span className="block font-bold">👤 {r.discoveredBy || r.leadOwner}</span>
-                        <span className="block text-slate-400">📅 {r.discoveredOn || r.targetDate}</span>
+                        <span className="block text-slate-500">Opened: {r.openingDate || (r.createdAt ? r.createdAt.split('T')[0] : r.discoveredOn || '—')}</span>
+                        {r.status === 'Closed' && (
+                          <span className="block text-emerald-700 font-bold">Closed: {r.closingDate || r.committeeDecisionDate || r.ppsrEndDate || '—'}</span>
+                        )}
                       </td>
                       <td className="p-3">
                         <p className="text-[11px] font-mono text-slate-600 line-clamp-2 max-w-sm whitespace-pre-wrap">{r.rootCauseAnalysis || 'Investigation in progress.'}</p>

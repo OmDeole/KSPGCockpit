@@ -97,12 +97,12 @@ def close_red_flag(flag_id, user, data, ip=None, user_agent=''):
         if not prod_emp:
             raise UnprocessableEntity({'approvedByProduction': 'Production/Plant Head approver is required.'})
 
-        # Validate that approvedByProduction is indeed in rf_plant_head group or superuser
+        # Validate that approvedByProduction has Coordinator / Plant Head authority
         if prod_emp.user:
-            prod_user_groups = set(prod_emp.user.groups.values_list('name', flat=True))
-            if not (prod_emp.user.is_superuser or GROUP_PLANT_HEAD in prod_user_groups):
+            prod_roles = user_roles(prod_emp.user)
+            if ROLE_PLANT_HEAD not in prod_roles:
                 raise UnprocessableEntity({
-                    'approvedByProduction': f"Employee '{prod_emp.label}' does not have Plant Head authority."
+                    'approvedByProduction': f"Employee '{prod_emp.label}' does not have Coordinator / Plant Head authority."
                 })
 
         # 5. Validation trial fields

@@ -342,6 +342,8 @@ export default function App({ loggedInUser, onLogout, onBackToLanding, onNavigat
       targetDate: p.targetDate || p.target_date || '',
       leadOwner: p.leadOwner || p.lead_owner || '',
       createdAt: p.createdAt || p.created_at || new Date().toISOString(),
+      openingDate: p.openingDate || p.opening_date || '',
+      closingDate: p.closingDate || p.closing_date || '',
 
       projectLeader: p.projectLeader || p.project_leader || p.leadOwner || p.lead_owner || '',
       teamMembers: p.teamMembers || p.team_members || '',

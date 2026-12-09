@@ -40,7 +40,7 @@ import {
   Clock
 } from 'lucide-react';
 import { UserPersona } from '../../types';
-import { RoleCategory, PpsrSubTab, canAccessTab, canAccessPpsrTab, hasModuleAccess, getModuleFriendlyName } from '../utils/rbac';
+import { RoleCategory, PpsrSubTab, canAccessTab, canAccessPpsrTab, hasModuleAccess, getModuleFriendlyName, getUserRedFlagRole } from '../utils/rbac';
 import { AuthUser } from '../utils/auth';
 
 interface SidebarProps {
@@ -495,13 +495,20 @@ export default function Sidebar({
                     <BarChart3 className="w-3 h-3 shrink-0 text-rose-400" />
                     <span>1. Dashboard (Matrix)</span>
                   </button>
-                  <button
-                    onClick={() => selectSubTab('redflag', 'form', 'raise-modal')}
-                    className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-[11px] font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-900/30"
-                  >
-                    <PlusCircle className="w-3 h-3 shrink-0 text-rose-400" />
-                    <span>2. Raise Red Flag Form</span>
-                  </button>
+                  {(() => {
+                    const rfRole = getUserRedFlagRole(currentUser);
+                    const canRaise = !currentUser || rfRole === 'superadmin' || rfRole === 'coordinator' || rfRole === 'initiator';
+                    if (!canRaise) return null;
+                    return (
+                      <button
+                        onClick={() => selectSubTab('redflag', 'form', 'raise-modal')}
+                        className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-[11px] font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-900/30"
+                      >
+                        <PlusCircle className="w-3 h-3 shrink-0 text-rose-400" />
+                        <span>2. Raise Red Flag Form</span>
+                      </button>
+                    );
+                  })()}
                   <button
                     onClick={() => selectSubTab('redflag', 'tracker', 'filter-all')}
                     className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-[11px] font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-900/30"

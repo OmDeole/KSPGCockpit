@@ -125,7 +125,7 @@ export default function RedFlagPresentationMode({
   const [activeLeftTab, setActiveLeftTab] = useState<'slides' | 'queue'>('slides');
   const [isLeftPanelHidden, setIsLeftPanelHidden] = useState(false);
   const [activeRole, setActiveRole] = useState<RedFlagRole>(currentRole);
-  const { actions, showDevRoleSwitch } = useRedFlag();
+  const { actions, currentUser, showDevRoleSwitch } = useRedFlag();
 
   // Sync external role
   useEffect(() => {
@@ -179,12 +179,28 @@ export default function RedFlagPresentationMode({
     setIsPdfExporting(false);
   };
 
-  // Role permissions check
-  const isSuperAdmin = activeRole === 'Plant Head';
-  const canEditStage1 = isSuperAdmin || activeRole === 'Initiator';
-  const canEditStage2 = isSuperAdmin || activeRole === 'Target Person';
-  const canEditStage3 = isSuperAdmin || activeRole === 'Target Person';
-  const canEditStage4 = isSuperAdmin || activeRole === 'Quality Custodian';
+  // Role & workflow-state permissions check (driven by backend allowedActions + moduleRole)
+  const allowed = redFlag.allowedActions || [];
+  const serverModuleRole = currentUser?.moduleRole || 'none';
+  const isSuperAdmin =
+    serverModuleRole === 'coordinator' ||
+    Boolean(currentUser?.isPlantHead) ||
+    (showDevRoleSwitch && activeRole === 'Plant Head');
+  const canEditStage1 = allowed.includes('editDetails') || (showDevRoleSwitch && (activeRole === 'Plant Head' || activeRole === 'Initiator'));
+  const canEditStage2 = allowed.includes('submitContainment') || (showDevRoleSwitch && (activeRole === 'Plant Head' || activeRole === 'Target Person'));
+  const canEditStage3 = allowed.includes('saveRootCause') || (showDevRoleSwitch && (activeRole === 'Plant Head' || activeRole === 'Target Person'));
+  const canApproveContainmentSlide = allowed.includes('approveContainment') || (showDevRoleSwitch && activeRole === 'Plant Head');
+  const canStartSustenanceSlide = allowed.includes('startSustenance') || (showDevRoleSwitch && activeRole === 'Plant Head');
+  const canLogAudit1Slide = allowed.includes('logAudit:1') || (showDevRoleSwitch && activeRole === 'Plant Head');
+  const canLogAudit2Slide = allowed.includes('logAudit:2') || (showDevRoleSwitch && activeRole === 'Plant Head');
+  const canLogAudit3Slide = allowed.includes('logAudit:3') || (showDevRoleSwitch && activeRole === 'Plant Head');
+  const canEditStage4 =
+    canApproveContainmentSlide ||
+    canStartSustenanceSlide ||
+    canLogAudit1Slide ||
+    canLogAudit2Slide ||
+    canLogAudit3Slide ||
+    (showDevRoleSwitch && activeRole === 'Quality Custodian');
 
   // Quality Verification Actions
   const handleVerifyContainment = async () => {
@@ -520,20 +536,22 @@ export default function RedFlagPresentationMode({
                 SFC / QA / RF-01 Presentation
               </span>
               
-              {/* Active Role Selector Dropdown */}
-              <div className="flex items-center space-x-1.5 ml-2 bg-slate-100 px-2 py-0.5 rounded-lg border border-slate-200">
-                <span className="text-[10px] font-mono uppercase text-slate-500 font-bold">Role:</span>
-                <select
-                  value={activeRole}
-                  onChange={(e) => handleRoleChange(e.target.value as RedFlagRole)}
-                  className="text-xs font-bold bg-transparent border-none outline-none text-slate-900 cursor-pointer"
-                >
-                  <option value="Initiator">Initiator (Originator)</option>
-                  <option value="Target Person">Target Person (Assignee)</option>
-                  <option value="Quality Custodian">Quality Custodian (QA)</option>
-                  <option value="Plant Head">Plant Head (Super-Admin)</option>
-                </select>
-              </div>
+              {/* Active Role Selector Dropdown (Dev Only) */}
+              {showDevRoleSwitch && (
+                <div className="flex items-center space-x-1.5 ml-2 bg-slate-100 px-2 py-0.5 rounded-lg border border-slate-200">
+                  <span className="text-[10px] font-mono uppercase text-slate-500 font-bold">Role:</span>
+                  <select
+                    value={activeRole}
+                    onChange={(e) => handleRoleChange(e.target.value as RedFlagRole)}
+                    className="text-xs font-bold bg-transparent border-none outline-none text-slate-900 cursor-pointer"
+                  >
+                    <option value="Initiator">Initiator (Originator)</option>
+                    <option value="Target Person">Action Owner (Assignee)</option>
+                    <option value="Quality Custodian">Quality Reviewer (QA)</option>
+                    <option value="Plant Head">Coordinator (Full Access)</option>
+                  </select>
+                </div>
+              )}
             </div>
 
             <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mt-1">
@@ -1019,7 +1037,7 @@ export default function RedFlagPresentationMode({
                   <p className="text-xs text-slate-700">
                     Shift trials verification &amp; first-off sample check with 0 recurrence.
                   </p>
-                  {canEditStage4 && (
+                  {canLogAudit1Slide && (
                     <div className="pt-2 flex flex-col gap-1.5">
                       <button
                         type="button"
@@ -1050,7 +1068,7 @@ export default function RedFlagPresentationMode({
                   <p className="text-xs text-slate-700">
                     Gemba audit verifying standard SOP adherence &amp; poka-yoke functioning.
                   </p>
-                  {canEditStage4 && (
+                  {canLogAudit2Slide && (
                     <div className="pt-2 flex flex-col gap-1.5">
                       <button
                         type="button"
@@ -1081,7 +1099,7 @@ export default function RedFlagPresentationMode({
                   <p className="text-xs text-slate-700">
                     Final QA Custodian sign-off confirming zero recurrence for official closure.
                   </p>
-                  {canEditStage4 && (
+                  {canLogAudit3Slide && (
                     <div className="pt-2 flex flex-col gap-1.5">
                       <button
                         type="button"
@@ -1142,29 +1160,33 @@ export default function RedFlagPresentationMode({
                 </div>
 
                 {/* Stage 4 Interactive Decision Bar */}
-                {canEditStage4 ? (
+                {(canApproveContainmentSlide || canStartSustenanceSlide) ? (
                   <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200">
                     <span className="text-xs text-slate-600 font-mono">
                       Current QA Status: <strong className="text-emerald-700">{redFlag.qaCustodianStatus || 'Review Pending'}</strong>
                     </span>
 
                     <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={handleVerifyContainment}
-                        className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition cursor-pointer"
-                      >
-                        ✓ Verify Containment Action
-                      </button>
+                      {canApproveContainmentSlide && (
+                        <button
+                          type="button"
+                          onClick={handleVerifyContainment}
+                          className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition cursor-pointer"
+                        >
+                          ✓ Verify Containment Action
+                        </button>
+                      )}
 
-                      <button
-                        type="button"
-                        onClick={handleStartSustenance}
-                        className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition cursor-pointer shadow-sm flex items-center gap-1.5"
-                      >
-                        <Calendar className="w-3.5 h-3.5" />
-                        <span>Start 3M Sustenance (Keep Open)</span>
-                      </button>
+                      {canStartSustenanceSlide && (
+                        <button
+                          type="button"
+                          onClick={handleStartSustenance}
+                          className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition cursor-pointer shadow-sm flex items-center gap-1.5"
+                        >
+                          <Calendar className="w-3.5 h-3.5" />
+                          <span>Start 3M Sustenance (Keep Open)</span>
+                        </button>
+                      )}
                     </div>
                   </div>
                 ) : (

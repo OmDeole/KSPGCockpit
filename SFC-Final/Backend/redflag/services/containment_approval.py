@@ -3,7 +3,7 @@ from django.db import transaction
 from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied
 
-from redflag.models import RedFlag, RedFlagContainment, Employee, StageHistory, RedFlagAuditLog
+from redflag.models import RedFlag, RedFlagContainment, RedFlagComment, Employee, StageHistory, RedFlagAuditLog
 from redflag.enums import Status, ContainmentStatus, QaCustodianStatus
 from redflag.exceptions import UnprocessableEntity, ConflictError
 from redflag.permissions import user_roles, ROLE_PLANT_HEAD, ROLE_QUALITY_CUSTODIAN
@@ -29,6 +29,11 @@ def approve_containment(flag_id, user, notes='', ip=None, user_agent=''):
             flag = RedFlag.objects.select_for_update().get(id=flag_id, deleted_at__isnull=True)
         except RedFlag.DoesNotExist:
             raise UnprocessableEntity("Red Flag not found.")
+
+        if flag.status != Status.CONTAINED:
+            raise UnprocessableEntity(
+                f"Containment can only be verified when status is Contained (current status: {flag.status})."
+            )
 
         current_attempt = RedFlagContainment.objects.filter(red_flag=flag, is_current=True).first()
         if not current_attempt:
@@ -112,6 +117,11 @@ def reject_containment(flag_id, user, reason, ip=None, user_agent=''):
         except RedFlag.DoesNotExist:
             raise UnprocessableEntity("Red Flag not found.")
 
+        if flag.status != Status.CONTAINED:
+            raise UnprocessableEntity(
+                f"Containment can only be rejected when status is Contained (current status: {flag.status})."
+            )
+
         current_attempt = RedFlagContainment.objects.filter(red_flag=flag, is_current=True).first()
         if not current_attempt:
             raise UnprocessableEntity("No current containment attempt found to reject.")
@@ -127,11 +137,23 @@ def reject_containment(flag_id, user, reason, ip=None, user_agent=''):
         current_attempt.verified_at = timezone.now()
         current_attempt.save(update_fields=['status', 'rejection_reason', 'verified_by', 'verified_by_name', 'verified_at'])
 
-        # 2. Update Flag: back to Open
+        # 2. Update Flag: back to Open with visible rejection remarks
         flag.status = Status.OPEN
         flag.qa_custodian_status = QaCustodianStatus.REVIEW_PENDING
+        flag.qa_custodian_notes = reason_str
         flag.row_version += 1
         flag.save()
+
+        # Record feedback comment for Action Owner visibility
+        RedFlagComment.objects.create(
+            red_flag=flag,
+            author=user,
+            author_employee=employee,
+            author_name=verifier_emp.label,
+            author_role='Coordinator' if is_plant_head else 'Quality Reviewer',
+            comment_type='RETURN_FEEDBACK',
+            body=f"Stage 2 Containment rejected: {reason_str}",
+        )
 
         # 3. StageHistory & AuditLog
         StageHistory.objects.create(

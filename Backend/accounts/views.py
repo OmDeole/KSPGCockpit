@@ -64,6 +64,8 @@ def issue_tokens_for_user(user):
 
     mps_mr = user.module_roles.filter(module_code='mps').first()
     chk_mr = user.module_roles.filter(module_code='checklist').first()
+    rf_mr = user.module_roles.filter(module_code='redflag').first()
+    sd_mr = user.module_roles.filter(module_code='safety_desk').first()
 
     claims = {
         'username': user.username,
@@ -71,6 +73,8 @@ def issue_tokens_for_user(user):
         'role': user.role.name if user.role else '',
         'mps_role': mps_mr.role_name if mps_mr else '',
         'checklist_role': chk_mr.role_name if chk_mr else '',
+        'redflag_role': rf_mr.role_name if rf_mr else '',
+        'safety_desk_role': sd_mr.role_name if sd_mr else '',
         'is_superuser': user.is_superuser,
         'is_staff': user.is_staff,
     }
@@ -94,12 +98,16 @@ class CustomTokenRefreshSerializer(TokenRefreshSerializer):
                     access = AccessToken(data['access'])
                     mps_mr = user.module_roles.filter(module_code='mps').first()
                     chk_mr = user.module_roles.filter(module_code='checklist').first()
+                    rf_mr = user.module_roles.filter(module_code='redflag').first()
+                    sd_mr = user.module_roles.filter(module_code='safety_desk').first()
                     claims = {
                         'username': user.username,
                         'email': user.email or '',
                         'role': user.role.name if user.role else '',
                         'mps_role': mps_mr.role_name if mps_mr else '',
                         'checklist_role': chk_mr.role_name if chk_mr else '',
+                        'redflag_role': rf_mr.role_name if rf_mr else '',
+                        'safety_desk_role': sd_mr.role_name if sd_mr else '',
                         'is_superuser': user.is_superuser,
                         'is_staff': user.is_staff,
                     }

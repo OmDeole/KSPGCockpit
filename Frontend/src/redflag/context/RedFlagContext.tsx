@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from 'react';
 import {
   RedFlag,
+  RedFlagComment,
+  RedFlagAuditLogEntry,
   UserMe,
   LookupsResponse,
 } from '../../types';
@@ -17,6 +19,13 @@ export interface RedFlagActions {
   startSustenance: (id: string, payload?: api.SustenanceStartPayload, rowVersion?: number) => Promise<RedFlag>;
   logAudit: (id: string, month: 1 | 2 | 3, payload: api.SustenanceAuditPayload, rowVersion?: number) => Promise<RedFlag>;
   closeRedFlag: (id: string, payload: api.CloseRedFlagPayload, rowVersion?: number) => Promise<RedFlag>;
+  saveActionDraft: (id: string, payload: api.ActionDraftPayload, rowVersion?: number) => Promise<RedFlag>;
+  returnForCorrections: (id: string, payload: api.ReturnForCorrectionsPayload, rowVersion?: number) => Promise<RedFlag>;
+  reopenRedFlag: (id: string, payload: api.ReopenRedFlagPayload, rowVersion?: number) => Promise<RedFlag>;
+  reassignRedFlag: (id: string, payload: api.ReassignRedFlagPayload, rowVersion?: number) => Promise<RedFlag>;
+  fetchComments: (id: string) => Promise<RedFlagComment[]>;
+  addComment: (id: string, payload: api.CommentCreatePayload) => Promise<RedFlagComment>;
+  fetchAuditLogs: (id: string) => Promise<RedFlagAuditLogEntry[]>;
   escalatePpsr: (id: string) => Promise<{ redFlag: RedFlag; ppsr?: any; refNo?: string }>;
   convertKaizen: (id: string) => Promise<{ redFlag: RedFlag; kaizen?: any; refNo?: string }>;
   linkFiveS: (id: string) => Promise<{ redFlag: RedFlag; redTag?: any; refNo?: string }>;
@@ -280,6 +289,64 @@ export function RedFlagProvider({
         await handleConflictError(id, err);
         throw err;
       }
+    },
+
+    saveActionDraft: async (id, payload, rowVersion) => {
+      try {
+        const updated = await api.saveActionDraft(id, payload, rowVersion);
+        updateFlagInList(updated);
+        return updated;
+      } catch (err: any) {
+        await handleConflictError(id, err);
+        throw err;
+      }
+    },
+
+    returnForCorrections: async (id, payload, rowVersion) => {
+      try {
+        const updated = await api.returnForCorrections(id, payload, rowVersion);
+        updateFlagInList(updated);
+        return updated;
+      } catch (err: any) {
+        await handleConflictError(id, err);
+        throw err;
+      }
+    },
+
+    reopenRedFlag: async (id, payload, rowVersion) => {
+      try {
+        const updated = await api.reopenRedFlag(id, payload, rowVersion);
+        updateFlagInList(updated);
+        return updated;
+      } catch (err: any) {
+        await handleConflictError(id, err);
+        throw err;
+      }
+    },
+
+    reassignRedFlag: async (id, payload, rowVersion) => {
+      try {
+        const updated = await api.reassignRedFlag(id, payload, rowVersion);
+        updateFlagInList(updated);
+        return updated;
+      } catch (err: any) {
+        await handleConflictError(id, err);
+        throw err;
+      }
+    },
+
+    fetchComments: async (id) => {
+      return api.fetchComments(id);
+    },
+
+    addComment: async (id, payload) => {
+      const comment = await api.addComment(id, payload);
+      await reloadFlag(id).catch(() => {});
+      return comment;
+    },
+
+    fetchAuditLogs: async (id) => {
+      return api.fetchAuditLogs(id);
     },
 
     escalatePpsr: async (id) => {

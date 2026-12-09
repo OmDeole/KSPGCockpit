@@ -9,7 +9,7 @@ from datetime import date, timedelta
 from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import ValidationError, PermissionDenied
 
 from ..exceptions import UnprocessableEntity
 
@@ -76,11 +76,15 @@ def raise_red_flag(user, data, ip=None, user_agent=''):
     Returns:
         The created RedFlag instance
     """
-    from ..permissions import user_roles, ROLE_PLANT_HEAD
+    from ..permissions import user_roles, ROLE_PLANT_HEAD, ROLE_INITIATOR
 
     config = RedFlagConfig.get_config()
     roles = user_roles(user)
     is_plant_head = ROLE_PLANT_HEAD in roles
+    is_initiator = ROLE_INITIATOR in roles
+
+    if not (is_plant_head or is_initiator):
+        raise PermissionDenied("Only Initiators or Red Flag Coordinators can raise a new Red Flag.")
 
     def _val(*keys, default=None):
         for k in keys:
@@ -235,6 +239,11 @@ def raise_red_flag(user, data, ip=None, user_agent=''):
         target_department = Department.objects.filter(is_active=True).first()
     if not target_department:
         raise UnprocessableEntity({'target_department': 'Invalid target department.'})
+
+    if not is_plant_head and not target_department.can_be_target:
+        raise UnprocessableEntity({
+            'target_department': f"Routing rule violation: Department '{target_department.name}' cannot be assigned as a target department."
+        })
 
     # 6. Target Person
     target_person = None

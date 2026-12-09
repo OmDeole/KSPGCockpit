@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { RedFlag, RedFlagRole, MonthSustenanceCheck } from '../../types';
 import { 
   ShieldAlert, 
@@ -21,13 +21,16 @@ import {
   Unlock,
   ShieldCheck,
   Award,
-  ChevronRight
+  ChevronRight,
+  Save,
+  MessageSquare,
+  RotateCcw
 } from 'lucide-react';
 import CameraModal from './CameraModal';
 import { useRedFlag, useRedFlagLookups } from '../context/RedFlagContext';
 import * as api from '../api/redflags';
 import { getUser } from '../../shared/utils/auth';
-import { getUserModuleRole } from '../../shared/utils/rbac';
+import { getUserRedFlagRole } from '../../shared/utils/rbac';
 
 interface RedFlagSheetFormProps {
   redFlags?: RedFlag[];
@@ -147,10 +150,15 @@ export default function RedFlagSheetForm({
   );
   const [activeRole, setActiveRole] = useState<RedFlagRole>(currentRole);
   const { actions, currentUser, showDevRoleSwitch } = useRedFlag();
-  const { plants, config } = useRedFlagLookups();
+  const { plants, departments, config } = useRedFlagLookups();
+  const targetDepartments = useMemo(
+    () => (Array.isArray(departments) ? departments.filter((d) => d.canBeTarget !== false) : []),
+    [departments]
+  );
   const [beforeAttachmentId, setBeforeAttachmentId] = useState<string | null>(null);
   const [afterAttachmentId, setAfterAttachmentId] = useState<string | null>(null);
   const [isUploadingPhoto, setIsUploadingPhoto] = useState<boolean>(false);
+  const [isSavingDraft, setIsSavingDraft] = useState<boolean>(false);
 
   useEffect(() => {
     if (initialWorkflowStage) {
@@ -281,33 +289,35 @@ export default function RedFlagSheetForm({
   const [qaVerifierName, setQaVerifierName] = useState(currentUser?.label || '');
   const [qaVerificationNotes, setQaVerificationNotes] = useState('');
 
-  // Sync state when activeFlag changes
+  // Sync state when activeFlag changes (including saved Action Owner drafts)
   useEffect(() => {
     if (activeFlag) {
-      setTargetActionBy(activeFlag.actionTakenBy || activeFlag.targetPerson || '');
+      const cDraft = activeFlag.actionDraft?.containment || {};
+      const rDraft = activeFlag.actionDraft?.rootCause || {};
+      setTargetActionBy(activeFlag.actionTakenBy || cDraft.actionTakenBy || activeFlag.targetPerson || '');
       setContainmentTimestamp(
         activeFlag.containmentTimestamp ? activeFlag.containmentTimestamp.replace(' ', 'T') : nowFormatted()
       );
-      setSuspectQtyQuarantined(activeFlag.suspectQtyQuarantined || 0);
-      setQuarantineTagNo(activeFlag.quarantineTagNo || `QT-${activeFlag.redFlagNo}`);
-      setQuarantineLocation(activeFlag.quarantineLocation || '');
-      setSortingQtyInspected(activeFlag.sortingQtyInspected || 0);
-      setSortingQtyOk(activeFlag.sortingQtyOk || 0);
-      setSortingQtyRejected(activeFlag.sortingQtyRejected || activeFlag.suspectQtyQuarantined || 0);
-      setContainmentAction(activeFlag.containmentAction || activeFlag.immediateActionTaken || '');
+      setSuspectQtyQuarantined(activeFlag.suspectQtyQuarantined ?? cDraft.suspectQtyQuarantined ?? 0);
+      setQuarantineTagNo(activeFlag.quarantineTagNo || cDraft.quarantineTagNo || `QT-${activeFlag.redFlagNo}`);
+      setQuarantineLocation(activeFlag.quarantineLocation || cDraft.quarantineLocation || '');
+      setSortingQtyInspected(activeFlag.sortingQtyInspected ?? cDraft.sortingQtyInspected ?? 0);
+      setSortingQtyOk(activeFlag.sortingQtyOk ?? cDraft.sortingQtyOk ?? 0);
+      setSortingQtyRejected(activeFlag.sortingQtyRejected ?? cDraft.sortingQtyRejected ?? activeFlag.suspectQtyQuarantined ?? 0);
+      setContainmentAction(activeFlag.containmentAction || activeFlag.immediateActionTaken || cDraft.containmentAction || '');
       setPhotoAfter(activeFlag.countermeasurePhoto || activeFlag.closureEvidence || '');
 
-      setWhy1(activeFlag.why1 || '');
-      setWhy2(activeFlag.why2 || '');
-      setWhy3(activeFlag.why3 || '');
-      setWhy4(activeFlag.why4 || '');
-      setRootCause5Why(activeFlag.rootCause5Why || '');
-      setSystematicPermanentAction(activeFlag.systematicPermanentAction || '');
+      setWhy1(activeFlag.why1 || rDraft.why1 || '');
+      setWhy2(activeFlag.why2 || rDraft.why2 || '');
+      setWhy3(activeFlag.why3 || rDraft.why3 || '');
+      setWhy4(activeFlag.why4 || rDraft.why4 || '');
+      setRootCause5Why(activeFlag.rootCause5Why || rDraft.rootCause5Why || '');
+      setSystematicPermanentAction(activeFlag.systematicPermanentAction || rDraft.systematicPermanentAction || '');
 
-      setSopUpdated(activeFlag.standardizationUpdates?.sopUpdated || false);
-      setPfmeaUpdated(activeFlag.standardizationUpdates?.pfmeaUpdated || false);
-      setControlPlanUpdated(activeFlag.standardizationUpdates?.controlPlanUpdated || false);
-      setOnePointLessonIssued(activeFlag.standardizationUpdates?.onePointLessonIssued || false);
+      setSopUpdated(activeFlag.standardizationUpdates?.sopUpdated ?? rDraft.sopUpdated ?? false);
+      setPfmeaUpdated(activeFlag.standardizationUpdates?.pfmeaUpdated ?? rDraft.pfmeaUpdated ?? false);
+      setControlPlanUpdated(activeFlag.standardizationUpdates?.controlPlanUpdated ?? rDraft.controlPlanUpdated ?? false);
+      setOnePointLessonIssued(activeFlag.standardizationUpdates?.onePointLessonIssued ?? rDraft.onePointLessonIssued ?? false);
 
       setQaVerifierName(activeFlag.qaCustodian || currentUser?.label || '');
       setQaVerificationNotes(activeFlag.qaCustodianNotes || '');
@@ -319,17 +329,66 @@ export default function RedFlagSheetForm({
   const [error, setError] = useState<string | null>(null);
   const [successBanner, setSuccessBanner] = useState<string | null>(null);
 
-  // Role permissions
-  const authModuleRole = getUserModuleRole(getUser(), 'redflag');
-  const isSafetyDeskCoordinator =
-    authModuleRole === 'coordinator' ||
-    authModuleRole === 'admin' ||
-    authModuleRole === 'superadmin';
-  const isSuperAdmin = activeRole === 'Plant Head' || currentUser?.isPlantHead || isSafetyDeskCoordinator;
-  const isInitiatorAuthorized = isSuperAdmin || activeRole === 'Initiator' || !activeFlag;
-  const isTargetAuthorized = isSuperAdmin || !activeFlag || (activeFlag.allowedActions ? activeFlag.allowedActions.includes('submitContainment') : activeRole === 'Target Person');
-  const isRcaAuthorized = isSuperAdmin || !activeFlag || (activeFlag.allowedActions ? activeFlag.allowedActions.includes('saveRootCause') : true);
-  const isQualityAuthorized = isSuperAdmin || !activeFlag || (activeFlag.allowedActions ? (activeFlag.allowedActions.includes('approveContainment') || activeFlag.allowedActions.includes('startSustenance') || activeFlag.allowedActions.includes('rejectContainment')) : (activeRole === 'Quality Custodian' || currentUser?.isQualityCustodian));
+  // Strict Role + Workflow-State Authorization
+  const serverModuleRole = (
+    (currentUser?.moduleRole && currentUser.moduleRole !== 'none' ? currentUser.moduleRole : null) ||
+    getUserRedFlagRole(getUser()) ||
+    'none'
+  );
+  const isCoordinator =
+    serverModuleRole === 'coordinator' ||
+    serverModuleRole === 'admin' ||
+    serverModuleRole === 'superadmin' ||
+    Boolean(currentUser?.isPlantHead) ||
+    (showDevRoleSwitch && activeRole === 'Plant Head');
+
+  const isInitiatorAuthorized =
+    isCoordinator ||
+    serverModuleRole === 'initiator' ||
+    (showDevRoleSwitch && activeRole === 'Initiator');
+
+  const isTargetAuthorized = Boolean(
+    activeFlag &&
+      (activeFlag.allowedActions
+        ? activeFlag.allowedActions.includes('submitContainment')
+        : isCoordinator || (showDevRoleSwitch && activeRole === 'Target Person'))
+  );
+
+  const isRcaAuthorized = Boolean(
+    activeFlag &&
+      (activeFlag.allowedActions
+        ? activeFlag.allowedActions.includes('saveRootCause')
+        : isCoordinator || (showDevRoleSwitch && activeRole === 'Target Person'))
+  );
+
+  const canSaveDraft = Boolean(
+    activeFlag && activeFlag.allowedActions?.includes('saveActionDraft')
+  );
+
+  const canApproveContainment = Boolean(
+    activeFlag && activeFlag.allowedActions?.includes('approveContainment')
+  );
+  const canRejectContainment = Boolean(
+    activeFlag && activeFlag.allowedActions?.includes('rejectContainment')
+  );
+  const canReturnForCorrections = Boolean(
+    activeFlag && activeFlag.allowedActions?.includes('returnForCorrections')
+  );
+  const canStartSustenance = Boolean(
+    activeFlag && activeFlag.allowedActions?.includes('startSustenance')
+  );
+
+  const isQualityAuthorized =
+    canApproveContainment || canRejectContainment || canReturnForCorrections || canStartSustenance;
+
+  const latestReturnFeedback = useMemo(() => {
+    if (!activeFlag) return null;
+    const returnComment = [...(activeFlag.comments || [])]
+      .reverse()
+      .find((c) => c.commentType === 'RETURN_FEEDBACK' || c.commentType === 'CLARIFICATION_REQUEST');
+    if (returnComment) return `${returnComment.authorName}: ${returnComment.body}`;
+    return activeFlag.qaCustodianNotes || null;
+  }, [activeFlag]);
 
   // Demo presets
   const loadInitiatorPreset = (presetType: 'torque' | 'leak') => {
@@ -609,36 +668,113 @@ export default function RedFlagSheetForm({
     }
   };
 
+  // Save Draft / Progress (Action Owner Stage 2 or 3)
+  const handleSaveStageDraft = async (stage: 'containment' | 'rootcause') => {
+    if (!activeFlag) return;
+    setError(null);
+    setIsSavingDraft(true);
+    try {
+      const payload: api.ActionDraftPayload =
+        stage === 'containment'
+          ? {
+              containment: {
+                actionTakenBy: targetActionBy,
+                suspectQtyQuarantined: Number(suspectQtyQuarantined) || 0,
+                quarantineTagNo,
+                quarantineLocation,
+                sortingQtyInspected: Number(sortingQtyInspected) || 0,
+                sortingQtyOk: Number(sortingQtyOk) || 0,
+                sortingQtyRejected: Number(sortingQtyRejected) || 0,
+                containmentAction,
+              },
+              rowVersion: activeFlag.rowVersion,
+            }
+          : {
+              rootCause: {
+                why1,
+                why2,
+                why3,
+                why4,
+                rootCause5Why,
+                systematicPermanentAction,
+                sopUpdated,
+                pfmeaUpdated,
+                controlPlanUpdated,
+                onePointLessonIssued,
+              },
+              rowVersion: activeFlag.rowVersion,
+            };
+      const updated = await actions.saveActionDraft(activeFlag.id, payload, activeFlag.rowVersion);
+      if (onUpdateRedFlag) onUpdateRedFlag(activeFlag.id, updated);
+      setSuccessBanner(`Saved Stage ${stage === 'containment' ? '2 Containment' : '3 Root Cause'} progress draft.`);
+      setTimeout(() => setSuccessBanner(null), 2500);
+    } catch (err: any) {
+      setError(err.message || 'Failed to save progress draft.');
+    } finally {
+      setIsSavingDraft(false);
+    }
+  };
+
   // Submit Stage 4: Quality Verification & 3-Month Sustenance
-  const handleQualitySubmit = async (decision: 'approve_containment' | 'start_sustenance' | 'reject_containment') => {
+  const handleQualitySubmit = async (
+    decision: 'approve_containment' | 'start_sustenance' | 'reject_containment' | 'return_rootcause'
+  ) => {
     if (!activeFlag) return;
     setError(null);
 
     try {
       if (decision === 'reject_containment') {
-        const reason = qaVerificationNotes || 'Containment or quarantine boundary inadequate. Target Person must re-execute Stage 2.';
-        const updated = await actions.rejectContainment(activeFlag.id, reason, activeFlag.rowVersion);
+        if (!qaVerificationNotes.trim()) {
+          setError('Please enter QA rejection remarks before sending back to the Action Owner.');
+          return;
+        }
+        const updated = await actions.rejectContainment(activeFlag.id, qaVerificationNotes.trim(), activeFlag.rowVersion);
         if (onUpdateRedFlag) onUpdateRedFlag(activeFlag.id, updated);
-        setSuccessBanner('Containment rejected by QA Custodian. Sent back to Target Person for Stage 2.');
-        setTimeout(() => {
-          setSuccessBanner(null);
-          setWorkflowStage('containment');
-        }, 1000);
+        setSuccessBanner('Containment rejected by Quality Reviewer. Returned to Action Owner for Stage 2 rework.');
+        setTimeout(() => setSuccessBanner(null), 2500);
+        return;
+      }
+
+      if (decision === 'return_rootcause') {
+        if (!qaVerificationNotes.trim()) {
+          setError('Please enter Quality return feedback before returning to the Action Owner.');
+          return;
+        }
+        const updated = await actions.returnForCorrections(
+          activeFlag.id,
+          { reason: qaVerificationNotes.trim(), targetStage: 'rootcause', rowVersion: activeFlag.rowVersion },
+          activeFlag.rowVersion
+        );
+        if (onUpdateRedFlag) onUpdateRedFlag(activeFlag.id, updated);
+        setSuccessBanner('Returned to Action Owner with Quality feedback for Stage 3 corrections.');
+        setTimeout(() => setSuccessBanner(null), 2500);
         return;
       }
 
       if (decision === 'approve_containment') {
         const updated = await actions.approveContainment(activeFlag.id, qaVerificationNotes, activeFlag.rowVersion);
         if (onUpdateRedFlag) onUpdateRedFlag(activeFlag.id, updated);
-        setSuccessBanner('Quality Custodian approved Target Person Containment Action.');
-        setTimeout(() => setSuccessBanner(null), 2000);
+        setSuccessBanner('Quality Reviewer approved Action Owner Containment Action.');
+        setTimeout(() => setSuccessBanner(null), 2500);
         return;
       }
 
       if (decision === 'start_sustenance') {
-        const updated = await actions.startSustenance(activeFlag.id, { notes: qaVerificationNotes }, activeFlag.rowVersion);
+        let overrideReason: string | undefined;
+        if (activeFlag.status !== 'In-Progress' && isCoordinator) {
+          const entered = window.prompt(
+            'Stage 3 Root Cause is not yet In-Progress. Coordinator override requires a justification reason:'
+          );
+          if (!entered || !entered.trim()) return;
+          overrideReason = entered.trim();
+        }
+        const updated = await actions.startSustenance(
+          activeFlag.id,
+          { notes: qaVerificationNotes, overrideReason },
+          activeFlag.rowVersion
+        );
         if (onUpdateRedFlag) onUpdateRedFlag(activeFlag.id, updated);
-        setSuccessBanner('QA Custodian verified CAPA and initiated 3-Month Sustenance tracking (Point Kept OPEN).');
+        setSuccessBanner('Quality Reviewer verified CAPA and initiated 3-Month Sustenance tracking (Point Kept OPEN).');
         setTimeout(() => {
           setSuccessBanner(null);
           if (onNavigateToTracker) onNavigateToTracker();
@@ -810,7 +946,29 @@ export default function RedFlagSheetForm({
       {/* ========================================================================
           STAGE 1: INITIATOR FORM (POINT-OF-DEFECT PHOTO & RAISING)
          ======================================================================== */}
-      {workflowStage === 'initiator' && (
+      {workflowStage === 'initiator' && !isInitiatorAuthorized && (
+        <div className="p-8 space-y-4">
+          <div className="p-6 bg-amber-50 border border-amber-300 rounded-2xl text-xs text-amber-950 space-y-2">
+            <div className="flex items-center gap-2 font-black uppercase text-sm">
+              <Lock className="w-4 h-4 text-amber-700" />
+              <span>Stage 1 Access Restricted</span>
+            </div>
+            <p>
+              Only a <strong>Red Flag Initiator</strong> or <strong>Red Flag Coordinator</strong> can create/raise new Stage 1 Red Flags.
+              Action Owners and Quality Reviewers cannot initiate Red Flags on behalf of others.
+            </p>
+            <button
+              type="button"
+              onClick={onCancel}
+              className="px-4 py-2 rounded-xl bg-slate-900 text-white font-bold text-xs cursor-pointer"
+            >
+              Back to Tracker
+            </button>
+          </div>
+        </div>
+      )}
+
+      {workflowStage === 'initiator' && isInitiatorAuthorized && (
         <form onSubmit={handleInitiatorSubmit} className="p-6 sm:p-8 space-y-6">
           
           {/* Initiator Callout Banner */}
@@ -919,12 +1077,22 @@ export default function RedFlagSheetForm({
                     className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-900 outline-none"
                   >
                     <option value="">Select Target Dept...</option>
-                    <option value="Maintenance">Maintenance</option>
-                    <option value="Production">Production</option>
-                    <option value="Tooling & Die">Tooling &amp; Die</option>
-                    <option value="Quality">Quality</option>
-                    <option value="Logistics & Stores">Logistics &amp; Stores</option>
-                    <option value="Supplier / Inward">Supplier / Inward</option>
+                    {targetDepartments.length > 0 ? (
+                      targetDepartments.map((d) => (
+                        <option key={d.id} value={d.name}>
+                          {d.name}
+                        </option>
+                      ))
+                    ) : (
+                      <>
+                        <option value="Maintenance">Maintenance</option>
+                        <option value="Production">Production</option>
+                        <option value="Tooling & Die">Tooling &amp; Die</option>
+                        <option value="Quality">Quality</option>
+                        <option value="Logistics & Stores">Logistics &amp; Stores</option>
+                        <option value="Supplier / Inward">Supplier / Inward</option>
+                      </>
+                    )}
                   </select>
                 </div>
                 <div>
@@ -1196,6 +1364,16 @@ export default function RedFlagSheetForm({
 
           {activeFlag ? (
             <>
+              {latestReturnFeedback && (
+                <div className="p-4 bg-rose-50 border border-rose-300 rounded-2xl text-xs text-rose-900 flex items-start gap-2.5">
+                  <MessageSquare className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                  <div>
+                    <span className="font-black uppercase block text-[10px] text-rose-700">Quality Feedback / Returned Remarks:</span>
+                    <span className="font-semibold">{latestReturnFeedback}</span>
+                  </div>
+                </div>
+              )}
+
               {/* Visual Time-Gap Comparison: T0 vs T1 */}
               <div className="bg-slate-50 border border-slate-200 rounded-2xl p-6 space-y-4">
                 <div className="flex flex-wrap items-center justify-between border-b border-slate-200 pb-3 gap-2">
@@ -1405,13 +1583,33 @@ export default function RedFlagSheetForm({
                   ← Back to Stage 1 (Initiator)
                 </button>
 
-                <button
-                  type="submit"
-                  className="px-7 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-black shadow-md transition flex items-center justify-center space-x-2 cursor-pointer"
-                >
-                  <PackageCheck className="w-4 h-4" />
-                  <span>SUBMIT STAGE 2 CONTAINMENT &amp; ADVANCE TO STAGE 3 (ROOT CAUSE)</span>
-                </button>
+                {isTargetAuthorized ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    {canSaveDraft && (
+                      <button
+                        type="button"
+                        disabled={isSavingDraft}
+                        onClick={() => handleSaveStageDraft('containment')}
+                        className="px-4 py-2.5 rounded-xl border border-amber-400 bg-amber-50 hover:bg-amber-100 text-amber-950 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                      >
+                        <Save className="w-4 h-4" />
+                        <span>{isSavingDraft ? 'Saving...' : 'Save Progress Draft'}</span>
+                      </button>
+                    )}
+                    <button
+                      type="submit"
+                      className="px-7 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-black shadow-md transition flex items-center justify-center space-x-2 cursor-pointer"
+                    >
+                      <PackageCheck className="w-4 h-4" />
+                      <span>SUBMIT STAGE 2 CONTAINMENT &amp; ADVANCE TO STAGE 3 (ROOT CAUSE)</span>
+                    </button>
+                  </div>
+                ) : (
+                  <div className="px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-300 text-slate-600 text-xs font-bold flex items-center gap-2">
+                    <Lock className="w-4 h-4 text-slate-500" />
+                    <span>Read-Only: Only the assigned Action Owner ({activeFlag.targetPerson}) can submit Stage 2 containment while Open.</span>
+                  </div>
+                )}
               </div>
             </>
           ) : (
@@ -1576,13 +1774,33 @@ export default function RedFlagSheetForm({
                   ← Back to Stage 2 (Containment)
                 </button>
 
-                <button
-                  type="submit"
-                  className="px-7 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-md transition flex items-center justify-center space-x-2 cursor-pointer"
-                >
-                  <Layers className="w-4 h-4" />
-                  <span>SUBMIT STAGE 3 CAPA &amp; ADVANCE TO STAGE 4 (QUALITY VERIFICATION)</span>
-                </button>
+                {isRcaAuthorized ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    {canSaveDraft && (
+                      <button
+                        type="button"
+                        disabled={isSavingDraft}
+                        onClick={() => handleSaveStageDraft('rootcause')}
+                        className="px-4 py-2.5 rounded-xl border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                      >
+                        <Save className="w-4 h-4" />
+                        <span>{isSavingDraft ? 'Saving...' : 'Save Progress Draft'}</span>
+                      </button>
+                    )}
+                    <button
+                      type="submit"
+                      className="px-7 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-md transition flex items-center justify-center space-x-2 cursor-pointer"
+                    >
+                      <Layers className="w-4 h-4" />
+                      <span>SUBMIT STAGE 3 CAPA &amp; ADVANCE TO STAGE 4 (QUALITY VERIFICATION)</span>
+                    </button>
+                  </div>
+                ) : (
+                  <div className="px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-300 text-slate-600 text-xs font-bold flex items-center gap-2">
+                    <Lock className="w-4 h-4 text-slate-500" />
+                    <span>Read-Only: Only the assigned Action Owner ({activeFlag.targetPerson}) can submit Stage 3 CAPA.</span>
+                  </div>
+                )}
               </div>
             </>
           ) : (
@@ -1705,46 +1923,65 @@ export default function RedFlagSheetForm({
                 </div>
 
                 {isQualityAuthorized ? (
-                  <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200">
-                    <button
-                      type="button"
-                      onClick={() => handleQualitySubmit('reject_containment')}
-                      className="px-4 py-2.5 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition cursor-pointer"
-                    >
-                      ✕ Reject Containment (Send Back to Target Person)
-                    </button>
+                  <div className="space-y-3 pt-3 border-t border-slate-200">
+                    {activeFlag.status === 'Contained' && !canStartSustenance && (
+                      <div className="p-3 bg-indigo-50 border border-indigo-200 rounded-xl text-xs text-indigo-900 font-medium">
+                        Stage 3 (5-Why Root Cause &amp; CAPA) is still pending from Action Owner ({activeFlag.targetPerson}). Approve or return Containment first; CAPA approval becomes available once Action Owner submits Stage 3.
+                      </div>
+                    )}
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex flex-wrap items-center gap-2">
+                        {canRejectContainment && (
+                          <button
+                            type="button"
+                            onClick={() => handleQualitySubmit('reject_containment')}
+                            className="px-4 py-2.5 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition cursor-pointer"
+                          >
+                            ✕ Reject Containment (Return Stage 2)
+                          </button>
+                        )}
+                        {canReturnForCorrections && (
+                          <button
+                            type="button"
+                            onClick={() => handleQualitySubmit('return_rootcause')}
+                            className="px-4 py-2.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <RotateCcw className="w-3.5 h-3.5" />
+                            <span>Return to Action Owner for Corrections</span>
+                          </button>
+                        )}
+                      </div>
 
-                    <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => handleQualitySubmit('approve_containment')}
-                        className="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer"
-                      >
-                        ✓ Verify Containment &amp; Quarantine
-                      </button>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {canApproveContainment && (
+                          <button
+                            type="button"
+                            onClick={() => handleQualitySubmit('approve_containment')}
+                            className="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer"
+                          >
+                            ✓ Verify Containment &amp; Quarantine
+                          </button>
+                        )}
 
-                      <button
-                        type="button"
-                        onClick={() => handleQualitySubmit('start_sustenance')}
-                        className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md transition flex items-center gap-1.5 cursor-pointer"
-                      >
-                        <Calendar className="w-4 h-4" />
-                        <span>APPROVE CAPA &amp; INITIATE 3-MONTH SUSTENANCE (KEEP OPEN)</span>
-                      </button>
+                        {canStartSustenance && (
+                          <button
+                            type="button"
+                            onClick={() => handleQualitySubmit('start_sustenance')}
+                            className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md transition flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <Calendar className="w-4 h-4" />
+                            <span>APPROVE CAPA &amp; INITIATE 3-MONTH SUSTENANCE (KEEP OPEN)</span>
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </div>
                 ) : (
-                  <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900 flex items-center justify-between">
+                  <div className="p-4 bg-slate-100 border border-slate-300 rounded-xl text-xs text-slate-700 flex items-center gap-2">
+                    <Lock className="w-4 h-4 text-slate-500 shrink-0" />
                     <span>
-                      * Role-Based Access: Quality Custodian authority is required to sign off on Stage 4. You are viewing as <strong>{activeRole}</strong>.
+                      Stage 4 Quality verification is locked for status <strong>{activeFlag.status}</strong> or requires a Quality Reviewer / Coordinator role.
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => handleRoleChange('Quality Custodian')}
-                      className="px-3 py-1 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-bold cursor-pointer transition shrink-0 ml-2"
-                    >
-                      Switch to Quality Role ➔
-                    </button>
                   </div>
                 )}
               </div>

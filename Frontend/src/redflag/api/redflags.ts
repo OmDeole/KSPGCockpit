@@ -1,5 +1,7 @@
 import {
   RedFlag,
+  RedFlagComment,
+  RedFlagAuditLogEntry,
   UserMe,
   LookupsResponse,
   RedFlagDashboardAnalytics,
@@ -129,6 +131,7 @@ export interface SustenanceStartPayload {
     controlPlanUpdated?: boolean;
     onePointLessonIssued?: boolean;
   };
+  overrideReason?: string;
   rowVersion?: number;
 }
 
@@ -138,7 +141,40 @@ export interface SustenanceAuditPayload {
   evidenceAttachmentId?: string;
   photoEvidence?: string;
   auditDate?: string;
+  overrideReason?: string;
   rowVersion?: number;
+}
+
+export interface ActionDraftPayload {
+  containment?: Record<string, any>;
+  rootCause?: Record<string, any>;
+  remarks?: string;
+  rowVersion?: number;
+}
+
+export interface ReturnForCorrectionsPayload {
+  reason: string;
+  targetStage?: 'containment' | 'rootcause';
+  rowVersion?: number;
+}
+
+export interface ReopenRedFlagPayload {
+  reason: string;
+  targetStatus?: string;
+  rowVersion?: number;
+}
+
+export interface ReassignRedFlagPayload {
+  targetPerson?: string;
+  targetDepartment?: string;
+  qaCustodian?: string;
+  reason?: string;
+  rowVersion?: number;
+}
+
+export interface CommentCreatePayload {
+  body: string;
+  commentType?: RedFlagComment['commentType'];
 }
 
 export interface CloseRedFlagPayload {
@@ -378,6 +414,65 @@ export async function closeRedFlag(id: string, payload: CloseRedFlagPayload, row
     method: 'POST',
     body: JSON.stringify(body)
   });
+}
+
+export async function saveActionDraft(id: string, payload: ActionDraftPayload, rowVersion?: number): Promise<RedFlag> {
+  const body = {
+    ...payload,
+    ...(rowVersion !== undefined ? { rowVersion } : {})
+  };
+  return apiFetch<RedFlag>(`/api/redflags/${id}/action-draft`, {
+    method: 'POST',
+    body: JSON.stringify(body)
+  });
+}
+
+export async function returnForCorrections(id: string, payload: ReturnForCorrectionsPayload, rowVersion?: number): Promise<RedFlag> {
+  const body = {
+    ...payload,
+    ...(rowVersion !== undefined ? { rowVersion } : {})
+  };
+  return apiFetch<RedFlag>(`/api/redflags/${id}/return`, {
+    method: 'POST',
+    body: JSON.stringify(body)
+  });
+}
+
+export async function reopenRedFlag(id: string, payload: ReopenRedFlagPayload, rowVersion?: number): Promise<RedFlag> {
+  const body = {
+    ...payload,
+    ...(rowVersion !== undefined ? { rowVersion } : {})
+  };
+  return apiFetch<RedFlag>(`/api/redflags/${id}/reopen`, {
+    method: 'POST',
+    body: JSON.stringify(body)
+  });
+}
+
+export async function reassignRedFlag(id: string, payload: ReassignRedFlagPayload, rowVersion?: number): Promise<RedFlag> {
+  const body = {
+    ...payload,
+    ...(rowVersion !== undefined ? { rowVersion } : {})
+  };
+  return apiFetch<RedFlag>(`/api/redflags/${id}/reassign`, {
+    method: 'POST',
+    body: JSON.stringify(body)
+  });
+}
+
+export async function fetchComments(id: string): Promise<RedFlagComment[]> {
+  return apiFetch<RedFlagComment[]>(`/api/redflags/${id}/comments`);
+}
+
+export async function addComment(id: string, payload: CommentCreatePayload): Promise<RedFlagComment> {
+  return apiFetch<RedFlagComment>(`/api/redflags/${id}/comments`, {
+    method: 'POST',
+    body: JSON.stringify(payload)
+  });
+}
+
+export async function fetchAuditLogs(id: string): Promise<RedFlagAuditLogEntry[]> {
+  return apiFetch<RedFlagAuditLogEntry[]>(`/api/redflags/${id}/audit-logs`);
 }
 
 export async function escalatePpsr(id: string): Promise<{ redFlag: RedFlag; ppsr?: any; refNo?: string }> {

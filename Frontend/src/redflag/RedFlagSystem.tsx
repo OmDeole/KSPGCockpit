@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { RedFlag, RedFlagRole } from '../types';
 import { getUser } from '../shared/utils/auth';
-import { RoleCategory, getUserModuleRole } from '../shared/utils/rbac';
+import { RoleCategory, getUserRedFlagRole, getRedFlagRoleBadge } from '../shared/utils/rbac';
 import CameraModal from './components/CameraModal';
 import { useRedFlag } from './context/RedFlagContext';
 import RedFlagActionModal from './components/RedFlagActionModal';
@@ -91,28 +91,50 @@ export default function RedFlagSystem({
   const [viewLayout, setViewLayout] = useState<'table' | 'cards'>('table');
 
   // Role-Based Access Control (RBAC) & Presentation states
-  const effectiveModuleRole = userRole || getUserModuleRole(getUser(), 'redflag');
+  const { actions, showDevRoleSwitch, totalCount, currentPage, pageSize, setPage, setFilters, currentUser } = useRedFlag();
+  const authRedFlagRole = getUserRedFlagRole(getUser());
+  const effectiveModuleRole = (
+    (currentUser?.moduleRole && currentUser.moduleRole !== 'none' ? currentUser.moduleRole : null) ||
+    userRole ||
+    authRedFlagRole ||
+    'none'
+  );
   const isRedFlagCoordinator =
     effectiveModuleRole === 'coordinator' ||
     effectiveModuleRole === 'admin' ||
     effectiveModuleRole === 'superadmin';
+  const canRaiseRedFlag = isRedFlagCoordinator || effectiveModuleRole === 'initiator';
+
+  const mapModuleRoleToRedFlagRole = (r: string): RedFlagRole => {
+    if (r === 'coordinator' || r === 'admin' || r === 'superadmin') return 'Plant Head';
+    if (r === 'quality_reviewer') return 'Quality Custodian';
+    if (r === 'action_owner') return 'Target Person';
+    return 'Initiator';
+  };
+
   const [currentRole, setCurrentRole] = useState<RedFlagRole>(() =>
-    isRedFlagCoordinator ? 'Plant Head' : 'Initiator'
+    mapModuleRoleToRedFlagRole(effectiveModuleRole)
   );
   React.useEffect(() => {
-    if (isRedFlagCoordinator) {
-      setCurrentRole('Plant Head');
-    }
-  }, [isRedFlagCoordinator]);
+    setCurrentRole(mapModuleRoleToRedFlagRole(effectiveModuleRole));
+  }, [effectiveModuleRole]);
+
   const [presentingFlag, setPresentingFlag] = useState<RedFlag | null>(null);
 
   // Modals & Workflow Stage Routing across 4 stages
   const [selectedFlagForAction, setSelectedFlagForAction] = useState<RedFlag | null>(null);
+  const activeModalFlag = useMemo(() => {
+    if (!selectedFlagForAction) return null;
+    return redFlags.find(r => r.id === selectedFlagForAction.id) || selectedFlagForAction;
+  }, [selectedFlagForAction, redFlags]);
   const [flagToPrint, setFlagToPrint] = useState<RedFlag | null>(null);
   const [previewPhoto, setPreviewPhoto] = useState<string | null>(null);
-  const [formWorkflowStage, setFormWorkflowStage] = useState<'initiator' | 'containment' | 'rootcause' | 'quality'>('initiator');
+  const [formWorkflowStage, setFormWorkflowStage] = useState<'initiator' | 'containment' | 'rootcause' | 'quality'>(() => {
+    if (effectiveModuleRole === 'action_owner') return 'containment';
+    if (effectiveModuleRole === 'quality_reviewer') return 'quality';
+    return 'initiator';
+  });
   const [formSelectedFlagId, setFormSelectedFlagId] = useState<string | null>(null);
-  const { actions, showDevRoleSwitch, totalCount, currentPage, pageSize, setPage, setFilters } = useRedFlag();
 
   // Handle external deep actions from Sidebar or Dashboard
   React.useEffect(() => {
@@ -120,7 +142,12 @@ export default function RedFlagSystem({
       setActiveTab('dashboard');
       if (onClearInitialAction) onClearInitialAction();
     } else if (initialAction === 'form' || initialAction === 'raise-modal') {
-      setActiveTab('form');
+      if (canRaiseRedFlag) {
+        setFormWorkflowStage('initiator');
+        setActiveTab('form');
+      } else {
+        setActiveTab('tracker');
+      }
       if (onClearInitialAction) onClearInitialAction();
     } else if (initialAction === 'tracker' || initialAction === 'filter-all') {
       setActiveTab('tracker');
@@ -447,34 +474,38 @@ export default function RedFlagSystem({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          {/* Active Role Selector (RBAC) */}
+          {/* Active Role Badge */}
+          {(() => {
+            const roleBadge = getRedFlagRoleBadge(effectiveModuleRole);
+            return (
+              <div
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-bold bg-slate-900 text-slate-100 border-slate-700"
+                title={roleBadge.description}
+              >
+                <span>{roleBadge.icon}</span>
+                <span>{effectiveModuleRole === 'superadmin' ? 'Superadmin' : roleBadge.label}</span>
+              </div>
+            );
+          })()}
+
+          {/* Active Role Selector (Dev / Testing Only) */}
           {showDevRoleSwitch && (
           <div className="flex items-center gap-2 bg-slate-50 border border-slate-300 px-3 py-1.5 rounded-lg shadow-2xs">
             <UserCheck className="w-4 h-4 text-rose-600 shrink-0" />
             <div className="text-left">
-              <span className="text-[10px] uppercase font-mono text-slate-500 font-bold block leading-none">Active Role:</span>
+              <span className="text-[10px] uppercase font-mono text-slate-500 font-bold block leading-none">Dev Role Preview:</span>
               <select
                 value={currentRole}
                 onChange={(e) => setCurrentRole(e.target.value as RedFlagRole)}
                 className="text-xs font-bold text-slate-900 bg-transparent outline-none cursor-pointer pr-1"
-                title="Switch active role to test Role-Based Access Control"
+                title="Switch active role preview in Dev mode"
               >
                 <option value="Initiator">Initiator (Stage 1 Raising)</option>
-                <option value="Target Person">Target Person (Stage 2 &amp; 3)</option>
-                <option value="Quality Custodian">Quality Custodian (Stage 4 &amp; 3M)</option>
-                <option value="Plant Head">Plant Head (Super Admin)</option>
+                <option value="Target Person">Action Owner (Stage 2 &amp; 3)</option>
+                <option value="Quality Custodian">Quality Reviewer (Stage 4 &amp; 3M)</option>
+                <option value="Plant Head">Red Flag Coordinator (Full Access)</option>
               </select>
             </div>
-            <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded ${
-              currentRole === 'Initiator' ? 'bg-rose-100 text-rose-800 border border-rose-200' :
-              currentRole === 'Target Person' ? 'bg-amber-100 text-amber-800 border border-amber-200' :
-              currentRole === 'Quality Custodian' ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' :
-              'bg-purple-100 text-purple-800 border border-purple-200'
-            }`}>
-              {currentRole === 'Initiator' ? 'Stage 1 Only' :
-               currentRole === 'Target Person' ? 'Stage 2 & 3' :
-               currentRole === 'Quality Custodian' ? 'Stage 4 Custodian' : 'Super Admin'}
-            </span>
           </div>
           )}
 
@@ -486,17 +517,19 @@ export default function RedFlagSystem({
             <Download className="w-3.5 h-3.5 text-slate-600" />
             <span>Export CSV</span>
           </button>
-          
-          <button
-            onClick={() => {
-              setFormWorkflowStage('initiator');
-              setActiveTab('form');
-            }}
-            className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-lg transition-colors shadow-xs cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Raise Stage 1 Red Flag</span>
-          </button>
+
+          {canRaiseRedFlag && (
+            <button
+              onClick={() => {
+                setFormWorkflowStage('initiator');
+                setActiveTab('form');
+              }}
+              className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-lg transition-colors shadow-xs cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Raise Stage 1 Red Flag</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -517,10 +550,16 @@ export default function RedFlagSystem({
           <span>1. Dashboard (Matrix)</span>
         </button>
 
-        {/* 2. Raise the Form */}
+        {/* 2. Raise / Workflow Forms */}
         <button
           onClick={() => {
-            setFormWorkflowStage('initiator');
+            setFormWorkflowStage(
+              canRaiseRedFlag
+                ? 'initiator'
+                : effectiveModuleRole === 'quality_reviewer'
+                ? 'quality'
+                : 'containment'
+            );
             setActiveTab('form');
           }}
           className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer flex items-center space-x-1.5 shrink-0 ${
@@ -1087,19 +1126,33 @@ export default function RedFlagSystem({
                           {/* Role Actions */}
                           <td className="p-2.5 text-right whitespace-nowrap">
                             <div className="flex items-center justify-end gap-1.5">
-                              {rf.status === 'Open' || rf.containmentStatus === 'Pending' ? (
+                              {rf.allowedActions?.includes('submitContainment') ? (
                                 <button
                                   onClick={() => {
                                     setFormSelectedFlagId(rf.id);
-                                    setFormWorkflowStage('target');
+                                    setFormWorkflowStage('containment');
                                     setActiveTab('form');
                                   }}
                                   className="px-2 py-1 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded text-[11px] font-bold transition-colors cursor-pointer"
-                                  title="Open Target Person Containment & Quarantine Form"
+                                  title="Open Action Owner Stage 2 Containment Form"
                                 >
-                                  Target: Containment
+                                  Stage 2: Contain
                                 </button>
-                              ) : (
+                              ) : rf.allowedActions?.includes('saveRootCause') ? (
+                                <button
+                                  onClick={() => {
+                                    setFormSelectedFlagId(rf.id);
+                                    setFormWorkflowStage('rootcause');
+                                    setActiveTab('form');
+                                  }}
+                                  className="px-2 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded text-[11px] font-bold transition-colors cursor-pointer"
+                                  title="Open Action Owner Stage 3 Root Cause Form"
+                                >
+                                  Stage 3: 5-Why
+                                </button>
+                              ) : rf.allowedActions?.some((act) =>
+                                  ['approveContainment', 'rejectContainment', 'returnForCorrections', 'startSustenance', 'logAudit:1', 'logAudit:2', 'logAudit:3', 'close', 'closeEarly'].includes(act)
+                                ) ? (
                                 <button
                                   onClick={() => {
                                     setFormSelectedFlagId(rf.id);
@@ -1107,11 +1160,11 @@ export default function RedFlagSystem({
                                     setActiveTab('form');
                                   }}
                                   className="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-[11px] font-bold transition-colors cursor-pointer"
-                                  title="Open Quality Custodian Verification Form"
+                                  title="Open Quality Reviewer Stage 4 Verification Form"
                                 >
                                   Quality: Verify
                                 </button>
-                              )}
+                              ) : null}
 
                               {/* 4-Stage Presentation Mode Button */}
                               <button
@@ -1142,7 +1195,7 @@ export default function RedFlagSystem({
                                 <Printer className="w-3.5 h-3.5" />
                               </button>
 
-                              {(!rf.allowedActions || rf.allowedActions.includes('delete')) && (
+                              {rf.allowedActions?.includes('delete') && (
                                 <button
                                   onClick={async () => {
                                     const reason = window.prompt(`Please provide a reason for soft-deleting Red Flag ${rf.redFlagNo}:`);
@@ -1267,9 +1320,9 @@ export default function RedFlagSystem({
       )}
 
       {/* Action / Review Stepper Drawer Modal */}
-      {selectedFlagForAction && (
+      {activeModalFlag && (
         <RedFlagActionModal
-          redFlag={selectedFlagForAction}
+          redFlag={activeModalFlag}
           onClose={() => setSelectedFlagForAction(null)}
           onUpdate={(id, data) => {
             onUpdateRedFlag(id, data);

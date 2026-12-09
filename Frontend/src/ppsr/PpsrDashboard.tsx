@@ -37,7 +37,8 @@ import {
   Save,
   Compass,
   TrendingDown,
-  RefreshCw
+  RefreshCw,
+  Calendar
 } from 'lucide-react';
 import { formatIndianRupees, formatIndianRupeesCompact } from '../utils';
 import { PowerBiVisualCard, DrillBreadcrumbItem, SFC_PALETTE } from '../dashboard/common/SfcPowerBiShared';
@@ -169,6 +170,8 @@ function normalizePpsrRecord(p: any): PpsrReport {
     validationCheck: p.validationCheck || p.effectiveness_evidence || p.effectivenessEvidence || '',
     status: p.status || 'Open',
     targetDate: p.targetDate || p.target_date || '',
+    openingDate: p.openingDate || p.opening_date || '',
+    closingDate: p.closingDate || p.closing_date || '',
     leadOwner: p.leadOwner || p.lead_owner || '',
     createdAt: p.createdAt || p.created_at || new Date().toISOString(),
     updatedAt: p.updatedAt || p.updated_at || '',
@@ -249,6 +252,55 @@ function getReportYear(r: PpsrReport): number {
     }
   }
   return new Date().getFullYear();
+}
+
+const SHORT_MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const;
+
+function parseDateYearMonth(raw?: string): { year: number; month: number } | null {
+  if (!raw || typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+    const year = parseInt(trimmed.slice(0, 4), 10);
+    const month = parseInt(trimmed.slice(5, 7), 10) - 1;
+    if (year >= 2000 && year <= 2100 && month >= 0 && month <= 11) {
+      return { year, month };
+    }
+    return null;
+  }
+  const parsed = new Date(trimmed);
+  if (!isNaN(parsed.getTime())) {
+    const year = parsed.getFullYear();
+    const month = parsed.getMonth();
+    if (year >= 2000 && year <= 2100 && month >= 0 && month <= 11) {
+      return { year, month };
+    }
+  }
+  return null;
+}
+
+function getEffectiveOpeningDateStr(r: PpsrReport): string {
+  return r.openingDate || r.createdAt || r.discoveredOn || '';
+}
+
+function getEffectiveClosingDateStr(r: PpsrReport): string {
+  if (r.status !== 'Closed') return '';
+  return r.closingDate || r.committeeDecisionDate || r.ppsrEndDate || r.updatedAt || '';
+}
+
+function formatShortDateLabel(raw?: string): string {
+  if (!raw || typeof raw !== 'string') return '—';
+  const trimmed = raw.trim();
+  if (!trimmed) return '—';
+  if (/^\d{4}-\d{2}-\d{2}/.test(trimmed)) {
+    return trimmed.slice(0, 10);
+  }
+  const parsed = new Date(trimmed);
+  if (isNaN(parsed.getTime())) return '—';
+  const y = parsed.getFullYear();
+  const m = String(parsed.getMonth() + 1).padStart(2, '0');
+  const d = String(parsed.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
 }
 
 function getReportSavings(r: PpsrReport): number {
@@ -427,6 +479,7 @@ export default function PpsrDashboard({
   const [selectedStatus, setSelectedStatus] = useState<string>('ALL');
   const [selected6MPillar, setSelected6MPillar] = useState<string>('ALL');
   const [selectedLeader, setSelectedLeader] = useState<string>('ALL');
+  const [selectedVelocityYear, setSelectedVelocityYear] = useState<number>(() => Math.max(2026, new Date().getFullYear()));
 
   // 4-Level Hierarchical Drill-Down State
   // Level 0: Manufacturing Plant -> Level 1: Line / Station -> Level 2: Product / Component -> Level 3: Project Leader
@@ -774,6 +827,120 @@ export default function PpsrDashboard({
     });
   }, [
     baseScopedReports,
+    selectedLeader,
+    drillPlant,
+    drillStation,
+    drillComponent
+  ]);
+
+  // ============================================================================
+  // MONTHLY PPSR OPENING VS CLOSING VELOCITY (ACTUAL SUBMISSION & CLOSING DATES)
+  // ============================================================================
+  const monthlyOpenCloseStats = useMemo(() => {
+    const now = new Date();
+    const currentCalYear = now.getFullYear();
+    const currentCalMonth = now.getMonth();
+
+    // Apply all scope slicers except status so Opened vs Closed stays apples-to-apples
+    const scopedReports = liveReports.filter(r => {
+      const pName = shortPlantName(r.plant);
+      if (selectedPlant !== 'ALL' && pName !== selectedPlant) return false;
+      if (selected6MPillar !== 'ALL' && !has6MCategory(r, selected6MPillar)) return false;
+      if (selectedLeader !== 'ALL' && cleanLeaderName(r.projectLeader || r.leadOwner) !== selectedLeader) {
+        return false;
+      }
+      if (drillPlant && pName !== drillPlant) return false;
+      if (drillStation && (r.lineStation || 'Unassigned Line') !== drillStation) return false;
+      if (drillComponent && (r.productComponent || 'General Component') !== drillComponent) return false;
+      return true;
+    });
+
+    const yearsSet = new Set<number>([Math.max(2026, currentCalYear)]);
+    scopedReports.forEach(r => {
+      const openYm = parseDateYearMonth(getEffectiveOpeningDateStr(r));
+      if (openYm && openYm.year >= 2026) yearsSet.add(openYm.year);
+      const closeYm = parseDateYearMonth(getEffectiveClosingDateStr(r));
+      if (closeYm && closeYm.year >= 2026) yearsSet.add(closeYm.year);
+    });
+    const availableYears = Array.from(yearsSet).sort((a, b) => a - b);
+
+    const parsedGlobalYear =
+      selectedYear !== 'ALL' && !isPre2026YearSelected ? parseInt(selectedYear, 10) : NaN;
+    const activeYear = !isNaN(parsedGlobalYear)
+      ? parsedGlobalYear
+      : availableYears.includes(selectedVelocityYear)
+        ? selectedVelocityYear
+        : availableYears[availableYears.length - 1];
+
+    let thisMonthOpened = 0;
+    let thisMonthClosed = 0;
+
+    const monthlySeries = SHORT_MONTH_NAMES.map((shortName, mIdx) => {
+      const isCurrentMonth = activeYear === currentCalYear && mIdx === currentCalMonth;
+      return {
+        monthIndex: mIdx,
+        monthShort: shortName,
+        monthAxisLabel: isCurrentMonth ? `${shortName} ★` : shortName,
+        monthFull: `${shortName} ${activeYear}`,
+        isCurrentMonth,
+        openedCount: 0,
+        closedCount: 0,
+        netFlow: 0,
+      };
+    });
+
+    scopedReports.forEach(r => {
+      const openYm = parseDateYearMonth(getEffectiveOpeningDateStr(r));
+      if (openYm) {
+        if (openYm.year === currentCalYear && openYm.month === currentCalMonth) {
+          thisMonthOpened += 1;
+        }
+        if (openYm.year === activeYear) {
+          monthlySeries[openYm.month].openedCount += 1;
+        }
+      }
+
+      const closeYm = parseDateYearMonth(getEffectiveClosingDateStr(r));
+      if (closeYm) {
+        if (closeYm.year === currentCalYear && closeYm.month === currentCalMonth) {
+          thisMonthClosed += 1;
+        }
+        if (closeYm.year === activeYear) {
+          monthlySeries[closeYm.month].closedCount += 1;
+        }
+      }
+    });
+
+    let yearTotalOpened = 0;
+    let yearTotalClosed = 0;
+    let currentMonthAxisLabel: string | null = null;
+    monthlySeries.forEach(entry => {
+      entry.netFlow = entry.openedCount - entry.closedCount;
+      yearTotalOpened += entry.openedCount;
+      yearTotalClosed += entry.closedCount;
+      if (entry.isCurrentMonth) currentMonthAxisLabel = entry.monthAxisLabel;
+    });
+
+    const thisMonthLabel = `${SHORT_MONTH_NAMES[currentCalMonth]} ${currentCalYear}`;
+
+    return {
+      availableYears,
+      activeYear,
+      thisMonthLabel,
+      thisMonthOpened,
+      thisMonthClosed,
+      yearTotalOpened,
+      yearTotalClosed,
+      currentMonthAxisLabel,
+      monthlySeries,
+    };
+  }, [
+    liveReports,
+    selectedYear,
+    isPre2026YearSelected,
+    selectedVelocityYear,
+    selectedPlant,
+    selected6MPillar,
     selectedLeader,
     drillPlant,
     drillStation,
@@ -2082,6 +2249,214 @@ export default function PpsrDashboard({
         </div>
 
         {/* ====================================================================
+            4B. MONTHLY PPSR OPENING VS CLOSING VELOCITY (THIS MONTH & FULL YEAR)
+           ==================================================================== */}
+        <div>
+          <PowerBiVisualCard
+            darkTheme={darkTheme}
+            title={`3. Monthly PPSR Opened vs Closed (${monthlyOpenCloseStats.activeYear})`}
+            subtitle="Blue = PPSR Opened (Final Submission Date) · Teal = PPSR Closed (Committee Sign-Off Date) · Scoped by Plant, 6M & Leader"
+            badge="OPENED VS CLOSED"
+            accentColor="emerald"
+            headerRight={
+              <div className="flex flex-wrap items-center gap-2">
+                <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[10px] font-mono font-bold ${
+                  darkTheme
+                    ? 'bg-slate-900 border-slate-700 text-slate-200'
+                    : 'bg-[#F8FAFC] border-[#CBD5E1] text-[#051C2C]'
+                }`}>
+                  <Calendar className="w-3.5 h-3.5 text-[#005EB8]" />
+                  <span>This Month ({monthlyOpenCloseStats.thisMonthLabel}):</span>
+                  <span className="px-1.5 py-0.5 rounded bg-[#EFF6FF] text-[#005EB8] border border-[#BFDBFE] font-black">
+                    {monthlyOpenCloseStats.thisMonthOpened} Opened
+                  </span>
+                  <span className="px-1.5 py-0.5 rounded bg-[#F0FDFA] text-[#0F766E] border border-[#99F6E4] font-black">
+                    {monthlyOpenCloseStats.thisMonthClosed} Closed
+                  </span>
+                </div>
+                {selectedYear === 'ALL' && monthlyOpenCloseStats.availableYears.length > 0 && (
+                  <select
+                    aria-label="Select year for Monthly Opened vs Closed chart"
+                    value={monthlyOpenCloseStats.activeYear}
+                    onChange={(e) => setSelectedVelocityYear(Number(e.target.value))}
+                    className={`px-2 py-1 rounded text-[10px] font-mono font-bold border outline-none cursor-pointer ${
+                      darkTheme
+                        ? 'bg-slate-900 border-slate-700 text-white'
+                        : 'bg-white border-[#CBD5E1] text-[#051C2C]'
+                    }`}
+                  >
+                    {monthlyOpenCloseStats.availableYears.map(yr => (
+                      <option key={yr} value={yr}>
+                        {yr} Monthly
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
+            }
+            insightText={`This Month (${monthlyOpenCloseStats.thisMonthLabel}): ${monthlyOpenCloseStats.thisMonthOpened} PPSR(s) opened & ${monthlyOpenCloseStats.thisMonthClosed} closed by Steering Committee. Full-year ${monthlyOpenCloseStats.activeYear}: ${monthlyOpenCloseStats.yearTotalOpened} Opened · ${monthlyOpenCloseStats.yearTotalClosed} Closed.`}
+            insightHighlight={`This Month: ${monthlyOpenCloseStats.thisMonthOpened} Open · ${monthlyOpenCloseStats.thisMonthClosed} Closed`}
+          >
+            {(isExpanded) => isPre2026YearSelected ? (
+              <div className={`${isExpanded ? 'h-96' : 'h-60'} flex flex-col items-center justify-center text-center p-4`}>
+                <p className="text-xs font-mono text-[#475569] max-w-md">
+                  Pre-2026 baseline ({selectedYear}) holds yearly summary totals only. Monthly submission opening &amp; committee closing date logs begin with Live 2026+ PPSR records.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setSelectedYear('ALL')}
+                  className="mt-3 px-3 py-1.5 rounded-lg bg-[#051C2C] text-white text-xs font-mono font-bold cursor-pointer hover:bg-[#005EB8]"
+                >
+                  View Live {monthlyOpenCloseStats.thisMonthLabel} Monthly Chart
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-2.5">
+                {/* Inline Legend + Quick Counts */}
+                <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+                  <div className="flex flex-wrap items-center gap-4 text-[11px] font-mono font-bold">
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="w-3 h-3 rounded-xs bg-[#005EB8] inline-block" />
+                      <span>PPSR Opened (Final Submit Date): {monthlyOpenCloseStats.yearTotalOpened}</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="w-3 h-3 rounded-xs bg-[#0D9488] inline-block" />
+                      <span>PPSR Closed (Committee Approval Date): {monthlyOpenCloseStats.yearTotalClosed}</span>
+                    </span>
+                  </div>
+                  {monthlyOpenCloseStats.currentMonthAxisLabel && (
+                    <span className="text-[10px] font-mono font-black uppercase px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">
+                      ★ Current Month Spotlight: {monthlyOpenCloseStats.thisMonthLabel}
+                    </span>
+                  )}
+                </div>
+
+                <div className={isExpanded ? 'flex-1 min-h-[500px] h-full w-full' : 'h-64 w-full'}>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <ComposedChart
+                      data={monthlyOpenCloseStats.monthlySeries}
+                      margin={{
+                        top: isExpanded ? 30 : 22,
+                        right: isExpanded ? 24 : 16,
+                        left: isExpanded ? 4 : -10,
+                        bottom: isExpanded ? 20 : 5
+                      }}
+                    >
+                      <CartesianGrid strokeDasharray="3 3" stroke={darkTheme ? '#1e293b' : '#E2E8F0'} vertical={false} />
+                      <XAxis
+                        dataKey="monthAxisLabel"
+                        tick={{
+                          fontSize: isExpanded ? 13 : 10,
+                          fontFamily: 'monospace',
+                          fontWeight: 700,
+                          fill: darkTheme ? '#cbd5e1' : '#051C2C'
+                        }}
+                      />
+                      <YAxis
+                        allowDecimals={false}
+                        tick={{
+                          fontSize: isExpanded ? 13 : 10,
+                          fontFamily: 'monospace',
+                          fill: darkTheme ? '#94a3b8' : '#475569'
+                        }}
+                      />
+                      <Tooltip
+                        content={({ active, payload }) => {
+                          if (!active || !payload || !payload.length) return null;
+                          const d = payload[0].payload;
+                          return (
+                            <div className="bg-[#051C2C] text-white p-3.5 rounded-xl border border-slate-700 shadow-xl text-xs font-mono space-y-1.5">
+                              <div className="font-black text-sky-300 border-b border-slate-700 pb-1 flex items-center justify-between gap-3">
+                                <span>{d.monthFull}</span>
+                                {d.isCurrentMonth && (
+                                  <span className="text-[9px] px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-black">
+                                    THIS MONTH
+                                  </span>
+                                )}
+                              </div>
+                              <div className="flex justify-between gap-4">
+                                <span className="text-sky-200">PPSRs Opened:</span>
+                                <span className="font-black text-white">{d.openedCount}</span>
+                              </div>
+                              <div className="flex justify-between gap-4">
+                                <span className="text-teal-300">PPSRs Closed:</span>
+                                <span className="font-black text-teal-300">{d.closedCount}</span>
+                              </div>
+                              <div className="flex justify-between gap-4 pt-1 border-t border-slate-800">
+                                <span className="text-slate-400">Net Open Change:</span>
+                                <span className={`font-black ${d.netFlow > 0 ? 'text-amber-300' : 'text-emerald-300'}`}>
+                                  {d.netFlow > 0 ? `+${d.netFlow}` : d.netFlow}
+                                </span>
+                              </div>
+                            </div>
+                          );
+                        }}
+                      />
+                      {monthlyOpenCloseStats.currentMonthAxisLabel && (
+                        <ReferenceLine
+                          x={monthlyOpenCloseStats.currentMonthAxisLabel}
+                          stroke="#D97706"
+                          strokeDasharray="4 4"
+                          strokeWidth={2}
+                        />
+                      )}
+                      <Bar
+                        dataKey="openedCount"
+                        name="PPSRs Opened"
+                        maxBarSize={isExpanded ? 42 : 24}
+                        radius={[4, 4, 0, 0]}
+                      >
+                        {monthlyOpenCloseStats.monthlySeries.map((entry) => (
+                          <Cell
+                            key={`open-${entry.monthShort}`}
+                            fill={entry.isCurrentMonth ? '#0284C7' : '#005EB8'}
+                          />
+                        ))}
+                        <LabelList
+                          dataKey="openedCount"
+                          formatter={(v: any) => (Number(v) > 0 ? v : '')}
+                          position="top"
+                          style={{
+                            fill: '#005EB8',
+                            fontSize: isExpanded ? 13 : 10,
+                            fontWeight: 900,
+                            fontFamily: 'monospace'
+                          }}
+                        />
+                      </Bar>
+                      <Bar
+                        dataKey="closedCount"
+                        name="PPSRs Closed"
+                        maxBarSize={isExpanded ? 42 : 24}
+                        radius={[4, 4, 0, 0]}
+                      >
+                        {monthlyOpenCloseStats.monthlySeries.map((entry) => (
+                          <Cell
+                            key={`close-${entry.monthShort}`}
+                            fill={entry.isCurrentMonth ? '#14B8A6' : '#0D9488'}
+                          />
+                        ))}
+                        <LabelList
+                          dataKey="closedCount"
+                          formatter={(v: any) => (Number(v) > 0 ? v : '')}
+                          position="top"
+                          style={{
+                            fill: '#0D9488',
+                            fontSize: isExpanded ? 13 : 10,
+                            fontWeight: 900,
+                            fontFamily: 'monospace'
+                          }}
+                        />
+                      </Bar>
+                    </ComposedChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+            )}
+          </PowerBiVisualCard>
+        </div>
+
+        {/* ====================================================================
             5. ROW 2 CHARTS: 4-LEVEL HIERARCHICAL DRILL-DOWN + 3-DONUT PANEL
            ==================================================================== */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -2975,6 +3350,7 @@ export default function PpsrDashboard({
                     <th className={`${isExpanded ? 'py-3.5 px-4' : 'py-2.5 px-3'} text-center`}>Defect % (Before → After)</th>
                     <th className={`${isExpanded ? 'py-3.5 px-4' : 'py-2.5 px-3'} text-right`}>Annualized Saved</th>
                     <th className={`${isExpanded ? 'py-3.5 px-4' : 'py-2.5 px-3'} text-center`}>Status</th>
+                    <th className={`${isExpanded ? 'py-3.5 px-4' : 'py-2.5 px-3'} text-center`}>Opened / Closed</th>
                     <th className={`${isExpanded ? 'py-3.5 px-4' : 'py-2.5 px-3'} text-center`}>Actions</th>
                   </tr>
                 </thead>
@@ -3039,6 +3415,16 @@ export default function PpsrDashboard({
                             {r.status}
                           </span>
                         </td>
+                        <td className={`${isExpanded ? 'py-3.5 px-4' : 'py-2.5 px-3'} text-center whitespace-nowrap text-[10px] font-mono`}>
+                          <div className="font-bold text-[#005EB8]">
+                            O: {formatShortDateLabel(getEffectiveOpeningDateStr(r))}
+                          </div>
+                          <div className={r.status === 'Closed' ? 'font-bold text-[#0F766E]' : 'text-slate-400'}>
+                            {r.status === 'Closed'
+                              ? `C: ${formatShortDateLabel(getEffectiveClosingDateStr(r))}`
+                              : 'C: Pending'}
+                          </div>
+                        </td>
                         <td className={`${isExpanded ? 'py-3.5 px-4' : 'py-2.5 px-3'} text-center whitespace-nowrap`}>
                           <div className="inline-flex items-center gap-1.5">
                             {onInspectReport && (
@@ -3074,7 +3460,7 @@ export default function PpsrDashboard({
                   })}
                   {filteredReports.length === 0 && (
                     <tr>
-                      <td colSpan={8} className="py-8 text-center text-slate-400">
+                      <td colSpan={9} className="py-8 text-center text-slate-400">
                         {isPre2026YearSelected
                           ? `Pre-2026 static year (${selectedYear}) selected. Switch to ALL or 2026 Live to inspect live PostgreSQL 8D reports.`
                           : 'No live 8D reports match the active filter combination.'}

@@ -194,10 +194,13 @@ export default function PpsrReviewBoard({
       targetStatus = 'In-Progress';
     }
 
+    const localToday = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+
     onUpdateReport(reviewModalReport.id, {
       status: targetStatus,
       committeeDecision,
-      committeeDecisionDate: new Date().toISOString().split('T')[0],
+      committeeDecisionDate: localToday,
+      ...(targetStatus === 'Closed' ? { closingDate: reviewModalReport.closingDate || localToday } : { closingDate: '' }),
       steeringCommitteeSign,
       jiraNumber,
       week,
@@ -461,7 +464,8 @@ export default function PpsrReviewBoard({
                   <th className="py-3.5 px-3 border-r border-slate-800 text-center w-16">Sr. No</th>
                   <th className="py-3.5 px-3.5 border-r border-slate-800">PPSR NO</th>
                   <th className="py-3.5 px-3.5 border-r border-slate-800">JIRA Ref</th>
-                  <th className="py-3.5 px-3.5 border-r border-slate-800 text-center">Raised Date</th>
+                  <th className="py-3.5 px-3.5 border-r border-slate-800 text-center">Opening Date</th>
+                  <th className="py-3.5 px-3.5 border-r border-slate-800 text-center">Closing Date</th>
                   <th className="py-3.5 px-3 border-r border-slate-800 text-center">Week</th>
                   <th className="py-3.5 px-4 border-r border-slate-800">Problem Title & Location</th>
                   <th className="py-3.5 px-4 border-r border-slate-800">Project Leader / CFT</th>
@@ -479,13 +483,16 @@ export default function PpsrReviewBoard({
               <tbody className="divide-y divide-slate-200 font-medium text-slate-700 text-xs">
                 {filteredReports.length === 0 ? (
                   <tr>
-                    <td colSpan={17} className="p-8 text-center text-slate-400 font-mono">
+                    <td colSpan={18} className="p-8 text-center text-slate-400 font-mono">
                       No PPSR tickets matching the selected filters.
                     </td>
                   </tr>
                 ) : (
                   filteredReports.map((r, index) => {
-                    const raisedDate = r.createdAt ? r.createdAt.split('T')[0] : r.discoveredOn || '-';
+                    const openingDate = r.openingDate || (r.createdAt ? r.createdAt.split('T')[0] : r.discoveredOn || '-');
+                    const closingDate = r.status === 'Closed'
+                      ? (r.closingDate || r.committeeDecisionDate || r.ppsrEndDate || '-')
+                      : 'Pending';
                     return (
                       <tr key={r.id} className="hover:bg-slate-50/80 transition border-r border-slate-200">
                         
@@ -525,7 +532,12 @@ export default function PpsrReviewBoard({
                         <td className="py-3 px-3 border-r text-center font-mono font-bold text-slate-400 bg-slate-50/40">{index + 1}</td>
                         <td className="py-3 px-3.5 border-r font-mono font-black text-slate-900">{r.ppsrNo}</td>
                         <td className="py-3 px-3.5 border-r font-mono font-bold text-violet-600">{r.jiraNumber || '-'}</td>
-                        <td className="py-3 px-3.5 border-r text-center font-mono">{raisedDate}</td>
+                        <td className="py-3 px-3.5 border-r text-center font-mono text-slate-700 whitespace-nowrap">{openingDate}</td>
+                        <td className={`py-3 px-3.5 border-r text-center font-mono whitespace-nowrap ${
+                          r.status === 'Closed' ? 'text-emerald-700 font-bold bg-emerald-50/40' : 'text-slate-400'
+                        }`}>
+                          {closingDate}
+                        </td>
                         <td className="py-3 px-3 border-r text-center font-mono font-bold text-emerald-600">{r.week || 'WK-28'}</td>
                         
                         <td className="py-3 px-4 border-r">

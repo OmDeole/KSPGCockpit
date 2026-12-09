@@ -1098,4 +1098,95 @@ class Phase8RealShapedUsersProtectionTests(TestCase):
             )
         )
 
+    def test_redflag_roles_create_edit_and_assign(self):
+        """
+        Verify Red Flag module roles (initiator, action_owner, quality_reviewer, coordinator, none):
+        - Exposed in /rbac-metadata/
+        - Assignable via Create, Edit (PATCH), and assign-module-role
+        - Rejects invalid roles
+        - Red Flag coordinator role does NOT grant kaizen/safety_desk/other module roles
+        """
+        self.client.force_authenticate(user=self.superadmin)
+
+        res_meta = self.client.get('/api/v1/auth/superadmin/rbac-metadata/')
+        self.assertEqual(res_meta.status_code, 200)
+        meta_map = get_field(res_meta.json()['data'], 'module_roles_map', 'moduleRolesMap')
+        rf_roles = meta_map.get('redflag', [])
+        self.assertEqual(rf_roles, ['initiator', 'action_owner', 'quality_reviewer', 'coordinator', 'none'])
+
+        for r_idx, role_val in enumerate(['initiator', 'action_owner', 'quality_reviewer', 'coordinator']):
+            res_c = self.client.post(
+                '/api/v1/auth/superadmin/users/',
+                data={
+                    'username': f'rf_{role_val}_user',
+                    'employee_id': f'EMP-RF-{r_idx + 1}',
+                    'password': 'Password@123',
+                    'redflag_role': role_val,
+                },
+                format='json'
+            )
+            self.assertEqual(res_c.status_code, 201)
+            mod_roles = get_field(res_c.json()['data'], 'module_roles', 'moduleRoles')
+            self.assertTrue(
+                any(
+                    get_field(r, 'module_code', 'moduleCode') == 'redflag'
+                    and get_field(r, 'role_name', 'roleName') == role_val
+                    for r in mod_roles
+                )
+            )
+            # Red Flag coordinator must NOT automatically gain other SFC module roles
+            if role_val == 'coordinator':
+                other_mods = [
+                    get_field(r, 'module_code', 'moduleCode')
+                    for r in mod_roles
+                    if get_field(r, 'role_name', 'roleName') != 'none'
+                ]
+                self.assertEqual(other_mods, ['redflag'])
+
+        # Reject invalid Red Flag role
+        res_bad = self.client.post(
+            '/api/v1/auth/superadmin/users/',
+            data={
+                'username': 'rf_bad_user',
+                'employee_id': 'EMP-RF-BAD',
+                'password': 'Password@123',
+                'redflag_role': 'operator',
+            },
+            format='json'
+        )
+        self.assertEqual(res_bad.status_code, 400)
+
+        # Edit PATCH from initiator -> quality_reviewer -> none
+        init_user = CustomUser.objects.get(username='rf_initiator_user')
+        res_p1 = self.client.patch(
+            f'/api/v1/auth/superadmin/users/{init_user.id}/',
+            data={'redflag_role': 'quality_reviewer'},
+            format='json'
+        )
+        self.assertEqual(res_p1.status_code, 200)
+        p1_roles = get_field(res_p1.json()['data'], 'module_roles', 'moduleRoles')
+        self.assertTrue(
+            any(
+                get_field(r, 'module_code', 'moduleCode') == 'redflag'
+                and get_field(r, 'role_name', 'roleName') == 'quality_reviewer'
+                for r in p1_roles
+            )
+        )
+
+        res_p2 = self.client.patch(
+            f'/api/v1/auth/superadmin/users/{init_user.id}/',
+            data={'redflag_role': 'none'},
+            format='json'
+        )
+        self.assertEqual(res_p2.status_code, 200)
+        p2_roles = get_field(res_p2.json()['data'], 'module_roles', 'moduleRoles')
+        self.assertTrue(
+            any(
+                get_field(r, 'module_code', 'moduleCode') == 'redflag'
+                and get_field(r, 'role_name', 'roleName') == 'none'
+                for r in p2_roles
+            )
+        )
+
+
 
