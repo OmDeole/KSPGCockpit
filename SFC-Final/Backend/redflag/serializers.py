@@ -6,7 +6,7 @@ from .models import (
     Department, Plant, Line, Station, ProductModel, Employee, RedFlagConfig,
     Attachment, RedFlag, StageHistory, RedFlagAuditLog,
     RedFlagContainment, RedFlagRootCause, SustenanceCheck, RedFlagClosure,
-    EscalationLink
+    EscalationLink, RedFlagComment,
 )
 
 # ===================== Phase 1: Lookups Serializers =====================
@@ -82,6 +82,7 @@ class UserMeSerializer(serializers.Serializer):
     label = serializers.CharField(allow_null=True)
     department = serializers.CharField(allow_null=True)
     roles = serializers.ListField(child=serializers.CharField())
+    module_role = serializers.CharField(required=False, default='initiator')
     is_plant_head = serializers.BooleanField()
     is_quality_custodian = serializers.BooleanField()
 
@@ -133,7 +134,30 @@ class StageHistorySerializer(serializers.ModelSerializer):
 
     class Meta:
         model = StageHistory
-        fields = ['stage', 'completed_at', 'completed_by', 'sign_off_role', 'notes']
+        fields = ['stage', 'event', 'completed_at', 'completed_by', 'sign_off_role', 'notes', 'from_status', 'to_status']
+
+
+class RedFlagCommentSerializer(serializers.ModelSerializer):
+    created_at = serializers.DateTimeField(format="%Y-%m-%dT%H:%M:%S%z", read_only=True)
+
+    class Meta:
+        model = RedFlagComment
+        fields = ['id', 'author_name', 'author_role', 'comment_type', 'body', 'created_at']
+
+
+class RedFlagAuditLogSerializer(serializers.ModelSerializer):
+    actor_name = serializers.SerializerMethodField()
+    at = serializers.DateTimeField(format="%Y-%m-%dT%H:%M:%S%z", read_only=True)
+
+    class Meta:
+        model = RedFlagAuditLog
+        fields = ['id', 'action', 'actor_name', 'changes', 'ip', 'at']
+
+    @extend_schema_field(serializers.CharField())
+    def get_actor_name(self, obj):
+        if obj.actor:
+            return getattr(obj.actor, 'get_full_name', lambda: '')() or obj.actor.username
+        return 'System'
 
 
 class MonthSustenanceCheckSerializer(serializers.Serializer):
@@ -217,6 +241,7 @@ class RedFlagReadSerializer(serializers.ModelSerializer):
     linked_five_s_red_tag_no = serializers.SerializerMethodField()
 
     stage_history = StageHistorySerializer(many=True, read_only=True)
+    comments = RedFlagCommentSerializer(many=True, read_only=True)
     allowed_actions = serializers.SerializerMethodField()
     target_date = serializers.DateField(format="%Y-%m-%d")
 
@@ -263,8 +288,10 @@ class RedFlagReadSerializer(serializers.ModelSerializer):
             'linked_ppsr_id', 'linked_ppsr_no',
             'linked_kaizen_id', 'linked_kaizen_no',
             'linked_five_s_red_tag_id', 'linked_five_s_red_tag_no',
-            # Meta
-            'stage_history', 'allowed_actions', 'created_at',
+            # Meta & Workflow Controls
+            'is_reopened', 'reopen_count', 'reopen_reason',
+            'action_draft', 'clarification_requested',
+            'stage_history', 'comments', 'allowed_actions', 'created_at',
             'plant_id', 'line_id', 'station_id', 'model_id',
             'target_department_id', 'target_person_id', 'qa_custodian_id',
         ]
@@ -729,12 +756,15 @@ class RootCauseSubmitSerializer(serializers.Serializer):
 class SustenanceStartSerializer(serializers.Serializer):
     notes = serializers.CharField(required=False, allow_blank=True)
     standardization_updates = serializers.DictField(required=False)
+    override_reason = serializers.CharField(required=False, allow_blank=True)
     row_version = serializers.IntegerField(required=False)
 
     def to_internal_value(self, data):
         data_copy = dict(data)
         if 'standardizationUpdates' in data_copy and 'standardization_updates' not in data_copy:
             data_copy['standardization_updates'] = data_copy['standardizationUpdates']
+        if 'overrideReason' in data_copy and 'override_reason' not in data_copy:
+            data_copy['override_reason'] = data_copy['overrideReason']
         if 'rowVersion' in data_copy and 'row_version' not in data_copy:
             data_copy['row_version'] = data_copy['rowVersion']
         return super().to_internal_value(data_copy)
@@ -744,6 +774,7 @@ class SustenanceCheckLogSerializer(serializers.Serializer):
     observations = serializers.CharField(required=False, allow_blank=True)
     photo_attachment_id = serializers.CharField(required=False, allow_blank=True, allow_null=True)
     audit_date = serializers.CharField(required=False)
+    override_reason = serializers.CharField(required=False, allow_blank=True)
     row_version = serializers.IntegerField(required=False)
 
     def to_internal_value(self, data):
@@ -752,8 +783,79 @@ class SustenanceCheckLogSerializer(serializers.Serializer):
             data_copy['photo_attachment_id'] = data_copy['photoAttachmentId']
         if 'auditDate' in data_copy and 'audit_date' not in data_copy:
             data_copy['audit_date'] = data_copy['auditDate']
+        if 'overrideReason' in data_copy and 'override_reason' not in data_copy:
+            data_copy['override_reason'] = data_copy['overrideReason']
         if 'rowVersion' in data_copy and 'row_version' not in data_copy:
             data_copy['row_version'] = data_copy['rowVersion']
+        return super().to_internal_value(data_copy)
+
+class ActionDraftSerializer(serializers.Serializer):
+    containment = serializers.DictField(required=False)
+    root_cause = serializers.DictField(required=False)
+    remarks = serializers.CharField(required=False, allow_blank=True)
+    row_version = serializers.IntegerField(required=False)
+
+    def to_internal_value(self, data):
+        data_copy = dict(data)
+        if 'rootCause' in data_copy and 'root_cause' not in data_copy:
+            data_copy['root_cause'] = data_copy['rootCause']
+        if 'rowVersion' in data_copy and 'row_version' not in data_copy:
+            data_copy['row_version'] = data_copy['rowVersion']
+        return super().to_internal_value(data_copy)
+
+class ReturnForCorrectionsSerializer(serializers.Serializer):
+    reason = serializers.CharField(required=True)
+    target_stage = serializers.ChoiceField(choices=['containment', 'rootcause'], required=False, default='rootcause')
+    row_version = serializers.IntegerField(required=False)
+
+    def to_internal_value(self, data):
+        data_copy = dict(data)
+        if 'targetStage' in data_copy and 'target_stage' not in data_copy:
+            data_copy['target_stage'] = data_copy['targetStage']
+        if 'rowVersion' in data_copy and 'row_version' not in data_copy:
+            data_copy['row_version'] = data_copy['rowVersion']
+        return super().to_internal_value(data_copy)
+
+class ReopenRedFlagSerializer(serializers.Serializer):
+    reason = serializers.CharField(required=True)
+    target_status = serializers.CharField(required=False, allow_blank=True)
+    row_version = serializers.IntegerField(required=False)
+
+    def to_internal_value(self, data):
+        data_copy = dict(data)
+        if 'targetStatus' in data_copy and 'target_status' not in data_copy:
+            data_copy['target_status'] = data_copy['targetStatus']
+        if 'rowVersion' in data_copy and 'row_version' not in data_copy:
+            data_copy['row_version'] = data_copy['rowVersion']
+        return super().to_internal_value(data_copy)
+
+class ReassignRedFlagSerializer(serializers.Serializer):
+    target_person = serializers.CharField(required=False, allow_blank=True)
+    target_department = serializers.CharField(required=False, allow_blank=True)
+    qa_custodian = serializers.CharField(required=False, allow_blank=True)
+    reason = serializers.CharField(required=False, allow_blank=True)
+    row_version = serializers.IntegerField(required=False)
+
+    def to_internal_value(self, data):
+        data_copy = dict(data)
+        if 'targetPerson' in data_copy and 'target_person' not in data_copy:
+            data_copy['target_person'] = data_copy['targetPerson']
+        if 'targetDepartment' in data_copy and 'target_department' not in data_copy:
+            data_copy['target_department'] = data_copy['targetDepartment']
+        if 'qaCustodian' in data_copy and 'qa_custodian' not in data_copy:
+            data_copy['qa_custodian'] = data_copy['qaCustodian']
+        if 'rowVersion' in data_copy and 'row_version' not in data_copy:
+            data_copy['row_version'] = data_copy['rowVersion']
+        return super().to_internal_value(data_copy)
+
+class CommentCreateSerializer(serializers.Serializer):
+    body = serializers.CharField(required=True)
+    comment_type = serializers.CharField(required=False, default='COMMENT')
+
+    def to_internal_value(self, data):
+        data_copy = dict(data)
+        if 'commentType' in data_copy and 'comment_type' not in data_copy:
+            data_copy['comment_type'] = data_copy['commentType']
         return super().to_internal_value(data_copy)
 
 class RedFlagCloseSerializer(serializers.Serializer):

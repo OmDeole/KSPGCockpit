@@ -513,7 +513,7 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
                 <h2 className="text-lg font-bold text-slate-900 tracking-tight">
                   Performance & KPI Dashboard
                 </h2>
-                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
                   Executive Intelligence
                 </span>
               </div>
@@ -572,7 +572,7 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
           >
             <Factory className="w-3.5 h-3.5" />
             <span>1. Monthly Fulfillment Rates</span>
-            <span className="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-blue-100 text-blue-800 font-mono">
+            <span className="ml-1 px-1.5 py-0.2 rounded-full text-xs bg-blue-100 text-blue-800 font-mono">
               {fulfillmentMetrics.overallFulfillmentRate}%
             </span>
           </button>
@@ -587,7 +587,7 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
           >
             <Truck className="w-3.5 h-3.5" />
             <span>2. RM Availability Trends (4 Weeks)</span>
-            <span className="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-amber-100 text-amber-900 font-mono">
+            <span className="ml-1 px-1.5 py-0.2 rounded-full text-xs bg-amber-100 text-amber-900 font-mono">
               {rmTrendMetrics.avgAvailability}%
             </span>
           </button>
@@ -602,7 +602,7 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
           >
             <Boxes className="w-3.5 h-3.5" />
             <span>3. Stock Accuracy Percentages</span>
-            <span className="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-100 text-emerald-900 font-mono">
+            <span className="ml-1 px-1.5 py-0.2 rounded-full text-xs bg-emerald-100 text-emerald-900 font-mono">
               {stockAccuracyData.overallIRAPct}%
             </span>
           </button>
@@ -652,7 +652,7 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
               style={{ width: `${Math.min(100, fulfillmentMetrics.overallFulfillmentRate)}%` }}
             />
           </div>
-          <div className="flex items-center justify-between text-[11px] text-slate-500 mt-2 font-medium">
+          <div className="flex items-center justify-between text-xs text-slate-500 mt-2 font-medium">
             <span>MTD Dispatches: {fulfillmentMetrics.totalDispatch.toLocaleString()} units</span>
             <span className="text-blue-600 font-semibold group-hover:underline">View Breakdown &rarr;</span>
           </div>
@@ -685,7 +685,7 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
               style={{ width: `${Math.min(100, rmTrendMetrics.avgAvailability)}%` }}
             />
           </div>
-          <div className="flex items-center justify-between text-[11px] text-slate-500 mt-2 font-medium">
+          <div className="flex items-center justify-between text-xs text-slate-500 mt-2 font-medium">
             <span>Benchmark: 95% target</span>
             <span className="text-amber-600 font-semibold group-hover:underline">Inspect 4-Wk Curve &rarr;</span>
           </div>
@@ -718,7 +718,7 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
               style={{ width: `${Math.min(100, stockAccuracyData.overallIRAPct)}%` }}
             />
           </div>
-          <div className="flex items-center justify-between text-[11px] text-slate-500 mt-2 font-medium">
+          <div className="flex items-center justify-between text-xs text-slate-500 mt-2 font-medium">
             <span>Tolerance ±2%: {stockAccuracyData.acceptableMatches} items</span>
             <span className="text-emerald-600 font-semibold group-hover:underline">Reconcile Audits &rarr;</span>
           </div>
@@ -758,7 +758,7 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
                 <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wide">
                   FG Plan Target vs Actual Produced (Units)
                 </h4>
-                <span className="text-[11px] text-slate-500">Mvt 101 Receipts</span>
+                <span className="text-xs text-slate-500">Mvt 101 Receipts</span>
               </div>
               <div className="h-64 w-full">
                 <ResponsiveContainer width="100%" height="100%">
@@ -786,22 +786,22 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
                               <div className="font-bold text-slate-100 border-b border-slate-700 pb-1 mb-1.5">
                                 {data.fullName}
                               </div>
-                              <div className="text-slate-300 text-[11px] mb-1">
+                              <div className="text-slate-300 text-xs mb-1">
                                 Customer: <span className="font-semibold text-white">{data.customer}</span>
                               </div>
-                              <div className="flex justify-between gap-4 text-[11px]">
+                              <div className="flex justify-between gap-4 text-xs">
                                 <span className="text-slate-400">Plan Target:</span>
                                 <span className="font-mono font-bold">{data.target.toLocaleString()} units</span>
                               </div>
-                              <div className="flex justify-between gap-4 text-[11px]">
+                              <div className="flex justify-between gap-4 text-xs">
                                 <span className="text-blue-400">Actual 101 Prod:</span>
                                 <span className="font-mono font-bold text-blue-300">{data.actual.toLocaleString()} units</span>
                               </div>
-                              <div className="flex justify-between gap-4 text-[11px]">
+                              <div className="flex justify-between gap-4 text-xs">
                                 <span className="text-emerald-400">Fulfillment:</span>
                                 <span className="font-mono font-bold text-emerald-300">{data.fulfillmentRate}%</span>
                               </div>
-                              <div className="flex justify-between gap-4 text-[11px] pt-1 border-t border-slate-800">
+                              <div className="flex justify-between gap-4 text-xs pt-1 border-t border-slate-800">
                                 <span className="text-amber-400">Net Gap:</span>
                                 <span className={`font-mono font-bold ${data.gap < 0 ? 'text-rose-400' : 'text-emerald-400'}`}>
                                   {data.gap.toLocaleString()} units
@@ -831,7 +831,7 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
                 <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wide">
                   Weekly Run-Rate Progression
                 </h4>
-                <span className="text-[11px] text-slate-500">W1 - W4 Actual vs Plan</span>
+                <span className="text-xs text-slate-500">W1 - W4 Actual vs Plan</span>
               </div>
               <div className="h-64 w-full">
                 <ResponsiveContainer width="100%" height="100%">
@@ -859,19 +859,19 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
                               <div className="font-bold text-white mb-1 border-b border-slate-700 pb-1">
                                 {data.weekLabel}
                               </div>
-                              <div className="flex justify-between gap-4 text-[11px]">
+                              <div className="flex justify-between gap-4 text-xs">
                                 <span className="text-slate-400">Planned:</span>
                                 <span className="font-mono font-bold">{data.planned.toLocaleString()} units</span>
                               </div>
-                              <div className="flex justify-between gap-4 text-[11px]">
+                              <div className="flex justify-between gap-4 text-xs">
                                 <span className="text-blue-400">Actual (101):</span>
                                 <span className="font-mono font-bold text-blue-300">{data.actual.toLocaleString()} units</span>
                               </div>
-                              <div className="flex justify-between gap-4 text-[11px]">
+                              <div className="flex justify-between gap-4 text-xs">
                                 <span className="text-emerald-400">Dispatches (601):</span>
                                 <span className="font-mono font-bold text-emerald-300">{data.dispatch.toLocaleString()} units</span>
                               </div>
-                              <div className="flex justify-between gap-4 text-[11px] pt-1 border-t border-slate-800">
+                              <div className="flex justify-between gap-4 text-xs pt-1 border-t border-slate-800">
                                 <span className="text-amber-400">Weekly Achievement:</span>
                                 <span className="font-mono font-bold text-amber-300">{data.rate}%</span>
                               </div>
@@ -916,14 +916,14 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <span className="font-mono text-[10px] text-slate-400">{fg.fgCode}</span>
+                      <span className="font-mono text-xs text-slate-400">{fg.fgCode}</span>
                       <h5 className="font-bold text-xs text-slate-900 leading-tight line-clamp-1">
                         {fg.fullName}
                       </h5>
-                      <span className="text-[11px] text-slate-500">{fg.customer}</span>
+                      <span className="text-xs text-slate-500">{fg.customer}</span>
                     </div>
                     <span
-                      className={`px-2 py-0.5 rounded text-[11px] font-bold font-mono shrink-0 ${
+                      className={`px-2 py-0.5 rounded text-xs font-bold font-mono shrink-0 ${
                         fg.fulfillmentRate >= 80
                           ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                           : fg.fulfillmentRate >= 20
@@ -937,15 +937,15 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
 
                   <div className="grid grid-cols-3 gap-2 text-center text-xs mt-3 pt-2.5 border-t border-slate-100">
                     <div>
-                      <div className="text-[10px] text-slate-400">Target</div>
+                      <div className="text-xs text-slate-400">Target</div>
                       <div className="font-bold font-mono text-slate-700 mt-0.5">{fg.target.toLocaleString()}</div>
                     </div>
                     <div>
-                      <div className="text-[10px] text-slate-400">Actual (101)</div>
+                      <div className="text-xs text-slate-400">Actual (101)</div>
                       <div className="font-bold font-mono text-blue-600 mt-0.5">{fg.actual.toLocaleString()}</div>
                     </div>
                     <div>
-                      <div className="text-[10px] text-slate-400">Gap / Shortfall</div>
+                      <div className="text-xs text-slate-400">Gap / Shortfall</div>
                       <div className={`font-bold font-mono mt-0.5 ${isAhead ? 'text-emerald-600' : 'text-rose-600'}`}>
                         {fg.gap > 0 ? `+${fg.gap}` : fg.gap}
                       </div>
@@ -991,7 +991,7 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
                 <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wide">
                   4-Week Material Availability Rate (%)
                 </h4>
-                <div className="flex items-center gap-2 text-[11px]">
+                <div className="flex items-center gap-2 text-xs">
                   <span className="flex items-center gap-1 text-emerald-600 font-semibold">
                     <span className="w-2 h-2 rounded-full bg-emerald-500"></span> 95% Target
                   </span>
@@ -1034,19 +1034,19 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
                               <div className="font-bold text-white mb-1 border-b border-slate-700 pb-1">
                                 {data.weekLabel}
                               </div>
-                              <div className="flex justify-between gap-4 text-[11px]">
+                              <div className="flex justify-between gap-4 text-xs">
                                 <span className="text-amber-400">Availability Rate:</span>
                                 <span className="font-mono font-bold text-amber-300">{data.availabilityPct}%</span>
                               </div>
-                              <div className="flex justify-between gap-4 text-[11px]">
+                              <div className="flex justify-between gap-4 text-xs">
                                 <span className="text-emerald-400">Full Coverage (Safe):</span>
                                 <span className="font-mono font-bold text-emerald-300">{data.okCount} parts</span>
                               </div>
-                              <div className="flex justify-between gap-4 text-[11px]">
+                              <div className="flex justify-between gap-4 text-xs">
                                 <span className="text-yellow-400">Low Buffer:</span>
                                 <span className="font-mono font-bold text-yellow-300">{data.warningCount} parts</span>
                               </div>
-                              <div className="flex justify-between gap-4 text-[11px]">
+                              <div className="flex justify-between gap-4 text-xs">
                                 <span className="text-rose-400">Critical Shortages:</span>
                                 <span className="font-mono font-bold text-rose-300">{data.shortageCount} parts</span>
                               </div>
@@ -1079,7 +1079,7 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
                 <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wide">
                   Shortage Severity Distribution
                 </h4>
-                <span className="text-[11px] text-slate-500">Component Count</span>
+                <span className="text-xs text-slate-500">Component Count</span>
               </div>
               <div className="h-64 w-full">
                 <ResponsiveContainer width="100%" height="100%">
@@ -1106,15 +1106,15 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
                               <div className="font-bold text-white mb-1 border-b border-slate-700 pb-1">
                                 {data.weekLabel}
                               </div>
-                              <div className="flex justify-between gap-4 text-[11px]">
+                              <div className="flex justify-between gap-4 text-xs">
                                 <span className="text-emerald-400">OK (Sufficient):</span>
                                 <span className="font-mono font-bold">{data.okCount}</span>
                               </div>
-                              <div className="flex justify-between gap-4 text-[11px]">
+                              <div className="flex justify-between gap-4 text-xs">
                                 <span className="text-yellow-400">Warning (Low Buffer):</span>
                                 <span className="font-mono font-bold">{data.warningCount}</span>
                               </div>
-                              <div className="flex justify-between gap-4 text-[11px]">
+                              <div className="flex justify-between gap-4 text-xs">
                                 <span className="text-rose-400">Critical Shortage:</span>
                                 <span className="font-mono font-bold text-rose-300">{data.shortageCount}</span>
                               </div>
@@ -1147,7 +1147,7 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
                     <span className="text-base font-extrabold font-mono text-slate-900">
                       {sub.availabilityPct}%
                     </span>
-                    <span className={`text-[10px] font-bold ${sub.shortage > 0 ? 'text-rose-600' : 'text-emerald-600'}`}>
+                    <span className={`text-xs font-bold ${sub.shortage > 0 ? 'text-rose-600' : 'text-emerald-600'}`}>
                       {sub.shortage > 0 ? `${sub.shortage} Shortage` : '100% Covered'}
                     </span>
                   </div>
@@ -1196,7 +1196,7 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
                 <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wide">
                   Stock Accuracy % by Material Category
                 </h4>
-                <span className="text-[11px] text-slate-500">Tolerance Band: ±2%</span>
+                <span className="text-xs text-slate-500">Tolerance Band: ±2%</span>
               </div>
               <div className="h-64 w-full">
                 <ResponsiveContainer width="100%" height="100%">
@@ -1225,11 +1225,11 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
                               <div className="font-bold text-white mb-1 border-b border-slate-700 pb-1">
                                 {data.category}
                               </div>
-                              <div className="flex justify-between gap-4 text-[11px]">
+                              <div className="flex justify-between gap-4 text-xs">
                                 <span className="text-emerald-400">Audit Accuracy:</span>
                                 <span className="font-mono font-bold text-emerald-300">{data.accuracy}%</span>
                               </div>
-                              <div className="flex justify-between gap-4 text-[11px]">
+                              <div className="flex justify-between gap-4 text-xs">
                                 <span className="text-slate-400">Target Benchmark:</span>
                                 <span className="font-mono font-bold text-slate-300">{data.target}%</span>
                               </div>
@@ -1259,7 +1259,7 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
                   <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wide">
                     Audit Result Distribution
                   </h4>
-                  <span className="text-[10px] text-slate-400">{stockAccuracyData.totalItems} Audited Parts</span>
+                  <span className="text-xs text-slate-400">{stockAccuracyData.totalItems} Audited Parts</span>
                 </div>
                 <div className="h-44 w-full">
                   <ResponsiveContainer width="100%" height="100%">
@@ -1298,7 +1298,7 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
               {/* Legend List */}
               <div className="space-y-1 text-xs border-t border-slate-200 pt-2">
                 {stockAccuracyData.auditDistributionChartData.map((d) => (
-                  <div key={d.name} className="flex items-center justify-between text-[11px]">
+                  <div key={d.name} className="flex items-center justify-between text-xs">
                     <div className="flex items-center gap-1.5">
                       <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: d.color }} />
                       <span className="text-slate-600">{d.name}</span>
@@ -1372,7 +1372,7 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
                         <td className="p-2 font-mono font-bold text-slate-900">{r.partNumber}</td>
                         <td className="p-2 font-medium text-slate-800">{r.materialDescription}</td>
                         <td className="p-2 text-slate-600">
-                          <span className="px-1.5 py-0.5 rounded text-[10px] bg-slate-100 font-medium">
+                          <span className="px-1.5 py-0.5 rounded text-xs bg-slate-100 font-medium">
                             {r.category}
                           </span>
                         </td>
@@ -1403,20 +1403,20 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
                         </td>
                         <td className="p-2 text-center">
                           {r.status === 'EXACT_MATCH' ? (
-                            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                            <span className="px-1.5 py-0.5 rounded text-xs font-bold bg-emerald-100 text-emerald-800">
                               Exact
                             </span>
                           ) : r.status === 'ACCEPTABLE' ? (
-                            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800">
+                            <span className="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 text-blue-800">
                               Within ±2%
                             </span>
                           ) : (
-                            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800">
+                            <span className="px-1.5 py-0.5 rounded text-xs font-bold bg-rose-100 text-rose-800">
                               Discrepancy
                             </span>
                           )}
                         </td>
-                        <td className="p-2 text-center text-slate-500 font-mono text-[11px]">{r.auditDate}</td>
+                        <td className="p-2 text-center text-slate-500 font-mono text-xs">{r.auditDate}</td>
                       </tr>
                     );
                   })}

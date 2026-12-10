@@ -1,6 +1,6 @@
 import React from 'react';
 import { ShieldAlert, ArrowLeft, Lightbulb, LayoutDashboard } from 'lucide-react';
-import { RoleCategory, getRoleBadge } from '../utils/rbac';
+import { RoleCategory, getRoleBadge } from '../../lib/rbac';
 
 interface AccessDeniedProps {
   userRole?: RoleCategory;
@@ -39,14 +39,14 @@ export default function AccessDenied({
 
         {/* User Role Tag */}
         <div className="mt-5 p-3 rounded-2xl bg-slate-950/60 border border-slate-800 text-left">
-          <div className="text-[10px] uppercase font-bold text-slate-500 font-mono tracking-wider">
+          <div className="text-xs uppercase font-bold text-slate-500 font-mono tracking-wider">
             Your Active Role
           </div>
           <div className="flex items-center space-x-2 mt-1">
             <span className="text-base">{badge.icon}</span>
             <span className="text-sm font-bold text-slate-200">{badge.label}</span>
           </div>
-          <p className="text-[11px] text-slate-400 mt-1 leading-snug">
+          <p className="text-xs text-slate-400 mt-1 leading-snug">
             {badge.description}
           </p>
         </div>

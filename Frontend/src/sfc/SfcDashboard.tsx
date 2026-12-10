@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { AuthUser, logout as authLogout } from '../shared/utils/auth';
-import { getRoleBadge, RoleCategory, hasModuleAccess } from '../shared/utils/rbac';
+import { AuthUser, logout as authLogout } from '../lib/auth';
+import { getRoleBadge, RoleCategory, hasModuleAccess } from '../lib/rbac';
 import AccessDeniedModal from '../shared/components/AccessDeniedModal';
+import { PageHeader } from '../ui';
 import { Kaizen, RedFlag, FiveSAudit, SafetyIncident, PpsrReport } from '../types';
 import { formatIndianRupeesCompact } from '../utils';
 import {
@@ -321,12 +322,12 @@ export default function SfcDashboard({
               <span className="font-extrabold text-lg tracking-tight text-[#F2F2F2] font-['Hanken_Grotesk']">
                 SFC Cockpit
               </span>
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-emerald-950/70 text-emerald-300 border border-emerald-500/30">
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-mono font-bold bg-emerald-950/70 text-emerald-300 border border-emerald-500/30">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse mr-1.5" />
                 ONLINE
               </span>
             </div>
-            <div className="flex items-center gap-1 text-[10px] font-mono text-[#F2F2F2]/60">
+            <div className="flex items-center gap-1 text-xs font-mono text-[#F2F2F2]/60">
               {onBackToLanding && (
                 <>
                   <button
@@ -430,14 +431,14 @@ export default function SfcDashboard({
           {/* User Role Badge */}
           {currentUser && (
             <div className="hidden sm:flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-[#0E1626]/80 border border-[#F2F2F2]/10 text-xs shadow-inner">
-              <div className="w-6 h-6 rounded-lg bg-[#4C7FFF] text-[#F2F2F2] flex items-center justify-center font-bold text-[11px] shadow-sm">
+              <div className="w-6 h-6 rounded-lg bg-[#4C7FFF] text-[#F2F2F2] flex items-center justify-center font-bold text-xs shadow-sm">
                 {currentUser.full_name?.[0] || currentUser.username?.[0] || 'U'}
               </div>
               <div className="flex flex-col text-left leading-tight">
-                <span className="font-bold text-[#F2F2F2] text-[11px] truncate max-w-[120px]">
+                <span className="font-bold text-[#F2F2F2] text-xs truncate max-w-[120px]">
                   {currentUser.full_name || currentUser.username}
                 </span>
-                <span className="text-[9px] font-mono text-[#F2F2F2]/60">
+                <span className="text-xs font-mono text-[#F2F2F2]/60">
                   {roleBadge.label}
                 </span>
               </div>
@@ -495,7 +496,7 @@ export default function SfcDashboard({
         <div className="w-full max-w-[1240px] mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#F2F2F2]/10 pb-6">
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <span className="font-mono text-[10px] font-bold text-[#4C7FFF] uppercase tracking-widest bg-[#4C7FFF]/10 border border-[#4C7FFF]/30 px-2.5 py-1 rounded-md flex items-center gap-1.5">
+              <span className="font-mono text-xs font-bold text-[#4C7FFF] uppercase tracking-widest bg-[#4C7FFF]/10 border border-[#4C7FFF]/30 px-2.5 py-1 rounded-md flex items-center gap-1.5">
                 <BarChart3 className="w-3.5 h-3.5" />
                 SFC ECOSYSTEM • 5 APPLICATIONS
               </span>
@@ -504,9 +505,6 @@ export default function SfcDashboard({
             <h1 className="text-2xl md:text-4xl font-black text-[#F2F2F2] font-['Hanken_Grotesk'] tracking-tight">
               Shop Floor Control (SFC) Intelligence
             </h1>
-            <p className="text-[#F2F2F2]/70 text-sm mt-1 max-w-2xl leading-relaxed">
-              Real-time operational workspace for continuous kaizen improvements, root-cause 8D problem solving, 5S workplace audits, immediate quality red flags, and zero-harm safety tracking.
-            </p>
           </div>
 
           <div className="flex items-center gap-3">
@@ -523,6 +521,11 @@ export default function SfcDashboard({
         </div>
 
         {/* 5 Apps Grid (Matching exact style of SFC, DWM, and MPS cards) */}
+        <div data-theme="control-room" className="max-w-[1240px] w-full mb-6">
+          <PageHeader
+            title="Shop Floor Control"
+          />
+        </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-[1240px] w-full mb-8">
           {filteredApps.map((app) => {
             const AppIcon = app.icon;
@@ -540,7 +543,7 @@ export default function SfcDashboard({
                 <div className="flex justify-between items-start mb-5 border-b border-[#F2F2F2]/10 pb-4">
                   <div>
                     <span
-                      className={`font-mono text-[10px] font-bold ${app.theme.badgeText} ${app.theme.badgeBg} px-2.5 py-1 rounded-md border ${app.theme.badgeBorder} mb-2 inline-flex items-center gap-1.5`}
+                      className={`font-mono text-xs font-bold ${app.theme.badgeText} ${app.theme.badgeBg} px-2.5 py-1 rounded-md border ${app.theme.badgeBorder} mb-2 inline-flex items-center gap-1.5`}
                     >
                       <span className={`w-1.5 h-1.5 rounded-full ${app.theme.pingBg} animate-ping`} />
                       {app.badge}
@@ -548,7 +551,7 @@ export default function SfcDashboard({
                     <h2 className="text-xl md:text-2xl font-black text-[#F2F2F2] font-['Hanken_Grotesk'] mt-1">
                       {app.name}
                     </h2>
-                    <span className="text-[10px] font-mono text-[#F2F2F2]/50 tracking-wider uppercase block mt-0.5">
+                    <span className="text-xs font-mono text-[#F2F2F2]/50 tracking-wider uppercase block mt-0.5">
                       {app.categoryLabel}
                     </span>
                   </div>
@@ -564,7 +567,7 @@ export default function SfcDashboard({
                 </p>
 
                 {/* Feature / Stat pill row */}
-                <div className="grid grid-cols-2 gap-2 mb-6 font-mono text-[10px]">
+                <div className="grid grid-cols-2 gap-2 mb-6 font-mono text-xs">
                   {app.pills.map((pill, idx) => (
                     <div
                       key={idx}
@@ -600,16 +603,13 @@ export default function SfcDashboard({
 
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="space-y-2 max-w-2xl">
-              <div className="inline-flex items-center space-x-2 bg-amber-500/15 text-amber-400 border border-amber-500/30 text-[10px] font-bold px-2.5 py-1 rounded-md uppercase tracking-wider font-mono">
+              <div className="inline-flex items-center space-x-2 bg-amber-500/15 text-amber-400 border border-amber-500/30 text-xs font-bold px-2.5 py-1 rounded-md uppercase tracking-wider font-mono">
                 <Trophy className="w-3.5 h-3.5 text-amber-400" />
                 <span>Monthly CFT Excellence Awards</span>
               </div>
               <h3 className="text-xl md:text-2xl font-black font-['Hanken_Grotesk'] tracking-tight text-[#F2F2F2]">
                 🏆 Monthly Evaluation &amp; Committee Voting Terminal
               </h3>
-              <p className="text-xs md:text-sm text-[#F2F2F2]/80 leading-relaxed font-sans">
-                Cross-Functional Team (CFT) monthly meeting where all approved Kaizens and closed PPSR problem-solving reports are evaluated. Committee members cast votes to decide the <strong>Top 3 Best Kaizens</strong> and <strong>Top 3 Best PPSRs</strong> for monthly trophies and recognition.
-              </p>
             </div>
 
             <button
@@ -657,7 +657,7 @@ export default function SfcDashboard({
                   <CheckCircle2 className="w-4 h-4 text-emerald-400" />
                   <span>Kaizen &amp; PPSR Engines: Operational</span>
                 </div>
-                <div className="text-[11px] text-[#F2F2F2]/70 mt-1">
+                <div className="text-xs text-[#F2F2F2]/70 mt-1">
                   {approvedKaizens} Kaizens approved • {activePpsrCount} active PPSR problem solvers.
                 </div>
               </div>
@@ -666,7 +666,7 @@ export default function SfcDashboard({
                   <Flag className="w-4 h-4 text-rose-400" />
                   <span>Quality Red Flags &amp; Safety</span>
                 </div>
-                <div className="text-[11px] text-[#F2F2F2]/70 mt-1">
+                <div className="text-xs text-[#F2F2F2]/70 mt-1">
                   {openRedFlags.length} open quality alerts • {openSafetyCount} active safety hazards.
                 </div>
               </div>
@@ -675,7 +675,7 @@ export default function SfcDashboard({
                   <Cpu className="w-4 h-4 text-[#4C7FFF]" />
                   <span>Single Sign-On Valid</span>
                 </div>
-                <div className="text-[11px] text-[#F2F2F2]/70 mt-1">
+                <div className="text-xs text-[#F2F2F2]/70 mt-1">
                   Authenticated as {currentUser?.username || 'User'} ({roleBadge.label}).
                 </div>
               </div>
@@ -706,9 +706,6 @@ export default function SfcDashboard({
               </button>
             </div>
             <div className="py-4 space-y-3 text-sm text-[#F2F2F2]/80 leading-relaxed font-sans">
-              <p>
-                The <strong className="text-[#F2F2F2]">Shop Floor Control (SFC)</strong> ecosystem provides 5 interconnected manufacturing execution apps:
-              </p>
               <ul className="list-disc list-inside space-y-2 text-xs font-mono bg-[#0E1626]/80 p-3.5 rounded-2xl border border-[#F2F2F2]/10 text-[#F2F2F2]/90">
                 <li>
                   <strong className="text-emerald-400">Kaizen:</strong> Continuous improvement suggestions, financial savings tracking, and committee audits.
@@ -738,7 +735,7 @@ export default function SfcDashboard({
       )}
 
       {/* Modern High-Tech Footer */}
-      <footer className="bg-[#191B40]/90 backdrop-blur-md font-mono text-[11px] border-t border-[#F2F2F2]/10 flex flex-col sm:flex-row justify-between items-center w-full px-6 md:px-12 py-4 z-40 relative gap-3 sm:gap-0">
+      <footer className="bg-[#191B40]/90 backdrop-blur-md font-mono text-xs border-t border-[#F2F2F2]/10 flex flex-col sm:flex-row justify-between items-center w-full px-6 md:px-12 py-4 z-40 relative gap-3 sm:gap-0">
         <div className="flex items-center gap-2 text-[#F2F2F2]/60">
           <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block animate-pulse" />
           <span>© 2026 KSPG SHOP FLOOR CONTROL (SFC) | 5 SUITE APPS ONLINE</span>

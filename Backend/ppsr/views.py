@@ -9,8 +9,9 @@ and Leaderboard — protected with Redis caching and fine-grained rate limits.
 import os
 from datetime import date
 import logging
+from django.utils import timezone
 from django.conf import settings
-from django.db.models import Count, Sum, Q
+from django.db.models import Avg, Count, Sum, Q
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404
 from django_filters.rest_framework import DjangoFilterBackend
@@ -19,6 +20,7 @@ from django_ratelimit.exceptions import Ratelimited
 from celery.result import AsyncResult
 from rest_framework import viewsets, status, filters
 from rest_framework.decorators import action
+from rest_framework.pagination import PageNumberPagination
 from rest_framework.parsers import MultiPartParser, FormParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -90,6 +92,27 @@ class PpsrStatusView(APIView):
 # Task 4.1 & 4.3–4.7 & 4.9 & 5.4–5.6 & 6.6–6.9, 6.13 — PPSR Report ViewSet
 # ============================================================================
 
+class PpsrPagination(PageNumberPagination):
+    """
+    Pagination class for PPSR reports.
+    Supports `?all=true`, `?page_size=all`, or `?pagination=false` so executive
+    dashboards and spreadsheets can retrieve every record from PostgreSQL.
+    """
+    page_size = 50
+    page_size_query_param = 'page_size'
+    max_page_size = 10000
+
+    def paginate_queryset(self, queryset, request, view=None):
+        page_size = request.query_params.get(self.page_size_query_param)
+        if (
+            page_size in ('all', '0', '-1')
+            or request.query_params.get('all') == 'true'
+            or request.query_params.get('pagination') == 'false'
+        ):
+            return None
+        return super().paginate_queryset(queryset, request, view)
+
+
 class PpsrReportViewSet(PpsrRateLimitMixin, viewsets.ModelViewSet):
     """
     Primary ViewSet for PPSR Reports.
@@ -101,6 +124,7 @@ class PpsrReportViewSet(PpsrRateLimitMixin, viewsets.ModelViewSet):
     - create: 10/h per user (deliberate wizard submission)
     - partial_update: 60/h per user (review board editing)
     """
+    pagination_class = PpsrPagination
     filterset_class = PpsrReportFilter
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     search_fields = ['title', 'ppsr_no', 'lead_owner', 'jira_number', 'line_station', 'plant']
@@ -192,12 +216,18 @@ class PpsrReportViewSet(PpsrRateLimitMixin, viewsets.ModelViewSet):
         old_status = instance.status
         report = serializer.save()
         # When a draft is submitted (status transitions away from Draft),
-        # assign a real PPSR number to replace the temporary DRAFT-xxx one.
+        # assign a real PPSR number and stamp opening_date if not yet set.
         new_status = report.status
         if old_status == 'Draft' and new_status != 'Draft':
+            update_fields = []
             if report.ppsr_no.startswith('DRAFT-'):
                 report.ppsr_no = generate_ppsr_number()
-                report.save(update_fields=['ppsr_no'])
+                update_fields.append('ppsr_no')
+            if not report.opening_date:
+                report.opening_date = timezone.localdate()
+                update_fields.append('opening_date')
+            if update_fields:
+                report.save(update_fields=update_fields)
         invalidate_all_for_report(str(report.id))
 
     def destroy(self, request, *args, **kwargs):
@@ -269,9 +299,10 @@ class PpsrReportViewSet(PpsrRateLimitMixin, viewsets.ModelViewSet):
                 raise Ratelimited()
 
         report = self.get_object()
-        decision = request.data.get('committee_decision')
-        sign = request.data.get('steering_committee_sign')
-        decision_date = request.data.get('committee_decision_date')
+        decision = request.data.get('committee_decision') or request.data.get('committeeDecision')
+        sign = request.data.get('steering_committee_sign') or request.data.get('steeringCommitteeSign')
+        decision_date = request.data.get('committee_decision_date') or request.data.get('committeeDecisionDate')
+        closing_date = request.data.get('closing_date') or request.data.get('closingDate')
         custom_status = request.data.get('status')
 
         if decision:
@@ -282,13 +313,23 @@ class PpsrReportViewSet(PpsrRateLimitMixin, viewsets.ModelViewSet):
                 report.status = 'Closed'
             elif decision == 'Re-work Needed':
                 report.status = 'In-Progress'
+        elif custom_status:
+            report.status = custom_status
 
         if sign:
             report.steering_committee_sign = sign
         if decision_date:
             report.committee_decision_date = decision_date
         elif decision and not report.committee_decision_date:
-            report.committee_decision_date = date.today()
+            report.committee_decision_date = timezone.localdate()
+
+        if report.status == 'Closed':
+            if closing_date:
+                report.closing_date = closing_date
+            elif not report.closing_date:
+                report.closing_date = report.committee_decision_date or timezone.localdate()
+        else:
+            report.closing_date = None
 
         report.save()
         invalidate_all_for_report(str(report.id))
@@ -336,11 +377,25 @@ class PpsrReportViewSet(PpsrRateLimitMixin, viewsets.ModelViewSet):
         if cached is not None:
             return Response(cached)
 
-        stats = PpsrReport.objects.exclude(status='Archived').aggregate(
+        today = timezone.localdate()
+        stats = PpsrReport.objects.exclude(status__in=['Archived', 'Draft']).aggregate(
             total=Count('id'),
             open_count=Count('id', filter=Q(status='Open')),
             in_progress_count=Count('id', filter=Q(status='In-Progress')),
             closed_count=Count('id', filter=Q(status='Closed')),
+            opened_this_month=Count(
+                'id',
+                filter=Q(opening_date__year=today.year, opening_date__month=today.month)
+                | Q(opening_date__isnull=True, created_at__year=today.year, created_at__month=today.month),
+            ),
+            closed_this_month=Count(
+                'id',
+                filter=Q(status='Closed')
+                & (
+                    Q(closing_date__year=today.year, closing_date__month=today.month)
+                    | Q(closing_date__isnull=True, committee_decision_date__year=today.year, committee_decision_date__month=today.month)
+                ),
+            ),
             total_cost_save_per_month=Sum('cost_save_per_month'),
             total_cost_save_per_annum=Sum('cost_save_per_annum'),
             repeat_cases_count=Count('id', filter=Q(repeat_case='yes')),
@@ -350,6 +405,9 @@ class PpsrReportViewSet(PpsrRateLimitMixin, viewsets.ModelViewSet):
             repeat_cases=Count('id', filter=Q(repeat_case='yes')),
             std_completed=Count('id', filter=Q(std_status_mf='Completed')),
             pending_decision=Count('id', filter=Q(committee_decision='In Review')),
+            avg_pct_before=Avg('pct_before'),
+            avg_pct_after=Avg('pct_after'),
+            defect_audited_count=Count('id', filter=Q(pct_before__isnull=False) | Q(pct_after__isnull=False)),
         )
 
         data = {
@@ -358,6 +416,8 @@ class PpsrReportViewSet(PpsrRateLimitMixin, viewsets.ModelViewSet):
             'open_count': stats['open_count'] or 0,
             'in_progress_count': stats['in_progress_count'] or 0,
             'closed_count': stats['closed_count'] or 0,
+            'opened_this_month': stats['opened_this_month'] or 0,
+            'closed_this_month': stats['closed_this_month'] or 0,
             'total_cost_save_per_month': float(stats['total_cost_save_per_month'] or 0),
             'total_cost_save_per_annum': float(stats['total_cost_save_per_annum'] or 0),
             'total_monthly_savings': float(stats['total_monthly_savings'] or 0),
@@ -367,6 +427,9 @@ class PpsrReportViewSet(PpsrRateLimitMixin, viewsets.ModelViewSet):
             'std_completed_count': stats['std_completed_count'] or 0,
             'std_completed': stats['std_completed'] or 0,
             'pending_decision': stats['pending_decision'] or 0,
+            'avg_pct_before': round(float(stats['avg_pct_before']), 2) if stats['avg_pct_before'] is not None else None,
+            'avg_pct_after': round(float(stats['avg_pct_after']), 2) if stats['avg_pct_after'] is not None else None,
+            'defect_audited_count': stats['defect_audited_count'] or 0,
         }
         cache_set(key, data, TTL_SUMMARY)
         return Response(data, status=status.HTTP_200_OK)

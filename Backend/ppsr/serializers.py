@@ -6,6 +6,7 @@ and JSON data transformation across all PPSR entities.
 """
 
 from datetime import date
+from django.utils import timezone
 from rest_framework import serializers
 from .models import (
     PpsrReport,
@@ -145,6 +146,8 @@ class PpsrReportListSerializer(serializers.ModelSerializer):
             'lead_owner',
             'discovered_by',
             'discovered_on',
+            'opening_date',
+            'closing_date',
             'status',
             'committee_decision',
             'root_cause_analysis',
@@ -195,6 +198,8 @@ class PpsrReportListSerializer(serializers.ModelSerializer):
             'lineStation': ret.get('line_station'),
             'discoveredOn': ret.get('discovered_on'),
             'discoveredBy': ret.get('discovered_by'),
+            'openingDate': ret.get('opening_date'),
+            'closingDate': ret.get('closing_date'),
             'committeeDecision': ret.get('committee_decision'),
             'rootCauseAnalysis': ret.get('root_cause_analysis'),
             'costSavePerMonth': ret.get('cost_save_per_month'),
@@ -206,6 +211,8 @@ class PpsrReportListSerializer(serializers.ModelSerializer):
         for k, v in aliases.items():
             if k not in ret and v is not None:
                 ret[k] = v
+        ret['openingDate'] = ret.get('opening_date')
+        ret['closingDate'] = ret.get('closing_date')
         return ret
 
 
@@ -243,6 +250,8 @@ class PpsrReportDetailSerializer(serializers.ModelSerializer):
                 'amountDefects': 'amount_defects',
                 'discoveredOn': 'discovered_on',
                 'discoveredBy': 'discovered_by',
+                'openingDate': 'opening_date',
+                'closingDate': 'closing_date',
                 'repeatCase': 'repeat_case',
                 'targetDate': 'target_date',
                 'sketchPhoto': 'sketch_photo',
@@ -368,7 +377,7 @@ class PpsrReportDetailSerializer(serializers.ModelSerializer):
             today_str = date.today().isoformat()
 
             # Clean date fields if empty string
-            date_fields = ['discovered_on', 'target_date', 'std_date', 'ppsr_end_date', 'committee_decision_date']
+            date_fields = ['discovered_on', 'target_date', 'std_date', 'ppsr_end_date', 'committee_decision_date', 'opening_date', 'closing_date']
             for df in date_fields:
                 if df in normalized and (normalized[df] == '' or normalized[df] is None):
                     normalized[df] = None
@@ -539,6 +548,8 @@ class PpsrReportDetailSerializer(serializers.ModelSerializer):
             'amountDefects': ret.get('amount_defects'),
             'discoveredOn': ret.get('discovered_on'),
             'discoveredBy': ret.get('discovered_by'),
+            'openingDate': ret.get('opening_date'),
+            'closingDate': ret.get('closing_date'),
             'repeatCase': ret.get('repeat_case'),
             'targetDate': ret.get('target_date'),
             'initialEvidenceType': ret.get('initial_evidence_type'),
@@ -638,6 +649,8 @@ class PpsrReportDetailSerializer(serializers.ModelSerializer):
         for k, v in aliases.items():
             if k not in ret and v is not None:
                 ret[k] = v
+        ret['openingDate'] = ret.get('opening_date')
+        ret['closingDate'] = ret.get('closing_date')
 
         # Construct fiveWhysList array with custom branch headings for presentation and sheet inspection
         fw_inst = getattr(instance, 'five_whys', None)
@@ -777,6 +790,21 @@ class PpsrReportDetailSerializer(serializers.ModelSerializer):
             else:
                 validated_data['ppsr_no'] = generate_ppsr_number()
 
+        status_val = validated_data.get('status', 'Open')
+        if status_val == 'Draft':
+            validated_data['opening_date'] = None
+            validated_data['closing_date'] = None
+        else:
+            if not validated_data.get('opening_date'):
+                validated_data['opening_date'] = timezone.localdate()
+            if status_val == 'Closed' or validated_data.get('committee_decision') == 'Approved':
+                if not validated_data.get('closing_date'):
+                    validated_data['closing_date'] = (
+                        validated_data.get('committee_decision_date') or timezone.localdate()
+                    )
+            else:
+                validated_data['closing_date'] = None
+
         report = PpsrReport.objects.create(**validated_data)
 
         for item in containment_data:
@@ -808,8 +836,45 @@ class PpsrReportDetailSerializer(serializers.ModelSerializer):
         read_across_data = validated_data.pop('read_across_items', None)
         five_whys_data = validated_data.pop('five_whys', None)
 
+        old_status = instance.status
+        old_opening_date = instance.opening_date
+        old_closing_date = instance.closing_date
+
         for attr, value in validated_data.items():
             setattr(instance, attr, value)
+
+        new_status = instance.status
+        if new_status == 'Draft':
+            instance.opening_date = None
+            instance.closing_date = None
+        else:
+            # Opening date is the final PPSR submission date (set when created active or submitted from Draft)
+            if old_status == 'Draft' and not validated_data.get('opening_date'):
+                instance.opening_date = timezone.localdate()
+            elif not instance.opening_date:
+                instance.opening_date = old_opening_date or timezone.localdate()
+
+            # Automatically transition to Closed when committee approves without overriding status
+            if (
+                'committee_decision' in validated_data
+                and validated_data.get('committee_decision') == 'Approved'
+                and 'status' not in validated_data
+            ):
+                instance.status = 'Closed'
+                new_status = 'Closed'
+
+            # Closing date is stamped after final committee closure and cleared if reopened
+            if new_status == 'Closed':
+                if validated_data.get('closing_date'):
+                    pass
+                elif old_status == 'Closed' and old_closing_date:
+                    instance.closing_date = old_closing_date
+                else:
+                    instance.closing_date = instance.committee_decision_date or timezone.localdate()
+            elif new_status in ('Open', 'In-Progress'):
+                if not validated_data.get('closing_date'):
+                    instance.closing_date = None
+
         instance.save()
 
         if containment_data is not None:

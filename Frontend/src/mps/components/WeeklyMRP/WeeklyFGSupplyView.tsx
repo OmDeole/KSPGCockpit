@@ -285,7 +285,7 @@ export const WeeklyFGSupplyView: React.FC<WeeklyFGSupplyViewProps> = ({
                     className="py-2 px-3 text-center border-l border-slate-200 font-bold bg-slate-100/70"
                   >
                     <div className="text-slate-900 font-bold">{w.weekLabel}</div>
-                    <div className="text-[10px] text-slate-500 font-normal lowercase">
+                    <div className="text-xs text-slate-500 font-normal lowercase">
                       {w.daysCount} Days
                     </div>
                   </th>
@@ -294,7 +294,7 @@ export const WeeklyFGSupplyView: React.FC<WeeklyFGSupplyViewProps> = ({
                 <th className="py-3 px-3 text-right">Total 601 Disp</th>
                 <th className="py-3 px-3 text-center min-w-[130px] w-36">Plan Progress</th>
               </tr>
-              <tr className="bg-slate-100/50 border-b border-slate-200 text-slate-500 text-[10px] font-semibold">
+              <tr className="bg-slate-100/50 border-b border-slate-200 text-slate-500 text-xs font-semibold">
                 <th colSpan={4}></th>
                 {monthWeeks.map((w) => (
                   <React.Fragment key={w.id}>
@@ -325,7 +325,7 @@ export const WeeklyFGSupplyView: React.FC<WeeklyFGSupplyViewProps> = ({
                           {s.fgCode}
                         </span>
                       </div>
-                      <div className="text-[11px] text-slate-500 mt-0.5">{s.fgDescription}</div>
+                      <div className="text-xs text-slate-500 mt-0.5">{s.fgDescription}</div>
                     </td>
                     <td className="py-2.5 px-3 text-slate-700 font-medium">
                       {s.customerName || 'Standard'}
@@ -366,12 +366,12 @@ export const WeeklyFGSupplyView: React.FC<WeeklyFGSupplyViewProps> = ({
                         className="flex flex-col gap-1 cursor-help"
                         title={`Monthly Plan Fulfillment for ${s.fgCode}:\n• Total Plan Target: ${s.monthlyPlanTarget.toLocaleString()} units\n• Produced to Date (101): ${s.totalActualProduction.toLocaleString()} units (${s.overallAchievementRate}%)\n• Dispatched (601): ${s.totalActualDispatch.toLocaleString()} units\n• Remaining Target: ${Math.max(0, s.monthlyPlanTarget - s.totalActualProduction).toLocaleString()} units`}
                       >
-                        <div className="flex items-center justify-between text-[10px] font-mono leading-tight">
+                        <div className="flex items-center justify-between text-xs font-mono leading-tight">
                           <span className="text-slate-600 font-semibold truncate">
                             {s.totalActualProduction.toLocaleString()} / {s.monthlyPlanTarget.toLocaleString()}
                           </span>
                           <span
-                            className={`px-1 py-0.2 rounded font-mono font-bold text-[9px] ${
+                            className={`px-1 py-0.2 rounded font-mono font-bold text-xs ${
                               s.overallAchievementRate >= 90
                                 ? 'bg-emerald-100 text-emerald-800'
                                 : s.overallAchievementRate >= 70

@@ -13,6 +13,7 @@ Tests the complete lifecycle of PPSR drafts:
 """
 
 from django.test import TestCase
+from django.utils import timezone
 from rest_framework.test import APIClient
 from rest_framework import status
 from ppsr.models import PpsrReport
@@ -92,9 +93,11 @@ class PpsrDraftsE2ETestCase(TestCase):
         self.assertEqual(update_res.data['lastSavedStep'], 3)
         self.assertEqual(update_res.data['title'], 'Draft Step 3 with RCA')
         self.assertEqual(update_res.data['status'], 'Draft')
+        self.assertIsNone(update_res.data['openingDate'])
+        self.assertIsNone(update_res.data['closingDate'])
 
     def test_submit_draft_end_to_end(self):
-        """Submitting a draft (status: Open) assigns real PPSR number and moves to register."""
+        """Submitting a draft (status: Open) assigns real PPSR number, openingDate, and moves to register."""
         create_res = self.client.post('/api/ppsr/reports/', {
             'title': 'Almost Done Draft',
             'status': 'Draft',
@@ -103,6 +106,8 @@ class PpsrDraftsE2ETestCase(TestCase):
         draft_id = create_res.data['id']
         temp_ppsr_no = create_res.data['ppsrNo']
         self.assertTrue(temp_ppsr_no.startswith('DRAFT-'))
+        self.assertIsNone(create_res.data['openingDate'])
+        self.assertIsNone(create_res.data['closingDate'])
 
         # Submit the draft
         submit_res = self.client.patch(f'/api/ppsr/reports/{draft_id}/', {
@@ -117,6 +122,8 @@ class PpsrDraftsE2ETestCase(TestCase):
         # The temporary DRAFT- prefix should be replaced with official PPSR number format
         self.assertFalse(new_ppsr_no.startswith('DRAFT-'))
         self.assertEqual(submit_res.data['status'], 'Open')
+        self.assertEqual(submit_res.data['openingDate'], timezone.localdate().isoformat())
+        self.assertIsNone(submit_res.data['closingDate'])
 
         # Now verify it appears in normal reports list
         list_res = self.client.get('/api/ppsr/reports/')

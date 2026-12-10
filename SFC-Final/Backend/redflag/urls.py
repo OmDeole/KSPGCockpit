@@ -9,6 +9,8 @@ from .views import (
     EscalatePpsrView, ConvertKaizenView, LinkFiveSRedTagView,
     RedFlagDashboardAnalyticsView, RedFlagExecutiveAnalyticsView,
     RedFlagSummaryAnalyticsView, RedFlagPresentationModeView,
+    ActionDraftView, ReturnForCorrectionsView, ReopenRedFlagView,
+    ReassignRedFlagView, FlagCommentsView, FlagAuditLogView,
     HealthCheckView,
 )
 
@@ -33,6 +35,12 @@ urlpatterns = [
     re_path(r'^(?P<pk>[0-9a-fA-F-]{36})/containment/reject/?$', ContainmentRejectView.as_view(), name='redflag-containment-reject'),
     re_path(r'^(?P<pk>[0-9a-fA-F-]{36})/containment/?$', ContainmentSubmitView.as_view(), name='redflag-containment-submit'),
     re_path(r'^(?P<pk>[0-9a-fA-F-]{36})/root-cause/?$', RootCauseSubmitView.as_view(), name='redflag-root-cause'),
+    re_path(r'^(?P<pk>[0-9a-fA-F-]{36})/action-draft/?$', ActionDraftView.as_view(), name='redflag-action-draft'),
+    re_path(r'^(?P<pk>[0-9a-fA-F-]{36})/return/?$', ReturnForCorrectionsView.as_view(), name='redflag-return'),
+    re_path(r'^(?P<pk>[0-9a-fA-F-]{36})/reopen/?$', ReopenRedFlagView.as_view(), name='redflag-reopen'),
+    re_path(r'^(?P<pk>[0-9a-fA-F-]{36})/reassign/?$', ReassignRedFlagView.as_view(), name='redflag-reassign'),
+    re_path(r'^(?P<pk>[0-9a-fA-F-]{36})/comments/?$', FlagCommentsView.as_view(), name='redflag-comments'),
+    re_path(r'^(?P<pk>[0-9a-fA-F-]{36})/audit-logs/?$', FlagAuditLogView.as_view(), name='redflag-audit-logs'),
     re_path(r'^(?P<pk>[0-9a-fA-F-]{36})/sustenance/start/?$', SustenanceStartView.as_view(), name='redflag-sustenance-start'),
     re_path(r'^(?P<pk>[0-9a-fA-F-]{36})/sustenance/checks/(?P<month>[1-3])/?$', SustenanceCheckLogView.as_view(), name='redflag-sustenance-check-log'),
     re_path(r'^(?P<pk>[0-9a-fA-F-]{36})/close/?$', RedFlagCloseView.as_view(), name='redflag-close'),

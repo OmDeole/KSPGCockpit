@@ -288,8 +288,8 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
             )}
           </div>
 
-          <div className="flex items-center gap-1.5 overflow-x-auto text-[11px]">
-            <span className="text-slate-500 font-medium mr-1 text-[10px] uppercase tracking-wider">
+          <div className="flex items-center gap-1.5 overflow-x-auto text-xs">
+            <span className="text-slate-500 font-medium mr-1 text-xs uppercase tracking-wider">
               Filter:
             </span>
             <button
@@ -408,13 +408,13 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
                               <User className="w-3.5 h-3.5 text-slate-400" />
                               <span>{log.changedBy}</span>
                             </span>
-                            <span className="text-[10px] text-slate-400">•</span>
-                            <span className="text-[11px] font-mono text-slate-500 flex items-center gap-1">
+                            <span className="text-xs text-slate-400">•</span>
+                            <span className="text-xs font-mono text-slate-500 flex items-center gap-1">
                               <Clock className="w-3 h-3 text-slate-400" />
                               <span>{log.changedAt}</span>
                             </span>
                           </div>
-                          <div className="text-[11px] text-slate-500 flex items-center gap-1.5">
+                          <div className="text-xs text-slate-500 flex items-center gap-1.5">
                             <span className="font-mono font-semibold text-slate-700">{log.poNumber}</span>
                             <span>•</span>
                             <span className="font-mono text-slate-600">{log.componentCode}</span>
@@ -425,7 +425,7 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
                         <div className="flex items-center gap-1 shrink-0">
                           {/* Field Tag Badge */}
                           <span
-                            className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
+                            className={`px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wider ${
                               isCancel
                                 ? 'bg-rose-100 text-rose-800 border border-rose-200'
                                 : isDateChange
@@ -457,7 +457,7 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                         {/* Previous Value */}
                         <div className="bg-rose-50/70 border border-rose-200 rounded p-2 text-rose-950 space-y-1">
-                          <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-rose-800">
+                          <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-rose-800">
                             <span>Previous Value</span>
                             <span className="text-rose-500 font-normal">Before</span>
                           </div>
@@ -468,7 +468,7 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
 
                         {/* Current Value */}
                         <div className="bg-emerald-50/80 border border-emerald-200 rounded p-2 text-emerald-950 space-y-1">
-                          <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-emerald-800">
+                          <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-emerald-800">
                             <span>Current Value</span>
                             <span className="text-emerald-600 font-normal">After</span>
                           </div>
@@ -481,7 +481,7 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
                       {/* Reason for Change Callout */}
                       {log.reasonForChange && (
                         <div className="bg-slate-50 border-l-3 border-indigo-500 px-2.5 py-1.5 rounded-r text-xs text-slate-700">
-                          <span className="font-semibold text-slate-900 text-[10px] uppercase tracking-wider block">
+                          <span className="font-semibold text-slate-900 text-xs uppercase tracking-wider block">
                             Justification / Reason for Modification:
                           </span>
                           <span className="italic text-slate-800 mt-0.5 block">
@@ -501,7 +501,7 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
         <div className="p-3 bg-white border-t border-slate-200 flex items-center justify-between text-xs text-slate-500 shrink-0">
           <div className="flex items-center gap-1.5">
             <ShieldCheck className="w-4 h-4 text-emerald-600" />
-            <span className="text-[11px]">Audit records are immutable and cryptographically logged for traceability.</span>
+            <span className="text-xs">Audit records are immutable and cryptographically logged for traceability.</span>
           </div>
           <button
             type="button"

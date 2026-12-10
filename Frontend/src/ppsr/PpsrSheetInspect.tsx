@@ -5,7 +5,7 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 import SpecLimitTrendGraph from './SpecLimitTrendGraph';
 import IshikawaFishbone from './IshikawaFishbone';
 import { PsqEliminationTree, DEFAULT_PSQ_TREE_DATA } from './PsqEliminationTree';
-import { downloadElementAsPdf, triggerA4Print, triggerA3Print } from '../shared/utils/pdfExporter';
+import { downloadElementAsPdf, triggerA4Print, triggerA3Print } from '../lib/pdfExporter';
 
 interface PpsrSheetInspectProps {
   report: PpsrReport;
@@ -35,7 +35,10 @@ export default function PpsrSheetInspect({ report, onClose }: PpsrSheetInspectPr
     measurement: rawIshikawa.measurement || rawIshikawa.measurements || []
   };
 
-  const ishikawaRootCauses = report.ishikawaRootCauses || [];
+  const rawRootCauses = report.ishikawaRootCauses || (report as any).ishikawa_root_causes || [];
+  const ishikawaRootCauses = Array.isArray(rawRootCauses)
+    ? rawRootCauses.filter((rc: any) => rc && typeof rc === 'object' && String(rc.text || '').trim())
+    : [];
 
   // Migrate old column-based format to new array format
   const rawFiveWhys = report.fiveWhysList;
@@ -102,7 +105,7 @@ export default function PpsrSheetInspect({ report, onClose }: PpsrSheetInspectPr
               <Compass className="w-5 h-5 text-violet-400" />
             </div>
             <div>
-              <span className="font-mono text-[10px] font-black text-violet-400 uppercase tracking-widest block">Quality Assurance Audit</span>
+              <span className="font-mono text-xs font-black text-violet-400 uppercase tracking-widest block">Quality Assurance Audit</span>
               <h3 className="text-sm font-black uppercase tracking-tight">BE PPSR Document: {report.ppsrNo}</h3>
             </div>
           </div>
@@ -161,19 +164,19 @@ export default function PpsrSheetInspect({ report, onClose }: PpsrSheetInspectPr
                 <h1 className="text-xl md:text-2xl font-black tracking-tighter text-slate-900 uppercase">
                   BE Problem Solving Sheet
                 </h1>
-                <p className="text-[10px] font-bold text-slate-500 uppercase mt-1">
+                <p className="text-xs font-bold text-slate-500 uppercase mt-1">
                   Practical Problem Solving Report (PPSR Protocol)
                 </p>
               </div>
               <div className="p-4 bg-slate-50 flex flex-col justify-center">
-                <span className="text-[9px] font-bold text-slate-400 uppercase block">Report No.</span>
+                <span className="text-xs font-bold text-slate-400 uppercase block">Report No.</span>
                 <span className="text-base font-black text-slate-900">{report.ppsrNo}</span>
                 <span className="text-[8px] font-mono text-slate-400 mt-1 block">Date: {report.createdAt.split('T')[0]}</span>
               </div>
             </div>
 
             {/* General Meta Information Grid */}
-            <div className="border-x border-b border-t border-slate-800 grid grid-cols-1 md:grid-cols-3 text-[11px] font-mono divide-y md:divide-y-0 md:divide-x divide-slate-800 -mt-8">
+            <div className="border-x border-b border-t border-slate-800 grid grid-cols-1 md:grid-cols-3 text-xs font-mono divide-y md:divide-y-0 md:divide-x divide-slate-800 -mt-8">
               <div className="p-2.5">
                 <span className="text-[8px] font-black text-slate-400 uppercase block">Project Title:</span>
                 <span className="font-bold text-slate-900 uppercase">{report.title}</span>
@@ -192,11 +195,11 @@ export default function PpsrSheetInspect({ report, onClose }: PpsrSheetInspectPr
             <div className="space-y-2">
               <h3 className="text-xs font-black text-slate-900 uppercase tracking-widest font-mono border-b border-slate-800 pb-1 flex items-center justify-between">
                 <span>1 Definition of the problem</span>
-                <span className="text-[10px] font-normal text-slate-400 lowercase italic">BE Step 1</span>
+                <span className="text-xs font-normal text-slate-400 lowercase italic">BE Step 1</span>
               </h3>
 
               {/* Problem Parameters Table */}
-              <div className="grid grid-cols-2 md:grid-cols-4 border border-slate-800 divide-x divide-y divide-slate-800 text-[10px] font-mono">
+              <div className="grid grid-cols-2 md:grid-cols-4 border border-slate-800 divide-x divide-y divide-slate-800 text-xs font-mono">
                 <div className="p-2">
                   <span className="text-[7px] font-black text-slate-400 uppercase block">Plant:</span>
                   <span className="font-bold text-slate-800">{report.plant || 'Pune Plant'}</span>
@@ -264,7 +267,7 @@ export default function PpsrSheetInspect({ report, onClose }: PpsrSheetInspectPr
                       </ResponsiveContainer>
                     </div>
                   ) : (
-                    <div className="h-28 bg-white/60 border border-dashed border-slate-300 rounded flex items-center justify-center text-center p-2 text-[9px] text-slate-400 font-mono">
+                    <div className="h-28 bg-white/60 border border-dashed border-slate-300 rounded flex items-center justify-center text-center p-2 text-xs text-slate-400 font-mono">
                       No baseline trend data
                     </div>
                   )}
@@ -291,7 +294,7 @@ export default function PpsrSheetInspect({ report, onClose }: PpsrSheetInspectPr
                       />
                     </div>
                   ) : (
-                    <div className="h-28 bg-white/60 border border-dashed border-slate-300 rounded flex items-center justify-center text-center p-2 text-[9px] text-slate-400 font-mono">
+                    <div className="h-28 bg-white/60 border border-dashed border-slate-300 rounded flex items-center justify-center text-center p-2 text-xs text-slate-400 font-mono">
                       No spec-limit data
                     </div>
                   )}
@@ -303,10 +306,10 @@ export default function PpsrSheetInspect({ report, onClose }: PpsrSheetInspectPr
             <div className="space-y-2">
               <h3 className="text-xs font-black text-slate-900 uppercase tracking-widest font-mono border-b border-slate-800 pb-1 flex items-center justify-between">
                 <span>2 Facts analysis</span>
-                <span className="text-[10px] font-normal text-slate-400 lowercase italic">BE Step 2</span>
+                <span className="text-xs font-normal text-slate-400 lowercase italic">BE Step 2</span>
               </h3>
 
-              <div className="border border-slate-800 grid grid-cols-12 divide-x divide-y divide-slate-800 text-[10px] font-mono">
+              <div className="border border-slate-800 grid grid-cols-12 divide-x divide-y divide-slate-800 text-xs font-mono">
 
                 {/* Header row */}
                 <div className="col-span-2 p-1.5 bg-slate-100 font-black uppercase text-center border-b border-slate-800">Focus</div>
@@ -340,11 +343,11 @@ export default function PpsrSheetInspect({ report, onClose }: PpsrSheetInspectPr
             <div className="space-y-2">
               <h3 className="text-xs font-black text-slate-900 uppercase tracking-widest font-mono border-b border-slate-800 pb-1 flex items-center justify-between">
                 <span>3 Containment Actions</span>
-                <span className="text-[10px] font-normal text-slate-400 lowercase italic">BE Step 3</span>
+                <span className="text-xs font-normal text-slate-400 lowercase italic">BE Step 3</span>
               </h3>
 
               <div className="border border-slate-800 overflow-hidden">
-                <table className="w-full text-[10px] font-mono divide-y divide-slate-800">
+                <table className="w-full text-xs font-mono divide-y divide-slate-800">
                   <thead className="bg-slate-100">
                     <tr className="divide-x divide-slate-800">
                       <th className="p-1.5 text-center w-8">No</th>
@@ -393,7 +396,7 @@ export default function PpsrSheetInspect({ report, onClose }: PpsrSheetInspectPr
                   <h3 className="text-xs font-black text-slate-900 uppercase tracking-widest font-mono">
                     4a Cause localization (Fishbone / PSQ Elimination Tree)
                   </h3>
-                  <span className="text-[10px] font-normal text-slate-400 lowercase italic">BE Step 4a</span>
+                  <span className="text-xs font-normal text-slate-400 lowercase italic">BE Step 4a</span>
                 </div>
 
                 {/* Print-hidden approach view toggle */}
@@ -401,7 +404,7 @@ export default function PpsrSheetInspect({ report, onClose }: PpsrSheetInspectPr
                   <button
                     type="button"
                     onClick={() => setActiveApproach('fishbone')}
-                    className={`px-2 py-0.5 rounded text-[9px] font-mono font-bold transition ${activeApproach === 'fishbone' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    className={`px-2 py-0.5 rounded text-xs font-mono font-bold transition ${activeApproach === 'fishbone' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                       }`}
                   >
                     Ishikawa Fishbone
@@ -409,7 +412,7 @@ export default function PpsrSheetInspect({ report, onClose }: PpsrSheetInspectPr
                   <button
                     type="button"
                     onClick={() => setActiveApproach('psq')}
-                    className={`px-2 py-0.5 rounded text-[9px] font-mono font-bold transition ${activeApproach === 'psq' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    className={`px-2 py-0.5 rounded text-xs font-mono font-bold transition ${activeApproach === 'psq' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                       }`}
                   >
                     PSQ Elimination Tree
@@ -417,7 +420,7 @@ export default function PpsrSheetInspect({ report, onClose }: PpsrSheetInspectPr
                   <button
                     type="button"
                     onClick={() => setActiveApproach('both')}
-                    className={`px-2 py-0.5 rounded text-[9px] font-mono font-bold transition ${activeApproach === 'both' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    className={`px-2 py-0.5 rounded text-xs font-mono font-bold transition ${activeApproach === 'both' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                       }`}
                   >
                     Both Approaches
@@ -429,7 +432,7 @@ export default function PpsrSheetInspect({ report, onClose }: PpsrSheetInspectPr
               {(activeApproach === 'fishbone' || activeApproach === 'both') && (
                 <div className="space-y-1">
                   {activeApproach === 'both' && (
-                    <span className="text-[9px] font-black uppercase text-indigo-700 font-mono block">
+                    <span className="text-xs font-black uppercase text-indigo-700 font-mono block">
                       Approach 1: Ishikawa 6M Cause-and-Effect Skeleton
                     </span>
                   )}
@@ -441,9 +444,9 @@ export default function PpsrSheetInspect({ report, onClose }: PpsrSheetInspectPr
                       <span className="text-[8px] font-black uppercase text-red-700 font-mono">🎯 Root Causes ({ishikawaRootCauses.length})</span>
                       <div className="flex flex-wrap gap-1">
                         {ishikawaRootCauses.map((rc, idx) => (
-                          <span key={idx} className="inline-flex items-center gap-0.5 bg-red-100 border border-red-300 text-red-800 text-[8px] font-bold font-mono px-1.5 py-0.5 rounded">
-                            <span className="w-1 h-1 rounded-full bg-red-500" />
-                            [{rc.category.toUpperCase()}] {rc.text}
+                          <span key={idx} className="inline-flex items-center gap-1 bg-white border border-red-300 text-red-900 text-[8px] font-bold font-mono px-1.5 py-0.5 rounded">
+                            <span className="px-1 rounded bg-red-600 text-white text-[7px] font-black">★ P{idx + 1}</span>
+                            [{(rc.category || '').toUpperCase()}] {rc.text}
                           </span>
                         ))}
                       </div>
@@ -456,7 +459,7 @@ export default function PpsrSheetInspect({ report, onClose }: PpsrSheetInspectPr
               {(activeApproach === 'psq' || activeApproach === 'both') && (
                 <div className="space-y-1 pt-2">
                   {activeApproach === 'both' && (
-                    <span className="text-[9px] font-black uppercase text-indigo-700 font-mono block">
+                    <span className="text-xs font-black uppercase text-indigo-700 font-mono block">
                       Approach 2: PSQ Project Definition & Elimination Strategy Tree (Cause Localization)
                     </span>
                   )}
@@ -474,10 +477,10 @@ export default function PpsrSheetInspect({ report, onClose }: PpsrSheetInspectPr
             <div className="space-y-2">
               <h3 className="text-xs font-black text-slate-900 uppercase tracking-widest font-mono border-b border-slate-800 pb-1 flex items-center justify-between">
                 <span>4b Root Cause Analysis (5 x WHY Drilldown)</span>
-                <span className="text-[10px] font-normal text-slate-400 lowercase italic">BE Step 4b</span>
+                <span className="text-xs font-normal text-slate-400 lowercase italic">BE Step 4b</span>
               </h3>
 
-              <div className={`border border-slate-800 grid grid-cols-1 ${fiveWhys.length === 2 ? 'md:grid-cols-2' : fiveWhys.length >= 3 ? 'md:grid-cols-3' : ''} divide-y md:divide-y-0 md:divide-x divide-slate-800 font-mono text-[9px]`}>
+              <div className={`border border-slate-800 grid grid-cols-1 ${fiveWhys.length === 2 ? 'md:grid-cols-2' : fiveWhys.length >= 3 ? 'md:grid-cols-3' : ''} divide-y md:divide-y-0 md:divide-x divide-slate-800 font-mono text-xs`}>
 
                 {fiveWhys.length > 0 ? (
                   fiveWhys.map((rc, idx) => (
@@ -512,11 +515,11 @@ export default function PpsrSheetInspect({ report, onClose }: PpsrSheetInspectPr
             <div className="space-y-2">
               <h3 className="text-xs font-black text-slate-900 uppercase tracking-widest font-mono border-b border-slate-800 pb-1 flex items-center justify-between">
                 <span>5 Corrective Actions</span>
-                <span className="text-[10px] font-normal text-slate-400 lowercase italic">BE Step 5</span>
+                <span className="text-xs font-normal text-slate-400 lowercase italic">BE Step 5</span>
               </h3>
 
               <div className="border border-slate-800 overflow-hidden">
-                <table className="w-full text-[10px] font-mono divide-y divide-slate-800">
+                <table className="w-full text-xs font-mono divide-y divide-slate-800">
                   <thead className="bg-slate-100">
                     <tr className="divide-x divide-slate-800">
                       <th className="p-1.5 text-center w-8">Nr</th>
@@ -559,14 +562,14 @@ export default function PpsrSheetInspect({ report, onClose }: PpsrSheetInspectPr
             <div className="space-y-2">
               <h3 className="text-xs font-black text-slate-900 uppercase tracking-widest font-mono border-b border-slate-800 pb-1 flex items-center justify-between">
                 <span>6 Effectiveness Evidence (Defect Reduction & Specification-Limit Verification)</span>
-                <span className="text-[10px] font-normal text-slate-400 lowercase italic">BE Step 6</span>
+                <span className="text-xs font-normal text-slate-400 lowercase italic">BE Step 6</span>
               </h3>
 
               <div className="grid grid-cols-1 gap-4 border border-slate-800 p-4">
                 {/* Option 1: Defect Reduction Trend Chart */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[9px] font-black text-indigo-700 uppercase font-mono tracking-wider">
+                    <span className="text-xs font-black text-indigo-700 uppercase font-mono tracking-wider">
                       📈 Option 1: Defect Reduction Trend Chart
                     </span>
                     <span className="text-[8px] font-mono text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded font-bold border border-emerald-200">
@@ -594,7 +597,7 @@ export default function PpsrSheetInspect({ report, onClose }: PpsrSheetInspectPr
                       </LineChart>
                     </ResponsiveContainer>
                   </div>
-                  <p className="text-[10px] text-slate-600 font-medium leading-relaxed italic border-l-2 border-emerald-500 pl-2">
+                  <p className="text-xs text-slate-600 font-medium leading-relaxed italic border-l-2 border-emerald-500 pl-2">
                     {report.effectivenessEvidence || report.validationCheck || 'Defect level decreased systematically following permanent corrective action implementation.'}
                   </p>
                 </div>
@@ -602,7 +605,7 @@ export default function PpsrSheetInspect({ report, onClose }: PpsrSheetInspectPr
                 {/* Specification-Limit Trend Graph (Replaced Option 2 Photo) */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[9px] font-black text-teal-800 uppercase font-mono tracking-wider">
+                    <span className="text-xs font-black text-teal-800 uppercase font-mono tracking-wider">
                       🎯 Specification-Limit Verification
                     </span>
                     {hasEffectivenessSpec && (
@@ -624,11 +627,11 @@ export default function PpsrSheetInspect({ report, onClose }: PpsrSheetInspectPr
                     </div>
                   ) : (
                     <div className="h-44 bg-slate-50 p-2 rounded-xl border border-dashed border-slate-300 flex flex-col items-center justify-center text-center">
-                      <span className="text-[10px] font-bold text-slate-500 font-mono">No Spec-Limit Data Logged</span>
-                      <p className="text-[9px] text-slate-400 mt-1">Process measurements against USL/LSL.</p>
+                      <span className="text-xs font-bold text-slate-500 font-mono">No Spec-Limit Data Logged</span>
+                      <p className="text-xs text-slate-400 mt-1">Process measurements against USL/LSL.</p>
                     </div>
                   )}
-                  <p className="text-[10px] text-slate-600 font-medium leading-relaxed italic border-l-2 border-teal-500 pl-2">
+                  <p className="text-xs text-slate-600 font-medium leading-relaxed italic border-l-2 border-teal-500 pl-2">
                     Process capability verified against specification limits post-PCA.
                   </p>
                 </div>
@@ -639,12 +642,12 @@ export default function PpsrSheetInspect({ report, onClose }: PpsrSheetInspectPr
             <div className="space-y-2">
               <h3 className="text-xs font-black text-slate-900 uppercase tracking-widest font-mono border-b border-slate-800 pb-1 flex items-center justify-between">
                 <span>7 Standardization (Protection)</span>
-                <span className="text-[10px] font-normal text-slate-400 lowercase italic">BE Step 7</span>
+                <span className="text-xs font-normal text-slate-400 lowercase italic">BE Step 7</span>
               </h3>
               <p className="text-[8px] text-slate-400 italic font-mono uppercase -mt-1">Protection of the successful solution (FMEA, Control Plan, instructions, training)</p>
 
               <div className="border border-slate-800 overflow-hidden">
-                <table className="w-full text-[10px] font-mono divide-y divide-slate-800">
+                <table className="w-full text-xs font-mono divide-y divide-slate-800">
                   <thead className="bg-slate-100">
                     <tr className="divide-x divide-slate-800">
                       <th className="p-1.5 text-center w-8">Nr</th>
@@ -683,12 +686,12 @@ export default function PpsrSheetInspect({ report, onClose }: PpsrSheetInspectPr
             <div className="space-y-2">
               <h3 className="text-xs font-black text-slate-900 uppercase tracking-widest font-mono border-b border-slate-800 pb-1 flex items-center justify-between">
                 <span>8 Read Across (Lessons Learned)</span>
-                <span className="text-[10px] font-normal text-slate-400 lowercase italic">BE Step 8</span>
+                <span className="text-xs font-normal text-slate-400 lowercase italic">BE Step 8</span>
               </h3>
               <p className="text-[8px] text-slate-400 italic font-mono uppercase -mt-1">Transfer of the solution to other products / processes / plant sites</p>
 
               <div className="border border-slate-800 overflow-hidden divide-y divide-slate-800">
-                <table className="w-full text-[10px] font-mono">
+                <table className="w-full text-xs font-mono">
                   <thead className="bg-slate-100">
                     <tr className="divide-x divide-slate-800 border-b border-slate-800">
                       <th className="p-1.5 text-center w-8">Nr</th>
@@ -725,14 +728,14 @@ export default function PpsrSheetInspect({ report, onClose }: PpsrSheetInspectPr
             <div className="space-y-2">
               <h3 className="text-xs font-black text-slate-900 uppercase tracking-widest font-mono border-b border-slate-800 pb-1 flex items-center justify-between">
                 <span>9 Completion & Sign-off</span>
-                <span className="text-[10px] font-normal text-slate-400 lowercase italic">BE Step 9</span>
+                <span className="text-xs font-normal text-slate-400 lowercase italic">BE Step 9</span>
               </h3>
 
-              <div className="border border-slate-800 grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-800 text-[10px] font-mono bg-slate-50/50">
+              <div className="border border-slate-800 grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-800 text-xs font-mono bg-slate-50/50">
                 <div className="p-3 space-y-3">
                   <span className="text-[8px] font-black text-slate-400 uppercase block">Project Leader Signature</span>
                   <div className="border-b border-slate-400 border-dashed h-8 flex items-end justify-center pb-1">
-                    <span className="text-[11px] font-bold text-violet-700 font-mono italic">{completion.projectLeader}</span>
+                    <span className="text-xs font-bold text-violet-700 font-mono italic">{completion.projectLeader}</span>
                   </div>
                   <span className="text-[7px] text-slate-400 text-center block">Self Confirming Sign-off</span>
                 </div>
@@ -740,7 +743,7 @@ export default function PpsrSheetInspect({ report, onClose }: PpsrSheetInspectPr
                 <div className="p-3 space-y-3">
                   <span className="text-[8px] font-black text-slate-400 uppercase block">Steering Committee Sign-off</span>
                   <div className="border-b border-slate-400 border-dashed h-8 flex items-end justify-center pb-1">
-                    <span className="text-[10px] font-black text-slate-700 font-mono italic">✓ {completion.steeringCommittee}</span>
+                    <span className="text-xs font-black text-slate-700 font-mono italic">✓ {completion.steeringCommittee}</span>
                   </div>
                   <span className="text-[7px] text-slate-400 text-center block">Case Approval Confirmation</span>
                 </div>

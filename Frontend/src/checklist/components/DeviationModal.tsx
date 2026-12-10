@@ -72,9 +72,6 @@ export const DeviationModal: React.FC<DeviationModalProps> = ({
             </div>
             <div>
               <h3 className="font-bold text-slate-900 text-lg">Station Reaction Plan & Deviation Log</h3>
-              <p className="text-xs text-rose-700 font-medium">
-                Rule: If check point / Pokayoke is NOT OK, stop station and log countermeasure.
-              </p>
             </div>
           </div>
           <button

@@ -345,14 +345,14 @@ export const WeeklyRMSupplyView: React.FC<WeeklyRMSupplyViewProps> = ({
                     className="py-2 px-3 text-center border-l border-slate-200 font-bold bg-slate-100/70"
                   >
                     <div className="text-slate-900 font-bold">{w.weekLabel}</div>
-                    <div className="text-[10px] text-slate-500 font-normal lowercase">
+                    <div className="text-xs text-slate-500 font-normal lowercase">
                       {w.daysCount} Days
                     </div>
                   </th>
                 ))}
                 <th className="py-3 px-3 text-center border-l border-slate-200">Overall Status</th>
               </tr>
-              <tr className="bg-slate-100/50 border-b border-slate-200 text-slate-500 text-[10px] font-semibold">
+              <tr className="bg-slate-100/50 border-b border-slate-200 text-slate-500 text-xs font-semibold">
                 <th colSpan={5}></th>
                 {monthWeeks.map((w) => (
                   <React.Fragment key={w.id}>
@@ -387,13 +387,13 @@ export const WeeklyRMSupplyView: React.FC<WeeklyRMSupplyViewProps> = ({
                             {s.componentCode}
                           </span>
                         </div>
-                        <div className="text-[11px] text-slate-600 mt-0.5 font-medium">
+                        <div className="text-xs text-slate-600 mt-0.5 font-medium">
                           {s.componentDescription}
                         </div>
                       </td>
                       <td className="py-2.5 px-3">
                         <span
-                          className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${
+                          className={`px-1.5 py-0.5 rounded text-xs font-semibold ${
                             s.category === 'PM'
                               ? 'bg-purple-100 text-purple-800'
                               : 'bg-emerald-100 text-emerald-800'
@@ -407,7 +407,7 @@ export const WeeklyRMSupplyView: React.FC<WeeklyRMSupplyViewProps> = ({
                           <Users className="w-3 h-3 text-amber-600" />
                           {s.buyerName}
                         </div>
-                        <div className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5">
+                        <div className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
                           <Building2 className="w-3 h-3 text-slate-400" />
                           {s.vendorName} ({s.leadTimeDays}d LT)
                         </div>
@@ -449,19 +449,19 @@ export const WeeklyRMSupplyView: React.FC<WeeklyRMSupplyViewProps> = ({
 
                       <td className="py-2.5 px-3 text-center border-l border-slate-200">
                         {s.overallStatus === 'SHORTAGE' && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-red-100 text-red-800 rounded font-bold text-[11px]">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-red-100 text-red-800 rounded font-bold text-xs">
                             <AlertTriangle className="w-3 h-3 text-red-600" />
                             Deficit (-{s.maxShortageQty.toLocaleString()})
                           </span>
                         )}
                         {s.overallStatus === 'WARNING' && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-amber-100 text-amber-800 rounded font-bold text-[11px]">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-amber-100 text-amber-800 rounded font-bold text-xs">
                             <AlertCircle className="w-3 h-3 text-amber-600" />
                             Low Stock
                           </span>
                         )}
                         {s.overallStatus === 'OK' && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded font-bold text-[11px]">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded font-bold text-xs">
                             <CheckCircle2 className="w-3 h-3 text-emerald-600" />
                             Balanced
                           </span>
@@ -547,7 +547,7 @@ export const WeeklyRMSupplyView: React.FC<WeeklyRMSupplyViewProps> = ({
                   >
                     <div>
                       <span className="font-mono font-bold text-blue-700">{fg.fgCode}</span>
-                      <div className="text-[11px] text-slate-500">{fg.fgDescription}</div>
+                      <div className="text-xs text-slate-500">{fg.fgDescription}</div>
                     </div>
                     <span className="font-bold text-slate-900 font-mono">
                       {fg.usagePerFG} / unit
@@ -589,7 +589,7 @@ export const WeeklyRMSupplyView: React.FC<WeeklyRMSupplyViewProps> = ({
                       </td>
                       <td className="p-2 text-center">
                         <span
-                          className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                          className={`px-2 py-0.5 rounded text-xs font-bold ${
                             w.status === 'SHORTAGE'
                               ? 'bg-red-100 text-red-800'
                               : w.status === 'WARNING'

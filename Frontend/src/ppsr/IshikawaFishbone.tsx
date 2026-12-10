@@ -27,10 +27,57 @@ interface IshikawaFishboneProps {
   rootCauses?: Array<{ category: string; text: string }>;
 }
 
+function normalizeIshikawaCategoryKey(raw?: string): string {
+  const clean = String(raw || '').trim().toLowerCase();
+  if (clean === 'method' || clean === 'methods') return 'methods';
+  if (clean === 'milieu' || clean === 'environment' || clean === 'mother_nature' || clean === 'mother nature') {
+    return 'milieu';
+  }
+  if (clean === 'measurement' || clean === 'measurements' || clean === 'measure') return 'measurement';
+  return clean;
+}
+
 export default function IshikawaFishbone({ ishikawa, problemTitle, rootCauses = [] }: IshikawaFishboneProps) {
-  const isRootCause = (catKey: string, causeText: string) => {
-    return rootCauses.some(rc => rc.category === catKey && rc.text === causeText);
+  const normalizedRootCauses = React.useMemo(() => {
+    const items: Array<{ category: string; text: string; normText: string; tag: string }> = [];
+    const seen = new Set<string>();
+    (Array.isArray(rootCauses) ? rootCauses : []).forEach((rc) => {
+      if (!rc || typeof rc !== 'object') return;
+      const text = String(rc.text || '').trim();
+      if (!text) return;
+      const category = normalizeIshikawaCategoryKey(rc.category);
+      const dedupKey = `${category}::${text.toLowerCase()}`;
+      if (seen.has(dedupKey)) return;
+      seen.add(dedupKey);
+      items.push({
+        category,
+        text,
+        normText: text.toLowerCase(),
+        tag: `P${items.length + 1}`,
+      });
+    });
+    return items;
+  }, [rootCauses]);
+
+  const getRootCauseMeta = (catKey: string, causeText: string) => {
+    const normCat = normalizeIshikawaCategoryKey(catKey);
+    const normCause = String(causeText || '').trim().toLowerCase();
+    const matched = normalizedRootCauses.find(
+      (rc) => (!rc.category || rc.category === normCat) && rc.normText === normCause
+    );
+    if (matched) return matched;
+    if (normalizedRootCauses.length === 0 && /\(selected root cause\)/i.test(causeText)) {
+      return {
+        category: normCat,
+        text: causeText,
+        normText: normCause,
+        tag: 'P1',
+      };
+    }
+    return null;
   };
+
+  const isRootCause = (catKey: string, causeText: string) => Boolean(getRootCauseMeta(catKey, causeText));
   const [hoveredCategory, setHoveredCategory] = useState<string | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 
@@ -59,12 +106,20 @@ export default function IshikawaFishbone({ ishikawa, problemTitle, rootCauses = 
     }).filter(Boolean);
   };
 
-  const manList = cleanList(data.man);
-  const machineList = cleanList(data.machine);
-  const materialList = cleanList(data.material);
-  const methodsList = cleanList(data.methods || data.method);
-  const milieuList = cleanList(data.milieu || data.environment || data.mother_nature);
-  const measurementList = cleanList(data.measurement || data.measurements);
+  const mergeRootCausesForCategory = (catKey: string, list: string[]): string[] => {
+    const existing = new Set(list.map((item) => item.trim().toLowerCase()));
+    const extras = normalizedRootCauses
+      .filter((rc) => rc.category === catKey && !existing.has(rc.normText))
+      .map((rc) => rc.text);
+    return extras.length > 0 ? [...list, ...extras] : list;
+  };
+
+  const manList = mergeRootCausesForCategory('man', cleanList(data.man));
+  const machineList = mergeRootCausesForCategory('machine', cleanList(data.machine));
+  const materialList = mergeRootCausesForCategory('material', cleanList(data.material));
+  const methodsList = mergeRootCausesForCategory('methods', cleanList(data.methods || data.method));
+  const milieuList = mergeRootCausesForCategory('milieu', cleanList(data.milieu || data.environment || data.mother_nature));
+  const measurementList = mergeRootCausesForCategory('measurement', cleanList(data.measurement || data.measurements));
 
   // Categorized structural definitions
   const categories = [
@@ -172,14 +227,21 @@ export default function IshikawaFishbone({ ishikawa, problemTitle, rootCauses = 
       {/* Header Panel */}
       <div className="relative flex flex-col md:flex-row md:items-center md:justify-between border-b border-slate-200 pb-4 mb-4 gap-3">
         <div>
-          <span className="text-[10px] font-black tracking-widest text-indigo-700 uppercase font-mono bg-indigo-50 px-2 py-1 rounded-md border border-indigo-100">
+          <span className="text-xs font-black tracking-widest text-indigo-700 uppercase font-mono bg-indigo-50 px-2 py-1 rounded-md border border-indigo-100">
             Interactive Fishbone Engine
           </span>
           <h3 className="text-sm font-black text-slate-800 uppercase tracking-tight mt-1">
             Ishikawa 6M Cause-and-Effect Skeleton
           </h3>
         </div>
-        <div className="flex items-center space-x-2 text-[10px] font-mono text-slate-500">
+        <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-slate-500">
+          {normalizedRootCauses.length > 0 && (
+            <span className="inline-flex items-center gap-1.5 bg-rose-50 border border-red-300 text-red-800 px-2.5 py-1 rounded-md font-black">
+              <span className="px-1 py-0.2 rounded bg-red-600 text-white text-xs">★ P#</span>
+              <span className="text-red-600">◆</span>
+              <span>Highlighted Problem Point ({normalizedRootCauses.length})</span>
+            </span>
+          )}
           <span className="flex items-center space-x-1">
             <span className="w-1.5 h-1.5 rounded-full bg-violet-600 animate-pulse" />
             <span>Click nodes to explore specific cause classifications</span>
@@ -281,6 +343,8 @@ export default function IshikawaFishbone({ ishikawa, problemTitle, rootCauses = 
             const isSelected = selectedCategory === cat.key;
             const isHighlighted = isHovered || isSelected;
             const hasCauses = cat.list.length > 0;
+            const problemCount = cat.list.filter((cause) => isRootCause(cat.key, cause)).length;
+            const hasProblem = problemCount > 0;
 
             const CatIcon = cat.icon;
 
@@ -292,6 +356,20 @@ export default function IshikawaFishbone({ ishikawa, problemTitle, rootCauses = 
                 onMouseLeave={() => setHoveredCategory(null)}
                 onClick={() => setSelectedCategory(selectedCategory === cat.key ? null : cat.key)}
               >
+                {/* Problem bone crimson halo */}
+                {hasProblem && (
+                  <line
+                    x1={cat.xStart}
+                    y1={cat.yStart}
+                    x2={cat.xSpine}
+                    y2={200}
+                    stroke="#dc2626"
+                    strokeWidth={isHighlighted ? '10' : '6'}
+                    strokeLinecap="round"
+                    opacity="0.18"
+                  />
+                )}
+
                 {/* Visual bone line glow */}
                 {isHighlighted && (
                   <line
@@ -313,8 +391,8 @@ export default function IshikawaFishbone({ ishikawa, problemTitle, rootCauses = 
                   y1={cat.yStart}
                   x2={cat.xSpine}
                   y2={200}
-                  stroke={isHighlighted ? cat.color : '#94a3b8'}
-                  strokeWidth={isHighlighted ? '3' : '1.5'}
+                  stroke={isHighlighted ? cat.color : hasProblem ? '#ef4444' : '#94a3b8'}
+                  strokeWidth={isHighlighted ? '3' : hasProblem ? '2.2' : '1.5'}
                   strokeLinecap="round"
                   className="transition-all duration-300"
                 />
@@ -327,9 +405,9 @@ export default function IshikawaFishbone({ ishikawa, problemTitle, rootCauses = 
                     width="130"
                     height="25"
                     rx="6"
-                    fill={isHighlighted ? cat.color : '#ffffff'}
-                    stroke={hasCauses ? cat.color : '#cbd5e1'}
-                    strokeWidth="1.5"
+                    fill={isHighlighted ? cat.color : hasProblem ? '#fff1f2' : '#ffffff'}
+                    stroke={hasProblem && !isHighlighted ? '#dc2626' : hasCauses ? cat.color : '#cbd5e1'}
+                    strokeWidth={hasProblem ? '2' : '1.5'}
                     className="transition-colors duration-300"
                   />
 
@@ -338,7 +416,7 @@ export default function IshikawaFishbone({ ishikawa, problemTitle, rootCauses = 
                     x={cat.xStart + 8}
                     y={cat.isTop ? cat.yStart - 13 : cat.yStart + 21}
                     textAnchor="middle"
-                    fill={isHighlighted ? '#ffffff' : hasCauses ? '#1e293b' : '#64748b'}
+                    fill={isHighlighted ? '#ffffff' : hasProblem ? '#991b1b' : hasCauses ? '#1e293b' : '#64748b'}
                     fontSize="8.5"
                     fontWeight="900"
                     fontFamily="monospace"
@@ -349,18 +427,28 @@ export default function IshikawaFishbone({ ishikawa, problemTitle, rootCauses = 
 
                   {/* Icon Indicator placement */}
                   <g transform={`translate(${cat.xStart - 52}, ${cat.isTop ? cat.yStart - 25 : cat.yStart + 10}) scale(0.6)`}>
-                    <circle cx="12" cy="12" r="15" fill={isHighlighted ? '#ffffff' : '#f1f5f9'} />
+                    <circle cx="12" cy="12" r="15" fill={isHighlighted ? '#ffffff' : hasProblem ? '#ffe4e6' : '#f1f5f9'} />
                     <foreignObject x="4" y="4" width="16" height="16">
-                      <CatIcon className="w-4 h-4" style={{ color: isHighlighted ? cat.color : '#64748b' }} />
+                      <CatIcon className="w-4 h-4" style={{ color: isHighlighted ? cat.color : hasProblem ? '#dc2626' : '#64748b' }} />
                     </foreignObject>
                   </g>
 
                   {/* Small badge count of causes */}
                   {hasCauses && (
                     <g transform={`translate(${cat.xStart + 45}, ${cat.isTop ? cat.yStart - 24 : cat.yStart + 11})`}>
-                      <circle cx="6" cy="6" r="6" fill={isHighlighted ? '#ffffff' : cat.color} />
+                      <circle cx="6" cy="6" r="6" fill={isHighlighted ? '#ffffff' : hasProblem ? '#dc2626' : cat.color} />
                       <text x="6" y="9.5" textAnchor="middle" fill={isHighlighted ? cat.color : '#ffffff'} fontSize="7" fontWeight="bold">
                         {cat.list.length}
+                      </text>
+                    </g>
+                  )}
+
+                  {/* Unique star/problem flag when category contains highlighted problem */}
+                  {hasProblem && (
+                    <g transform={`translate(${cat.xStart + 58}, ${cat.isTop ? cat.yStart - 34 : cat.yStart + 1})`}>
+                      <rect x="-7" y="-1" width="18" height="11" rx="3" fill="#dc2626" stroke="#ffffff" strokeWidth="1" />
+                      <text x="2" y="7" textAnchor="middle" fill="#ffffff" fontSize="6.5" fontWeight="900">
+                        ★{problemCount}
                       </text>
                     </g>
                   )}
@@ -369,8 +457,8 @@ export default function IshikawaFishbone({ ishikawa, problemTitle, rootCauses = 
                 {/* Sub-Bones (Individual Cause Lines) */}
                 {cat.list.map((cause, cIdx) => {
                   const count = cat.list.length;
-                  // Distribute evenly along the rib line
-                  const fraction = count === 1 ? 0.6 : 0.3 + (cIdx * 0.5) / (count - 1);
+                  // Distribute cleanly along the rib line
+                  const fraction = count === 1 ? 0.58 : 0.24 + (cIdx * 0.60) / (count - 1);
 
                   // Compute target point along rib bone diagonal
                   const Xt = cat.xStart + fraction * (cat.xSpine - cat.xStart);
@@ -379,50 +467,108 @@ export default function IshikawaFishbone({ ishikawa, problemTitle, rootCauses = 
                   // Branch line length
                   const branchWidth = 85;
                   const Xb = Xt - branchWidth;
+                  const rcMeta = getRootCauseMeta(cat.key, cause);
+                  const isCauseProblem = Boolean(rcMeta);
 
                   return (
                     <g key={`cause-${cat.key}-${cIdx}`} className="group/cause">
+                      {/* Soft crimson aura behind highlighted problem branch */}
+                      {isCauseProblem && (
+                        <line
+                          x1={Xt}
+                          y1={Yt}
+                          x2={Xb}
+                          y2={Yt}
+                          stroke="#fca5a5"
+                          strokeWidth="6"
+                          strokeLinecap="round"
+                          opacity="0.65"
+                        />
+                      )}
+
                       {/* Horizontal cause connector line */}
                       <line
                         x1={Xt}
                         y1={Yt}
                         x2={Xb}
                         y2={Yt}
-                        stroke={isRootCause(cat.key, cause) ? '#dc2626' : isHighlighted ? cat.color : '#cbd5e1'}
-                        strokeWidth={isRootCause(cat.key, cause) ? '2' : isHighlighted ? '1.5' : '1'}
-                        strokeDasharray={isRootCause(cat.key, cause) ? undefined : '2 1'}
+                        stroke={isCauseProblem ? '#dc2626' : isHighlighted ? cat.color : '#cbd5e1'}
+                        strokeWidth={isCauseProblem ? '2.5' : isHighlighted ? '1.5' : '1.1'}
+                        strokeDasharray={isCauseProblem ? undefined : '2 1'}
                         className="transition-all duration-300"
                       />
 
-                      {/* Small joint anchor circle — red if root cause */}
-                      <circle
-                        cx={Xt}
-                        cy={Yt}
-                        r={isRootCause(cat.key, cause) ? '4.5' : isHighlighted ? '3.5' : '2'}
-                        fill={isRootCause(cat.key, cause) ? '#dc2626' : isHighlighted ? '#ffffff' : '#94a3b8'}
-                        stroke={isRootCause(cat.key, cause) ? '#991b1b' : cat.color}
-                        strokeWidth={isRootCause(cat.key, cause) ? '2' : '1'}
-                        className={isRootCause(cat.key, cause) ? 'animate-pulse' : ''}
-                      />
+                      {/* Unique joint anchor: pulsing halo + crimson-gold Diamond ◆ for highlighted problem, circle for ordinary cause */}
+                      {isCauseProblem ? (
+                        <g>
+                          <circle
+                            cx={Xt}
+                            cy={Yt}
+                            r="7.5"
+                            fill="rgba(220, 38, 38, 0.16)"
+                            stroke="#dc2626"
+                            strokeWidth="1"
+                            className="animate-pulse"
+                          />
+                          <polygon
+                            points={`${Xt},${Yt - 5} ${Xt + 5},${Yt} ${Xt},${Yt + 5} ${Xt - 5},${Yt}`}
+                            fill="#dc2626"
+                            stroke="#fef08a"
+                            strokeWidth="1.3"
+                          />
+                        </g>
+                      ) : (
+                        <circle
+                          cx={Xt}
+                          cy={Yt}
+                          r={isHighlighted ? '3.5' : '2.2'}
+                          fill={isHighlighted ? '#ffffff' : '#94a3b8'}
+                          stroke={cat.color}
+                          strokeWidth="1"
+                        />
+                      )}
 
-                      {/* Floating Text tag for the cause */}
-                      <foreignObject
-                        x={Xb - 5}
-                        y={Yt - 14}
-                        width="85"
-                        height="32"
-                      >
-                        <div
-                          xmlns="http://www.w3.org/1999/xhtml"
-                          className={`text-[8px] leading-[9.5px] text-right pr-2 select-none overflow-hidden text-ellipsis line-clamp-3 transition-colors duration-200 ${
-                            isRootCause(cat.key, cause)
-                              ? 'text-red-700 font-black'
-                              : isHighlighted ? 'text-indigo-950 font-black' : 'text-slate-600 font-semibold group-hover/cause:text-slate-900'
-                            }`}
+                      {/* Floating Text / Callout Badge for the cause */}
+                      {isCauseProblem && rcMeta ? (
+                        <foreignObject
+                          x={Xb - 46}
+                          y={Yt - 19}
+                          width="128"
+                          height="38"
                         >
-                          {isRootCause(cat.key, cause) && '🔴 '}{cause}
-                        </div>
-                      </foreignObject>
+                          <div
+                            xmlns="http://www.w3.org/1999/xhtml"
+                            title={`Highlighted Problem (${rcMeta.tag}): ${cause}`}
+                            className="h-full flex items-center justify-end pr-1 select-none"
+                          >
+                            <div className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-gradient-to-r from-rose-50 to-amber-50 border border-red-600 shadow-sm max-w-full">
+                              <span className="px-1 py-0.2 rounded bg-red-600 text-white text-[6.5px] font-black font-mono tracking-tight shrink-0 leading-tight">
+                                ★ {rcMeta.tag}
+                              </span>
+                              <span className="text-[7.5px] leading-[9px] font-black text-red-950 line-clamp-2 text-left">
+                                {cause}
+                              </span>
+                            </div>
+                          </div>
+                        </foreignObject>
+                      ) : (
+                        <foreignObject
+                          x={Xb - 6}
+                          y={Yt - 15}
+                          width="85"
+                          height="30"
+                        >
+                          <div
+                            xmlns="http://www.w3.org/1999/xhtml"
+                            title={cause}
+                            className={`text-[8px] leading-[9.5px] text-right pr-2 select-none overflow-hidden text-ellipsis line-clamp-3 transition-colors duration-200 ${
+                              isHighlighted ? 'text-indigo-950 font-black' : 'text-slate-600 font-semibold group-hover/cause:text-slate-900'
+                            }`}
+                          >
+                            {cause}
+                          </div>
+                        </foreignObject>
+                      )}
                     </g>
                   );
                 })}
@@ -506,10 +652,10 @@ export default function IshikawaFishbone({ ishikawa, problemTitle, rootCauses = 
             <Info className="w-4 h-4" />
           </div>
           <div className="space-y-1">
-            <h4 className="text-[11px] font-bold text-slate-700 uppercase tracking-wider font-mono">
+            <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider font-mono">
               Active Category Lens: {activeObj ? activeObj.title : 'All Categories'}
             </h4>
-            <p className="text-[10px] text-slate-600 leading-normal">
+            <p className="text-xs text-slate-600 leading-normal">
               {activeObj
                 ? activeObj.desc
                 : 'Select or hover over any primary bone above to see industrial guidelines and zoom into underlying systemic components.'}
@@ -519,7 +665,7 @@ export default function IshikawaFishbone({ ishikawa, problemTitle, rootCauses = 
 
         {/* Legend Panel */}
         <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col justify-between">
-          <span className="text-[9px] text-slate-500 uppercase font-mono tracking-wider block">Legend Indicators</span>
+          <span className="text-xs text-slate-500 uppercase font-mono tracking-wider block">Legend Indicators</span>
           <div className="grid grid-cols-2 gap-2 text-[8.5px] mt-1 font-mono text-slate-600 font-semibold">
             <span className="flex items-center space-x-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-indigo-500" />
@@ -545,45 +691,74 @@ export default function IshikawaFishbone({ ishikawa, problemTitle, rootCauses = 
               <span className="w-1.5 h-1.5 rounded-full bg-cyan-500" />
               <span>MEASUREMENT</span>
             </span>
+            <span className="col-span-2 flex items-center gap-1.5 pt-1 mt-0.5 border-t border-slate-200 text-red-800 font-black">
+              <span className="px-1 py-0.2 rounded bg-red-600 text-white text-[7.5px]">★ P#</span>
+              <span className="text-red-600">◆</span>
+              <span>Highlighted Problem / Root Cause</span>
+            </span>
           </div>
         </div>
       </div>
 
       {/* Interactive Cause Matrix Cards */}
       <div className="mt-4 border-t border-slate-200 pt-4">
-        <h4 className="text-[10px] font-black text-slate-500 uppercase tracking-widest font-mono mb-2.5">
+        <h4 className="text-xs font-black text-slate-500 uppercase tracking-widest font-mono mb-2.5">
           Detailed Cause Matrix
         </h4>
         <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
           {categories.map((cat) => {
             const hasCauses = cat.list.length > 0;
             const isSelected = selectedCategory === cat.key;
+            const catProblemCount = cat.list.filter((cause) => isRootCause(cat.key, cause)).length;
             return (
               <button
                 key={cat.key}
+                type="button"
                 onClick={() => setSelectedCategory(selectedCategory === cat.key ? null : cat.key)}
                 className={`text-left p-2.5 rounded-xl border transition-all ${isSelected
                     ? 'bg-slate-100 border-slate-300 shadow-sm scale-102 ring-1 ring-slate-200'
+                    : catProblemCount > 0
+                    ? 'bg-rose-50/40 border-red-200 hover:bg-rose-50/70'
                     : 'bg-white border-slate-200 hover:bg-slate-50 hover:border-slate-300'
                   }`}
-                style={{ borderLeftWidth: '3px', borderLeftColor: cat.color }}
+                style={{ borderLeftWidth: '3px', borderLeftColor: catProblemCount > 0 ? '#dc2626' : cat.color }}
               >
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-[9px] font-black tracking-tight text-slate-800 uppercase font-mono">
+                <div className="flex items-center justify-between mb-1 gap-1">
+                  <span className="text-xs font-black tracking-tight text-slate-800 uppercase font-mono">
                     {cat.shortTitle}
                   </span>
-                  <span className="text-[8px] font-bold text-slate-500 font-mono">
-                    ({cat.list.length})
-                  </span>
+                  <div className="flex items-center gap-1">
+                    {catProblemCount > 0 && (
+                      <span className="px-1 py-0.2 rounded bg-red-600 text-white text-[7px] font-black font-mono">
+                        ★{catProblemCount}
+                      </span>
+                    )}
+                    <span className="text-[8px] font-bold text-slate-500 font-mono">
+                      ({cat.list.length})
+                    </span>
+                  </div>
                 </div>
                 {hasCauses ? (
-                  <div className="space-y-1 max-h-20 overflow-y-auto pr-1">
+                  <div className="space-y-1 max-h-24 overflow-y-auto pr-1">
                     {cat.list.map((cause, idx) => {
-                      const isCauseRC = isRootCause(cat.key, cause);
+                      const rcMeta = getRootCauseMeta(cat.key, cause);
                       return (
-                        <div key={idx} className={`text-[8px] font-sans leading-tight p-1 rounded-md border truncate flex items-center gap-1 ${isCauseRC ? 'bg-red-50 border-red-200 text-red-700 font-bold' : 'bg-slate-50 border-slate-100 text-slate-600'}`}>
-                          {isCauseRC && <span className="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0" />}
-                          • {cause}
+                        <div
+                          key={idx}
+                          className={`text-[8px] font-sans leading-tight p-1 rounded-md border flex items-start gap-1 ${
+                            rcMeta
+                              ? 'bg-gradient-to-r from-rose-50 to-amber-50 border-red-400 text-red-900 font-bold shadow-2xs whitespace-normal break-words'
+                              : 'bg-slate-50 border-slate-100 text-slate-600 truncate'
+                          }`}
+                        >
+                          {rcMeta ? (
+                            <span className="px-1 py-0.2 rounded bg-red-600 text-white text-[7px] font-black font-mono shrink-0">
+                              ★{rcMeta.tag}
+                            </span>
+                          ) : (
+                            <span>•</span>
+                          )}
+                          <span>{cause}</span>
                         </div>
                       );
                     })}

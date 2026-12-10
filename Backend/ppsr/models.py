@@ -33,6 +33,8 @@ class PpsrReport(models.Model):
     )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    opening_date = models.DateField(null=True, blank=True)
+    closing_date = models.DateField(null=True, blank=True)
 
     # Step 1 — General Parameters
     plant = models.CharField(max_length=150, blank=True, default='')

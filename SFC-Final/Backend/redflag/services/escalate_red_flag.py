@@ -11,7 +11,7 @@ from redflag.enums import (
 )
 from redflag.exceptions import UnprocessableEntity, BadGateway
 from redflag.permissions import (
-    user_roles, ROLE_PLANT_HEAD, ROLE_QUALITY_CUSTODIAN, ROLE_TARGET_PERSON
+    user_roles, ROLE_PLANT_HEAD, ROLE_QUALITY_CUSTODIAN, is_assigned_action_owner
 )
 from .escalation import (
     TargetEscalationError,
@@ -67,17 +67,10 @@ def escalate_red_flag(flag_id, module: str, user, ip=None, user_agent='', adapte
             raise UnprocessableEntity("Submit root cause and permanent action first.")
 
     elif module == EscalationModule.FIVES_RED_TAG:
-        is_target_authorized = False
-        if is_plant_head or is_qa_custodian:
-            is_target_authorized = True
-        elif employee:
-            if flag.target_person_id == employee.id:
-                is_target_authorized = True
-            elif flag.target_department_id == employee.department_id and ROLE_TARGET_PERSON in roles:
-                is_target_authorized = True
+        is_target_authorized = is_plant_head or is_qa_custodian or is_assigned_action_owner(user, flag)
 
         if not is_target_authorized:
-            raise PermissionDenied("Only Target Person, Quality Custodian, or Plant Head can link to 5S Red Tag.")
+            raise PermissionDenied("Only assigned Action Owner, Quality Reviewer, or Red Flag Coordinator can link to 5S Red Tag.")
 
         current_containment = flag.containment_attempts.filter(is_current=True).first()
         if not current_containment or current_containment.suspect_qty <= 0:

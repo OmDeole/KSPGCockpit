@@ -30,7 +30,8 @@ import {
   X,
   History,
   Flame,
-  Lock
+  Lock,
+  Info
 } from 'lucide-react';
 import {
   BOMItem,
@@ -96,12 +97,12 @@ interface ConsolidatedComponentRow {
   totalPhysicalStock: number;
   reservedStock: number;
   availableStock: number;
-  
+
   // Weekly Breakdown
   weeklyGrossReq: Record<string, number>; // weekId -> gross requirement
   weeklyInwardDeliveries: Record<string, number>; // weekId -> promised inward deliveries
   weeklySchedules: Record<string, VendorDeliverySchedule[]>; // weekId -> list of schedules
-  
+
   // For Selected Scope
   selectedScopeGrossReq: number;
   selectedScopeInward: number;
@@ -109,7 +110,7 @@ interface ConsolidatedComponentRow {
   selectedScopeDeficit: number;
   hasShortage: boolean;
   activeSchedulesForScope: VendorDeliverySchedule[];
-  
+
   // Full Month Aggregations
   monthTotalGrossReq: number;
   monthTotalInward: number;
@@ -168,7 +169,7 @@ export const VendorScheduleManager: React.FC<VendorScheduleManagerProps> = ({
   // Navigation & View Mode
   const [activeTab, setActiveTab] = useState<'supply_risk_heatmap' | 'consolidated_matrix' | 'schedules_list'>('consolidated_matrix');
   const [scopeMode, setScopeMode] = useState<'WEEK' | 'MONTH'>('WEEK');
-  
+
   // Active Weeks for Selected Month
   const monthWeeks = useMemo(() => {
     return weeks
@@ -634,8 +635,8 @@ export const VendorScheduleManager: React.FC<VendorScheduleManagerProps> = ({
       const suggestedQty = r.hasShortage
         ? r.selectedScopeDeficit
         : r.selectedScopeGrossReq > 0
-        ? r.selectedScopeGrossReq
-        : 1000;
+          ? r.selectedScopeGrossReq
+          : 1000;
 
       return {
         PO_Number: `PO-${selectedMonth.replace('-', '')}-${(9000 + idx).toString()}`,
@@ -1134,19 +1135,19 @@ export const VendorScheduleManager: React.FC<VendorScheduleManagerProps> = ({
       const updated = vendorDeliverySchedules.map((s) =>
         s.id === singleScheduleForm.id
           ? {
-              ...s,
-              poNumber: singleScheduleForm.poNumber,
-              componentCode: singleScheduleForm.componentCode,
-              vendorCode: singleScheduleForm.vendorCode,
-              vendorName: singleScheduleForm.vendorName,
-              buyerName: singleScheduleForm.buyerName,
-              expectedDeliveryDate: singleScheduleForm.expectedDeliveryDate,
-              weekId: singleScheduleForm.weekId,
-              promisedQty: Number(singleScheduleForm.promisedQty),
-              carrierOrTracking: singleScheduleForm.carrierOrTracking,
-              deliveryStatus: singleScheduleForm.deliveryStatus,
-              notes: singleScheduleForm.notes
-            }
+            ...s,
+            poNumber: singleScheduleForm.poNumber,
+            componentCode: singleScheduleForm.componentCode,
+            vendorCode: singleScheduleForm.vendorCode,
+            vendorName: singleScheduleForm.vendorName,
+            buyerName: singleScheduleForm.buyerName,
+            expectedDeliveryDate: singleScheduleForm.expectedDeliveryDate,
+            weekId: singleScheduleForm.weekId,
+            promisedQty: Number(singleScheduleForm.promisedQty),
+            carrierOrTracking: singleScheduleForm.carrierOrTracking,
+            deliveryStatus: singleScheduleForm.deliveryStatus,
+            notes: singleScheduleForm.notes
+          }
           : s
       );
 
@@ -1306,13 +1307,12 @@ export const VendorScheduleManager: React.FC<VendorScheduleManagerProps> = ({
       {/* Toast Notification */}
       {notification && (
         <div
-          className={`p-3 rounded-lg border flex items-center justify-between text-xs font-semibold shadow-md transition-all ${
-            notification.type === 'success'
+          className={`p-3 rounded-lg border flex items-center justify-between text-xs font-semibold shadow-md transition-all ${notification.type === 'success'
               ? 'bg-emerald-950/90 text-emerald-200 border-emerald-700'
               : notification.type === 'error'
-              ? 'bg-rose-950/90 text-rose-200 border-rose-700'
-              : 'bg-blue-950/90 text-blue-200 border-blue-700'
-          }`}
+                ? 'bg-rose-950/90 text-rose-200 border-rose-700'
+                : 'bg-blue-950/90 text-blue-200 border-blue-700'
+            }`}
         >
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-emerald-400" />
@@ -1345,13 +1345,11 @@ export const VendorScheduleManager: React.FC<VendorScheduleManagerProps> = ({
                 <h1 className="text-base font-bold tracking-tight text-white">
                   Vendor Delivery Schedule Updation & Consolidated RM Matrix
                 </h1>
-                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 uppercase">
+                <span className="px-2 py-0.5 rounded text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 uppercase">
                   Supply / Buyer Mode
                 </span>
               </div>
-              <p className="text-xs text-slate-400">
-                Direct Excel template download, bulk spreadsheet schedule upload & consolidated multi-FG requirement management
-              </p>
+
             </div>
           </div>
 
@@ -1377,7 +1375,7 @@ export const VendorScheduleManager: React.FC<VendorScheduleManagerProps> = ({
                     <FileSpreadsheet className="w-3.5 h-3.5" />
                     Pre-filled Template (.xlsx)
                   </span>
-                  <span className="text-[10px] text-slate-400">
+                  <span className="text-xs text-slate-400">
                     Pre-populated with current week/month RM requirements & shortages
                   </span>
                 </button>
@@ -1390,7 +1388,7 @@ export const VendorScheduleManager: React.FC<VendorScheduleManagerProps> = ({
                     <FileCheck className="w-3.5 h-3.5" />
                     Blank Standard Template (.xlsx)
                   </span>
-                  <span className="text-[10px] text-slate-400">
+                  <span className="text-xs text-slate-400">
                     Empty template with standard SAP columns & sample rows
                   </span>
                 </button>
@@ -1403,7 +1401,7 @@ export const VendorScheduleManager: React.FC<VendorScheduleManagerProps> = ({
                     <Download className="w-3.5 h-3.5" />
                     Export Full RM Matrix (.xlsx)
                   </span>
-                  <span className="text-[10px] text-slate-400">
+                  <span className="text-xs text-slate-400">
                     Full weekly gross demand & scheduled inward report
                   </span>
                 </button>
@@ -1469,22 +1467,20 @@ export const VendorScheduleManager: React.FC<VendorScheduleManagerProps> = ({
               <button
                 type="button"
                 onClick={() => setScopeMode('WEEK')}
-                className={`px-3 py-1 rounded-md font-semibold text-xs transition-colors cursor-pointer ${
-                  scopeMode === 'WEEK'
+                className={`px-3 py-1 rounded-md font-semibold text-xs transition-colors cursor-pointer ${scopeMode === 'WEEK'
                     ? 'bg-blue-600 text-white shadow-xs'
                     : 'text-slate-400 hover:text-white'
-                }`}
+                  }`}
               >
                 Weekly Scope ({activeWeek?.weekLabel || 'Current Week'})
               </button>
               <button
                 type="button"
                 onClick={() => setScopeMode('MONTH')}
-                className={`px-3 py-1 rounded-md font-semibold text-xs transition-colors cursor-pointer ${
-                  scopeMode === 'MONTH'
+                className={`px-3 py-1 rounded-md font-semibold text-xs transition-colors cursor-pointer ${scopeMode === 'MONTH'
                     ? 'bg-blue-600 text-white shadow-xs'
                     : 'text-slate-400 hover:text-white'
-                }`}
+                  }`}
               >
                 Complete Month Overview ({selectedMonth})
               </button>
@@ -1533,16 +1529,16 @@ export const VendorScheduleManager: React.FC<VendorScheduleManagerProps> = ({
       {/* KPI SUMMARY CARDS */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
         <div className="bg-white p-3 rounded-xl border border-slate-200 shadow-xs">
-          <div className="text-[11px] text-slate-500 font-medium uppercase tracking-wider">Total Components</div>
+          <div className="text-xs text-slate-500 font-medium uppercase tracking-wider">Total Components</div>
           <div className="text-xl font-bold text-slate-900 mt-1 font-mono">
             {summaryMetrics.totalComponents}{' '}
             <span className="text-xs text-slate-400 font-normal">items</span>
           </div>
-          <div className="text-[10px] text-slate-500 mt-0.5">Across all Finished Goods</div>
+          <div className="text-xs text-slate-500 mt-0.5">Across all Finished Goods</div>
         </div>
 
         <div className="bg-white p-3 rounded-xl border border-blue-200 shadow-xs bg-blue-50/20">
-          <div className="text-[11px] text-blue-800 font-medium uppercase tracking-wider flex items-center gap-1">
+          <div className="text-xs text-blue-800 font-medium uppercase tracking-wider flex items-center gap-1">
             <Share2 className="w-3 h-3 text-blue-600" />
             Common Parts (Multi-FG)
           </div>
@@ -1550,55 +1546,52 @@ export const VendorScheduleManager: React.FC<VendorScheduleManagerProps> = ({
             {summaryMetrics.commonPartsCount}{' '}
             <span className="text-xs text-blue-700 font-normal">shared</span>
           </div>
-          <div className="text-[10px] text-blue-600 mt-0.5">Shared in multiple FGs</div>
+          <div className="text-xs text-blue-600 mt-0.5">Shared in multiple FGs</div>
         </div>
 
         <div className="bg-white p-3 rounded-xl border border-slate-200 shadow-xs">
-          <div className="text-[11px] text-slate-500 font-medium uppercase tracking-wider">
+          <div className="text-xs text-slate-500 font-medium uppercase tracking-wider">
             {scopeMode === 'WEEK' ? `Gross Req (${activeWeek?.weekLabel})` : 'Total Month Gross Req'}
           </div>
           <div className="text-xl font-bold text-slate-900 mt-1 font-mono">
             {summaryMetrics.totalGrossReq.toLocaleString()}
           </div>
-          <div className="text-[10px] text-slate-500 mt-0.5">Production requirement</div>
+          <div className="text-xs text-slate-500 mt-0.5">Production requirement</div>
         </div>
 
         <div className="bg-white p-3 rounded-xl border border-emerald-200 shadow-xs bg-emerald-50/20">
-          <div className="text-[11px] text-emerald-800 font-medium uppercase tracking-wider">
+          <div className="text-xs text-emerald-800 font-medium uppercase tracking-wider">
             Scheduled Inward Delivery
           </div>
           <div className="text-xl font-bold text-emerald-700 mt-1 font-mono">
             +{summaryMetrics.totalInwardPromised.toLocaleString()}
           </div>
-          <div className="text-[10px] text-emerald-600 mt-0.5">Promised by vendors</div>
+          <div className="text-xs text-emerald-600 mt-0.5">Promised by vendors</div>
         </div>
 
         <div
-          className={`p-3 rounded-xl border shadow-xs ${
-            summaryMetrics.shortagesCount > 0
+          className={`p-3 rounded-xl border shadow-xs ${summaryMetrics.shortagesCount > 0
               ? 'bg-rose-50 border-rose-200'
               : 'bg-emerald-50 border-emerald-200'
-          }`}
+            }`}
         >
           <div
-            className={`text-[11px] font-medium uppercase tracking-wider flex items-center gap-1 ${
-              summaryMetrics.shortagesCount > 0 ? 'text-rose-800' : 'text-emerald-800'
-            }`}
+            className={`text-xs font-medium uppercase tracking-wider flex items-center gap-1 ${summaryMetrics.shortagesCount > 0 ? 'text-rose-800' : 'text-emerald-800'
+              }`}
           >
             {summaryMetrics.shortagesCount > 0 && <AlertCircle className="w-3 h-3 text-rose-600" />}
             Deficit / Shortages
           </div>
           <div
-            className={`text-xl font-bold mt-1 font-mono ${
-              summaryMetrics.shortagesCount > 0 ? 'text-rose-700' : 'text-emerald-700'
-            }`}
+            className={`text-xl font-bold mt-1 font-mono ${summaryMetrics.shortagesCount > 0 ? 'text-rose-700' : 'text-emerald-700'
+              }`}
           >
             {summaryMetrics.shortagesCount}{' '}
             <span className="text-xs font-normal">
               {summaryMetrics.shortagesCount === 1 ? 'part' : 'parts'}
             </span>
           </div>
-          <div className="text-[10px] mt-0.5 font-medium text-rose-600">
+          <div className="text-xs mt-0.5 font-medium text-rose-600">
             {summaryMetrics.shortagesCount > 0
               ? `-${summaryMetrics.totalDeficitQty.toLocaleString()} units net gap`
               : '100% adequate coverage'}
@@ -1606,12 +1599,12 @@ export const VendorScheduleManager: React.FC<VendorScheduleManagerProps> = ({
         </div>
 
         <div className="bg-white p-3 rounded-xl border border-slate-200 shadow-xs">
-          <div className="text-[11px] text-slate-500 font-medium uppercase tracking-wider">Active PO Schedules</div>
+          <div className="text-xs text-slate-500 font-medium uppercase tracking-wider">Active PO Schedules</div>
           <div className="text-xl font-bold text-slate-900 mt-1 font-mono">
             {vendorDeliverySchedules.filter((s) => s.deliveryStatus !== 'CANCELLED').length}{' '}
             <span className="text-xs text-slate-400 font-normal">batches</span>
           </div>
-          <div className="text-[10px] text-slate-500 mt-0.5">Tracked in system</div>
+          <div className="text-xs text-slate-500 mt-0.5">Tracked in system</div>
         </div>
       </div>
 
@@ -1623,16 +1616,15 @@ export const VendorScheduleManager: React.FC<VendorScheduleManagerProps> = ({
             <button
               type="button"
               onClick={() => setActiveTab('supply_risk_heatmap')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 ${
-                activeTab === 'supply_risk_heatmap'
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 ${activeTab === 'supply_risk_heatmap'
                   ? 'bg-rose-600 text-white shadow-xs'
                   : 'bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100'
-              }`}
+                }`}
             >
               <Flame className={`w-3.5 h-3.5 ${activeTab === 'supply_risk_heatmap' ? 'text-white animate-pulse' : 'text-rose-600'}`} />
               <span>Supply Risk Heatmap</span>
               {vendorDeliverySchedules.some((s) => s.deliveryStatus === 'DELAYED_AT_RISK' || s.deliveryStatus === 'CRITICAL_NO_PO') && (
-                <span className={`ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-bold ${activeTab === 'supply_risk_heatmap' ? 'bg-white text-rose-800' : 'bg-rose-600 text-white'}`}>
+                <span className={`ml-1 px-1.5 py-0.2 rounded-full text-xs font-bold ${activeTab === 'supply_risk_heatmap' ? 'bg-white text-rose-800' : 'bg-rose-600 text-white'}`}>
                   {vendorDeliverySchedules.filter((s) => s.deliveryStatus === 'DELAYED_AT_RISK' || s.deliveryStatus === 'CRITICAL_NO_PO').length}
                 </span>
               )}
@@ -1641,15 +1633,14 @@ export const VendorScheduleManager: React.FC<VendorScheduleManagerProps> = ({
             <button
               type="button"
               onClick={() => setActiveTab('consolidated_matrix')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 ${
-                activeTab === 'consolidated_matrix'
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 ${activeTab === 'consolidated_matrix'
                   ? 'bg-blue-600 text-white shadow-xs'
                   : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-              }`}
+                }`}
             >
               <Layers className="w-3.5 h-3.5" />
               <span>Consolidated RM Requirements & Matrix</span>
-              <span className="ml-1 px-1.5 py-0.2 rounded text-[10px] bg-white/20">
+              <span className="ml-1 px-1.5 py-0.2 rounded text-xs bg-white/20">
                 {filteredRows.length}
               </span>
             </button>
@@ -1657,15 +1648,14 @@ export const VendorScheduleManager: React.FC<VendorScheduleManagerProps> = ({
             <button
               type="button"
               onClick={() => setActiveTab('schedules_list')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 ${
-                activeTab === 'schedules_list'
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 ${activeTab === 'schedules_list'
                   ? 'bg-blue-600 text-white shadow-xs'
                   : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-              }`}
+                }`}
             >
               <Truck className="w-3.5 h-3.5" />
               <span>All Active PO Delivery Schedules</span>
-              <span className="ml-1 px-1.5 py-0.2 rounded text-[10px] bg-slate-200 text-slate-800 font-mono">
+              <span className="ml-1 px-1.5 py-0.2 rounded text-xs bg-slate-200 text-slate-800 font-mono">
                 {vendorDeliverySchedules.filter((s) => s.deliveryStatus !== 'CANCELLED').length}
               </span>
             </button>
@@ -1777,7 +1767,7 @@ export const VendorScheduleManager: React.FC<VendorScheduleManagerProps> = ({
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="bg-slate-100/80 border-b border-slate-200 text-slate-700 font-semibold text-[11px]">
+                <tr className="bg-slate-100/80 border-b border-slate-200 text-slate-700 font-semibold text-xs">
                   <th className="py-2.5 px-3 min-w-[200px]">Part Number & Description</th>
                   <th className="py-2.5 px-2 text-center w-16">UOM</th>
                   <th className="py-2.5 px-3 min-w-[160px]">Assigned Buyer & Vendor</th>
@@ -1826,13 +1816,12 @@ export const VendorScheduleManager: React.FC<VendorScheduleManagerProps> = ({
                     return (
                       <tr
                         key={row.componentCode}
-                        className={`hover:bg-slate-50/80 transition-colors ${
-                          row.hasShortage
+                        className={`hover:bg-slate-50/80 transition-colors ${row.hasShortage
                             ? 'bg-rose-50/30'
                             : row.isCommonPart
-                            ? 'bg-blue-50/20'
-                            : ''
-                        }`}
+                              ? 'bg-blue-50/20'
+                              : ''
+                          }`}
                       >
                         {/* 1. Part Number, Description & Common Item Badge */}
                         <td className="py-2.5 px-3 align-middle">
@@ -1842,11 +1831,10 @@ export const VendorScheduleManager: React.FC<VendorScheduleManagerProps> = ({
                                 {row.componentCode}
                               </span>
                               <span
-                                className={`text-[10px] font-bold px-1.5 py-0.2 rounded uppercase ${
-                                  row.category === 'RM'
+                                className={`text-xs font-bold px-1.5 py-0.2 rounded uppercase ${row.category === 'RM'
                                     ? 'bg-purple-50 text-purple-700 border border-purple-200'
                                     : 'bg-teal-50 text-teal-700 border border-teal-200'
-                                }`}
+                                  }`}
                               >
                                 {row.category}
                               </span>
@@ -1857,7 +1845,7 @@ export const VendorScheduleManager: React.FC<VendorScheduleManagerProps> = ({
                                     setSelectedCommonComp(row);
                                     setIsCommonPartsModalOpen(true);
                                   }}
-                                  className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded text-[10px] font-bold bg-blue-100 text-blue-800 hover:bg-blue-200 border border-blue-300 cursor-pointer shadow-2xs transition-colors"
+                                  className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded text-xs font-bold bg-blue-100 text-blue-800 hover:bg-blue-200 border border-blue-300 cursor-pointer shadow-2xs transition-colors"
                                   title={`Common Part: Shared across ${row.sharedInFGsCount} Finished Goods. Click to view BOM usage breakdown.`}
                                 >
                                   <Share2 className="w-2.5 h-2.5" />
@@ -1882,7 +1870,7 @@ export const VendorScheduleManager: React.FC<VendorScheduleManagerProps> = ({
                             <div className="font-semibold text-slate-900 truncate max-w-[150px]" title={row.vendorName}>
                               {row.vendorName}
                             </div>
-                            <div className="text-[11px] text-blue-700 font-medium flex items-center gap-1">
+                            <div className="text-xs text-blue-700 font-medium flex items-center gap-1">
                               <span>Buyer: {row.buyerName}</span>
                             </div>
                           </div>
@@ -1891,12 +1879,12 @@ export const VendorScheduleManager: React.FC<VendorScheduleManagerProps> = ({
                         {/* 4. MB52 Stock Breakdown (Total / Reserved / Available) */}
                         <td className="py-2.5 px-3 text-center align-middle font-mono text-xs">
                           <div className="flex items-center justify-center gap-1.5 flex-wrap">
-                            <span className="text-slate-500 text-[11px]" title="Total physical MB52 stock">
+                            <span className="text-slate-500 text-xs" title="Total physical MB52 stock">
                               {row.totalPhysicalStock.toLocaleString()}
                             </span>
                             <span className="text-slate-300">/</span>
                             <span
-                              className={`text-[11px] ${row.reservedStock > 0 ? 'text-blue-700 font-semibold' : 'text-slate-400'}`}
+                              className={`text-xs ${row.reservedStock > 0 ? 'text-blue-700 font-semibold' : 'text-slate-400'}`}
                               title="Reserved stock by frozen plans"
                             >
                               {row.reservedStock.toLocaleString()}
@@ -1939,7 +1927,7 @@ export const VendorScheduleManager: React.FC<VendorScheduleManagerProps> = ({
                                 <span className="font-mono font-bold text-emerald-700">
                                   +{row.selectedScopeInward.toLocaleString()} {row.uom}
                                 </span>
-                                <span className="text-[10px] font-semibold bg-emerald-100 text-emerald-800 px-1.5 py-0.2 rounded">
+                                <span className="text-xs font-semibold bg-emerald-100 text-emerald-800 px-1.5 py-0.2 rounded">
                                   {row.activeSchedulesForScope.length} {row.activeSchedulesForScope.length === 1 ? 'batch' : 'batches'}
                                 </span>
                               </div>
@@ -1947,7 +1935,7 @@ export const VendorScheduleManager: React.FC<VendorScheduleManagerProps> = ({
                                 {row.activeSchedulesForScope.map((s) => (
                                   <div
                                     key={s.id}
-                                    className="text-[10px] font-mono bg-slate-100 border border-slate-200 rounded px-1.5 py-0.5 flex items-center gap-1 group relative"
+                                    className="text-xs font-mono bg-slate-100 border border-slate-200 rounded px-1.5 py-0.5 flex items-center gap-1 group relative"
                                   >
                                     <Calendar className="w-2.5 h-2.5 text-slate-500" />
                                     <span>{s.expectedDeliveryDate.slice(5)}</span>
@@ -1966,7 +1954,7 @@ export const VendorScheduleManager: React.FC<VendorScheduleManagerProps> = ({
                             </div>
                           ) : (
                             <div className="text-center">
-                              <span className="text-[11px] text-slate-400 italic">No inward scheduled</span>
+                              <span className="text-xs text-slate-400 italic">No inward scheduled</span>
                             </div>
                           )}
                         </td>
@@ -1974,11 +1962,10 @@ export const VendorScheduleManager: React.FC<VendorScheduleManagerProps> = ({
                         {/* 7. Net Balance (Deficit / Surplus) */}
                         <td className="py-2.5 px-3 text-center align-middle font-mono text-xs">
                           <span
-                            className={`inline-block px-2 py-0.5 rounded font-bold text-xs ${
-                              row.hasShortage
+                            className={`inline-block px-2 py-0.5 rounded font-bold text-xs ${row.hasShortage
                                 ? 'bg-rose-100 text-rose-800 border border-rose-200'
                                 : 'bg-emerald-100 text-emerald-800 border border-emerald-200'
-                            }`}
+                              }`}
                           >
                             {row.selectedScopeBalance > 0
                               ? `+${row.selectedScopeBalance.toLocaleString()}`
@@ -2004,17 +1991,16 @@ export const VendorScheduleManager: React.FC<VendorScheduleManagerProps> = ({
                                       title: `Change History: ${row.componentCode}`
                                     })
                                   }
-                                  className={`px-2 py-1 rounded text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition-colors ${
-                                    compLogsCount > 0
+                                  className={`px-2 py-1 rounded text-xs font-semibold flex items-center gap-1 cursor-pointer transition-colors ${compLogsCount > 0
                                       ? 'bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100'
                                       : 'bg-slate-100 border border-slate-200 text-slate-600 hover:bg-slate-200'
-                                  }`}
+                                    }`}
                                   title={`View revision and delivery change history for ${row.componentCode}`}
                                 >
                                   <History className="w-3 h-3 text-indigo-600" />
                                   <span>History</span>
                                   {compLogsCount > 0 && (
-                                    <span className="px-1 py-0.2 rounded-full bg-indigo-200 text-indigo-900 font-mono text-[9px] font-bold">
+                                    <span className="px-1 py-0.2 rounded-full bg-indigo-200 text-indigo-900 font-mono text-xs font-bold">
                                       {compLogsCount}
                                     </span>
                                   )}
@@ -2026,7 +2012,7 @@ export const VendorScheduleManager: React.FC<VendorScheduleManagerProps> = ({
                               <button
                                 type="button"
                                 onClick={() => handleOpenAddSingleModal(row)}
-                                className="px-2 py-1 rounded text-[11px] font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-2xs cursor-pointer flex items-center gap-1 transition-colors"
+                                className="px-2 py-1 rounded text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-2xs cursor-pointer flex items-center gap-1 transition-colors"
                                 title="Add delivery schedule for this component"
                               >
                                 <Plus className="w-3 h-3" />
@@ -2065,7 +2051,7 @@ export const VendorScheduleManager: React.FC<VendorScheduleManagerProps> = ({
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse divide-y divide-slate-200">
               <thead>
-                <tr className="bg-slate-100 text-slate-700 font-semibold text-[11px]">
+                <tr className="bg-slate-100 text-slate-700 font-semibold text-xs">
                   <th className="py-2.5 px-3">PO Number</th>
                   <th className="py-2.5 px-3">Component Part No & Description</th>
                   <th className="py-2.5 px-3">Vendor</th>
@@ -2091,9 +2077,8 @@ export const VendorScheduleManager: React.FC<VendorScheduleManagerProps> = ({
                     return (
                       <tr
                         key={s.id}
-                        className={`transition-colors ${
-                          isReadOnly ? 'bg-slate-50/70 text-slate-500' : 'hover:bg-slate-50'
-                        }`}
+                        className={`transition-colors ${isReadOnly ? 'bg-slate-50/70 text-slate-500' : 'hover:bg-slate-50'
+                          }`}
                       >
                         <td className="py-2.5 px-3 font-mono font-bold text-slate-900">
                           {s.poNumber || s.id}
@@ -2102,13 +2087,13 @@ export const VendorScheduleManager: React.FC<VendorScheduleManagerProps> = ({
                           <div className="font-mono font-bold text-slate-900 text-xs">
                             {s.componentCode}
                           </div>
-                          <div className="text-[11px] text-slate-500 line-clamp-1">
+                          <div className="text-xs text-slate-500 line-clamp-1">
                             {matchedBOM?.componentDescription || 'Component Material'}
                           </div>
                         </td>
                         <td className="py-2.5 px-3">
                           <div className="font-semibold text-slate-900">{s.vendorName}</div>
-                          <div className="text-[10px] font-mono text-slate-400">{s.vendorCode}</div>
+                          <div className="text-xs font-mono text-slate-400">{s.vendorCode}</div>
                         </td>
                         <td className="py-2.5 px-3 text-slate-700 font-medium">
                           {s.buyerName}
@@ -2124,26 +2109,25 @@ export const VendorScheduleManager: React.FC<VendorScheduleManagerProps> = ({
                         </td>
                         <td className="py-2.5 px-3 text-center">
                           <span
-                            className={`inline-block px-2 py-0.5 rounded text-[10px] font-semibold ${
-                              isReadOnly
+                            className={`inline-block px-2 py-0.5 rounded text-xs font-semibold ${isReadOnly
                                 ? 'bg-slate-100 text-slate-600 border border-slate-300'
                                 : s.deliveryStatus === 'CONFIRMED_ON_TRACK'
-                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                                : s.deliveryStatus === 'IN_TRANSIT'
-                                ? 'bg-blue-50 text-blue-700 border border-blue-200'
-                                : s.deliveryStatus === 'PARTIAL_PROMISE'
-                                ? 'bg-amber-50 text-amber-800 border border-amber-200'
-                                : s.deliveryStatus === 'CANCELLED'
-                                ? 'bg-slate-100 text-slate-500 border border-slate-200'
-                                : 'bg-rose-50 text-rose-700 border border-rose-200'
-                            }`}
+                                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                  : s.deliveryStatus === 'IN_TRANSIT'
+                                    ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                                    : s.deliveryStatus === 'PARTIAL_PROMISE'
+                                      ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                                      : s.deliveryStatus === 'CANCELLED'
+                                        ? 'bg-slate-100 text-slate-500 border border-slate-200'
+                                        : 'bg-rose-50 text-rose-700 border border-rose-200'
+                              }`}
                           >
                             {isReadOnly ? 'LOCKED / READ-ONLY' : s.deliveryStatus.replace(/_/g, ' ')}
                           </span>
                         </td>
-                        <td className="py-2.5 px-3 text-slate-600 text-[11px]">
+                        <td className="py-2.5 px-3 text-slate-600 text-xs">
                           <div>{s.carrierOrTracking || '-'}</div>
-                          {s.notes && <div className="text-[10px] text-slate-400 italic truncate max-w-[200px]">{s.notes}</div>}
+                          {s.notes && <div className="text-xs text-slate-400 italic truncate max-w-[200px]">{s.notes}</div>}
                         </td>
                         <td className="py-2.5 px-3 text-right">
                           <div className="flex items-center justify-end gap-1.5">
@@ -2164,17 +2148,16 @@ export const VendorScheduleManager: React.FC<VendorScheduleManagerProps> = ({
                                       title: `Change History: ${s.poNumber || s.id}`
                                     });
                                   }}
-                                  className={`px-2 py-1 rounded text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition-colors ${
-                                    schedLogsCount > 0
+                                  className={`px-2 py-1 rounded text-xs font-semibold flex items-center gap-1 cursor-pointer transition-colors ${schedLogsCount > 0
                                       ? 'bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100'
                                       : 'bg-slate-100 border border-slate-200 text-slate-600 hover:bg-slate-200'
-                                  }`}
+                                    }`}
                                   title={`View timestamped change log for PO ${s.poNumber}`}
                                 >
                                   <History className="w-3 h-3 text-indigo-600" />
                                   <span>History</span>
                                   {schedLogsCount > 0 && (
-                                    <span className="px-1 py-0.2 rounded-full bg-indigo-200 text-indigo-900 font-mono text-[9px] font-bold">
+                                    <span className="px-1 py-0.2 rounded-full bg-indigo-200 text-indigo-900 font-mono text-xs font-bold">
                                       {schedLogsCount}
                                     </span>
                                   )}
@@ -2186,7 +2169,7 @@ export const VendorScheduleManager: React.FC<VendorScheduleManagerProps> = ({
                               <span className="text-xs text-slate-400 font-mono italic">Read-only</span>
                             ) : isReadOnly ? (
                               <span
-                                className="inline-flex items-center gap-1 px-2 py-1 bg-slate-100 border border-slate-200 rounded text-[11px] text-slate-400 font-medium"
+                                className="inline-flex items-center gap-1 px-2 py-1 bg-slate-100 border border-slate-200 rounded text-xs text-slate-400 font-medium"
                                 title={`Read-Only: Delivery date (${s.expectedDeliveryDate}) is prior to MB52 upload baseline (${getUploadDate(s.componentCode)}). Historical schedules cannot be edited or removed.`}
                               >
                                 <Lock className="w-3 h-3 text-slate-400" />
@@ -2270,7 +2253,7 @@ export const VendorScheduleManager: React.FC<VendorScheduleManagerProps> = ({
                   <div className="text-xs font-bold text-slate-800">
                     Select .xlsx, .xls or .csv File
                   </div>
-                  <p className="text-[11px] text-slate-500 mb-3">
+                  <p className="text-xs text-slate-500 mb-3">
                     Drag and drop or browse from your computer
                   </p>
                   <label className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold cursor-pointer shadow-xs inline-block">
@@ -2295,7 +2278,7 @@ export const VendorScheduleManager: React.FC<VendorScheduleManagerProps> = ({
                       <Download className="w-3.5 h-3.5 text-blue-600" />
                       Need the Excel Template First?
                     </div>
-                    <p className="text-[11px] text-slate-500 mb-2">
+                    <p className="text-xs text-slate-500 mb-2">
                       Download pre-populated template with current RM shortages, fill in the vendor promised quantities, and re-upload here.
                     </p>
                   </div>
@@ -2328,7 +2311,7 @@ export const VendorScheduleManager: React.FC<VendorScheduleManagerProps> = ({
                     <button
                       type="button"
                       onClick={handleParsePastedText}
-                      className="px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded text-[11px] font-semibold cursor-pointer"
+                      className="px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded text-xs font-semibold cursor-pointer"
                     >
                       Parse Pasted Text
                     </button>
@@ -2395,7 +2378,7 @@ export const VendorScheduleManager: React.FC<VendorScheduleManagerProps> = ({
                   <div className="max-h-56 overflow-y-auto">
                     <table className="w-full text-left text-xs border-collapse">
                       <thead>
-                        <tr className="bg-slate-50 text-slate-600 font-semibold text-[11px] sticky top-0 border-b border-slate-200">
+                        <tr className="bg-slate-50 text-slate-600 font-semibold text-xs sticky top-0 border-b border-slate-200">
                           <th className="py-2 px-2.5">Row</th>
                           <th className="py-2 px-2.5">PO #</th>
                           <th className="py-2 px-2.5">Part No & Description</th>
@@ -2414,27 +2397,27 @@ export const VendorScheduleManager: React.FC<VendorScheduleManagerProps> = ({
                               r.validationStatus === 'ERROR'
                                 ? 'bg-rose-50/60'
                                 : r.validationStatus === 'WARNING'
-                                ? 'bg-amber-50/40'
-                                : 'hover:bg-slate-50'
+                                  ? 'bg-amber-50/40'
+                                  : 'hover:bg-slate-50'
                             }
                           >
                             <td className="py-2 px-2.5 font-mono text-slate-500">{r.rowIndex}</td>
                             <td className="py-2 px-2.5 font-mono font-semibold text-slate-800">{r.poNumber}</td>
                             <td className="py-2 px-2.5">
                               <div className="font-mono font-bold text-slate-900">{r.componentCode}</div>
-                              <div className="text-[10px] text-slate-500 truncate max-w-[140px]">{r.componentDescription}</div>
+                              <div className="text-xs text-slate-500 truncate max-w-[140px]">{r.componentDescription}</div>
                             </td>
-                            <td className="py-2 px-2.5 text-[11px] text-slate-700">{r.vendorName}</td>
-                            <td className="py-2 px-2.5 font-mono text-[11px]">{r.expectedDeliveryDate}</td>
+                            <td className="py-2 px-2.5 text-xs text-slate-700">{r.vendorName}</td>
+                            <td className="py-2 px-2.5 font-mono text-xs">{r.expectedDeliveryDate}</td>
                             <td className="py-2 px-2.5 text-right font-mono font-bold text-emerald-700">
                               +{r.promisedQty.toLocaleString()}
                             </td>
                             <td className="py-2 px-2.5 text-center">
-                              <span className="text-[10px] font-semibold px-1 py-0.5 rounded bg-slate-100">
+                              <span className="text-xs font-semibold px-1 py-0.5 rounded bg-slate-100">
                                 {r.deliveryStatus}
                               </span>
                             </td>
-                            <td className="py-2 px-2.5 text-[10px]">
+                            <td className="py-2 px-2.5 text-xs">
                               {r.validationStatus === 'VALID' ? (
                                 <span className="text-emerald-700 font-semibold flex items-center gap-1">
                                   <CheckCircle2 className="w-3 h-3 text-emerald-600" />
@@ -2479,11 +2462,10 @@ export const VendorScheduleManager: React.FC<VendorScheduleManagerProps> = ({
                 type="button"
                 disabled={parsedRows.filter((r) => r.isValid).length === 0}
                 onClick={handleApplyUploadSchedules}
-                className={`px-5 py-2 rounded-lg text-xs font-bold shadow-sm flex items-center gap-2 cursor-pointer transition-colors ${
-                  parsedRows.filter((r) => r.isValid).length > 0
+                className={`px-5 py-2 rounded-lg text-xs font-bold shadow-sm flex items-center gap-2 cursor-pointer transition-colors ${parsedRows.filter((r) => r.isValid).length > 0
                     ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
                     : 'bg-slate-200 text-slate-400 cursor-not-allowed'
-                }`}
+                  }`}
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>
@@ -2591,7 +2573,7 @@ export const VendorScheduleManager: React.FC<VendorScheduleManagerProps> = ({
                     className="w-full p-2 border border-slate-300 rounded-lg font-mono font-bold"
                     required
                   />
-                  <div className="text-[10px] text-amber-700 bg-amber-50 p-1.5 rounded border border-amber-200 mt-1 flex items-start gap-1">
+                  <div className="text-xs text-amber-700 bg-amber-50 p-1.5 rounded border border-amber-200 mt-1 flex items-start gap-1">
                     <Lock className="w-3 h-3 text-amber-600 mt-0.5 flex-shrink-0" />
                     <span>MB52 Baseline: <strong>{getUploadDate(singleScheduleForm.componentCode)}</strong>. Schedules can only be added for future dates on/after this date.</span>
                   </div>
@@ -2720,7 +2702,7 @@ export const VendorScheduleManager: React.FC<VendorScheduleManagerProps> = ({
                         <tr key={fg.fgCode} className="hover:bg-slate-50">
                           <td className="py-2 px-3">
                             <div className="font-mono font-bold text-slate-900">{fg.fgCode}</div>
-                            <div className="text-[10px] text-slate-500">{fg.fgDescription}</div>
+                            <div className="text-xs text-slate-500">{fg.fgDescription}</div>
                           </td>
                           <td className="py-2 px-3 text-center font-mono font-semibold">
                             {fg.usagePerFG} {selectedCommonComp.uom}

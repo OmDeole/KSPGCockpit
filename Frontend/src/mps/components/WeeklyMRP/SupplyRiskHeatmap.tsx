@@ -472,11 +472,11 @@ export const SupplyRiskHeatmap: React.FC<SupplyRiskHeatmapProps> = ({
                 <h3 className="font-bold text-sm text-white tracking-tight flex items-center gap-1.5">
                   Supply Risk Heatmap
                 </h3>
-                <span className="px-2 py-0.5 rounded text-[10px] font-extrabold bg-rose-500 text-white uppercase tracking-wider">
+                <span className="px-2 py-0.5 rounded text-xs font-extrabold bg-rose-500 text-white uppercase tracking-wider">
                   Overdue Tracker
                 </span>
                 {activeVendorFilter && (
-                  <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-indigo-500 text-white flex items-center gap-1">
+                  <span className="px-2 py-0.5 rounded text-xs font-bold bg-indigo-500 text-white flex items-center gap-1">
                     <span>Filtered: {activeVendorFilter}</span>
                     <button
                       onClick={() => onSelectVendorFilter && onSelectVendorFilter(null)}
@@ -488,7 +488,7 @@ export const SupplyRiskHeatmap: React.FC<SupplyRiskHeatmapProps> = ({
                   </span>
                 )}
               </div>
-              {/* <p className="text-[11px] text-slate-300 mt-0.5">
+              {/* <p className="text-xs text-slate-300 mt-0.5">
                 Dynamic vendor risk index highlighting suppliers with the highest overdue delivery schedules, delayed PO lines, and line stoppage impact.
               </p> */}
             </div>
@@ -497,7 +497,7 @@ export const SupplyRiskHeatmap: React.FC<SupplyRiskHeatmapProps> = ({
           {/* Quick Stats Ticker */}
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <div className="flex items-center gap-1.5 bg-slate-800/80 px-2.5 py-1.5 rounded-lg border border-slate-700/60">
-              <span className="text-slate-400 text-[11px]">Vendors with Overdue:</span>
+              <span className="text-slate-400 text-xs">Vendors with Overdue:</span>
               <span className="font-mono font-bold text-rose-400 text-xs">
                 {metrics.vendorsWithOverdue} / {metrics.totalVendors}
               </span>
@@ -510,7 +510,7 @@ export const SupplyRiskHeatmap: React.FC<SupplyRiskHeatmapProps> = ({
             </div>
 
             <div className="flex items-center gap-1.5 bg-slate-800/80 px-2.5 py-1.5 rounded-lg border border-slate-700/60">
-              <span className="text-slate-400 text-[11px]">Delayed Units:</span>
+              <span className="text-slate-400 text-xs">Delayed Units:</span>
               <span className="font-mono font-bold text-amber-300 text-xs">
                 {metrics.totalOverdueQty.toLocaleString()}
               </span>
@@ -522,11 +522,11 @@ export const SupplyRiskHeatmap: React.FC<SupplyRiskHeatmapProps> = ({
         <div className="mt-3 pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs">
           {/* Tier Buttons */}
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] text-slate-400 font-medium mr-1">Risk Tiers:</span>
+            <span className="text-xs text-slate-400 font-medium mr-1">Risk Tiers:</span>
 
             <button
               onClick={() => setTierFilter('ALL')}
-              className={`px-2.5 py-1 rounded text-[11px] font-semibold transition-all cursor-pointer ${tierFilter === 'ALL'
+              className={`px-2.5 py-1 rounded text-xs font-semibold transition-all cursor-pointer ${tierFilter === 'ALL'
                 ? 'bg-white text-slate-900 shadow-xs'
                 : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
                 }`}
@@ -536,7 +536,7 @@ export const SupplyRiskHeatmap: React.FC<SupplyRiskHeatmapProps> = ({
 
             <button
               onClick={() => setTierFilter('CRITICAL')}
-              className={`px-2.5 py-1 rounded text-[11px] font-semibold transition-all flex items-center gap-1 cursor-pointer ${tierFilter === 'CRITICAL'
+              className={`px-2.5 py-1 rounded text-xs font-semibold transition-all flex items-center gap-1 cursor-pointer ${tierFilter === 'CRITICAL'
                 ? 'bg-rose-500 text-white shadow-xs'
                 : 'bg-rose-950/50 text-rose-300 border border-rose-800/60 hover:bg-rose-900/60'
                 }`}
@@ -547,7 +547,7 @@ export const SupplyRiskHeatmap: React.FC<SupplyRiskHeatmapProps> = ({
 
             <button
               onClick={() => setTierFilter('HIGH')}
-              className={`px-2.5 py-1 rounded text-[11px] font-semibold transition-all flex items-center gap-1 cursor-pointer ${tierFilter === 'HIGH'
+              className={`px-2.5 py-1 rounded text-xs font-semibold transition-all flex items-center gap-1 cursor-pointer ${tierFilter === 'HIGH'
                 ? 'bg-orange-500 text-white shadow-xs'
                 : 'bg-orange-950/50 text-orange-300 border border-orange-800/60 hover:bg-orange-900/60'
                 }`}
@@ -557,7 +557,7 @@ export const SupplyRiskHeatmap: React.FC<SupplyRiskHeatmapProps> = ({
 
             <button
               onClick={() => setTierFilter('MEDIUM')}
-              className={`px-2.5 py-1 rounded text-[11px] font-semibold transition-all flex items-center gap-1 cursor-pointer ${tierFilter === 'MEDIUM'
+              className={`px-2.5 py-1 rounded text-xs font-semibold transition-all flex items-center gap-1 cursor-pointer ${tierFilter === 'MEDIUM'
                 ? 'bg-amber-500 text-white shadow-xs'
                 : 'bg-amber-950/50 text-amber-300 border border-amber-800/60 hover:bg-amber-900/60'
                 }`}
@@ -567,7 +567,7 @@ export const SupplyRiskHeatmap: React.FC<SupplyRiskHeatmapProps> = ({
 
             <button
               onClick={() => setTierFilter('LOW')}
-              className={`px-2.5 py-1 rounded text-[11px] font-semibold transition-all flex items-center gap-1 cursor-pointer ${tierFilter === 'LOW'
+              className={`px-2.5 py-1 rounded text-xs font-semibold transition-all flex items-center gap-1 cursor-pointer ${tierFilter === 'LOW'
                 ? 'bg-emerald-600 text-white shadow-xs'
                 : 'bg-emerald-950/50 text-emerald-300 border border-emerald-800/60 hover:bg-emerald-900/60'
                 }`}
@@ -587,7 +587,7 @@ export const SupplyRiskHeatmap: React.FC<SupplyRiskHeatmapProps> = ({
                 placeholder="Search vendor / part..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-6 pr-5 py-1 text-[11px] bg-slate-800 border border-slate-700 text-white rounded focus:outline-none focus:border-blue-400 w-36 focus:w-48 transition-all"
+                className="pl-6 pr-5 py-1 text-xs bg-slate-800 border border-slate-700 text-white rounded focus:outline-none focus:border-blue-400 w-36 focus:w-48 transition-all"
               />
               {searchTerm && (
                 <button
@@ -603,7 +603,7 @@ export const SupplyRiskHeatmap: React.FC<SupplyRiskHeatmapProps> = ({
             <select
               value={buyerFilter}
               onChange={(e) => setBuyerFilter(e.target.value)}
-              className="bg-slate-800 border border-slate-700 text-slate-200 text-[11px] rounded px-2 py-1 focus:outline-none cursor-pointer"
+              className="bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded px-2 py-1 focus:outline-none cursor-pointer"
             >
               <option value="ALL">All Buyers</option>
               {buyerOptions.map((b) => (
@@ -614,7 +614,7 @@ export const SupplyRiskHeatmap: React.FC<SupplyRiskHeatmapProps> = ({
             </select>
 
             {/* View Switcher */}
-            <div className="flex items-center bg-slate-800 p-0.5 rounded border border-slate-700 text-[11px]">
+            <div className="flex items-center bg-slate-800 p-0.5 rounded border border-slate-700 text-xs">
               <button
                 onClick={() => setViewMode('HEATMAP_GRID')}
                 className={`px-2 py-0.5 rounded font-medium transition-colors cursor-pointer ${viewMode === 'HEATMAP_GRID' ? 'bg-slate-700 text-white font-bold' : 'text-slate-400 hover:text-white'
@@ -642,7 +642,7 @@ export const SupplyRiskHeatmap: React.FC<SupplyRiskHeatmapProps> = ({
           <div className="py-8 text-center text-slate-400 bg-slate-50 border border-slate-200 rounded-lg">
             <CheckCircle2 className="w-8 h-8 mx-auto mb-2 text-slate-300" />
             <p className="font-medium text-slate-600 text-xs">No vendors matched your filter criteria.</p>
-            <p className="text-[11px] text-slate-400 mt-0.5">Try resetting the search or tier filter.</p>
+            <p className="text-xs text-slate-400 mt-0.5">Try resetting the search or tier filter.</p>
           </div>
         ) : viewMode === 'HEATMAP_GRID' ? (
           /* HEATMAP GRID VIEW */
@@ -657,18 +657,18 @@ export const SupplyRiskHeatmap: React.FC<SupplyRiskHeatmapProps> = ({
                   {/* Top Rank Badge & Risk Meter */}
                   <div className="flex items-start justify-between gap-2 mb-2">
                     <div className="flex items-center gap-1.5">
-                      <span className="px-1.5 py-0.5 rounded bg-slate-900 text-white font-mono font-bold text-[10px]">
+                      <span className="px-1.5 py-0.5 rounded bg-slate-900 text-white font-mono font-bold text-xs">
                         #{idx + 1}
                       </span>
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${getTierBadgeStyle(vendor.riskTier)}`}>
+                      <span className={`px-2 py-0.5 rounded-full text-xs font-bold border ${getTierBadgeStyle(vendor.riskTier)}`}>
                         {vendor.riskTier}
                       </span>
                     </div>
 
                     {/* Risk Score Pill */}
                     <div className="flex items-center gap-1">
-                      <span className="text-[10px] text-slate-500 font-medium">Risk Score:</span>
-                      <span className={`px-1.5 py-0.2 rounded font-mono font-bold text-[11px] ${getRiskScoreColor(vendor.riskScore)}`}>
+                      <span className="text-xs text-slate-500 font-medium">Risk Score:</span>
+                      <span className={`px-1.5 py-0.2 rounded font-mono font-bold text-xs ${getRiskScoreColor(vendor.riskScore)}`}>
                         {vendor.riskScore}
                       </span>
                     </div>
@@ -682,7 +682,7 @@ export const SupplyRiskHeatmap: React.FC<SupplyRiskHeatmapProps> = ({
                         {vendor.vendorName}
                       </span>
                     </h4>
-                    <div className="flex items-center gap-2 text-[11px] text-slate-500">
+                    <div className="flex items-center gap-2 text-xs text-slate-500">
                       <span className="font-mono bg-slate-100 px-1.5 py-0.2 rounded border border-slate-200 text-slate-700">
                         {vendor.vendorCode}
                       </span>
@@ -717,12 +717,12 @@ export const SupplyRiskHeatmap: React.FC<SupplyRiskHeatmapProps> = ({
 
                     {/* Delay Severity / Reason */}
                     {hasOverdue ? (
-                      <div className="text-[11px] text-rose-700 mt-1 flex flex-wrap items-center gap-1">
+                      <div className="text-xs text-rose-700 mt-1 flex flex-wrap items-center gap-1">
                         <span>Max delay: <strong>+{vendor.maxDaysOverdue} days</strong></span>
                         <span>• Affected: <strong>{vendor.overdueSchedules.map((s) => s.componentCode).join(', ')}</strong></span>
                       </div>
                     ) : (
-                      <div className="text-[11px] text-emerald-700 mt-0.5">
+                      <div className="text-xs text-emerald-700 mt-0.5">
                         {vendor.totalSchedules} total commitment(s) verified on schedule.
                       </div>
                     )}
@@ -730,8 +730,8 @@ export const SupplyRiskHeatmap: React.FC<SupplyRiskHeatmapProps> = ({
 
                   {/* Downstream Line Impact */}
                   {vendor.impactedFGs.length > 0 && (
-                    <div className="mb-3 text-[11px] text-slate-600 bg-white/70 border border-slate-200/80 rounded p-1.5">
-                      <div className="font-semibold text-slate-800 flex items-center justify-between mb-0.5 text-[10px] uppercase tracking-wider">
+                    <div className="mb-3 text-xs text-slate-600 bg-white/70 border border-slate-200/80 rounded p-1.5">
+                      <div className="font-semibold text-slate-800 flex items-center justify-between mb-0.5 text-xs uppercase tracking-wider">
                         <span className="flex items-center gap-1">
                           <Factory className="w-3 h-3 text-slate-500" />
                           <span>Downstream FG Impact:</span>
@@ -742,7 +742,7 @@ export const SupplyRiskHeatmap: React.FC<SupplyRiskHeatmapProps> = ({
                         {vendor.impactedFGs.slice(0, 3).map((fg) => (
                           <span
                             key={fg.fgCode}
-                            className={`px-1 py-0.2 rounded font-mono text-[9px] ${fg.isFrozen
+                            className={`px-1 py-0.2 rounded font-mono text-xs ${fg.isFrozen
                               ? 'bg-rose-100 text-rose-900 border border-rose-300 font-bold'
                               : 'bg-slate-100 text-slate-700 border border-slate-200'
                               }`}
@@ -752,7 +752,7 @@ export const SupplyRiskHeatmap: React.FC<SupplyRiskHeatmapProps> = ({
                           </span>
                         ))}
                         {vendor.impactedFGs.length > 3 && (
-                          <span className="text-[9px] text-slate-500 font-medium">
+                          <span className="text-xs text-slate-500 font-medium">
                             +{vendor.impactedFGs.length - 3} more
                           </span>
                         )}
@@ -765,7 +765,7 @@ export const SupplyRiskHeatmap: React.FC<SupplyRiskHeatmapProps> = ({
                     <button
                       type="button"
                       onClick={() => handleOpenDetailModal(vendor)}
-                      className="px-2 py-1 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition-colors shadow-2xs"
+                      className="px-2 py-1 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded text-xs font-semibold flex items-center gap-1 cursor-pointer transition-colors shadow-2xs"
                       title="Inspect all PO lines and overdue delivery batches"
                     >
                       <span>Inspect POs ({vendor.totalSchedules})</span>
@@ -778,7 +778,7 @@ export const SupplyRiskHeatmap: React.FC<SupplyRiskHeatmapProps> = ({
                         <button
                           type="button"
                           onClick={() => onSelectVendorFilter(isSelected ? null : vendor.vendorName)}
-                          className={`px-2 py-1 rounded text-[11px] font-bold cursor-pointer transition-all ${isSelected
+                          className={`px-2 py-1 rounded text-xs font-bold cursor-pointer transition-all ${isSelected
                             ? 'bg-indigo-600 text-white shadow-xs'
                             : 'bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100'
                             }`}
@@ -850,7 +850,7 @@ export const SupplyRiskHeatmap: React.FC<SupplyRiskHeatmapProps> = ({
 
                       <td className="py-2.5 px-3">
                         <div className="font-bold text-slate-900">{vendor.vendorName}</div>
-                        <div className="text-[11px] text-slate-500 font-mono flex items-center gap-1.5">
+                        <div className="text-xs text-slate-500 font-mono flex items-center gap-1.5">
                           <span>{vendor.vendorCode}</span>
                           <span>• {vendor.category}</span>
                           {vendor.city && <span>• {vendor.city}</span>}
@@ -859,15 +859,15 @@ export const SupplyRiskHeatmap: React.FC<SupplyRiskHeatmapProps> = ({
 
                       <td className="py-2.5 px-3 text-slate-700">
                         <div className="font-medium">{vendor.buyerName.split('(')[0]}</div>
-                        <div className="text-[10px] text-slate-400">{vendor.buyerName.split('(')[1]?.replace(')', '') || ''}</div>
+                        <div className="text-xs text-slate-400">{vendor.buyerName.split('(')[1]?.replace(')', '') || ''}</div>
                       </td>
 
                       <td className="py-2.5 px-3 text-center">
                         <div className="flex flex-col items-center gap-1">
-                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${getTierBadgeStyle(vendor.riskTier)}`}>
+                          <span className={`px-2 py-0.5 rounded-full text-xs font-bold border ${getTierBadgeStyle(vendor.riskTier)}`}>
                             {vendor.riskTier}
                           </span>
-                          <span className={`px-1.5 py-0.2 rounded font-mono text-[10px] font-bold ${getRiskScoreColor(vendor.riskScore)}`}>
+                          <span className={`px-1.5 py-0.2 rounded font-mono text-xs font-bold ${getRiskScoreColor(vendor.riskScore)}`}>
                             Score: {vendor.riskScore}
                           </span>
                         </div>
@@ -897,7 +897,7 @@ export const SupplyRiskHeatmap: React.FC<SupplyRiskHeatmapProps> = ({
                             +{vendor.maxDaysOverdue} days
                           </span>
                         ) : (
-                          <span className="text-emerald-600 text-[11px]">On Time</span>
+                          <span className="text-emerald-600 text-xs">On Time</span>
                         )}
                       </td>
 
@@ -906,7 +906,7 @@ export const SupplyRiskHeatmap: React.FC<SupplyRiskHeatmapProps> = ({
                           {vendor.impactedFGs.slice(0, 2).map((fg) => (
                             <span
                               key={fg.fgCode}
-                              className={`px-1.5 py-0.2 rounded font-mono text-[10px] ${fg.isFrozen
+                              className={`px-1.5 py-0.2 rounded font-mono text-xs ${fg.isFrozen
                                 ? 'bg-rose-100 text-rose-800 font-bold border border-rose-200'
                                 : 'bg-slate-100 text-slate-700 border border-slate-200'
                                 }`}
@@ -916,7 +916,7 @@ export const SupplyRiskHeatmap: React.FC<SupplyRiskHeatmapProps> = ({
                             </span>
                           ))}
                           {vendor.impactedFGs.length > 2 && (
-                            <span className="text-[10px] text-slate-400">+{vendor.impactedFGs.length - 2} more</span>
+                            <span className="text-xs text-slate-400">+{vendor.impactedFGs.length - 2} more</span>
                           )}
                         </div>
                       </td>
@@ -926,7 +926,7 @@ export const SupplyRiskHeatmap: React.FC<SupplyRiskHeatmapProps> = ({
                           <button
                             type="button"
                             onClick={() => handleOpenDetailModal(vendor)}
-                            className="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded text-[11px] font-semibold cursor-pointer transition-colors"
+                            className="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded text-xs font-semibold cursor-pointer transition-colors"
                           >
                             Inspect POs
                           </button>
@@ -935,7 +935,7 @@ export const SupplyRiskHeatmap: React.FC<SupplyRiskHeatmapProps> = ({
                             <button
                               type="button"
                               onClick={() => onSelectVendorFilter(isSelected ? null : vendor.vendorName)}
-                              className={`px-2 py-1 rounded text-[11px] font-bold cursor-pointer transition-all ${isSelected
+                              className={`px-2 py-1 rounded text-xs font-bold cursor-pointer transition-all ${isSelected
                                 ? 'bg-indigo-600 text-white'
                                 : 'bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100'
                                 }`}
@@ -970,11 +970,11 @@ export const SupplyRiskHeatmap: React.FC<SupplyRiskHeatmapProps> = ({
                     <span className="font-mono text-xs px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700 font-bold">
                       {selectedVendorDetail.vendorCode}
                     </span>
-                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${getTierBadgeStyle(selectedVendorDetail.riskTier)}`}>
+                    <span className={`px-2 py-0.5 rounded-full text-xs font-bold border ${getTierBadgeStyle(selectedVendorDetail.riskTier)}`}>
                       {selectedVendorDetail.riskTier} RISK
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-500 mt-0.5">
+                  <p className="text-xs text-slate-500 mt-0.5">
                     Buyer: <strong className="text-slate-700">{selectedVendorDetail.buyerName}</strong> • {selectedVendorDetail.totalSchedules} Total Delivery Commitment(s) • Risk Score: {selectedVendorDetail.riskScore}/100
                   </p>
                 </div>
@@ -994,7 +994,7 @@ export const SupplyRiskHeatmap: React.FC<SupplyRiskHeatmapProps> = ({
                 <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
                 <span>Primary Risk Factors & Bottlenecks:</span>
               </div>
-              <ul className="list-disc list-inside space-y-0.5 text-[11px]">
+              <ul className="list-disc list-inside space-y-0.5 text-xs">
                 {selectedVendorDetail.riskReasons.map((reason, i) => (
                   <li key={i}>{reason}</li>
                 ))}
@@ -1041,7 +1041,7 @@ export const SupplyRiskHeatmap: React.FC<SupplyRiskHeatmapProps> = ({
                             <td className="py-2 px-2.5 font-mono font-bold text-slate-900">{s.poNumber}</td>
                             <td className="py-2 px-2.5">
                               <div className="font-mono font-semibold text-slate-800">{s.componentCode}</div>
-                              <div className="text-[10px] text-slate-500 truncate max-w-[150px]">{s.componentDescription}</div>
+                              <div className="text-xs text-slate-500 truncate max-w-[150px]">{s.componentDescription}</div>
                             </td>
                             <td className="py-2 px-2.5 text-right font-mono font-bold text-slate-900">
                               {s.promisedQty.toLocaleString()}
@@ -1051,12 +1051,12 @@ export const SupplyRiskHeatmap: React.FC<SupplyRiskHeatmapProps> = ({
                                 {s.expectedDeliveryDate}
                               </div>
                               {isOverdue && s.delayDays > 0 && (
-                                <div className="text-[9px] text-rose-600 font-semibold">+{s.delayDays} days late</div>
+                                <div className="text-xs text-rose-600 font-semibold">+{s.delayDays} days late</div>
                               )}
                             </td>
                             <td className="py-2 px-2.5 text-center">
                               <span
-                                className={`px-2 py-0.5 rounded text-[10px] font-semibold ${s.deliveryStatus === 'CONFIRMED_ON_TRACK'
+                                className={`px-2 py-0.5 rounded text-xs font-semibold ${s.deliveryStatus === 'CONFIRMED_ON_TRACK'
                                   ? 'bg-emerald-100 text-emerald-800'
                                   : s.deliveryStatus === 'IN_TRANSIT'
                                     ? 'bg-blue-100 text-blue-800'
@@ -1066,9 +1066,9 @@ export const SupplyRiskHeatmap: React.FC<SupplyRiskHeatmapProps> = ({
                                 {s.deliveryStatus.replace(/_/g, ' ')}
                               </span>
                             </td>
-                            <td className="py-2 px-2.5 text-slate-600 text-[11px]">
+                            <td className="py-2 px-2.5 text-slate-600 text-xs">
                               {s.carrierOrTracking && <div className="font-medium text-slate-800">{s.carrierOrTracking}</div>}
-                              {s.notes && <div className="text-slate-500 text-[10px] italic">{s.notes}</div>}
+                              {s.notes && <div className="text-slate-500 text-xs italic">{s.notes}</div>}
                             </td>
                             <td className="py-2 px-2.5 text-right">
                               {onOpenDeliveryModal && (
@@ -1078,7 +1078,7 @@ export const SupplyRiskHeatmap: React.FC<SupplyRiskHeatmapProps> = ({
                                     setIsDetailModalOpen(false);
                                     onOpenDeliveryModal(s.componentCode, s);
                                   }}
-                                  className="px-2 py-0.5 bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100 rounded text-[10px] font-semibold cursor-pointer"
+                                  className="px-2 py-0.5 bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100 rounded text-xs font-semibold cursor-pointer"
                                 >
                                   Reschedule
                                 </button>

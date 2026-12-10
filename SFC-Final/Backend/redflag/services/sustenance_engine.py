@@ -15,10 +15,11 @@ from ..permissions import user_roles, ROLE_PLANT_HEAD, ROLE_QUALITY_CUSTODIAN
 logger = logging.getLogger(__name__)
 
 
-def start_sustenance(flag_id, user, notes='', standardization_updates=None, start_date=None, ip=None, user_agent=''):
+def start_sustenance(flag_id, user, notes='', standardization_updates=None, start_date=None, override_reason='', ip=None, user_agent=''):
     """
-    Quality Custodian verifies CAPA and initiates the 3-month (30/60/90 days) sustenance watch.
-    Creates 3 SustenanceCheck rows for the current cycle.
+    Quality Reviewer / Coordinator verifies CAPA and initiates the 3-month (30/60/90 days) sustenance watch.
+    Requires Action Owner's work to be submitted (status == In-Progress with Stage 2 & Stage 3 complete),
+    unless Coordinator supplies an explicit override_reason.
     """
     roles = user_roles(user)
     is_plant_head = ROLE_PLANT_HEAD in roles
@@ -26,9 +27,10 @@ def start_sustenance(flag_id, user, notes='', standardization_updates=None, star
     employee = getattr(user, 'employee_profile', None)
 
     if not (is_plant_head or is_qa_custodian):
-        raise PermissionDenied("Only Quality Custodian or Plant Head can start sustenance tracking.")
+        raise PermissionDenied("Only Quality Reviewer or Red Flag Coordinator can start sustenance tracking.")
 
     config = RedFlagConfig.get_config()
+    override_reason_str = (override_reason or '').strip()
 
     with transaction.atomic():
         try:
@@ -36,9 +38,9 @@ def start_sustenance(flag_id, user, notes='', standardization_updates=None, star
         except RedFlag.DoesNotExist:
             raise UnprocessableEntity("Red Flag not found.")
 
-        # 1. Preconditions from B4
+        # 1. Preconditions: Action Owner must have submitted Stage 2 & Stage 3 (status == In-Progress)
         if flag.status == Status.OPEN:
-            raise UnprocessableEntity("Immediate containment must be submitted and verified before starting sustenance.")
+            raise UnprocessableEntity("Immediate containment must be submitted before starting sustenance.")
 
         if flag.status == Status.CLOSED:
             raise UnprocessableEntity("Cannot start sustenance on a closed Red Flag.")
@@ -46,10 +48,16 @@ def start_sustenance(flag_id, user, notes='', standardization_updates=None, star
         if flag.status == Status.UNDER_SUSTENANCE:
             raise ConflictError(f"Flag is already under sustenance tracking for Cycle {flag.sustenance_cycle}.")
 
-        # Check if containment exists
+        if flag.status != Status.IN_PROGRESS:
+            if not (is_plant_head and override_reason_str):
+                raise UnprocessableEntity(
+                    "Stage 4 verification requires the Action Owner to submit Stage 3 Root Cause & CAPA first (status must be In-Progress)."
+                )
+
+        # Check if containment exists and is not rejected
         current_containment = RedFlagContainment.objects.filter(red_flag=flag, is_current=True).first()
-        if not current_containment:
-            raise UnprocessableEntity("No containment attempt on file. Containment is required before sustenance.")
+        if not current_containment or current_containment.status == ContainmentStatus.REJECTED:
+            raise UnprocessableEntity("A non-rejected Stage 2 containment submission is required before starting sustenance.")
 
         # Auto-mark containment Verified if not already
         if current_containment.status != ContainmentStatus.VERIFIED:
@@ -191,9 +199,13 @@ def log_month_check(flag_id, month, user, data, ip=None, user_agent=''):
         if not check:
             raise UnprocessableEntity(f"No scheduled check found for Cycle {flag.sustenance_cycle} Month {month}.")
 
-        # 3. Immutability: logged checks are immutable (Plant Head correction only)
-        if check.status in (CheckStatus.PASSED, CheckStatus.RECURRENCE_DETECTED) and not is_plant_head:
-            raise UnprocessableEntity(f"Month {month} audit check has already been logged ({check.status}) and is immutable.")
+        # 3. Immutability & Coordinator override audit check
+        override_reason = (data.get('overrideReason') or data.get('override_reason') or '').strip()
+        if check.status in (CheckStatus.PASSED, CheckStatus.RECURRENCE_DETECTED):
+            if not is_plant_head:
+                raise UnprocessableEntity(f"Month {month} audit check has already been logged ({check.status}) and is immutable.")
+            if not (override_reason or (data.get('observations') or '').strip()):
+                raise UnprocessableEntity({'overrideReason': 'Coordinator approval override requires a reason or observation.'})
 
         # 4. Audit sequence order
         if month == 2:

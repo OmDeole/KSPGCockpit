@@ -26,7 +26,9 @@ import {
   BarChart3,
   Flame,
   Package,
-  Share2
+  Share2,
+  Gauge,
+  Activity
 } from 'lucide-react';
 
 export type SubViewTab =
@@ -35,6 +37,7 @@ export type SubViewTab =
   | 'management_loss_report'
   | 'performance_dashboard'
   | 'update_delivery_schedule'
+  | 'operational_line_capacity'
   | 'weekly_fg_matrix'
   | 'weekly_rm_matrix'
   | 'monthly_define_weeks'
@@ -46,6 +49,7 @@ export type SubViewTab =
   | 'master_components'
   | 'master_common_components'
   | 'master_vendor_buyer'
+  | 'master_line_capacity'
   | 'audit_log';
 
 interface SidebarProps {
@@ -56,6 +60,7 @@ interface SidebarProps {
   activeSubView: SubViewTab;
   onSelectSubView: (tab: SubViewTab) => void;
   criticalShortagesCount: number;
+  overThreeShiftsCount?: number;
   onResetData: () => void;
 }
 
@@ -65,6 +70,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   activeSubView,
   onSelectSubView,
   criticalShortagesCount,
+  overThreeShiftsCount = 0,
   onResetData
 }) => {
   // Closed by default; opens only while hovered
@@ -109,7 +115,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <div className="font-bold text-sm text-white tracking-tight flex items-center gap-1.5">
                 Weekly MRP & Supply
               </div>
-              <div className="text-[10px] text-blue-400 font-mono">SAP S/4HANA Engine</div>
+              <div className="text-xs text-blue-400 font-mono">SAP S/4HANA Engine</div>
             </div>
           )}
         </div>
@@ -118,17 +124,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* 2. Persona Role Display (Read-only) */}
       {!isCollapsed && (
         <div className="p-3 border-b border-slate-800/80 bg-slate-900/40">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5 flex items-center justify-between">
+          <div className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5 flex items-center justify-between">
             <span>Operating Persona</span>
             <ShieldCheck className="w-3 h-3 text-blue-400" />
           </div>
           <div className="w-full bg-slate-900/80 border border-slate-700 text-xs text-blue-200 font-semibold rounded-lg px-2.5 py-1.5 flex items-center justify-between">
             <span>{currentRoleDef.label}</span>
-            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-blue-950/80 text-blue-400 border border-blue-800/60">
+            <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-blue-950/80 text-blue-400 border border-blue-800/60">
               Assigned
             </span>
           </div>
-          <div className="text-[10px] text-slate-400 mt-1 line-clamp-1">
+          <div className="text-xs text-slate-400 mt-1 line-clamp-1">
             {currentRoleDef.description}
           </div>
         </div>
@@ -141,7 +147,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {!isCollapsed && (
             <button
               onClick={() => toggleSection('reports')}
-              className="w-full flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400 px-2 py-1 hover:text-white"
+              className="w-full flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-400 px-2 py-1 hover:text-white"
             >
               <span className="flex items-center gap-1.5 text-rose-400">
                 <BarChart3 className="w-3.5 h-3.5" />
@@ -167,7 +173,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   {!isCollapsed && <span className="font-bold text-amber-200">Critical Material Shortages</span>}
                 </div>
                 {!isCollapsed && (
-                  <span className="px-2 py-0.5 rounded text-[10px] font-black bg-rose-500/30 text-rose-200 border border-rose-500/50 uppercase tracking-wider">
+                  <span className="px-2 py-0.5 rounded text-xs font-black bg-rose-500/30 text-rose-200 border border-rose-500/50 uppercase tracking-wider">
                     Current Wk
                   </span>
                 )}
@@ -187,7 +193,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   {!isCollapsed && <span className="font-bold text-rose-200">Critical Items Loss Report</span>}
                 </div>
                 {!isCollapsed && (
-                  <span className="px-1.5 py-0.2 rounded text-[9px] font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/40 uppercase">
+                  <span className="px-1.5 py-0.2 rounded text-xs font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/40 uppercase">
                     Loss Matrix
                   </span>
                 )}
@@ -207,7 +213,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   {!isCollapsed && <span className="font-semibold">Performance Dashboard</span>}
                 </div>
                 {!isCollapsed && (
-                  <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 uppercase">
+                  <span className="px-1.5 py-0.2 rounded text-xs font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 uppercase">
                     KPIs
                   </span>
                 )}
@@ -221,7 +227,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {!isCollapsed && (
             <button
               onClick={() => toggleSection('mrp')}
-              className="w-full flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400 px-2 py-1 hover:text-white"
+              className="w-full flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-400 px-2 py-1 hover:text-white"
             >
               <span className="flex items-center gap-1.5 text-blue-400">
                 <Layers className="w-3.5 h-3.5" />
@@ -246,7 +252,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   {!isCollapsed && <span className="font-bold">Monday Review Cockpit</span>}
                 </div>
                 {!isCollapsed && (
-                  <span className="px-1.5 py-0.2 rounded text-[9px] font-extrabold bg-amber-400 text-slate-950 uppercase">
+                  <span className="px-1.5 py-0.2 rounded text-xs font-extrabold bg-amber-400 text-slate-950 uppercase">
                     Primary
                   </span>
                 )}
@@ -265,7 +271,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   {!isCollapsed && <span className="font-semibold">Update Delivery Schedule</span>}
                 </div>
                 {!isCollapsed && (
-                  <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 uppercase">
+                  <span className="px-1.5 py-0.2 rounded text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 uppercase">
                     Buyer
                   </span>
                 )}
@@ -296,8 +302,32 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   {!isCollapsed && <span className="truncate">RM/PM MRP & Shortages</span>}
                 </div>
                 {!isCollapsed && criticalShortagesCount > 0 && (
-                  <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-red-600 text-white">
+                  <span className="px-1.5 py-0.2 rounded-full text-xs font-bold bg-red-600 text-white">
                     {criticalShortagesCount}
+                  </span>
+                )}
+              </button>
+
+              <button
+                id="sidebar-btn-operational-line-capacity"
+                onClick={() => onSelectSubView('operational_line_capacity')}
+                className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium transition-colors ${activeSubView === 'operational_line_capacity'
+                    ? 'bg-indigo-600 text-white font-semibold shadow-sm'
+                    : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
+                  }`}
+                title="Operational Line Capacity Heatmap (Shifts/Day & Sunday Toggles)"
+              >
+                <div className="flex items-center gap-2.5 truncate">
+                  <Activity className="w-4 h-4 shrink-0 text-indigo-400" />
+                  {!isCollapsed && <span className="truncate">Line Capacity Heatmap</span>}
+                </div>
+                {!isCollapsed && overThreeShiftsCount > 0 && (
+                  <span
+                    id="sidebar-badge-over-three-shifts"
+                    className="px-1.5 py-0.2 rounded-full text-xs font-bold bg-red-600 text-white"
+                    title={`${overThreeShiftsCount} line(s) over 3 shifts/day`}
+                  >
+                    {overThreeShiftsCount}
                   </span>
                 )}
               </button>
@@ -310,7 +340,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {!isCollapsed && (
             <button
               onClick={() => toggleSection('monthly')}
-              className="w-full flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400 px-2 py-1 hover:text-white"
+              className="w-full flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-400 px-2 py-1 hover:text-white"
             >
               <span className="flex items-center gap-1.5 text-indigo-400">
                 <CalendarRange className="w-3.5 h-3.5" />
@@ -354,7 +384,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {!isCollapsed && (
             <button
               onClick={() => toggleSection('monday')}
-              className="w-full flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400 px-2 py-1 hover:text-white"
+              className="w-full flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-400 px-2 py-1 hover:text-white"
             >
               <span className="flex items-center gap-1.5 text-teal-400">
                 <FileText className="w-3.5 h-3.5" />
@@ -398,7 +428,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {!isCollapsed && (
             <button
               onClick={() => toggleSection('masters')}
-              className="w-full flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400 px-2 py-1 hover:text-white"
+              className="w-full flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-400 px-2 py-1 hover:text-white"
             >
               <span className="flex items-center gap-1.5 text-amber-400">
                 <Building2 className="w-3.5 h-3.5" />
@@ -470,6 +500,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <Users className="w-4 h-4 shrink-0 text-amber-400" />
                 {!isCollapsed && <span>2. Vendor & Buyer Master</span>}
               </button>
+
+              <button
+                id="sidebar-btn-master-line-capacity"
+                onClick={() => onSelectSubView('master_line_capacity')}
+                className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium transition-colors ${activeSubView === 'master_line_capacity'
+                    ? 'bg-emerald-600 text-white font-semibold shadow-sm'
+                    : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
+                  }`}
+                title="Line Capacity Master (FG Output/Hr, Efficiency % & Shift Defaults)"
+              >
+                <Gauge className="w-4 h-4 shrink-0 text-emerald-400" />
+                {!isCollapsed && <span>3. Line Capacity Master</span>}
+              </button>
             </div>
           )}
         </div>
@@ -477,7 +520,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {/* Section 5: System */}
         <div className="pt-2">
           {!isCollapsed && (
-            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-2 py-1">System</div>
+            <div className="text-xs font-bold uppercase tracking-wider text-slate-400 px-2 py-1">System</div>
           )}
           <button
             onClick={() => onSelectSubView('audit_log')}

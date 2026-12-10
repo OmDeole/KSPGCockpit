@@ -9,6 +9,7 @@ session revocation, audit logging, and KPI summary metrics.
 import secrets
 import string
 import logging
+import threading
 from datetime import timedelta
 
 from django.utils import timezone
@@ -195,7 +196,8 @@ MODULE_ROLES_MAP = {
     'kaizen': ['initiator', 'committee', 'coordinator', 'admin', 'none'],
     'ppsr': ['initiator', 'committee', 'coordinator', 'admin', 'none'],
     'fives': ['initiator', 'committee', 'coordinator', 'admin', 'none'],
-    'safety_desk': ['initiator', 'committee', 'coordinator', 'admin', 'none'],
+    'safety_desk': ['initiator', 'committee', 'coordinator', 'medical_officer', 'none'],
+    'redflag': ['initiator', 'action_owner', 'quality_reviewer', 'coordinator', 'none'],
     'tpm': ['initiator', 'committee', 'coordinator', 'admin', 'none'],
     'mps': ['demand_planner', 'supply_planner', 'production', 'management', 'none'],
     'checklist': ['coordinator', 'operator', 'none'],
@@ -286,7 +288,13 @@ class SuperAdminSummaryView(APIView):
                 'initiator': UserModuleRole.objects.filter(module_code='safety_desk', role_name='initiator').count(),
                 'committee': UserModuleRole.objects.filter(module_code='safety_desk', role_name='committee').count(),
                 'coordinator': UserModuleRole.objects.filter(module_code='safety_desk', role_name='coordinator').count(),
-                'admin': UserModuleRole.objects.filter(module_code='safety_desk', role_name='admin').count(),
+                'medical_officer': UserModuleRole.objects.filter(module_code='safety_desk', role_name='medical_officer').count(),
+            },
+            'redflag': {
+                'initiator': UserModuleRole.objects.filter(module_code='redflag', role_name='initiator').count(),
+                'action_owner': UserModuleRole.objects.filter(module_code='redflag', role_name='action_owner').count(),
+                'quality_reviewer': UserModuleRole.objects.filter(module_code='redflag', role_name='quality_reviewer').count(),
+                'coordinator': UserModuleRole.objects.filter(module_code='redflag', role_name='coordinator').count(),
             },
             'mps': {
                 'demand_planner': UserModuleRole.objects.filter(module_code='mps', role_name='demand_planner').count(),
@@ -623,9 +631,20 @@ class SuperAdminUserViewSet(viewsets.ModelViewSet):
 
         if email:
             try:
+                mod_labels = {
+                    'kaizen': 'Kaizen',
+                    'ppsr': 'PPSR',
+                    'fives': '5S',
+                    'safety_desk': 'Safety Desk',
+                    'redflag': 'Red Flag Quality Portal',
+                    'tpm': 'TPM',
+                    'mps': 'MPS',
+                    'checklist': 'Checklist',
+                }
                 module_access_lines = []
                 for mod, r_name in module_roles_to_set.items():
-                    module_access_lines.append(f"• {mod.capitalize()} Role: {r_name.capitalize()}")
+                    mod_label = mod_labels.get(mod, mod.capitalize())
+                    module_access_lines.append(f"• {mod_label} Role: {r_name.replace('_', ' ').title()}")
                 module_summary = "\n".join(module_access_lines) if module_access_lines else "None assigned"
 
                 subject = "Your KSPG Shopfloor Platform Account Credentials"
@@ -641,16 +660,27 @@ class SuperAdminUserViewSet(viewsets.ModelViewSet):
                     f"Best regards,\n"
                     f"KSPG Administration Team"
                 )
-                send_mail(
-                    subject=subject,
-                    message=msg_body,
-                    from_email=getattr(settings, 'DEFAULT_FROM_EMAIL', 'noreply@kspg.com'),
-                    recipient_list=[email],
-                    fail_silently=True,
-                )
-                logger.info(f"Dispatched credentials email for {username} to {email}")
+                from_email_addr = getattr(settings, 'DEFAULT_FROM_EMAIL', 'noreply@kspg.com')
+
+                def _send_credentials_async():
+                    try:
+                        send_mail(
+                            subject=subject,
+                            message=msg_body,
+                            from_email=from_email_addr,
+                            recipient_list=[email],
+                            fail_silently=True,
+                        )
+                        logger.info(f"Dispatched credentials email for {username} to {email}")
+                    except Exception as bg_err:
+                        logger.warning(f"Could not send credentials email to {email}: {bg_err}")
+
+                if getattr(settings, 'TESTING', False):
+                    _send_credentials_async()
+                else:
+                    threading.Thread(target=_send_credentials_async, daemon=True).start()
             except Exception as em_err:
-                logger.warning(f"Could not send credentials email to {email}: {em_err}")
+                logger.warning(f"Could not schedule credentials email to {email}: {em_err}")
 
         serializer = SuperAdminUserSerializer(user)
         resp_data = {
@@ -832,35 +862,34 @@ class SuperAdminUserViewSet(viewsets.ModelViewSet):
         }
 
         with transaction.atomic():
+            dirty_user_fields = []
+
             # Only fields present in request are changed. A blank value never blocks a save.
-            if 'first_name' in data:
-                user.first_name = clean_param(data.get('first_name'))
-            if 'last_name' in data:
-                user.last_name = clean_param(data.get('last_name'))
-            if 'email' in data:
-                user.email = clean_param(data.get('email'))
-            if 'phone' in data:
-                user.phone = clean_param(data.get('phone'))
-            if 'department' in data:
-                user.department = clean_param(data.get('department'))
-            if 'designation' in data:
-                user.designation = clean_param(data.get('designation'))
-            if 'plant' in data:
-                user.plant = clean_param(data.get('plant'))
-            if 'area' in data:
-                user.area = clean_param(data.get('area'))
+            for field_key in ('first_name', 'last_name', 'email', 'phone', 'department', 'designation', 'plant', 'area'):
+                if field_key in data:
+                    new_val = clean_param(data.get(field_key))
+                    if getattr(user, field_key) != new_val:
+                        setattr(user, field_key, new_val)
+                        dirty_user_fields.append(field_key)
 
             if 'is_active_employee' in data:
                 val = data.get('is_active_employee')
                 if val is not None:
-                    user.is_active_employee = bool(val)
-                    user.is_active = bool(val)
+                    b_val = bool(val)
+                    if user.is_active_employee != b_val:
+                        user.is_active_employee = b_val
+                        dirty_user_fields.append('is_active_employee')
+                    if user.is_active != b_val:
+                        user.is_active = b_val
+                        dirty_user_fields.append('is_active')
 
             # A blank mini_factory in the request does nothing.
             if 'mini_factory' in data:
                 new_mf = clean_param(data.get('mini_factory'))
                 if new_mf:  # Only if non-blank!
-                    user.mini_factory = new_mf
+                    if user.mini_factory != new_mf:
+                        user.mini_factory = new_mf
+                        dirty_user_fields.append('mini_factory')
                     user.module_roles.update(mini_factory=new_mf)
 
             # Kaizen module role & primary role handling:
@@ -892,17 +921,21 @@ class SuperAdminUserViewSet(viewsets.ModelViewSet):
                             }
                             primary_name = db_role_map.get(new_kz, 'initiator')
                             role_obj, _ = Role.objects.get_or_create(name=primary_name)
-                            user.role = role_obj
+                            if user.role_id != role_obj.pk:
+                                user.role = role_obj
+                                dirty_user_fields.append('role')
                         else:
                             # new_kz == 'none' and previously had a role
                             if current_kz_mr:
                                 current_kz_mr.role_name = 'none'
                                 current_kz_mr.save(update_fields=['role_name'])
                             role_obj, _ = Role.objects.get_or_create(name='initiator')
-                            user.role = role_obj
+                            if user.role_id != role_obj.pk:
+                                user.role = role_obj
+                                dirty_user_fields.append('role')
 
             # Other module roles:
-            for mod in ('ppsr', 'fives', 'safety_desk', 'tpm', 'mps', 'checklist'):
+            for mod in ('ppsr', 'fives', 'safety_desk', 'redflag', 'tpm', 'mps', 'checklist'):
                 key = f"{mod}_role"
                 if key in data:
                     r_val = clean_param(data.get(key)).lower()
@@ -927,9 +960,12 @@ class SuperAdminUserViewSet(viewsets.ModelViewSet):
                     r_obj = Role.objects.filter(name=r_val).first()
                     if not r_obj:
                         r_obj, _ = Role.objects.get_or_create(name=r_val)
-                    user.role = r_obj
+                    if user.role_id != r_obj.pk:
+                        user.role = r_obj
+                        dirty_user_fields.append('role')
 
-            user.save()
+            if dirty_user_fields:
+                user.save(update_fields=list(dict.fromkeys(dirty_user_fields)))
 
             new_state = {
                 'first_name': user.first_name,
@@ -955,6 +991,9 @@ class SuperAdminUserViewSet(viewsets.ModelViewSet):
                 ip_address=get_client_ip(request),
             )
 
+        if hasattr(user, '_prefetched_objects_cache'):
+            user._prefetched_objects_cache.clear()
+        user.refresh_from_db()
         serializer = SuperAdminUserSerializer(user)
         return Response({
             'success': True,
@@ -1053,6 +1092,9 @@ class SuperAdminUserViewSet(viewsets.ModelViewSet):
                 ip_address=get_client_ip(request),
             )
 
+        if hasattr(user, '_prefetched_objects_cache'):
+            user._prefetched_objects_cache.clear()
+        user.refresh_from_db()
         return Response({
             'success': True,
             'message': f"Mini-Factory scope for {user.username} successfully updated to {new_mf}.",
@@ -1158,6 +1200,9 @@ class SuperAdminUserViewSet(viewsets.ModelViewSet):
                 ip_address=get_client_ip(request),
             )
 
+        if hasattr(user, '_prefetched_objects_cache'):
+            user._prefetched_objects_cache.clear()
+        user.refresh_from_db()
         return Response({
             'success': True,
             'message': f"Successfully {'revoked' if role_name == 'none' else 'assigned'} '{role_name}' role for module {module_code.upper()} to {user.username}.",

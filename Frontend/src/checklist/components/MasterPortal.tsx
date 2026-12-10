@@ -509,10 +509,6 @@ export const MasterPortal: React.FC<MasterPortalProps> = ({
             <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
               Machine Checklist Configurator
             </h2>
-            <p className="text-sm text-slate-300 max-w-2xl leading-relaxed">
-              Assigned coordinator tool: Walk down to physical shopfloor machines, enter their specific TPM & Pokayoke
-              checklists, and attach authentic visual standard evidence stored directly in MinIO.
-            </p>
           </div>
 
           {/* Quick Action Badges */}
@@ -522,7 +518,7 @@ export const MasterPortal: React.FC<MasterPortalProps> = ({
                 <Cpu className="w-5 h-5" />
               </div>
               <div>
-                <div className="text-[11px] text-slate-400 uppercase font-semibold">Active Machine</div>
+                <div className="text-xs text-slate-400 uppercase font-semibold">Active Machine</div>
                 <div className="text-sm font-bold text-white font-mono">
                   {activeStation ? `St. ${activeStation.number}` : 'None'}
                 </div>
@@ -534,7 +530,7 @@ export const MasterPortal: React.FC<MasterPortalProps> = ({
                 <Camera className="w-5 h-5" />
               </div>
               <div>
-                <div className="text-[11px] text-slate-400 uppercase font-semibold">MinIO Evidence</div>
+                <div className="text-xs text-slate-400 uppercase font-semibold">MinIO Evidence</div>
                 <div className="text-sm font-bold text-white font-mono">
                   {machineCheckpoints.filter((c) => c.referencePhotoUrl).length +
                     pokayokeCheckpoints.filter((c) => c.referencePhotoUrl).length}{' '}
@@ -592,7 +588,7 @@ export const MasterPortal: React.FC<MasterPortalProps> = ({
 
             {/* Minifactory Dropdown / Buttons */}
             <div>
-              <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
+              <label className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
                 Minifactory
               </label>
               <div className="grid grid-cols-3 gap-1.5 bg-slate-100 p-1.5 rounded-2xl border border-slate-200">
@@ -617,7 +613,7 @@ export const MasterPortal: React.FC<MasterPortalProps> = ({
 
             {/* Line Selector */}
             <div>
-              <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
+              <label className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
                 Assembly / Machining Line
               </label>
               <select
@@ -637,7 +633,7 @@ export const MasterPortal: React.FC<MasterPortalProps> = ({
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs text-slate-500 px-1">
                 <span>Machines on Line ({stations.length})</span>
-                <span className="text-[11px] text-slate-400">Click to configure</span>
+                <span className="text-xs text-slate-400">Click to configure</span>
               </div>
 
               <div className="space-y-2 max-h-[360px] overflow-y-auto pr-1">
@@ -672,7 +668,7 @@ export const MasterPortal: React.FC<MasterPortalProps> = ({
                           </div>
                           <div className="min-w-0">
                             <h4 className="font-bold text-slate-900 text-xs sm:text-sm truncate">{st.name}</h4>
-                            <div className="flex items-center gap-2 mt-0.5 text-[11px] text-slate-500">
+                            <div className="flex items-center gap-2 mt-0.5 text-xs text-slate-500">
                               <span>{totalChecks} Checkpoints</span>
                               <span>•</span>
                               <span className="font-mono text-slate-600">{st.id}</span>
@@ -822,7 +818,7 @@ export const MasterPortal: React.FC<MasterPortalProps> = ({
                           {/* Row 2: Standard, Model & Frequency */}
                           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <div>
-                              <label className="text-[11px] font-semibold text-slate-500 block mb-1">
+                              <label className="text-xs font-semibold text-slate-500 block mb-1">
                                 Standard / Acceptance Criteria
                               </label>
                               <input
@@ -835,7 +831,7 @@ export const MasterPortal: React.FC<MasterPortalProps> = ({
                             </div>
 
                             <div>
-                              <label className="text-[11px] font-semibold text-slate-500 block mb-1">
+                              <label className="text-xs font-semibold text-slate-500 block mb-1">
                                 Equipment Model
                               </label>
                               <input
@@ -848,7 +844,7 @@ export const MasterPortal: React.FC<MasterPortalProps> = ({
                             </div>
 
                             <div>
-                              <label className="text-[11px] font-semibold text-slate-500 block mb-1">Frequency</label>
+                              <label className="text-xs font-semibold text-slate-500 block mb-1">Frequency</label>
                               <select
                                 value={item.freq}
                                 onChange={(e) => handleUpdateMachineCheckpoint(item.id, 'freq', e.target.value)}
@@ -884,7 +880,7 @@ export const MasterPortal: React.FC<MasterPortalProps> = ({
                               {item.referencePhotoUrl ? (
                                 <div className="flex items-center gap-2 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-xl">
                                   <Check className="w-3.5 h-3.5 text-emerald-600" />
-                                  <span className="text-[11px] font-bold text-emerald-700">Reference Photo Set</span>
+                                  <span className="text-xs font-bold text-emerald-700">Reference Photo Set</span>
                                   <button
                                     onClick={() => setPreviewPhotoUrl(item.referencePhotoUrl || null)}
                                     className="p-1 hover:text-emerald-900 transition-colors text-emerald-700"
@@ -985,7 +981,7 @@ export const MasterPortal: React.FC<MasterPortalProps> = ({
                           {/* Row 2: Verification Method, Model & Frequency */}
                           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <div>
-                              <label className="text-[11px] font-semibold text-slate-500 block mb-1">
+                              <label className="text-xs font-semibold text-slate-500 block mb-1">
                                 Verification Method
                               </label>
                               <input
@@ -998,7 +994,7 @@ export const MasterPortal: React.FC<MasterPortalProps> = ({
                             </div>
 
                             <div>
-                              <label className="text-[11px] font-semibold text-slate-500 block mb-1">Model Target</label>
+                              <label className="text-xs font-semibold text-slate-500 block mb-1">Model Target</label>
                               <input
                                 type="text"
                                 value={item.model}
@@ -1009,7 +1005,7 @@ export const MasterPortal: React.FC<MasterPortalProps> = ({
                             </div>
 
                             <div>
-                              <label className="text-[11px] font-semibold text-slate-500 block mb-1">
+                              <label className="text-xs font-semibold text-slate-500 block mb-1">
                                 Photo Evidence Requirement
                               </label>
                               <select
@@ -1037,7 +1033,7 @@ export const MasterPortal: React.FC<MasterPortalProps> = ({
                             {item.referencePhotoUrl ? (
                               <div className="flex items-center gap-2 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-xl">
                                 <Check className="w-3.5 h-3.5 text-emerald-600" />
-                                <span className="text-[11px] font-bold text-emerald-700">Reference SOP Attached</span>
+                                <span className="text-xs font-bold text-emerald-700">Reference SOP Attached</span>
                                 <button
                                   onClick={() => setPreviewPhotoUrl(item.referencePhotoUrl || null)}
                                   className="p-1 hover:text-emerald-900 transition-colors text-emerald-700"
@@ -1102,7 +1098,6 @@ export const MasterPortal: React.FC<MasterPortalProps> = ({
                 </div>
                 <div>
                   <h3 className="font-bold text-slate-900 text-base">Add New Shopfloor Machine</h3>
-                  <p className="text-xs text-slate-500">Register physical machine to plant hierarchy</p>
                 </div>
               </div>
               <button

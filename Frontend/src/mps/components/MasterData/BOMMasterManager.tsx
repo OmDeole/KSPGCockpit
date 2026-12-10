@@ -794,7 +794,7 @@ export const BOMMasterManager: React.FC<BOMMasterManagerProps> = ({
                     Finished Good (Parent) *
                   </label>
                   {!editingBOM && (
-                    <div className="flex items-center bg-slate-200/80 p-0.5 rounded-lg text-[11px] font-semibold">
+                    <div className="flex items-center bg-slate-200/80 p-0.5 rounded-lg text-xs font-semibold">
                       <button
                         type="button"
                         onClick={() => setFgMode('existing')}
@@ -836,7 +836,7 @@ export const BOMMasterManager: React.FC<BOMMasterManagerProps> = ({
                       ))}
                     </select>
                     {formData.fg_code && (
-                      <p className="text-[11px] text-slate-500 mt-1 font-mono">
+                      <p className="text-xs text-slate-500 mt-1 font-mono">
                         {fgOptions.find(f => f.fg_code === formData.fg_code)?.fg_description}
                       </p>
                     )}
@@ -845,7 +845,7 @@ export const BOMMasterManager: React.FC<BOMMasterManagerProps> = ({
                   <div className="space-y-2 pt-1 animate-in fade-in">
                     <div className="grid grid-cols-2 gap-2.5">
                       <div>
-                        <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                        <label className="block text-xs font-semibold text-slate-600 mb-1">
                           New FG Code * (Starts with 7)
                         </label>
                         <input
@@ -858,7 +858,7 @@ export const BOMMasterManager: React.FC<BOMMasterManagerProps> = ({
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                        <label className="block text-xs font-semibold text-slate-600 mb-1">
                           Mini Factory / Line
                         </label>
                         <input
@@ -871,7 +871,7 @@ export const BOMMasterManager: React.FC<BOMMasterManagerProps> = ({
                       </div>
                     </div>
                     <div>
-                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                      <label className="block text-xs font-semibold text-slate-600 mb-1">
                         FG Description *
                       </label>
                       <input
@@ -895,7 +895,7 @@ export const BOMMasterManager: React.FC<BOMMasterManagerProps> = ({
                     Component (Child Part) *
                   </label>
                   {!editingBOM && (
-                    <div className="flex items-center bg-slate-200/80 p-0.5 rounded-lg text-[11px] font-semibold">
+                    <div className="flex items-center bg-slate-200/80 p-0.5 rounded-lg text-xs font-semibold">
                       <button
                         type="button"
                         onClick={() => setComponentMode('existing')}
@@ -937,7 +937,7 @@ export const BOMMasterManager: React.FC<BOMMasterManagerProps> = ({
                       ))}
                     </select>
                     {formData.component_code && (
-                      <p className="text-[11px] text-slate-500 mt-1">
+                      <p className="text-xs text-slate-500 mt-1">
                         {componentOptions.find(c => c.component_code === formData.component_code)?.component_description}
                       </p>
                     )}
@@ -946,7 +946,7 @@ export const BOMMasterManager: React.FC<BOMMasterManagerProps> = ({
                   <div className="space-y-2 pt-1 animate-in fade-in">
                     <div className="grid grid-cols-2 gap-2.5">
                       <div>
-                        <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                        <label className="block text-xs font-semibold text-slate-600 mb-1">
                           New Component Code * (Cannot start with 7)
                         </label>
                         <input
@@ -959,7 +959,7 @@ export const BOMMasterManager: React.FC<BOMMasterManagerProps> = ({
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                        <label className="block text-xs font-semibold text-slate-600 mb-1">
                           Category *
                         </label>
                         <div className="flex items-center gap-3 mt-1.5">
@@ -989,7 +989,7 @@ export const BOMMasterManager: React.FC<BOMMasterManagerProps> = ({
                       </div>
                     </div>
                     <div>
-                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                      <label className="block text-xs font-semibold text-slate-600 mb-1">
                         Component Description *
                       </label>
                       <input
@@ -1216,7 +1216,7 @@ export const BOMMasterManager: React.FC<BOMMasterManagerProps> = ({
                     <div className="mt-2 p-2 bg-red-50 rounded-lg border border-red-200 text-xs text-red-800 max-h-28 overflow-y-auto space-y-1">
                       <div className="font-bold text-red-900">Issues detected ({uploadResult.errors.length}):</div>
                       {uploadResult.errors.map((e, idx) => (
-                        <div key={idx} className="font-mono text-[11px] leading-tight">• {e}</div>
+                        <div key={idx} className="font-mono text-xs leading-tight">• {e}</div>
                       ))}
                     </div>
                   )}

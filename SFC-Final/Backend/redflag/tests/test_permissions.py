@@ -1,5 +1,8 @@
 from django.test import TestCase
-from django.contrib.auth.models import User, Group
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
+
+User = get_user_model()
 from redflag.models import Department, Plant, Employee
 from redflag.permissions import (
     user_roles,
@@ -37,7 +40,7 @@ class PermissionUnitTests(TestCase):
         self.plant = Plant.objects.create(code="MF1", name="Plant 1")
 
         # Standard users
-        self.regular_user = User.objects.create_user(username="regular", password="pwd")
+        self.regular_user = User.objects.create_user(username="regular", employee_id="EMP_REG_PERM", password="pwd")
         self.emp_regular = Employee.objects.create(
             user=self.regular_user,
             employee_code="EMP_REG",
@@ -47,7 +50,7 @@ class PermissionUnitTests(TestCase):
             plant=self.plant
         )
 
-        self.qa_user = User.objects.create_user(username="qa_lead", password="pwd")
+        self.qa_user = User.objects.create_user(username="qa_lead", employee_id="EMP_QA_PERM", password="pwd")
         self.qa_user.groups.add(self.grp_qa)
         self.emp_qa = Employee.objects.create(
             user=self.qa_user,
@@ -58,10 +61,10 @@ class PermissionUnitTests(TestCase):
             plant=self.plant
         )
 
-        self.ph_user = User.objects.create_user(username="plant_head", password="pwd")
+        self.ph_user = User.objects.create_user(username="plant_head", employee_id="EMP_PH_PERM", password="pwd")
         self.ph_user.groups.add(self.grp_ph)
 
-        self.target_user = User.objects.create_user(username="target_person", password="pwd")
+        self.target_user = User.objects.create_user(username="target_person", employee_id="EMP_TGT_PERM", password="pwd")
         self.target_user.groups.add(self.grp_target)
         self.emp_target = Employee.objects.create(
             user=self.target_user,

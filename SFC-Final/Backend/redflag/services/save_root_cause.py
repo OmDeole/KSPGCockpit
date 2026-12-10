@@ -8,7 +8,7 @@ from ..models import RedFlag, RedFlagRootCause, Employee, StageHistory, RedFlagA
 from ..enums import Status
 from ..exceptions import UnprocessableEntity
 from ..permissions import (
-    user_roles, ROLE_PLANT_HEAD, ROLE_QUALITY_CUSTODIAN, ROLE_TARGET_PERSON
+    user_roles, ROLE_PLANT_HEAD, is_assigned_action_owner
 )
 
 logger = logging.getLogger(__name__)
@@ -21,7 +21,6 @@ def save_root_cause(flag_id, user, data, ip=None, user_agent=''):
     """
     roles = user_roles(user)
     is_plant_head = ROLE_PLANT_HEAD in roles
-    is_qa_custodian = ROLE_QUALITY_CUSTODIAN in roles
     employee = getattr(user, 'employee_profile', None)
 
     with transaction.atomic():
@@ -38,20 +37,14 @@ def save_root_cause(flag_id, user, data, ip=None, user_agent=''):
         if flag.status in (Status.OPEN, Status.CLOSED):
             raise UnprocessableEntity(f"Root cause cannot be submitted when status is {flag.status}.")
 
-        if flag.status == Status.UNDER_SUSTENANCE and not (is_qa_custodian or is_plant_head):
-            raise PermissionDenied("Only Quality Custodian or Plant Head can amend root cause once under sustenance.")
+        if flag.status == Status.UNDER_SUSTENANCE and not is_plant_head:
+            raise PermissionDenied("Only Red Flag Coordinator can amend root cause once under sustenance.")
 
-        is_authorized = False
-        if is_plant_head or is_qa_custodian:
-            is_authorized = True
-        elif employee:
-            if flag.target_person_id == employee.id:
-                is_authorized = True
-            elif flag.target_department_id == employee.department_id and ROLE_TARGET_PERSON in roles:
-                is_authorized = True
+        # Quality Reviewers CANNOT modify Action Owner submissions directly
+        is_authorized = is_plant_head or is_assigned_action_owner(user, flag)
 
         if not is_authorized:
-            raise PermissionDenied("You do not have permission to submit root cause for this Red Flag.")
+            raise PermissionDenied("Only the assigned Action Owner or Red Flag Coordinator can edit Stage 3 Root Cause & CAPA.")
 
         # 3. Required fields
         root_cause_text = data.get('rootCause5Why') or data.get('root_cause_5_why') or data.get('root_cause')
@@ -101,6 +94,10 @@ def save_root_cause(flag_id, user, data, ip=None, user_agent=''):
         old_status = flag.status
         if flag.status == Status.CONTAINED:
             flag.status = Status.IN_PROGRESS
+        if isinstance(flag.action_draft, dict) and 'rootCause' in flag.action_draft:
+            draft_copy = dict(flag.action_draft)
+            draft_copy.pop('rootCause', None)
+            flag.action_draft = draft_copy
 
         flag.row_version += 1
         flag.save()
@@ -113,7 +110,7 @@ def save_root_cause(flag_id, user, data, ip=None, user_agent=''):
             completed_at=timezone.now(),
             completed_by=submitting_emp,
             completed_by_name=submitting_emp.label,
-            sign_off_role='Target Person' if not (is_qa_custodian or is_plant_head) else 'Quality Custodian',
+            sign_off_role='Coordinator' if is_plant_head else 'Action Owner',
             notes=f"5-Why root cause and systematic permanent action submitted by {submitting_emp.label}.",
             from_status=old_status,
             to_status=flag.status,

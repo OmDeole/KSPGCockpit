@@ -49,7 +49,11 @@ import {
   Flame,
   Bell,
   ChevronUp,
-  CheckCheck
+  CheckCheck,
+  Gauge,
+  Sun,
+  Loader2,
+  ExternalLink
 } from 'lucide-react';
 import {
   MonthlyPlanItem,
@@ -68,10 +72,14 @@ import {
   MondayReviewIssueType,
   FGWeekProductionCockpitItem,
   ExplodedBOMComponentSummary,
+  LineCapacityFGLoadItem,
+  LineCapacitySummary,
+  LineCapacityWeekResult,
   UserRole,
   USER_ROLES
 } from '../../types';
 import { computeMondayReviewCockpit } from '../../utils/mondayReviewEngine';
+import { normalizeCapacityLineName } from '../../utils/lineCapacityEngine';
 import { isScheduleReadOnly, getLineItemMB52UploadDate } from '../../utils/mb52LockEngine';
 import { BOMGanttChart, MultiComponentMasterGantt } from './BOMGanttChart';
 import { HistoryDrawer, HistoryDrawerFilter } from './HistoryDrawer';
@@ -104,6 +112,12 @@ interface MondayReviewCockpitProps {
   selectedWeekId?: string;
   onSelectWeek?: (weekId: string) => void;
   onToday?: () => void;
+  capacityResult?: LineCapacityWeekResult;
+  overThreeShiftsCount?: number;
+  canManageLineCapacity?: boolean;
+  onToggleSunday?: (lineName: string, enabled: boolean) => Promise<void>;
+  togglingLine?: string | null;
+  onNavigateToCapacityHeatmap?: () => void;
 }
 
 export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
@@ -130,7 +144,13 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
   openingStockDate,
   selectedWeekId: selectedWeekIdProp,
   onSelectWeek,
-  onToday
+  onToday,
+  capacityResult,
+  overThreeShiftsCount = 0,
+  canManageLineCapacity = false,
+  onToggleSunday,
+  togglingLine = null,
+  onNavigateToCapacityHeatmap
 }) => {
   // Role-Based Access Control (RBAC)
   const isSupplyPlanner = currentRole === 'supply_planner';
@@ -251,6 +271,10 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
 
   // 5. Common Parts Reservation Matrix Modal
   const [isCommonPartsModalOpen, setIsCommonPartsModalOpen] = useState(false);
+
+  // 5b. Line Capacity & Material Delay Pop-Up Modal
+  const [isCapacityModalOpen, setIsCapacityModalOpen] = useState(false);
+  const [capacityModalExpandedLine, setCapacityModalExpandedLine] = useState<Record<string, boolean>>({});
 
   // 6. Expandable Component Sub-Rows in BOM Table
   const [expandedCompIds, setExpandedCompIds] = useState<Record<string, boolean>>({});
@@ -373,8 +397,42 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
     onUpdatePlanFreezeList([...remaining, newFreezeItem]);
   };
 
-  // Mini-Factories List
-  const miniFactories = ['ALL', 'Pumps_Division', 'Valves_Division', 'Oil_Systems', 'EGR_Division'];
+  // Mini-Factories List (merged from real cockpit + capacity data, keeping fallback defaults)
+  const discoveredMiniFactories = Array.from(
+    new Set(
+      [
+        ...cockpit.cockpitItems.map((i) => i.miniFactory),
+        ...(capacityResult?.lines || []).map((l) => l.miniFactory),
+      ]
+        .map((mf) => (mf || '').trim())
+        .filter(Boolean)
+    )
+  ).sort();
+  const miniFactories = [
+    'ALL',
+    ...(discoveredMiniFactories.length > 0
+      ? discoveredMiniFactories
+      : ['Pumps_Division', 'Valves_Division', 'Oil_Systems', 'EGR_Division']),
+  ];
+
+  // Line Capacity lookups (filtered by Mini-Factory for the Cockpit Pop-Up & row badges)
+  const capacityLines = capacityResult?.lines || [];
+  const filteredCapacityLines = capacityLines.filter(
+    (l) => selectedMiniFactory === 'ALL' || l.miniFactory === selectedMiniFactory
+  );
+  const lineCapacityByName = new Map<string, LineCapacitySummary>();
+  const capacityFgByCode = new Map<string, { line: LineCapacitySummary; fg: LineCapacityFGLoadItem }>();
+  capacityLines.forEach((line) => {
+    lineCapacityByName.set(line.line, line);
+    lineCapacityByName.set(normalizeCapacityLineName(line.line), line);
+    line.fgItems.forEach((fgItem) => {
+      capacityFgByCode.set(fgItem.fgCode, { line, fg: fgItem });
+    });
+  });
+  const materialDelayedLinesCount = filteredCapacityLines.filter((l) => l.materialLostDays > 0).length;
+  const capacityAlertCount = filteredCapacityLines.filter(
+    (l) => l.criticality === 'CRITICAL' || l.materialLostDays > 0
+  ).length;
 
   // Months available
   const availableMonths = ['2026-07', '2026-08', '2026-09'];
@@ -1327,7 +1385,7 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
               >
                 {miniFactories.map((mf) => (
                   <option key={mf} value={mf}>
-                    {mf === 'ALL' ? 'All Divisions' : mf.replace('_', ' ')}
+                    {mf === 'ALL' ? 'All Divisions' : mf.replace(/_/g, ' ')}
                   </option>
                 ))}
               </select>
@@ -1407,18 +1465,18 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
                       <h4 className="font-bold text-xs tracking-wide text-white uppercase">
                         {currentRoleDef.label} Attention Radar
                       </h4>
-                      <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/30 text-rose-300 border border-rose-400/40">
+                      <span className="px-1.5 py-0.5 rounded-full text-xs font-bold bg-rose-500/30 text-rose-300 border border-rose-400/40">
                         {roleTasks.length} Urgent Action Items
                       </span>
                     </div>
-                    <p className="text-[11px] text-slate-300 mt-0.5">
+                    <p className="text-xs text-slate-300 mt-0.5">
                       Immediate high-priority tasks requiring your review, execution, or sign-off for Week {cockpit.selectedWeek.weekNo}.
                     </p>
                   </div>
                 </div>
 
                 {/* Quick Role Switch Tabs & Collapse Button */}
-                <div className="flex items-center gap-1 bg-slate-800/80 p-1 rounded-md border border-slate-700 text-[11px]">
+                <div className="flex items-center gap-1 bg-slate-800/80 p-1 rounded-md border border-slate-700 text-xs">
                   <span className="text-slate-400 px-1 font-medium">Switch Role:</span>
                   {USER_ROLES.map((r) => (
                     <button
@@ -1455,7 +1513,7 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
                       <div>
                         <div className="flex items-center justify-between gap-1 mb-1.5">
                           <span
-                            className={`px-1.5 py-0.5 rounded text-[10px] font-bold tracking-wider uppercase border ${
+                            className={`px-1.5 py-0.5 rounded text-xs font-bold tracking-wider uppercase border ${
                               task.priorityColor === 'rose'
                                 ? 'bg-rose-950/70 text-rose-300 border-rose-800'
                                 : task.priorityColor === 'amber'
@@ -1477,7 +1535,7 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
                           <TaskIcon className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                           <span>{task.title}</span>
                         </h5>
-                        <p className="text-[11px] text-slate-300 mt-1 leading-snug">
+                        <p className="text-xs text-slate-300 mt-1 leading-snug">
                           {task.description}
                         </p>
                       </div>
@@ -1585,6 +1643,29 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
                     ).length
                   }{' '}
                   Overdue
+                </span>
+              )}
+            </button>
+
+            {/* Line Capacity & Material Delay Pop-Up Button */}
+            <button
+              onClick={() => setIsCapacityModalOpen(true)}
+              title="Inspect Line Capacity utilization, >3 shift overloads, and late-material lost working days"
+              className={`flex items-center gap-2 px-3 py-1.5 border rounded-lg text-sm font-semibold transition-colors cursor-pointer shadow-2xs ${
+                capacityAlertCount > 0
+                  ? 'bg-amber-50 border-amber-300 text-amber-900 hover:bg-amber-100'
+                  : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+              }`}
+            >
+              <Gauge className={`w-4 h-4 ${capacityAlertCount > 0 ? 'text-amber-600' : 'text-slate-600'}`} />
+              <span>Line Capacity</span>
+              {(overThreeShiftsCount > 0 || materialDelayedLinesCount > 0) ? (
+                <span className="px-1.5 py-0.5 rounded-full font-mono text-xs font-extrabold bg-rose-600 text-white">
+                  {capacityAlertCount} Alert{capacityAlertCount !== 1 ? 's' : ''}
+                </span>
+              ) : (
+                <span className="px-1.5 py-0.5 rounded-full font-mono text-xs font-bold bg-slate-200 text-slate-700">
+                  {filteredCapacityLines.length}
                 </span>
               )}
             </button>
@@ -1783,20 +1864,48 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
 
                         {/* FG Part Number (Separate Column) */}
                         <td className="py-3.5 px-3.5 font-mono font-bold text-slate-900 text-sm">
-                          <div className="flex items-center gap-2">
-                            <span className="font-bold">{fg.fgCode}</span>
-                            <span className="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono font-semibold">
-                              {fg.line}
-                            </span>
-                            {fg.customerName && (
-                              <span
-                                className="text-xs px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-semibold truncate max-w-[100px]"
-                                title={`Customer: ${fg.customerName}`}
-                              >
-                                {fg.customerName}
-                              </span>
-                            )}
-                          </div>
+                          {(() => {
+                            const fgCap = capacityFgByCode.get(fg.fgCode);
+                            const lineCap = fgCap?.line || lineCapacityByName.get(normalizeCapacityLineName(fg.line));
+                            const lostDays = fgCap?.fg.materialLostDays || 0;
+                            const bottleneck = fgCap?.fg.bottleneckComponentCode;
+                            return (
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span className="font-bold">{fg.fgCode}</span>
+                                <span className="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono font-semibold">
+                                  {fg.line}
+                                </span>
+                                {lostDays > 0 && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setIsCapacityModalOpen(true)}
+                                    title={`Material shortage cuts ${lostDays} working day(s) on ${fg.line}${bottleneck ? ` (Bottleneck: ${bottleneck})` : ''}. Click for capacity pop-up.`}
+                                    className="text-xs px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-200 font-semibold cursor-pointer hover:bg-rose-200"
+                                  >
+                                    -{lostDays}d RM{bottleneck ? `: ${bottleneck}` : ''}
+                                  </button>
+                                )}
+                                {lineCap && lineCap.criticality === 'CRITICAL' && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setIsCapacityModalOpen(true)}
+                                    title={`${lineCap.line} is CRITICAL (${lineCap.requiredShiftsPerDay.toFixed(1)}/${lineCap.shiftsPerDay} shifts/day, ${lineCap.utilizationPct.toFixed(0)}%)`}
+                                    className="text-xs px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 font-semibold cursor-pointer hover:bg-amber-200"
+                                  >
+                                    {lineCap.requiredShiftsPerDay.toFixed(1)}s/d
+                                  </button>
+                                )}
+                                {fg.customerName && (
+                                  <span
+                                    className="text-xs px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-semibold truncate max-w-[100px]"
+                                    title={`Customer: ${fg.customerName}`}
+                                  >
+                                    {fg.customerName}
+                                  </span>
+                                )}
+                              </div>
+                            );
+                          })()}
                         </td>
 
                         {/* FG Description (Separate Column) */}
@@ -2116,20 +2225,20 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
                                     <span className="font-semibold text-slate-800 text-xs">
                                       Exploded BOM Component Breakdown for {fg.fgCode} — {fg.fgDescription}
                                     </span>
-                                    <span className="text-[11px] text-slate-500 font-mono">
+                                    <span className="text-xs text-slate-500 font-mono">
                                       [Gross Target: {fg.totalWeekGrossTarget.toLocaleString()} FGs]
                                     </span>
                                     {hideOkMaterials && (
-                                      <span className="bg-rose-100 text-rose-800 border border-rose-200 text-[10px] font-semibold px-2 py-0.5 rounded flex items-center gap-1">
+                                      <span className="bg-rose-100 text-rose-800 border border-rose-200 text-xs font-semibold px-2 py-0.5 rounded flex items-center gap-1">
                                         <Zap className="w-2.5 h-2.5 text-rose-600" />
                                         Showing {visibleComponents.length} Critical ({hiddenOkCount} OK Hidden)
                                       </span>
                                     )}
                                   </div>
-                                  <div className="text-[11px] text-slate-500 flex flex-wrap items-center gap-3">
+                                  <div className="text-xs text-slate-500 flex flex-wrap items-center gap-3">
                                     <span>{fg.criticalComponentsCount} deficit components (W{cockpit.selectedWeek.weekNo})</span>
                                     {fg.hasNextWeekRisk && (
-                                      <span className="text-amber-800 font-semibold bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 text-[10px]">
+                                      <span className="text-amber-800 font-semibold bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 text-xs">
                                         ⚠️ {fg.nextWeekCriticalCount} Next Week (W{cockpit.selectedWeek.weekNo + 1}) Deficits
                                       </span>
                                     )}
@@ -2139,7 +2248,7 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
                                       </span>
                                     )}
                                     {!isSupplyPlanner && (
-                                      <span className="text-slate-400 bg-slate-200/60 px-2 py-0.5 rounded text-[10px]">
+                                      <span className="text-slate-400 bg-slate-200/60 px-2 py-0.5 rounded text-xs">
                                         Read-Only Mode (Supply Planner role required to edit schedules)
                                       </span>
                                     )}
@@ -2155,12 +2264,12 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
                                           <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                                           <span>All {fg.explodedBOM.length} BOM components have 100% adequate stock for Week {cockpit.selectedWeek.weekNo} and Next Week.</span>
                                         </div>
-                                        <p className="text-[11px] text-slate-500">
+                                        <p className="text-xs text-slate-500">
                                           No raw material shortages or delivery deficits found. (OK materials hidden by Critical Materials filter)
                                         </p>
                                         <button
                                           onClick={() => setHideOkMaterials(false)}
-                                          className="mt-1 px-2.5 py-1 text-[11px] font-medium bg-white border border-slate-300 rounded text-slate-700 hover:bg-slate-50 cursor-pointer"
+                                          className="mt-1 px-2.5 py-1 text-xs font-medium bg-white border border-slate-300 rounded text-slate-700 hover:bg-slate-50 cursor-pointer"
                                         >
                                           Show All {fg.explodedBOM.length} Materials
                                         </button>
@@ -2171,11 +2280,11 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
                                       {/* Sub-Table Dropdown Toolbar */}
                                       <div className="px-3 py-2 bg-slate-50/90 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
                                         <div className="flex items-center gap-2">
-                                          <span className="font-semibold text-slate-700 text-[11px] uppercase tracking-wider">
+                                          <span className="font-semibold text-slate-700 text-xs uppercase tracking-wider">
                                             Component Inventory & Delivery Table ({visibleComponents.length} items)
                                           </span>
                                           {fg.criticalComponentsCount > 0 && (
-                                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-200 flex items-center gap-1">
+                                            <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-200 flex items-center gap-1">
                                               <AlertTriangle className="w-2.5 h-2.5" />
                                               {fg.criticalComponentsCount} Critical Shortage
                                             </span>
@@ -2183,7 +2292,7 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
                                         </div>
                                         <div className="flex items-center gap-2 flex-wrap">
                                           {/* View Mode Toggle: Table View vs Compact Gantt Matrix View */}
-                                          <div className="inline-flex rounded border border-slate-300 p-0.5 bg-white text-[11px] shadow-2xs">
+                                          <div className="inline-flex rounded border border-slate-300 p-0.5 bg-white text-xs shadow-2xs">
                                             <button
                                               type="button"
                                               onClick={() => setFgViewModeMap((prev) => ({ ...prev, [fg.fgCode]: 'TABLE' }))}
@@ -2220,7 +2329,7 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
                                                 });
                                                 toggleAllCompExpandForFG(criticalIds, true);
                                               }}
-                                              className="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 font-semibold text-[11px] cursor-pointer flex items-center gap-1 shadow-2xs transition-colors"
+                                              className="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 font-semibold text-xs cursor-pointer flex items-center gap-1 shadow-2xs transition-colors"
                                               title="Expand Gantt Chart with daily requirement scale for all critical shortage components"
                                             >
                                               <BarChart3 className="w-3 h-3 text-rose-600" />
@@ -2237,7 +2346,7 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
                                               });
                                               toggleAllCompExpandForFG(allIds, !anyOpen);
                                             }}
-                                            className="px-2 py-1 rounded bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-medium text-[11px] cursor-pointer flex items-center gap-1 shadow-2xs"
+                                            className="px-2 py-1 rounded bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-medium text-xs cursor-pointer flex items-center gap-1 shadow-2xs"
                                           >
                                             <ChevronDown className="w-3 h-3 text-slate-500" />
                                             <span>
@@ -2248,7 +2357,7 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
                                             <button
                                               type="button"
                                               onClick={() => setHideOkMaterials(false)}
-                                              className="px-2 py-1 rounded bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-medium text-[11px] cursor-pointer"
+                                              className="px-2 py-1 rounded bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-medium text-xs cursor-pointer"
                                             >
                                               Show All ({fg.explodedBOM.length})
                                             </button>
@@ -2273,7 +2382,7 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
                                       ) : (
                                         <table className="w-full text-left text-xs border-collapse divide-y divide-slate-200">
                                         <thead>
-                                          <tr className="bg-slate-100/90 text-slate-700 font-semibold text-[11px]">
+                                          <tr className="bg-slate-100/90 text-slate-700 font-semibold text-xs">
                                             <th className="py-3 px-2.5 w-10 text-center" title="Click chevron to expand/collapse delivery schedules and logs">
                                               <span className="sr-only">Expand</span>
                                             </th>
@@ -2365,12 +2474,12 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
                                                   {/* 4. MB52 Stock (Total / Reserved / Avail) */}
                                                   <td className="py-3 px-3 align-middle font-mono text-sm">
                                                     <div className="flex items-center gap-1.5 flex-wrap">
-                                                      <span className="text-slate-500 text-[11px]" title="Total physical stock in MB52">
+                                                      <span className="text-slate-500 text-xs" title="Total physical stock in MB52">
                                                         {comp.totalPhysicalStock.toLocaleString()}
                                                       </span>
                                                       <span className="text-slate-300">/</span>
                                                       <span
-                                                        className={`text-[11px] ${comp.reservedStock > 0 ? 'text-blue-700 font-semibold' : 'text-slate-400'}`}
+                                                        className={`text-xs ${comp.reservedStock > 0 ? 'text-blue-700 font-semibold' : 'text-slate-400'}`}
                                                         title="Reserved stock by frozen production plans"
                                                       >
                                                         {comp.reservedStock.toLocaleString()}
@@ -2393,7 +2502,7 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
                                                   {/* 6. Balance (Deficit / Surplus) */}
                                                   <td className="py-3 px-2.5 text-center align-middle font-mono text-sm">
                                                     <span
-                                                      className={`inline-block px-1.5 py-0.5 rounded font-bold text-[11px] ${
+                                                      className={`inline-block px-1.5 py-0.5 rounded font-bold text-xs ${
                                                         comp.stockDeficit < 0
                                                           ? 'bg-rose-100 text-rose-800 border border-rose-200'
                                                           : 'bg-emerald-100 text-emerald-800 border border-emerald-200'
@@ -2414,7 +2523,7 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
                                                         -{comp.nextWeekDeficit?.toLocaleString()}
                                                       </span>
                                                     ) : comp.nextWeekGrossReq && comp.nextWeekGrossReq > 0 ? (
-                                                      <span className="text-[10px] text-emerald-700 font-semibold bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
+                                                      <span className="text-xs text-emerald-700 font-semibold bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
                                                         OK (+{comp.nextWeekClosingStock?.toLocaleString()})
                                                       </span>
                                                     ) : (
@@ -2428,7 +2537,7 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
                                                       <span className="font-semibold text-slate-900 truncate max-w-[170px]" title={primarySchedule ? primarySchedule.vendorName : comp.vendorName}>
                                                         {primarySchedule ? primarySchedule.vendorName : comp.vendorName}
                                                       </span>
-                                                      <span className="text-[10px] text-blue-700 font-medium flex items-center gap-1">
+                                                      <span className="text-xs text-blue-700 font-medium flex items-center gap-1">
                                                         <span>Buyer: {primarySchedule?.buyerName || comp.buyerName}</span>
                                                       </span>
                                                     </div>
@@ -2438,18 +2547,18 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
                                                   <td className="py-2 px-2.5 align-middle font-mono text-xs">
                                                     {comp.deliverySchedules.length > 0 ? (
                                                       <div className="flex flex-col gap-0.5">
-                                                        <div className="flex items-center gap-1 text-slate-800 font-semibold text-[11px]">
+                                                        <div className="flex items-center gap-1 text-slate-800 font-semibold text-xs">
                                                           <Calendar className="w-3 h-3 text-slate-400" />
                                                           <span>{formatDateDisplay(primarySchedule.expectedDeliveryDate)}</span>
                                                         </div>
-                                                        <div className="flex items-center gap-1 text-[11px]">
+                                                        <div className="flex items-center gap-1 text-xs">
                                                           <span className="text-emerald-700 font-bold">
                                                             +{comp.totalScheduledInward.toLocaleString()} {comp.uom}
                                                           </span>
                                                           {hasMultipleSchedules && (
                                                             <span
                                                               onClick={() => toggleCompExpand(comp.id)}
-                                                              className="text-[9px] font-sans font-bold bg-blue-100 text-blue-800 px-1 rounded cursor-pointer"
+                                                              className="text-xs font-sans font-bold bg-blue-100 text-blue-800 px-1 rounded cursor-pointer"
                                                               title="Multiple split batches. Click to view all."
                                                             >
                                                               {comp.deliverySchedules.length} splits
@@ -2458,7 +2567,7 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
                                                         </div>
                                                       </div>
                                                     ) : (
-                                                      <span className="text-[11px] text-rose-600 font-medium">No Schedule</span>
+                                                      <span className="text-xs text-rose-600 font-medium">No Schedule</span>
                                                     )}
                                                   </td>
 
@@ -2466,7 +2575,7 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
                                                   <td className="py-2 px-2 text-center align-middle">
                                                     {primarySchedule ? (
                                                       <span
-                                                        className={`inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold whitespace-nowrap ${
+                                                        className={`inline-block px-1.5 py-0.5 rounded text-xs font-semibold whitespace-nowrap ${
                                                           primarySchedule.deliveryStatus === 'CONFIRMED_ON_TRACK'
                                                             ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                                                             : primarySchedule.deliveryStatus === 'IN_TRANSIT'
@@ -2479,7 +2588,7 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
                                                         {primarySchedule.deliveryStatus.replace(/_/g, ' ')}
                                                       </span>
                                                     ) : (
-                                                      <span className="text-[10px] text-slate-400 font-medium">Pending PO</span>
+                                                      <span className="text-xs text-slate-400 font-medium">Pending PO</span>
                                                     )}
                                                   </td>
 
@@ -2494,7 +2603,7 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
                                                     >
                                                       {comp.projectedCoverageFgUnits.toLocaleString()}
                                                     </span>
-                                                    <span className="text-[10px] text-slate-400 ml-0.5">FG</span>
+                                                    <span className="text-xs text-slate-400 ml-0.5">FG</span>
                                                   </td>
 
                                                   {/* 12. Actions & Dropdown Option */}
@@ -2508,7 +2617,7 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
                                                           setComponentSubTab(comp.id, 'GANTT');
                                                         }}
                                                         title="Show Date-Scale Daily Production Requirement & Expected Arrival Gantt Chart"
-                                                        className={`px-2 py-1 rounded text-[11px] font-semibold shadow-2xs cursor-pointer inline-flex items-center gap-1 transition-colors ${
+                                                        className={`px-2 py-1 rounded text-xs font-semibold shadow-2xs cursor-pointer inline-flex items-center gap-1 transition-colors ${
                                                           comp.stockDeficit < 0
                                                             ? 'bg-rose-600 hover:bg-rose-700 text-white'
                                                             : isExpanded && (compExpandedTab[comp.id] || 'GANTT') === 'GANTT'
@@ -2525,7 +2634,7 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
                                                         type="button"
                                                         onClick={() => handleOpenDeliveryModal(comp, primarySchedule)}
                                                         title="Edit / Reschedule delivery date & quantity"
-                                                        className="px-2 py-1 rounded text-[11px] font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-2xs cursor-pointer inline-flex items-center gap-1 transition-colors"
+                                                        className="px-2 py-1 rounded text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-2xs cursor-pointer inline-flex items-center gap-1 transition-colors"
                                                       >
                                                         <Edit3 className="w-3 h-3" />
                                                         <span>Edit</span>
@@ -2564,7 +2673,7 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
                                                               toggleCompExpand(comp.id);
                                                             }
                                                           }}
-                                                          className="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 rounded text-[11px] font-medium py-1 px-1.5 pr-5 cursor-pointer appearance-none outline-none focus:ring-1 focus:ring-blue-500"
+                                                          className="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 rounded text-xs font-medium py-1 px-1.5 pr-5 cursor-pointer appearance-none outline-none focus:ring-1 focus:ring-blue-500"
                                                         >
                                                           <option value="" disabled>
                                                             Options ▾
@@ -2670,7 +2779,7 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
                                                                       title: `Change History: ${comp.componentCode}`
                                                                     })
                                                                   }
-                                                                  className="px-2 py-1 rounded text-[11px] font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 cursor-pointer inline-flex items-center gap-1"
+                                                                  className="px-2 py-1 rounded text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 cursor-pointer inline-flex items-center gap-1"
                                                                 >
                                                                   <History className="w-3 h-3 text-slate-500" />
                                                                   <span>Audit History</span>
@@ -2703,7 +2812,7 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
                                                                 {comp.deliverySchedules.length > 0 ? (
                                                                   <table className="w-full text-left text-xs border-collapse divide-y divide-slate-200 bg-white border border-slate-200 rounded">
                                                                     <thead>
-                                                                      <tr className="bg-slate-100 text-slate-700 font-semibold text-[10px] uppercase tracking-wider">
+                                                                      <tr className="bg-slate-100 text-slate-700 font-semibold text-xs uppercase tracking-wider">
                                                                         <th className="py-1.5 px-2.5">Schedule Ref</th>
                                                                         <th className="py-1.5 px-2.5">Vendor</th>
                                                                         <th className="py-1.5 px-2">Buyer</th>
@@ -2715,13 +2824,13 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
                                                                         <th className="py-1.5 px-2.5 text-right">Actions</th>
                                                                       </tr>
                                                                     </thead>
-                                                                    <tbody className="divide-y divide-slate-100 text-[11px]">
+                                                                    <tbody className="divide-y divide-slate-100 text-xs">
                                                                       {comp.deliverySchedules.map((s) => (
                                                                         <tr key={s.id} className="hover:bg-slate-50">
                                                                           <td className="py-2 px-2.5 font-mono text-slate-600 font-semibold">{s.poNumber || s.id}</td>
                                                                           <td className="py-2 px-2.5">
                                                                             <div className="font-semibold text-slate-900">{s.vendorName}</div>
-                                                                            <div className="text-[10px] font-mono text-slate-400">{s.vendorCode}</div>
+                                                                            <div className="text-xs font-mono text-slate-400">{s.vendorCode}</div>
                                                                           </td>
                                                                           <td className="py-2 px-2 text-slate-700">{s.buyerName || comp.buyerName}</td>
                                                                           <td className="py-2 px-2 font-mono font-semibold text-slate-900">
@@ -2733,7 +2842,7 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
                                                                           <td className="py-2 px-2.5 text-slate-600">{s.carrierOrTracking || 'Direct Truck'}</td>
                                                                           <td className="py-2 px-2 text-center">
                                                                             <span
-                                                                              className={`inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold ${
+                                                                              className={`inline-block px-1.5 py-0.5 rounded text-xs font-semibold ${
                                                                                 s.deliveryStatus === 'CONFIRMED_ON_TRACK'
                                                                                   ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                                                                                   : s.deliveryStatus === 'IN_TRANSIT'
@@ -2768,7 +2877,7 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
                                                                                         title: `Change History: ${s.poNumber || s.id}`
                                                                                       })
                                                                                     }
-                                                                                    className={`px-1.5 py-0.5 rounded text-[10px] font-semibold flex items-center gap-1 cursor-pointer transition-colors ${
+                                                                                    className={`px-1.5 py-0.5 rounded text-xs font-semibold flex items-center gap-1 cursor-pointer transition-colors ${
                                                                                       schedLogsCount > 0
                                                                                         ? 'bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100'
                                                                                         : 'bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100'
@@ -2778,7 +2887,7 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
                                                                                     <History className="w-2.5 h-2.5 text-indigo-500" />
                                                                                     <span>History</span>
                                                                                     {schedLogsCount > 0 && (
-                                                                                      <span className="px-1 py-0.2 rounded-full bg-indigo-200 text-indigo-900 font-mono text-[9px] font-bold">
+                                                                                      <span className="px-1 py-0.2 rounded-full bg-indigo-200 text-indigo-900 font-mono text-xs font-bold">
                                                                                         {schedLogsCount}
                                                                                       </span>
                                                                                     )}
@@ -2789,14 +2898,14 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
                                                                               <button
                                                                                 type="button"
                                                                                 onClick={() => handleOpenDeliveryModal(comp, s)}
-                                                                                className="px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 cursor-pointer"
+                                                                                className="px-2 py-0.5 rounded text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 cursor-pointer"
                                                                               >
                                                                                 Edit
                                                                               </button>
                                                                               <button
                                                                                 type="button"
                                                                                 onClick={() => handleDeleteSchedule(s.id)}
-                                                                                className="px-2 py-0.5 rounded text-[10px] font-medium bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 cursor-pointer"
+                                                                                className="px-2 py-0.5 rounded text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 cursor-pointer"
                                                                               >
                                                                                 Delete
                                                                               </button>
@@ -2844,7 +2953,7 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
                                                                       </strong>
                                                                     </span>
                                                                   </div>
-                                                                  <div className="text-[11px] text-slate-600 font-sans pt-1 border-t border-slate-200">
+                                                                  <div className="text-xs text-slate-600 font-sans pt-1 border-t border-slate-200">
                                                                     Finished Good Buildable Capacity:{' '}
                                                                     <strong className="text-slate-900 font-bold font-mono">
                                                                       {comp.projectedCoverageFgUnits.toLocaleString()} units
@@ -2856,7 +2965,7 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
                                                             )}
 
                                                             {/* Bottom Stock Equation Bar always visible */}
-                                                            <div className="bg-slate-50 rounded p-2.5 border border-slate-200 text-[11px] flex flex-wrap items-center justify-between gap-3 font-mono">
+                                                            <div className="bg-slate-50 rounded p-2.5 border border-slate-200 text-xs flex flex-wrap items-center justify-between gap-3 font-mono">
                                                               <div>
                                                                 <span className="text-slate-500">Quick Formula: </span>
                                                                 <span className="text-slate-700">
@@ -2868,7 +2977,7 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
                                                                     <>
                                                                       MB52 ({comp.totalPhysicalStock.toLocaleString()}
                                                                       {comp.inQualityInsp && comp.inQualityInsp > 0 ? (
-                                                                        <span className="text-[10px] text-teal-700 font-sans font-normal ml-0.5" title="Unrestricted Stock + In-Quality Inspection">
+                                                                        <span className="text-xs text-teal-700 font-sans font-normal ml-0.5" title="Unrestricted Stock + In-Quality Inspection">
                                                                           [{comp.unrestrictedStock?.toLocaleString() || (comp.totalPhysicalStock - comp.inQualityInsp).toLocaleString()} + {comp.inQualityInsp.toLocaleString()} QI]
                                                                         </span>
                                                                       ) : null})
@@ -2884,7 +2993,7 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
                                                                   {comp.projectedDeficitWithDeliveries > 0 ? `+${comp.projectedDeficitWithDeliveries.toLocaleString()}` : comp.projectedDeficitWithDeliveries.toLocaleString()} {comp.uom}
                                                                 </strong>
                                                               </div>
-                                                              <div className="text-slate-600 font-sans text-[11px]">
+                                                              <div className="text-slate-600 font-sans text-xs">
                                                                 Max Finished Goods Supported:{' '}
                                                                 <strong className="text-slate-900 font-mono">
                                                                   {comp.projectedCoverageFgUnits.toLocaleString()} units
@@ -2908,7 +3017,7 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
                                 </div>
 
                                 {/* Footer of every FG for BOM */}
-                                <div className="bg-slate-100/90 border-t border-slate-200 px-3 py-1.5 flex flex-wrap items-center justify-between text-[11px] text-slate-600">
+                                <div className="bg-slate-100/90 border-t border-slate-200 px-3 py-1.5 flex flex-wrap items-center justify-between text-xs text-slate-600">
                                   <div className="flex items-center gap-2">
                                     <span className="font-bold text-slate-800">
                                       BOM Breakdown for {fg.fgCode}
@@ -3130,7 +3239,7 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
                       title: `History: ${deliveryFormData.componentCode}`
                     })
                   }
-                  className="px-2 py-1 text-[11px] font-semibold bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100 rounded flex items-center gap-1 cursor-pointer transition-colors"
+                  className="px-2 py-1 text-xs font-semibold bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100 rounded flex items-center gap-1 cursor-pointer transition-colors"
                   title="View modification history for this component / PO"
                 >
                   <History className="w-3 h-3 text-indigo-600" />
@@ -3209,7 +3318,7 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <label className="block text-slate-600 font-medium">Expected Arrival Date</label>
-                    <span className="text-[10px] text-amber-700 font-medium flex items-center gap-0.5">
+                    <span className="text-xs text-amber-700 font-medium flex items-center gap-0.5">
                       <Lock className="w-2.5 h-2.5" /> ≥ {getLineItemMB52UploadDate(deliveryFormData.componentCode, stockList)}
                     </span>
                   </div>
@@ -3223,7 +3332,7 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
                     className="w-full border border-slate-300 rounded px-2.5 py-1.5 font-mono text-slate-900 font-semibold bg-white focus:ring-1 focus:ring-slate-400"
                     required
                   />
-                  <p className="text-[10px] text-slate-500 mt-0.5">
+                  <p className="text-xs text-slate-500 mt-0.5">
                     Buyer can add schedules for dates on or after MB52 upload date only.
                   </p>
                 </div>
@@ -3285,7 +3394,7 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
                   placeholder="Specify reason for reschedule (e.g. Supplier expedited batch via air express; Tier-2 raw material delay...)"
                   required
                 />
-                <div className="flex flex-wrap gap-1.5 mt-1.5 text-[10px]">
+                <div className="flex flex-wrap gap-1.5 mt-1.5 text-xs">
                   <button
                     type="button"
                     onClick={() =>
@@ -3406,7 +3515,7 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
                   </span>
                 </div>
                 {freezeTargetFG.currentStatus !== 'FROZEN' && (
-                  <p className="text-[11px] text-slate-500 mt-2">
+                  <p className="text-xs text-slate-500 mt-2">
                     Freezing this plan will reserve all required BOM components and shared common parts in the MB52 unrestricted pool for this FG line.
                   </p>
                 )}
@@ -3514,14 +3623,14 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
                       <tr key={cp.componentCode} className="hover:bg-slate-50">
                         <td className="py-2.5 px-3">
                           <div className="font-mono font-bold text-slate-900">{cp.componentCode}</div>
-                          <div className="text-slate-600 text-[11px]">{cp.componentDescription}</div>
+                          <div className="text-slate-600 text-xs">{cp.componentDescription}</div>
                         </td>
 
                         <td className="py-2.5 px-2 text-right font-mono text-slate-700">
                           {cp.totalStock.toLocaleString()} {cp.uom}
                         </td>
 
-                        <td className="py-2.5 px-3 text-[11px] text-slate-600">
+                        <td className="py-2.5 px-3 text-xs text-slate-600">
                           <div className="space-y-0.5">
                             {cp.sharedInFGs.map((fg) => (
                               <div key={fg.fgCode} className="truncate max-w-[200px]" title={fg.fgDescription}>
@@ -3531,7 +3640,7 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
                           </div>
                         </td>
 
-                        <td className="py-2.5 px-3 text-[11px]">
+                        <td className="py-2.5 px-3 text-xs">
                           {cp.reservations.length === 0 ? (
                             <span className="text-slate-400 italic">No frozen reservations</span>
                           ) : (
@@ -3559,6 +3668,276 @@ export const MondayReviewCockpit: React.FC<MondayReviewCockpitProps> = ({
               <button
                 onClick={() => setIsCommonPartsModalOpen(false)}
                 className="px-4 py-1.5 bg-slate-900 text-white rounded text-xs font-medium hover:bg-slate-800"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 8. MODAL: Line Capacity & Late-Material Delay Pop-Up */}
+      {isCapacityModalOpen && (
+        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-xl border border-slate-200 shadow-2xl max-w-5xl w-full p-5 space-y-4 max-h-[88vh] flex flex-col">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="p-2 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200">
+                  <Gauge className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-slate-900 text-base">
+                    Line Capacity &amp; Material Readiness — {cockpit.selectedWeek.weekLabel} ({selectedMonth})
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Load uses cockpit Balance Qty (Plan + Prior Backlog − 101 Actuals) and deducts working days lost to late RM deliveries.
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                {onNavigateToCapacityHeatmap && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsCapacityModalOpen(false);
+                      onNavigateToCapacityHeatmap();
+                    }}
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold cursor-pointer"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    <span>Open Full Heatmap</span>
+                  </button>
+                )}
+                <button
+                  onClick={() => setIsCapacityModalOpen(false)}
+                  className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Summary KPIs inside Pop-Up */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
+                <div className="text-slate-500">Scope ({selectedMiniFactory === 'ALL' ? 'All Divisions' : selectedMiniFactory.replace(/_/g, ' ')})</div>
+                <div className="text-lg font-extrabold text-slate-900 font-mono mt-0.5">
+                  {filteredCapacityLines.length} Line{filteredCapacityLines.length !== 1 ? 's' : ''}
+                </div>
+              </div>
+              <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
+                <div className="text-slate-500">Balance Qty / Gross</div>
+                <div className="text-lg font-extrabold text-slate-900 font-mono mt-0.5">
+                  {filteredCapacityLines.reduce((s, l) => s + l.totalBalanceQty, 0).toLocaleString()}
+                  <span className="text-xs font-normal text-slate-500">
+                    {' '}/ {filteredCapacityLines.reduce((s, l) => s + l.totalGrossTarget, 0).toLocaleString()} pcs
+                  </span>
+                </div>
+              </div>
+              <div className={`border rounded-lg p-3 ${overThreeShiftsCount > 0 ? 'bg-rose-50 border-rose-200' : 'bg-emerald-50/70 border-emerald-200'}`}>
+                <div className="text-slate-600">Over 3 Shifts/Day</div>
+                <div className={`text-lg font-extrabold font-mono mt-0.5 ${overThreeShiftsCount > 0 ? 'text-rose-700' : 'text-emerald-700'}`}>
+                  {filteredCapacityLines.filter((l) => l.requiredShiftsPerDay > l.shiftsPerDay).length} Line(s)
+                </div>
+              </div>
+              <div className={`border rounded-lg p-3 ${materialDelayedLinesCount > 0 ? 'bg-amber-50 border-amber-300' : 'bg-slate-50 border-slate-200'}`}>
+                <div className="text-slate-600">Material-Delayed Lines</div>
+                <div className={`text-lg font-extrabold font-mono mt-0.5 ${materialDelayedLinesCount > 0 ? 'text-amber-800' : 'text-slate-800'}`}>
+                  {materialDelayedLinesCount} Line(s)
+                </div>
+              </div>
+            </div>
+
+            {/* Hardening Notices inside Pop-Up */}
+            {capacityResult?.capacityMasterCount === 0 && (
+              <div className="bg-amber-50 border border-amber-300 text-amber-900 rounded-lg px-3.5 py-2 text-xs">
+                <strong>No Line Capacity Master uploaded yet.</strong> Upload FG Output/Hr rates in Line Capacity Master to calculate required shifts.
+              </div>
+            )}
+            {capacityResult?.hasDefinedWeeks === false && (
+              <div className="bg-slate-100 border border-slate-300 text-slate-800 rounded-lg px-3.5 py-2 text-xs">
+                <strong>No calendar weeks defined for {selectedMonth}.</strong> Using a 7-day fallback window; define weeks in Monthly Calendar before toggling Sunday shifts.
+              </div>
+            )}
+
+            {/* Line Rows */}
+            <div className="overflow-y-auto flex-1 space-y-2.5 pr-1">
+              {filteredCapacityLines.length === 0 ? (
+                <div className="py-10 text-center text-slate-400 text-sm">
+                  No line capacity records found for the current filter. Configure FG rates in Line Capacity Master.
+                </div>
+              ) : (
+                filteredCapacityLines.map((line) => {
+                  const isOverThree = line.requiredShiftsPerDay > line.shiftsPerDay;
+                  const isExpanded = !!capacityModalExpandedLine[line.line];
+                  const isToggling = togglingLine === line.line;
+                  return (
+                    <div
+                      key={line.line}
+                      className={`rounded-xl border p-3.5 space-y-2.5 ${
+                        line.criticality === 'CRITICAL'
+                          ? 'bg-rose-50/50 border-rose-300'
+                          : line.criticality === 'MEDIUM'
+                          ? 'bg-amber-50/40 border-amber-300'
+                          : 'bg-white border-slate-200'
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="font-extrabold text-slate-900 text-sm">{line.line}</span>
+                            <span className="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">
+                              {line.miniFactory.replace(/_/g, ' ')}
+                            </span>
+                            <span
+                              className={`text-xs font-bold uppercase px-2 py-0.5 rounded border ${
+                                line.criticality === 'CRITICAL'
+                                  ? 'bg-rose-100 text-rose-800 border-rose-300'
+                                  : line.criticality === 'MEDIUM'
+                                  ? 'bg-amber-100 text-amber-800 border-amber-300'
+                                  : 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                              }`}
+                            >
+                              {line.criticality} ({line.utilizationPct.toFixed(0)}%)
+                            </span>
+                            {isOverThree && (
+                              <span className="text-xs font-extrabold px-2 py-0.5 rounded bg-rose-600 text-white">
+                                {line.requiredShiftsPerDay.toFixed(2)} / {line.shiftsPerDay} shifts/day
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-xs text-slate-600 flex flex-wrap items-center gap-3">
+                            <span>
+                              Working Days:{' '}
+                              <strong className={line.materialLostDays > 0 ? 'text-rose-700' : 'text-slate-900'}>
+                                {line.materialLostDays > 0
+                                  ? `${line.scheduledWorkingDaysCount}d → ${line.workingDaysCount}d (-${line.materialLostDays}d RM)`
+                                  : `${line.workingDaysCount}d`}
+                              </strong>
+                            </span>
+                            <span>
+                              Hours: <strong className="font-mono">{line.totalRequiredHours.toFixed(1)} / {line.availableHours.toFixed(1)}h</strong>
+                            </span>
+                            <span>
+                              Balance: <strong className="font-mono">{line.totalBalanceQty.toLocaleString()} pcs</strong>
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          {onToggleSunday && (
+                            <button
+                              type="button"
+                              disabled={
+                                !canManageLineCapacity ||
+                                isToggling ||
+                                capacityResult?.hasDefinedWeeks === false ||
+                                line.line === 'Unassigned'
+                              }
+                              onClick={() => onToggleSunday(line.line, !line.sundayEnabled)}
+                              title={
+                                capacityResult?.hasDefinedWeeks === false
+                                  ? 'Define calendar weeks for this month before toggling Sunday operation'
+                                  : line.line === 'Unassigned'
+                                  ? 'Assign an FG Header & Line before toggling Sunday operation'
+                                  : canManageLineCapacity
+                                  ? `Toggle Sunday shift for ${line.line} (${line.weekLabel})`
+                                  : 'Production role required to toggle Sunday operation'
+                              }
+                              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold border transition-colors ${
+                                line.sundayEnabled
+                                  ? 'bg-indigo-600 text-white border-indigo-700'
+                                  : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+                              } disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer`}
+                            >
+                              {isToggling ? (
+                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                              ) : (
+                                <Sun className={`w-3.5 h-3.5 ${line.sundayEnabled ? 'text-amber-300' : 'text-slate-400'}`} />
+                              )}
+                              <span>Sun: {line.sundayEnabled ? 'ON' : 'OFF'}</span>
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setCapacityModalExpandedLine((prev) => ({
+                                ...prev,
+                                [line.line]: !prev[line.line],
+                              }))
+                            }
+                            className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer flex items-center gap-1"
+                          >
+                            <span>FGs ({line.fgItems.length})</span>
+                            {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                          </button>
+                        </div>
+                      </div>
+
+                      {line.materialLostDays > 0 && line.materialBottleneckCode && (
+                        <div className="text-xs bg-rose-100/80 border border-rose-300 text-rose-900 rounded-lg px-3 py-1.5 flex items-center justify-between gap-2 flex-wrap">
+                          <span>
+                            <strong>Material Shortage Delay:</strong> Bottleneck component{' '}
+                            <span className="font-mono font-bold">{line.materialBottleneckCode}</span>
+                            {line.materialBottleneckDesc ? ` (${line.materialBottleneckDesc})` : ''} reduces capacity by{' '}
+                            <strong>{line.materialLostDays} working day(s)</strong>.
+                          </span>
+                          <span className="font-mono text-xs font-semibold">
+                            {line.materialReadyDate ? `Ready: ${line.materialReadyDate}` : 'No ETA within week'}
+                          </span>
+                        </div>
+                      )}
+
+                      {isExpanded && (
+                        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+                          <table className="w-full text-xs text-left border-collapse">
+                            <thead className="bg-slate-50 text-slate-500 border-b border-slate-200">
+                              <tr>
+                                <th className="py-1.5 px-2.5">FG Code</th>
+                                <th className="py-1.5 px-2.5">Description</th>
+                                <th className="py-1.5 px-2.5 text-right">Balance Qty</th>
+                                <th className="py-1.5 px-2.5 text-right">101 Actual</th>
+                                <th className="py-1.5 px-2.5 text-right">Eff/Hr</th>
+                                <th className="py-1.5 px-2.5 text-right">Req Hrs</th>
+                                <th className="py-1.5 px-2.5">Bottleneck / Delay</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-100">
+                              {line.fgItems.map((fg) => (
+                                <tr key={fg.fgCode}>
+                                  <td className="py-1.5 px-2.5 font-mono font-bold text-slate-900">{fg.fgCode}</td>
+                                  <td className="py-1.5 px-2.5 text-slate-700">{fg.fgDescription}</td>
+                                  <td className="py-1.5 px-2.5 text-right font-mono font-bold">{fg.balanceQty.toLocaleString()}</td>
+                                  <td className="py-1.5 px-2.5 text-right font-mono text-emerald-700">{fg.actualProd.toLocaleString()}</td>
+                                  <td className="py-1.5 px-2.5 text-right font-mono">
+                                    {fg.hasMissingRate ? <span className="text-rose-600 font-bold">Missing</span> : `${fg.effectiveOutputPerHr}/h`}
+                                  </td>
+                                  <td className="py-1.5 px-2.5 text-right font-mono font-semibold">{fg.requiredHours.toFixed(1)}h</td>
+                                  <td className="py-1.5 px-2.5">
+                                    {fg.materialLostDays > 0 ? (
+                                      <span className="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 font-mono text-xs font-semibold">
+                                        -{fg.materialLostDays}d ({fg.bottleneckComponentCode || 'RM'})
+                                      </span>
+                                    ) : (
+                                      <span className="text-emerald-700">OK</span>
+                                    )}
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })
+              )}
+            </div>
+
+            <div className="flex justify-end pt-3 border-t border-slate-100">
+              <button
+                onClick={() => setIsCapacityModalOpen(false)}
+                className="px-4 py-1.5 bg-slate-900 text-white rounded-lg text-xs font-semibold hover:bg-slate-800 cursor-pointer"
               >
                 Close
               </button>

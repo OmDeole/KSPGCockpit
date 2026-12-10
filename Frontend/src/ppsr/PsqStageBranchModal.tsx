@@ -62,7 +62,7 @@ export const PsqStageBranchModal: React.FC<PsqStageBranchModalProps> = ({
               <GitFork className="w-4 h-4" />
             </div>
             <div>
-              <span className="text-[10px] font-black uppercase tracking-wider font-mono text-violet-300 block">
+              <span className="text-xs font-black uppercase tracking-wider font-mono text-violet-300 block">
                 {stageIndex === -1 ? 'Full Tree Diagram' : `Stage ${stageIndex} Visual Branch`}
               </span>
               <h3 className="text-sm sm:text-base font-black text-white font-mono">
@@ -86,8 +86,8 @@ export const PsqStageBranchModal: React.FC<PsqStageBranchModalProps> = ({
           <div className="bg-blue-50/90 border border-blue-200 rounded-2xl p-3.5 flex items-start space-x-2.5 text-blue-950">
             <Info className="w-4 h-4 text-blue-700 shrink-0 mt-0.5" />
             <div>
-              <strong className="block text-[11px] uppercase tracking-wider text-blue-900 font-black">Methodology Guidance:</strong>
-              <p className="text-[11px] leading-relaxed text-blue-900/90 mt-0.5">{currentStageInfo.rule}</p>
+              <strong className="block text-xs uppercase tracking-wider text-blue-900 font-black">Methodology Guidance:</strong>
+              <p className="text-xs leading-relaxed text-blue-900/90 mt-0.5">{currentStageInfo.rule}</p>
             </div>
           </div>
 
@@ -100,7 +100,7 @@ export const PsqStageBranchModal: React.FC<PsqStageBranchModalProps> = ({
 
         {/* Modal Footer */}
         <div className="bg-slate-50 px-6 py-3.5 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <span className="text-[11px] text-slate-500 font-mono">
+          <span className="text-xs text-slate-500 font-mono">
             {currentStageInfo.subtitle}
           </span>
           <div className="flex items-center space-x-2">

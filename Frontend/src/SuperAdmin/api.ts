@@ -5,7 +5,7 @@
  * support for AbortSignal cancellation, and clear status messages for 401, 403, and 429.
  */
 
-import { authFetch } from '../shared/utils/auth';
+import { authFetch } from '../lib/auth';
 import type { PaginatedResponse, SummaryData, UserRow, AuditLogRow, RbacMetadata } from './types';
 
 export class SuperAdminApiError extends Error {
@@ -23,22 +23,53 @@ export class SuperAdminApiError extends Error {
   }
 }
 
+const DEFAULT_REQUEST_TIMEOUT_MS = 30000;
+
 /**
  * SuperAdmin API fetch wrapper over authFetch.
- * Safely parses response JSON, supports AbortSignal, and normalizes errors.
+ * Safely parses response JSON, supports AbortSignal + timeout, and normalizes errors.
  */
 export async function superAdminFetch<T = any>(url: string, options: RequestInit = {}): Promise<T> {
+  const timeoutController = new AbortController();
+  let timedOut = false;
+  const timeoutId = setTimeout(() => {
+    timedOut = true;
+    timeoutController.abort();
+  }, DEFAULT_REQUEST_TIMEOUT_MS);
+
+  const externalSignal = options.signal;
+  const onExternalAbort = () => timeoutController.abort();
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      clearTimeout(timeoutId);
+      const abortErr = new DOMException('The operation was aborted.', 'AbortError');
+      throw abortErr;
+    }
+    externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+  }
+
   let res: Response;
   try {
-    res = await authFetch(url, options);
+    res = await authFetch(url, { ...options, signal: timeoutController.signal });
   } catch (err: any) {
-    if (err?.name === 'AbortError' || options.signal?.aborted) {
+    if (timedOut) {
+      throw new SuperAdminApiError(
+        'Request timed out after 30 seconds waiting for the backend server. Please verify the Django service is running and not blocked.',
+        504
+      );
+    }
+    if (err?.name === 'AbortError' || externalSignal?.aborted) {
       throw err;
     }
     throw new SuperAdminApiError(
       err?.message || 'Unable to connect to server. Please check your network or server status.',
       0
     );
+  } finally {
+    clearTimeout(timeoutId);
+    if (externalSignal) {
+      externalSignal.removeEventListener('abort', onExternalAbort);
+    }
   }
 
   // Safe JSON extraction
@@ -72,6 +103,15 @@ export async function superAdminFetch<T = any>(url: string, options: RequestInit
       : 'Too many requests. Please wait a moment and try again.';
     const msg = json?.error?.message || defaultMsg;
     throw new SuperAdminApiError(msg, 429, json?.error?.fields, json);
+  }
+
+  // 502/503/504 Upstream Gateway / Proxy Errors
+  if (res.status === 502 || res.status === 503 || res.status === 504) {
+    const msg =
+      json?.error?.message ||
+      json?.message ||
+      `Backend gateway error (HTTP ${res.status}). The API service on port 8000 timed out or is unreachable from the reverse proxy.`;
+    throw new SuperAdminApiError(msg, res.status, json?.error?.fields, json);
   }
 
   // General HTTP error status

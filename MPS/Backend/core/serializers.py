@@ -16,6 +16,9 @@ from .models import (
     DeliveryScheduleChangeLog,
     FGPlanFreeze,
     MondayReviewAction,
+    LineCapacityMaster,
+    LineCapacityConfig,
+    LineSundayOverride,
 )
 from core.services.week_service import WeekService
 from core.services.prorate_service import ProrateService
@@ -133,6 +136,8 @@ class BOMMasterSerializer(serializers.ModelSerializer):
         source='component'
     )
     fg_description = serializers.CharField(source='fg.fg_description', read_only=True)
+    mini_factory = serializers.CharField(source='fg.mini_factory', read_only=True)
+    line = serializers.CharField(source='fg.line', read_only=True)
     component_description = serializers.SerializerMethodField()
     category = serializers.SerializerMethodField()
 
@@ -142,6 +147,8 @@ class BOMMasterSerializer(serializers.ModelSerializer):
             'id',
             'fg_code',
             'fg_description',
+            'mini_factory',
+            'line',
             'component_code',
             'component_description',
             'category',
@@ -154,7 +161,7 @@ class BOMMasterSerializer(serializers.ModelSerializer):
             'created_at',
             'updated_at',
         ]
-        read_only_fields = ['id', 'fg_description', 'component_description', 'category', 'created_at', 'updated_at']
+        read_only_fields = ['id', 'fg_description', 'mini_factory', 'line', 'component_description', 'category', 'created_at', 'updated_at']
 
     def get_component_description(self, obj):
         return obj.component.component_description if obj.component else ''
@@ -1098,3 +1105,154 @@ class MondayReviewActionSerializer(serializers.ModelSerializer):
         if instance.fg:
             ret['fgDescription'] = instance.fg.fg_description
         return ret
+
+
+class LineCapacityMasterSerializer(serializers.ModelSerializer):
+    """
+    Serializer for LineCapacityMaster.
+    Derives mini_factory, line, and fg_description from BOMFGHeader via fg_code
+    instead of duplicating them on the capacity table.
+    """
+    fg_code = serializers.SlugRelatedField(
+        slug_field='fg_code',
+        queryset=BOMFGHeader.objects.all(),
+        source='fg',
+        error_messages={
+            'does_not_exist': (
+                "FG Header '{value}' does not exist in BOMFGHeader. "
+                "Create the FG Header first or upload via Capacity CSV."
+            ),
+        },
+    )
+    fg_description = serializers.CharField(source='fg.fg_description', read_only=True)
+    mini_factory = serializers.CharField(source='fg.mini_factory', read_only=True)
+    line = serializers.CharField(source='fg.line', read_only=True)
+    uom = serializers.CharField(source='fg.uom', read_only=True)
+    is_active = serializers.BooleanField(source='fg.is_active', read_only=True)
+    efficiency = serializers.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        required=False,
+        allow_null=True,
+        default=None,
+    )
+    effective_efficiency = serializers.SerializerMethodField()
+    effective_output_per_hr = serializers.SerializerMethodField()
+
+    class Meta:
+        model = LineCapacityMaster
+        fields = [
+            'id',
+            'fg_code',
+            'fg_description',
+            'mini_factory',
+            'line',
+            'uom',
+            'is_active',
+            'max_output_per_hr',
+            'efficiency',
+            'effective_efficiency',
+            'effective_output_per_hr',
+            'created_at',
+            'updated_at',
+        ]
+        read_only_fields = [
+            'id',
+            'fg_description',
+            'mini_factory',
+            'line',
+            'uom',
+            'is_active',
+            'effective_efficiency',
+            'effective_output_per_hr',
+            'created_at',
+            'updated_at',
+        ]
+
+    def get_fields(self):
+        fields = super().get_fields()
+        if self.instance is not None:
+            fields['fg_code'].read_only = True
+        return fields
+
+    def get_effective_efficiency(self, obj):
+        return float(obj.effective_efficiency)
+
+    def get_effective_output_per_hr(self, obj):
+        return float(obj.effective_output_per_hr)
+
+    def validate_max_output_per_hr(self, value):
+        if value is None or value <= 0:
+            raise serializers.ValidationError("Max output per hour must be greater than 0.")
+        return value
+
+    def validate_efficiency(self, value):
+        if value is None:
+            return None
+        if value <= 0 or value > 100:
+            raise serializers.ValidationError("Line efficiency must be between 0 (exclusive) and 100 (inclusive).")
+        return value
+
+
+class LineSundayOverrideSerializer(serializers.ModelSerializer):
+    week_code = serializers.SlugRelatedField(
+        slug_field='week_code',
+        queryset=WeekDefinition.objects.all(),
+        source='week',
+    )
+
+    class Meta:
+        model = LineSundayOverride
+        fields = [
+            'id',
+            'line',
+            'week_code',
+            'sunday_enabled',
+            'updated_by',
+            'updated_at',
+        ]
+        read_only_fields = ['id', 'updated_by', 'updated_at']
+
+
+class LineCapacityConfigSerializer(serializers.ModelSerializer):
+    default_efficiency_pct = serializers.SerializerMethodField()
+    hours_per_day = serializers.SerializerMethodField()
+
+    class Meta:
+        model = LineCapacityConfig
+        fields = [
+            'config_key',
+            'default_efficiency',
+            'default_efficiency_pct',
+            'hours_per_shift',
+            'shifts_per_day',
+            'hours_per_day',
+            'updated_by',
+            'updated_at',
+        ]
+        read_only_fields = ['config_key', 'default_efficiency_pct', 'hours_per_day', 'updated_by', 'updated_at']
+
+    def get_default_efficiency_pct(self, obj):
+        return obj.default_efficiency_pct
+
+    def get_hours_per_day(self, obj):
+        return obj.hours_per_day
+
+    def validate_default_efficiency(self, value):
+        if value is None or value <= 0 or value > 1:
+            raise serializers.ValidationError(
+                "default_efficiency must be a decimal ratio between 0 (exclusive) and 1.0 (inclusive), e.g. 0.8."
+            )
+        return value
+
+    def validate_hours_per_shift(self, value):
+        if value is None or value <= 0 or value > 24:
+            raise serializers.ValidationError("hours_per_shift must be greater than 0 and at most 24.")
+        return value
+
+    def validate_shifts_per_day(self, value):
+        if value is None or value < 1 or value > 4:
+            raise serializers.ValidationError("shifts_per_day must be between 1 and 4.")
+        return value
+
+

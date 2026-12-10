@@ -125,10 +125,12 @@ export default function PpsrPresentationMode({
   // Save Committee Decision
   const handleSaveDecision = (newDecision: 'Approved' | 'Re-work Needed' | 'In Review') => {
     setDecision(newDecision);
+    const localToday = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
     onUpdateReport(report.id, {
       committeeDecision: newDecision,
-      committeeDecisionDate: new Date().toISOString().split('T')[0],
-      status: newDecision === 'Approved' ? 'Closed' : 'In-Progress'
+      committeeDecisionDate: localToday,
+      status: newDecision === 'Approved' ? 'Closed' : 'In-Progress',
+      ...(newDecision === 'Approved' ? { closingDate: localToday } : { closingDate: '' })
     });
   };
 
@@ -153,7 +155,12 @@ export default function PpsrPresentationMode({
     measurement: rawIshikawa.measurement || rawIshikawa.measurements || []
   };
 
-  const ishikawaRootCauses = report.ishikawaRootCauses || [];
+  const ishikawaRootCauses = React.useMemo(() => {
+    const raw = report.ishikawaRootCauses || (report as any).ishikawa_root_causes || [];
+    return Array.isArray(raw)
+      ? raw.filter((rc: any) => rc && typeof rc === 'object' && String(rc.text || '').trim())
+      : [];
+  }, [report.ishikawaRootCauses, (report as any).ishikawa_root_causes]);
 
   // Migrate old column-based format to new array format
   const rawFiveWhys = report.fiveWhysList;
@@ -211,7 +218,7 @@ export default function PpsrPresentationMode({
                 <Compass className="w-5 h-5 text-white" />
               </div>
               <div>
-                <span className="text-[11px] font-black uppercase tracking-widest text-indigo-300 font-mono block">
+                <span className="text-xs font-black uppercase tracking-widest text-indigo-300 font-mono block">
                   PPSR STEERING PRESENTATION
                 </span>
                 <span className="text-xs font-mono font-bold text-slate-300">[{report.ppsrNo}]</span>
@@ -232,21 +239,21 @@ export default function PpsrPresentationMode({
             {report.title}
           </h2>
 
-          <div className="mt-3 pt-3 border-t border-indigo-800/60 grid grid-cols-2 gap-2 text-[11px] font-mono">
+          <div className="mt-3 pt-3 border-t border-indigo-800/60 grid grid-cols-2 gap-2 text-xs font-mono">
             <div>
-              <span className="text-indigo-300 block text-[9px] uppercase">Leader / Owner</span>
+              <span className="text-indigo-300 block text-xs uppercase">Leader / Owner</span>
               <span className="font-bold text-white truncate block">{report.projectLeader || report.leadOwner || 'Unassigned'}</span>
             </div>
             <div>
-              <span className="text-indigo-300 block text-[9px] uppercase">Plant / Line</span>
+              <span className="text-indigo-300 block text-xs uppercase">Plant / Line</span>
               <span className="font-bold text-white truncate block">{report.plant || 'Main Line'}</span>
             </div>
           </div>
 
           {/* Committee Decision Badge */}
           <div className="mt-3 flex items-center justify-between bg-black/30 p-2 rounded-xl border border-white/10 text-xs">
-            <span className="text-[10px] uppercase font-mono font-bold text-slate-300">Committee Decision:</span>
-            <span className={`px-2.5 py-0.5 rounded-full font-bold font-mono text-[10px] uppercase ${decision === 'Approved'
+            <span className="text-xs uppercase font-mono font-bold text-slate-300">Committee Decision:</span>
+            <span className={`px-2.5 py-0.5 rounded-full font-bold font-mono text-xs uppercase ${decision === 'Approved'
                 ? 'bg-emerald-500 text-white shadow-xs'
                 : decision === 'Re-work Needed'
                   ? 'bg-red-500 text-white shadow-xs animate-pulse'
@@ -280,7 +287,7 @@ export default function PpsrPresentationMode({
             <MessageSquare className="w-3.5 h-3.5" />
             <span>Feedback</span>
             {totalFeedbackCount > 0 && (
-              <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-black ${unresolvedFeedbackCount > 0 ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-800'
+              <span className={`px-1.5 py-0.2 rounded-full text-xs font-black ${unresolvedFeedbackCount > 0 ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-800'
                 }`}>
                 {unresolvedFeedbackCount > 0 ? `${unresolvedFeedbackCount}` : totalFeedbackCount}
               </span>
@@ -294,7 +301,7 @@ export default function PpsrPresentationMode({
           {/* TAB 1: STEPS LIST */}
           {activeLeftTab === 'steps' && (
             <div className="space-y-1.5 animate-fade-in">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 font-mono block px-2 pt-1">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400 font-mono block px-2 pt-1">
                 Select Slide Step to Present
               </span>
 
@@ -322,7 +329,7 @@ export default function PpsrPresentationMode({
                         <div className="text-xs font-bold truncate leading-snug">
                           {step.title.split('. ')[1]}
                         </div>
-                        <div className={`text-[10px] truncate ${isCurrent ? 'text-indigo-100 font-normal' : 'text-slate-500'}`}>
+                        <div className={`text-xs truncate ${isCurrent ? 'text-indigo-100 font-normal' : 'text-slate-500'}`}>
                           {step.subtitle}
                         </div>
                       </div>
@@ -337,14 +344,14 @@ export default function PpsrPresentationMode({
 
               {/* Committee Decision Action Box directly in Left Panel */}
               <div className="mt-4 pt-4 border-t border-slate-200 space-y-2 px-1">
-                <span className="text-[10px] font-bold uppercase font-mono text-slate-500 block">
+                <span className="text-xs font-bold uppercase font-mono text-slate-500 block">
                   Quick Committee Decision
                 </span>
                 <div className="grid grid-cols-3 gap-1.5">
                   <button
                     type="button"
                     onClick={() => handleSaveDecision('Approved')}
-                    className={`py-2 px-1 rounded-lg font-mono font-bold text-[10px] uppercase text-center transition border cursor-pointer ${decision === 'Approved'
+                    className={`py-2 px-1 rounded-lg font-mono font-bold text-xs uppercase text-center transition border cursor-pointer ${decision === 'Approved'
                         ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
                         : 'bg-slate-50 text-emerald-800 border-slate-200 hover:bg-emerald-50'
                       }`}
@@ -354,7 +361,7 @@ export default function PpsrPresentationMode({
                   <button
                     type="button"
                     onClick={() => handleSaveDecision('Re-work Needed')}
-                    className={`py-2 px-1 rounded-lg font-mono font-bold text-[10px] uppercase text-center transition border cursor-pointer ${decision === 'Re-work Needed'
+                    className={`py-2 px-1 rounded-lg font-mono font-bold text-xs uppercase text-center transition border cursor-pointer ${decision === 'Re-work Needed'
                         ? 'bg-red-600 text-white border-red-600 shadow-xs'
                         : 'bg-slate-50 text-red-800 border-slate-200 hover:bg-red-50'
                       }`}
@@ -364,7 +371,7 @@ export default function PpsrPresentationMode({
                   <button
                     type="button"
                     onClick={() => handleSaveDecision('In Review')}
-                    className={`py-2 px-1 rounded-lg font-mono font-bold text-[10px] uppercase text-center transition border cursor-pointer ${decision === 'In Review'
+                    className={`py-2 px-1 rounded-lg font-mono font-bold text-xs uppercase text-center transition border cursor-pointer ${decision === 'In Review'
                         ? 'bg-amber-500 text-slate-950 border-amber-500 font-black shadow-xs'
                         : 'bg-slate-50 text-amber-900 border-slate-200 hover:bg-amber-50'
                       }`}
@@ -382,16 +389,16 @@ export default function PpsrPresentationMode({
               {/* Form to Add Step Feedback */}
               <form onSubmit={handleAddFeedback} className="bg-indigo-50/60 p-3.5 rounded-2xl border border-indigo-200 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-black uppercase tracking-wider font-mono text-indigo-900">
+                  <span className="text-xs font-black uppercase tracking-wider font-mono text-indigo-900">
                     Log Feedback for Step 0{currentStep}
                   </span>
-                  <span className="text-[10px] font-mono text-indigo-700 font-bold bg-indigo-100 px-2 py-0.5 rounded-md">
+                  <span className="text-xs font-mono text-indigo-700 font-bold bg-indigo-100 px-2 py-0.5 rounded-md">
                     Slide {currentStep}
                   </span>
                 </div>
 
                 <div>
-                  <label className="text-[10px] text-slate-600 uppercase font-mono font-bold block mb-1">Reviewer Name / Role</label>
+                  <label className="text-xs text-slate-600 uppercase font-mono font-bold block mb-1">Reviewer Name / Role</label>
                   <input
                     type="text"
                     value={reviewerName}
@@ -402,7 +409,7 @@ export default function PpsrPresentationMode({
                 </div>
 
                 <div>
-                  <label className="text-[10px] text-slate-600 uppercase font-mono font-bold block mb-1">Feedback Classification</label>
+                  <label className="text-xs text-slate-600 uppercase font-mono font-bold block mb-1">Feedback Classification</label>
                   <select
                     value={feedbackType}
                     onChange={(e) => setFeedbackType(e.target.value as any)}
@@ -416,7 +423,7 @@ export default function PpsrPresentationMode({
                 </div>
 
                 <div>
-                  <label className="text-[10px] text-slate-600 uppercase font-mono font-bold block mb-1">Correction / Comment</label>
+                  <label className="text-xs text-slate-600 uppercase font-mono font-bold block mb-1">Correction / Comment</label>
                   <textarea
                     rows={3}
                     value={commentText}
@@ -436,7 +443,7 @@ export default function PpsrPresentationMode({
                 </button>
 
                 {feedbackSuccessMsg && (
-                  <p className="text-[11px] font-mono text-emerald-700 font-bold text-center animate-fade-in">
+                  <p className="text-xs font-mono text-emerald-700 font-bold text-center animate-fade-in">
                     {feedbackSuccessMsg}
                   </p>
                 )}
@@ -444,7 +451,7 @@ export default function PpsrPresentationMode({
 
               {/* Logged Feedback Items */}
               <div className="space-y-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 font-mono block px-1">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-500 font-mono block px-1">
                   All Committee Feedback ({totalFeedbackCount})
                 </span>
 
@@ -464,17 +471,17 @@ export default function PpsrPresentationMode({
                         }`}
                     >
                       <div className="flex items-center justify-between">
-                        <span className="font-bold font-mono text-[10px] bg-white px-2 py-0.5 rounded border border-slate-200">
+                        <span className="font-bold font-mono text-xs bg-white px-2 py-0.5 rounded border border-slate-200">
                           Step {fb.stepNumber}
                         </span>
-                        <span className="text-[10px] font-mono text-slate-500">{fb.reviewerName}</span>
+                        <span className="text-xs font-mono text-slate-500">{fb.reviewerName}</span>
                       </div>
                       <p className="font-medium text-slate-800 leading-snug">{fb.comment}</p>
 
                       <button
                         type="button"
                         onClick={() => handleToggleResolveFeedback(fb.id)}
-                        className={`text-[10px] font-bold font-mono uppercase px-2 py-1 rounded transition cursor-pointer flex items-center space-x-1 ${fb.resolved
+                        className={`text-xs font-bold font-mono uppercase px-2 py-1 rounded transition cursor-pointer flex items-center space-x-1 ${fb.resolved
                             ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
                             : 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-100'
                           }`}
@@ -620,7 +627,7 @@ export default function PpsrPresentationMode({
                         <span>Specification-Limit Trend Graph</span>
                       </span>
                       {report.initialSpecLimitGraph && report.initialSpecLimitGraph.measurements && report.initialSpecLimitGraph.measurements.length > 0 && (
-                        <div className="flex items-center space-x-1 text-[10px] font-mono font-bold">
+                        <div className="flex items-center space-x-1 text-xs font-mono font-bold">
                           <span className="text-red-600 bg-red-50 border border-red-200 px-1.5 py-0.5 rounded">USL {report.initialSpecLimitGraph.usl}</span>
                           <span className="text-blue-600 bg-blue-50 border border-blue-200 px-1.5 py-0.5 rounded">LSL {report.initialSpecLimitGraph.lsl}</span>
                           <span className="text-emerald-600 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">CL {((report.initialSpecLimitGraph.usl + report.initialSpecLimitGraph.lsl) / 2).toFixed(2)}</span>
@@ -710,9 +717,6 @@ export default function PpsrPresentationMode({
                     <AlertTriangle className="w-5 h-5 text-amber-600" />
                     <span>Emergency Containment Actions (ICA)</span>
                   </h3>
-                  <span className="text-xs font-mono font-bold text-slate-600">
-                    Immediate Sorting & Non-Conformity Controls
-                  </span>
                 </div>
 
                 <div className="overflow-x-auto border border-slate-200 rounded-xl">
@@ -806,10 +810,18 @@ export default function PpsrPresentationMode({
               {/* Ishikawa Diagram Render */}
               {(slide3Approach === 'fishbone' || slide3Approach === 'both') && (
                 <div className="bg-white border border-slate-300 rounded-2xl p-6 shadow-sm space-y-4">
-                  <h3 className="text-sm font-black uppercase tracking-wider text-indigo-800 font-mono flex items-center space-x-2">
-                    <span className="w-2 h-2 rounded-full bg-indigo-600"></span>
-                    <span>Method A: Cause & Effect Diagram (Ishikawa 6M Fishbone)</span>
-                  </h3>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-sm font-black uppercase tracking-wider text-indigo-800 font-mono flex items-center space-x-2">
+                      <span className="w-2 h-2 rounded-full bg-indigo-600"></span>
+                      <span>Method A: Cause & Effect Diagram (Ishikawa 6M Fishbone)</span>
+                    </h3>
+                    {ishikawaRootCauses.length > 0 && (
+                      <span className="inline-flex items-center gap-1.5 bg-rose-50 border border-red-300 text-red-800 px-3 py-1 rounded-lg text-xs font-black font-mono">
+                        <span className="px-1.5 py-0.5 rounded bg-red-600 text-white text-xs">★ P#</span>
+                        <span>◆ Problem Point Highlighted ({ishikawaRootCauses.length})</span>
+                      </span>
+                    )}
+                  </div>
 
                   <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 overflow-x-auto">
                     <IshikawaFishbone ishikawa={ishikawa} problemTitle={report.title} rootCauses={ishikawaRootCauses} />
@@ -817,13 +829,17 @@ export default function PpsrPresentationMode({
 
                   {/* Root Cause Summary Badges */}
                   {ishikawaRootCauses.length > 0 && (
-                    <div className="bg-red-50 border border-red-200 rounded-xl p-4 space-y-2">
-                      <span className="text-xs font-black uppercase text-red-700 font-mono">🎯 Identified Root Causes ({ishikawaRootCauses.length})</span>
+                    <div className="bg-gradient-to-r from-rose-50 to-amber-50 border border-red-300 rounded-xl p-4 space-y-2">
+                      <span className="text-xs font-black uppercase text-red-800 font-mono flex items-center gap-1.5">
+                        <span>🎯 Highlighted Problem / Root Cause Points ({ishikawaRootCauses.length})</span>
+                      </span>
                       <div className="flex flex-wrap gap-2">
                         {ishikawaRootCauses.map((rc: any, idx: number) => (
-                          <span key={idx} className="inline-flex items-center gap-1.5 bg-red-100 border border-red-300 text-red-800 text-sm font-bold font-mono px-3 py-1.5 rounded-lg shadow-sm">
-                            <span className="w-2 h-2 rounded-full bg-red-500" />
-                            [{rc.category?.toUpperCase()}] {rc.text}
+                          <span key={idx} className="inline-flex items-center gap-1.5 bg-white border border-red-400 text-red-900 text-sm font-bold font-mono px-3 py-1.5 rounded-lg shadow-sm">
+                            <span className="px-1.5 py-0.5 rounded bg-red-600 text-white text-xs font-black">★ P{idx + 1}</span>
+                            <span className="text-red-600">◆</span>
+                            <span className="text-rose-700 uppercase">[{rc.category}]</span>
+                            <span>{rc.text}</span>
                           </span>
                         ))}
                       </div>
@@ -895,9 +911,6 @@ export default function PpsrPresentationMode({
                     <CheckCircle2 className="w-5 h-5 text-emerald-600" />
                     <span>Permanent Corrective Actions (PCA Countermeasures)</span>
                   </h3>
-                  <span className="text-xs font-mono font-bold text-slate-600">
-                    Root Cause Elimination Roadmap
-                  </span>
                 </div>
 
                 <div className="overflow-x-auto border border-slate-200 rounded-xl">
@@ -1107,9 +1120,6 @@ export default function PpsrPresentationMode({
                     <Compass className="w-5 h-5 text-indigo-600" />
                     <span>Yokoten / Read-Across Horizontal Deployment</span>
                   </h3>
-                  <span className="text-xs font-mono font-bold text-slate-600">
-                    Deployment to Sister Lines & Complexes
-                  </span>
                 </div>
 
                 <div className="overflow-x-auto border border-slate-200 rounded-xl">
@@ -1157,9 +1167,6 @@ export default function PpsrPresentationMode({
                   <h3 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mt-1">
                     Steering Committee Review & Official Sign-off
                   </h3>
-                  <p className="text-sm font-medium text-slate-600 mt-1">
-                    Select official review decision. Requesting re-work will notify the initiator with notes to resolve before final closure.
-                  </p>
                 </div>
 
                 {/* DECISION ACTION BUTTONS */}

@@ -7,9 +7,10 @@
  */
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { ArrowLeft, LogOut, Boxes } from 'lucide-react';
-import { AuthUser } from '../shared/utils/auth';
+import { AuthUser } from '../lib/auth';
 import AccessDeniedModal from '../shared/components/AccessDeniedModal';
-import { hasModuleAccess, getUserMpsRole } from '../shared/utils/rbac';
+import { PageHeader } from '../ui';
+import { hasModuleAccess, getUserMpsRole } from '../lib/rbac';
 
 // MPS internal types & data
 import {
@@ -48,8 +49,10 @@ import { FGHeaderManager } from './components/MasterData/FGHeaderManager';
 import { ComponentManager } from './components/MasterData/ComponentManager';
 import { CommonComponentsDashboard } from './components/MasterData/CommonComponentsDashboard';
 import { VendorBuyerManager } from './components/MasterData/VendorBuyerManager';
+import { LineCapacityMasterManager } from './components/MasterData/LineCapacityMasterManager';
 import bomService from './services/bomService';
 import vendorBuyerService from './services/vendorBuyerService';
+import { useLineCapacity } from './hooks/useLineCapacity';
 import { weekService, dtoToFrontend } from './services/weekService';
 import { monthlyPlanService } from './services/monthlyPlanService';
 import { mb51Service } from './services/mb51Service';
@@ -71,6 +74,7 @@ import { PerformanceDashboard } from './components/Analytics/PerformanceDashboar
 import { VendorScheduleManager } from './components/WeeklyMRP/VendorScheduleManager';
 import { WeeklyFGSupplyView } from './components/WeeklyMRP/WeeklyFGSupplyView';
 import { WeeklyRMSupplyView } from './components/WeeklyMRP/WeeklyRMSupplyView';
+import { OperationalLineCapacityView } from './components/WeeklyMRP/OperationalLineCapacityView';
 import { AuditLogView } from './components/WeeklyMRP/AuditLogView';
 import { computeRMWeeklyRequirements } from './utils/weeklyMrpEngine';
 import { normalizeToISODate } from './utils/mb52LockEngine';
@@ -279,6 +283,8 @@ export default function MpsModule({
               qty: dto.qty,
               uom: dto.uom,
               category: dto.category as 'RM' | 'PM',
+              miniFactory: dto.mini_factory || '',
+              line: dto.line || '',
             }))
           );
         }
@@ -318,7 +324,7 @@ export default function MpsModule({
           setWeeks(items.map(dtoToFrontend));
         }
       })
-      .catch(() => {});
+      .catch(() => { });
 
     // Hydrate monthly plans from API
     monthlyPlanService.getMonthlyPlans()
@@ -327,7 +333,7 @@ export default function MpsModule({
           setMonthlyPlans(plans);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
 
     // Hydrate MB51 transactions from API
     mb51Service.getTransactions()
@@ -336,7 +342,7 @@ export default function MpsModule({
           setMb51List(txs);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
 
     // Hydrate stock report from API
     stockService.getStockReport()
@@ -359,7 +365,7 @@ export default function MpsModule({
           }
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   // Weeks for the UI: dynamically computed standard 4-week split if month not in weeks
@@ -385,7 +391,7 @@ export default function MpsModule({
             });
           }
         })
-        .catch(() => {});
+        .catch(() => { });
     }
   }, [selectedMonth, weeks]);
 
@@ -401,6 +407,21 @@ export default function MpsModule({
       }
     }
   }, [selectedMonth, weeksForUi, selectedWeekId]);
+
+  const lineCapacity = useLineCapacity({
+    selectedMonth,
+    selectedWeekId,
+    weeks: weeksForUi,
+    monthlyPlans,
+    mb51List,
+    boms,
+    vendorBuyers,
+    stockList,
+    vendorDeliverySchedules,
+    mondayReviewActions,
+    planFreezeList,
+    openingStockDate,
+  });
 
   // Shared month change handler
   const handleSelectMonth = (m: string) => {
@@ -466,6 +487,8 @@ export default function MpsModule({
         return 'Performance Dashboard: Monthly Fulfillment, RM Trends & Stock Accuracy';
       case 'update_delivery_schedule':
         return 'Vendor Delivery Schedule Updation & Consolidated RM Matrix (Supply/Buyer)';
+      case 'operational_line_capacity':
+        return 'Operational Line Capacity & Shift Heatmap';
       case 'weekly_rm_matrix':
         return 'Weekly RM/PM MRP & Shortage Matrix';
       case 'weekly_fg_matrix':
@@ -482,6 +505,8 @@ export default function MpsModule({
         return 'Master Data: BOM Master';
       case 'master_vendor_buyer':
         return 'Master Data: Vendor & Buyer Relationship';
+      case 'master_line_capacity':
+        return 'Master Data: Line Capacity & Efficiency';
       case 'audit_log':
         return 'System Audit Log';
       default:
@@ -508,6 +533,8 @@ export default function MpsModule({
   const canManageVendorSchedule = isSuperAdminOrAdmin || currentRole === 'supply_planner';
   const canManageBOM = isSuperAdminOrAdmin || currentRole === 'demand_planner' || currentRole === 'supply_planner';
   const canManageVendorBuyer = isSuperAdminOrAdmin || currentRole === 'supply_planner';
+  // Phase 0 decision: Production only (even Admin is read-only) can edit Line Capacity
+  const canManageLineCapacity = currentRole === 'production';
 
   return (
     <div className="mps-module-root flex h-screen bg-slate-100 text-slate-900 font-sans overflow-hidden">
@@ -548,6 +575,7 @@ export default function MpsModule({
         activeSubView={activeSubView}
         onSelectSubView={setActiveSubView}
         criticalShortagesCount={criticalShortagesCount}
+        overThreeShiftsCount={lineCapacity.overThreeShiftsCount}
         onResetData={handleResetData}
       />
 
@@ -564,17 +592,17 @@ export default function MpsModule({
           </button>
           <div className="flex items-center gap-3">
             {currentUser?.is_superadmin && (
-              <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-rose-900/60 text-rose-300 border border-rose-500/40">
+              <span className="px-2 py-0.5 rounded text-xs font-mono font-bold bg-rose-900/60 text-rose-300 border border-rose-500/40">
                 SUPERADMIN ROOT
               </span>
             )}
-            <span className="text-[10px] font-mono text-slate-400">
+            <span className="text-xs font-mono text-slate-400">
               {currentUser?.full_name || currentUser?.username} • MPS Module
             </span>
             {onNavigateToSuperadmin && currentUser?.is_superadmin && (
               <button
                 onClick={onNavigateToSuperadmin}
-                className="flex items-center gap-1 px-2 py-1 rounded bg-rose-950/40 text-rose-300 border border-rose-500/30 text-[10px] font-mono font-bold hover:bg-rose-600 hover:text-white transition cursor-pointer"
+                className="flex items-center gap-1 px-2 py-1 rounded bg-rose-950/40 text-rose-300 border border-rose-500/30 text-xs font-mono font-bold hover:bg-rose-600 hover:text-white transition cursor-pointer"
                 title="SuperAdmin Governance"
               >
                 GOVERNANCE
@@ -609,6 +637,10 @@ export default function MpsModule({
         {/* Scrollable View Container */}
         <main className="flex-1 overflow-y-auto p-2 sm:p-3 md:p-3.5 bg-slate-100">
           <div className="w-full space-y-3 max-w-[100vw]">
+            <PageHeader
+              title={getActiveViewTitle()}
+              description=" "
+            />
             {activeSubView === 'supply_chain_one_pager' && (
               <SupplyChainCriticalMaterialOnePager
                 selectedMonth={selectedMonth}
@@ -629,6 +661,8 @@ export default function MpsModule({
                 onNavigateToVendorSchedule={(compCode) => {
                   setActiveSubView('update_delivery_schedule');
                 }}
+                capacityForecast={lineCapacity.capacityForecast}
+                onNavigateToCapacityHeatmap={() => setActiveSubView('operational_line_capacity')}
               />
             )}
 
@@ -658,6 +692,12 @@ export default function MpsModule({
                 isSidebarCollapsed={isSidebarCollapsed}
                 onToggleSidebar={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
                 openingStockDate={openingStockDate}
+                capacityResult={lineCapacity.capacityResult}
+                overThreeShiftsCount={lineCapacity.overThreeShiftsCount}
+                canManageLineCapacity={canManageLineCapacity}
+                onToggleSunday={lineCapacity.toggleLineSunday}
+                togglingLine={lineCapacity.togglingLine}
+                onNavigateToCapacityHeatmap={() => setActiveSubView('operational_line_capacity')}
               />
             )}
 
@@ -726,6 +766,27 @@ export default function MpsModule({
                 planFreezeList={planFreezeList}
                 globalSearchTerm={globalSearchTerm}
                 canManage={canManageVendorSchedule}
+              />
+            )}
+
+            {activeSubView === 'operational_line_capacity' && (
+              <OperationalLineCapacityView
+                capacityResult={lineCapacity.capacityResult}
+                capacityForecast={lineCapacity.capacityForecast}
+                weeks={weeksForUi}
+                selectedMonth={selectedMonth}
+                onSelectMonth={handleSelectMonth}
+                selectedWeekId={selectedWeekId}
+                onSelectWeek={setSelectedWeekId}
+                onToday={goToToday}
+                canManage={canManageLineCapacity}
+                loading={lineCapacity.loading}
+                togglingLine={lineCapacity.togglingLine}
+                error={lineCapacity.error}
+                onClearError={lineCapacity.clearError}
+                onToggleSunday={lineCapacity.toggleLineSunday}
+                onRefresh={lineCapacity.refresh}
+                onNavigateToMaster={() => setActiveSubView('master_line_capacity')}
               />
             )}
 
@@ -833,6 +894,16 @@ export default function MpsModule({
                 vendorBuyers={vendorBuyers}
                 onUpdateVendorBuyers={setVendorBuyers}
                 canManage={canManageVendorBuyer}
+              />
+            )}
+
+            {activeSubView === 'master_line_capacity' && (
+              <LineCapacityMasterManager
+                capacityMasters={lineCapacity.capacityMasters}
+                onUpdateCapacityMasters={lineCapacity.setCapacityMasters}
+                capacityConfig={lineCapacity.capacityConfig}
+                onUpdateCapacityConfig={lineCapacity.setCapacityConfig}
+                canManage={canManageLineCapacity}
               />
             )}
 

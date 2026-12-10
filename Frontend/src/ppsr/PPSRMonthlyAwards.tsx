@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { PpsrReport } from '../types';
-import { authFetch } from '../shared/utils/auth';
+import { authFetch } from '../lib/auth';
 import {
     Trophy,
     Award,
@@ -25,7 +25,7 @@ import {
     Loader2
 } from 'lucide-react';
 import { formatIndianRupees } from '../utils';
-import { downloadElementAsPdf } from '../shared/utils/pdfExporter';
+import { downloadElementAsPdf } from '../lib/pdfExporter';
 
 interface PpsrMonthlyAwardsProps {
     ppsrReports: PpsrReport[];
@@ -347,7 +347,7 @@ export default function PpsrMonthlyAwards({
                         </div>
                         <div>
                             <div className="flex items-center space-x-2">
-                                <span className="bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-black uppercase font-mono px-2 py-0.5 rounded-md">
+                                <span className="bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-black uppercase font-mono px-2 py-0.5 rounded-md">
                                     PPSR Quality Excellence
                                 </span>
                                 <span className="text-xs font-mono text-slate-400 font-bold hidden sm:inline">
@@ -357,9 +357,6 @@ export default function PpsrMonthlyAwards({
                             <h2 className="text-lg sm:text-xl font-black uppercase tracking-tight text-white mt-0.5">
                                 Monthly Best PPSR Awards &amp; CFT Scoring Matrix
                             </h2>
-                            <p className="text-xs text-slate-400">
-                                Rate and celebrate closed Practical Problem Solving Reports (PPSR) with real-time scoring, Red X root cause verification, and official certificate generation.
-                            </p>
                         </div>
                     </div>
 
@@ -395,24 +392,24 @@ export default function PpsrMonthlyAwards({
                 {/* Quick KPI Bar */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-slate-800/80">
                     <div className="bg-slate-900/90 border border-slate-800 p-3 rounded-xl">
-                        <span className="text-[10px] text-slate-400 uppercase font-bold font-mono block">Evaluated PPSRs</span>
+                        <span className="text-xs text-slate-400 uppercase font-bold font-mono block">Evaluated PPSRs</span>
                         <span className="text-lg font-black text-amber-400 font-mono mt-0.5 block">{filteredPpsrs.length} Projects</span>
                     </div>
 
                     <div className="bg-slate-900/90 border border-slate-800 p-3 rounded-xl">
-                        <span className="text-[10px] text-slate-400 uppercase font-bold font-mono block">CFT Reviewers Present</span>
+                        <span className="text-xs text-slate-400 uppercase font-bold font-mono block">CFT Reviewers Present</span>
                         <span className="text-lg font-black text-emerald-400 font-mono mt-0.5 block">{presentMemberIds.length} of {cftMembers.length}</span>
                     </div>
 
                     <div className="bg-slate-900/90 border border-slate-800 p-3 rounded-xl">
-                        <span className="text-[10px] text-slate-400 uppercase font-bold font-mono block">Red X Identified</span>
+                        <span className="text-xs text-slate-400 uppercase font-bold font-mono block">Red X Identified</span>
                         <span className="text-lg font-black text-rose-400 font-mono mt-0.5 block">
                             {filteredPpsrs.filter(p => p.psqTreeData?.bigXTarget || p.psqTreeData?.swapData?.stage2?.childParts?.some(c => c.isDefective)).length} Verified
                         </span>
                     </div>
 
                     <div className="bg-slate-900/90 border border-slate-800 p-3 rounded-xl">
-                        <span className="text-[10px] text-slate-400 uppercase font-bold font-mono block">Award Categories</span>
+                        <span className="text-xs text-slate-400 uppercase font-bold font-mono block">Award Categories</span>
                         <span className="text-lg font-black text-cyan-400 font-mono mt-0.5 block">7 Titles</span>
                     </div>
                 </div>
@@ -431,9 +428,6 @@ export default function PpsrMonthlyAwards({
                             <h3 className="text-sm font-black uppercase text-slate-900 font-mono">
                                 PPSR CFT Committee Attendance ({presentMemberIds.length}/{cftMembers.length} Present)
                             </h3>
-                            <p className="text-[11px] text-slate-500 font-mono">
-                                Click any member badge to toggle their attendance for this scoring session.
-                            </p>
                         </div>
                     </div>
 
@@ -527,7 +521,7 @@ export default function PpsrMonthlyAwards({
                                 >
                                     <span className={`w-2 h-2 rounded-full ${isPresent ? 'bg-emerald-500' : 'bg-slate-300'}`} />
                                     <span>{m.name}</span>
-                                    <span className="text-[10px] opacity-75 font-normal">({m.role})</span>
+                                    <span className="text-xs opacity-75 font-normal">({m.role})</span>
                                 </button>
                             );
                         })}
@@ -546,9 +540,6 @@ export default function PpsrMonthlyAwards({
                         <h3 className="text-sm sm:text-base font-black uppercase text-slate-900 font-mono flex items-center gap-2">
                             <span>📊 PPSR CFT Member Scoring Matrix ({filteredPpsrs.length} Projects)</span>
                         </h3>
-                        <p className="text-[11px] text-slate-500 font-mono">
-                            Score each PPSR from 1 to 5 stars. Ratings immediately update the winners leaderboard below.
-                        </p>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
@@ -587,8 +578,8 @@ export default function PpsrMonthlyAwards({
                                 <th className="p-3 text-center w-24">Status</th>
                                 {cftMembers.filter(m => presentMemberIds.includes(m.id)).map(m => (
                                     <th key={m.id} className="p-2 text-center w-28 min-w-[100px] border-l border-slate-800">
-                                        <span className="block text-[11px] truncate" title={m.name}>{m.name.split(' ')[0]}</span>
-                                        <span className="block text-[9px] text-slate-400 font-normal truncate">({m.role.split(' ')[0]})</span>
+                                        <span className="block text-xs truncate" title={m.name}>{m.name.split(' ')[0]}</span>
+                                        <span className="block text-xs text-slate-400 font-normal truncate">({m.role.split(' ')[0]})</span>
                                     </th>
                                 ))}
                                 <th className="p-3 text-center w-24 bg-amber-500 text-slate-950 font-black border-l border-amber-400">
@@ -614,12 +605,12 @@ export default function PpsrMonthlyAwards({
                                             {/* Project Title & Lead */}
                                             <td className="p-3 font-bold text-slate-900 cursor-pointer" onClick={() => setInspectPpsr(p)}>
                                                 <div className="flex items-center space-x-1.5">
-                                                    <span className="bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded text-[10px] font-black font-mono">
+                                                    <span className="bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded text-xs font-black font-mono">
                                                         {p.ppsrNo || p.id}
                                                     </span>
                                                     <span className="hover:text-indigo-600 underline font-bold line-clamp-1">{p.title}</span>
                                                 </div>
-                                                <span className="text-[10px] text-slate-500 block mt-0.5">
+                                                <span className="text-xs text-slate-500 block mt-0.5">
                                                     Lead: <strong className="text-slate-700">{p.leadOwner || 'CFT Member'}</strong>
                                                 </span>
                                             </td>
@@ -627,13 +618,13 @@ export default function PpsrMonthlyAwards({
                                             {/* Line Station */}
                                             <td className="p-3 text-slate-600">
                                                 <span className="font-bold text-slate-800 block truncate">{p.lineStation || 'MF1'}</span>
-                                                <span className="text-[10px] text-slate-500 block truncate">{p.productComponent || 'Assembly'}</span>
+                                                <span className="text-xs text-slate-500 block truncate">{p.productComponent || 'Assembly'}</span>
                                             </td>
 
                                             {/* Root Cause (Red X) */}
                                             <td className="p-3">
                                                 <div className="flex items-center space-x-1">
-                                                    <span className={`text-[10px] font-black px-2 py-0.5 rounded-lg border flex items-center gap-1 ${bigX !== 'Under Investigation'
+                                                    <span className={`text-xs font-black px-2 py-0.5 rounded-lg border flex items-center gap-1 ${bigX !== 'Under Investigation'
                                                             ? 'bg-rose-50 text-rose-900 border-rose-300 font-mono'
                                                             : 'bg-slate-50 text-slate-600 border-slate-200'
                                                         }`}>
@@ -645,7 +636,7 @@ export default function PpsrMonthlyAwards({
 
                                             {/* Status */}
                                             <td className="p-3 text-center">
-                                                <span className={`text-[10px] font-black px-2 py-0.5 rounded-lg uppercase ${p.status === 'Closed'
+                                                <span className={`text-xs font-black px-2 py-0.5 rounded-lg uppercase ${p.status === 'Closed'
                                                         ? 'bg-emerald-100 text-emerald-950 border border-emerald-300'
                                                         : 'bg-amber-100 text-amber-950 border border-amber-300'
                                                     }`}>
@@ -676,7 +667,7 @@ export default function PpsrMonthlyAwards({
                                                                 </button>
                                                             ))}
                                                         </div>
-                                                        <span className="text-[10px] font-bold text-slate-400 font-mono mt-0.5 block">
+                                                        <span className="text-xs font-bold text-slate-400 font-mono mt-0.5 block">
                                                             {currentVal > 0 ? `${currentVal}/5` : '—'}
                                                         </span>
                                                     </td>
@@ -686,7 +677,7 @@ export default function PpsrMonthlyAwards({
                                             {/* Total Score */}
                                             <td className="p-3 text-center bg-amber-50 font-black border-l-2 border-amber-200">
                                                 <span className="text-base text-slate-950 block">{totalScore}</span>
-                                                <span className="text-[9px] text-slate-500 block font-normal">({votesCount} votes)</span>
+                                                <span className="text-xs text-slate-500 block font-normal">({votesCount} votes)</span>
                                             </td>
 
                                         </tr>
@@ -710,9 +701,6 @@ export default function PpsrMonthlyAwards({
                         <h3 className="text-base font-black uppercase text-slate-900 font-mono">
                             Monthly PPSR Category Winners &amp; Certificate Generation
                         </h3>
-                        <p className="text-xs text-slate-500 font-mono">
-                            Computed from the active CFT review matrix for {selectedMonth} {selectedYear}. Click "Generate Certificate" to print or save official certificate.
-                        </p>
                     </div>
                 </div>
 
@@ -743,17 +731,17 @@ export default function PpsrMonthlyAwards({
 
                                 {/* Header */}
                                 <div className="space-y-1">
-                                    <div className={`px-3 py-1 rounded-xl font-mono text-[10px] font-black uppercase tracking-wider inline-block bg-gradient-to-r ${config.badgeBg} shadow-2xs`}>
+                                    <div className={`px-3 py-1 rounded-xl font-mono text-xs font-black uppercase tracking-wider inline-block bg-gradient-to-r ${config.badgeBg} shadow-2xs`}>
                                         {config.title}
                                     </div>
-                                    <p className="text-[11px] text-slate-500 font-mono mt-1">{config.subtitle}</p>
+                                    <p className="text-xs text-slate-500 font-mono mt-1">{config.subtitle}</p>
                                 </div>
 
                                 {/* Winner Card */}
                                 {winner ? (
                                     <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2">
                                         <div className="flex items-center justify-between">
-                                            <span className="text-[10px] font-mono font-black text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded">
+                                            <span className="text-xs font-mono font-black text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded">
                                                 1st Rank Winner 🏆
                                             </span>
                                             <span className="text-xs font-mono font-black text-amber-600">
@@ -765,7 +753,7 @@ export default function PpsrMonthlyAwards({
                                             [{winner.ppsrNo || winner.id}] {winner.title}
                                         </h4>
 
-                                        <div className="text-[11px] font-mono text-slate-600 space-y-0.5">
+                                        <div className="text-xs font-mono text-slate-600 space-y-0.5">
                                             <div>Lead: <strong className="text-slate-900">{winner.leadOwner || 'CFT Leader'}</strong></div>
                                             <div>Location: <strong className="text-slate-800">{winner.lineStation || 'MF1'}</strong></div>
                                             <div className="text-rose-700 font-bold truncate">Red X: {bigX}</div>
@@ -889,13 +877,13 @@ export default function PpsrMonthlyAwards({
                                 </span>
 
                                 <div className="bg-white border-2 border-slate-200 rounded-2xl p-4 text-left font-mono text-xs space-y-1 mt-4 shadow-2xs">
-                                    <div className="flex items-center justify-between text-slate-500 text-[10px] font-bold">
+                                    <div className="flex items-center justify-between text-slate-500 text-xs font-bold">
                                         <span>PPSR ID: {showCertificateModal.ticketId}</span>
                                         <span>Month: {showCertificateModal.month} {showCertificateModal.year}</span>
                                     </div>
                                     <h4 className="font-black text-slate-900 text-sm">{showCertificateModal.ppsrTitle}</h4>
-                                    <div className="text-slate-600 text-[11px]">Location: <strong>{showCertificateModal.departmentLocation}</strong></div>
-                                    <div className="text-rose-700 font-bold text-[11px]">Verified Red X: {showCertificateModal.rootCause}</div>
+                                    <div className="text-slate-600 text-xs">Location: <strong>{showCertificateModal.departmentLocation}</strong></div>
+                                    <div className="text-rose-700 font-bold text-xs">Verified Red X: {showCertificateModal.rootCause}</div>
                                 </div>
                             </div>
 
@@ -906,8 +894,8 @@ export default function PpsrMonthlyAwards({
                                         {cftMembers[0]?.name || 'CFT Chairperson'}
                                     </div>
                                     <div className="border-t border-slate-400 pt-1">
-                                        <strong className="block font-black text-slate-900 text-[11px]">CFT Chairperson</strong>
-                                        <span className="text-[10px] text-slate-500">Quality Assurance</span>
+                                        <strong className="block font-black text-slate-900 text-xs">CFT Chairperson</strong>
+                                        <span className="text-xs text-slate-500">Quality Assurance</span>
                                     </div>
                                 </div>
 
@@ -916,8 +904,8 @@ export default function PpsrMonthlyAwards({
                                         {cftMembers[1]?.name || 'Head of Engineering'}
                                     </div>
                                     <div className="border-t border-slate-400 pt-1">
-                                        <strong className="block font-black text-slate-900 text-[11px]">Head of Engineering</strong>
-                                        <span className="text-[10px] text-slate-500">Technical Steering</span>
+                                        <strong className="block font-black text-slate-900 text-xs">Head of Engineering</strong>
+                                        <span className="text-xs text-slate-500">Technical Steering</span>
                                     </div>
                                 </div>
 
@@ -926,8 +914,8 @@ export default function PpsrMonthlyAwards({
                                         {cftMembers[2]?.name || 'Plant Head'}
                                     </div>
                                     <div className="border-t border-slate-400 pt-1">
-                                        <strong className="block font-black text-slate-900 text-[11px]">Plant Head</strong>
-                                        <span className="text-[10px] text-slate-500">Operations &amp; Quality</span>
+                                        <strong className="block font-black text-slate-900 text-xs">Plant Head</strong>
+                                        <span className="text-xs text-slate-500">Operations &amp; Quality</span>
                                     </div>
                                 </div>
                             </div>
@@ -951,7 +939,7 @@ export default function PpsrMonthlyAwards({
                             <div className="flex items-center space-x-2.5">
                                 <FileText className="w-5 h-5 text-indigo-400" />
                                 <div>
-                                    <span className="text-[10px] font-mono font-bold text-indigo-300 block uppercase">
+                                    <span className="text-xs font-mono font-bold text-indigo-300 block uppercase">
                                         INSPECT PPSR DETAILS • {inspectPpsr.ticketId || inspectPpsr.id}
                                     </span>
                                     <h3 className="text-sm font-black text-white line-clamp-1">{inspectPpsr.title}</h3>
@@ -976,7 +964,7 @@ export default function PpsrMonthlyAwards({
                             </div>
 
                             <div>
-                                <span className="font-black text-slate-500 uppercase text-[10px] block">Problem Statement:</span>
+                                <span className="font-black text-slate-500 uppercase text-xs block">Problem Statement:</span>
                                 <p className="bg-white border-2 border-slate-200 p-3 rounded-xl text-slate-800 mt-1 font-sans">
                                     {inspectPpsr.problemStatement || inspectPpsr.title}
                                 </p>
@@ -984,7 +972,7 @@ export default function PpsrMonthlyAwards({
 
                             {inspectPpsr.containmentAction && (
                                 <div>
-                                    <span className="font-black text-slate-500 uppercase text-[10px] block">Containment Actions:</span>
+                                    <span className="font-black text-slate-500 uppercase text-xs block">Containment Actions:</span>
                                     <p className="bg-white border-2 border-slate-200 p-3 rounded-xl text-slate-800 mt-1 font-sans">
                                         {inspectPpsr.containmentAction}
                                     </p>
@@ -993,7 +981,7 @@ export default function PpsrMonthlyAwards({
 
                             {inspectPpsr.psqTree?.bigXTarget && (
                                 <div className="bg-rose-50 border-2 border-rose-300 p-3.5 rounded-2xl">
-                                    <span className="font-black text-rose-900 uppercase text-[10px] block">Verified Red X Root Cause:</span>
+                                    <span className="font-black text-rose-900 uppercase text-xs block">Verified Red X Root Cause:</span>
                                     <p className="text-rose-950 font-black text-sm mt-0.5">{inspectPpsr.psqTree.bigXTarget}</p>
                                 </div>
                             )}

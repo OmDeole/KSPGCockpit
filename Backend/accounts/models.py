@@ -166,13 +166,16 @@ class UserModuleRole(models.Model):
         ('kaizen', 'Kaizen Continuous Improvement'),
         ('fives', '5S Workplace Organization'),
         ('ppsr', 'PPSR Problem Solving'),
-        ('safety_desk', 'Safety Desk & Red Flags'),
+        ('safety_desk', 'Safety Desk'),
+        ('redflag', 'Red Flag Quality Portal'),
         ('tpm', 'TPM Total Productive Maintenance'),
         ('mps', 'MPS Supply Chain & Inventory'),
         ('checklist', 'Checklist Daily Work Management'),
     ]
     ROLE_CHOICES = [
         ('initiator', 'Initiator / Operator'),
+        ('action_owner', 'Red Flag Action Owner'),
+        ('quality_reviewer', 'Red Flag Quality Reviewer'),
         ('committee', 'Committee Member / Reviewer'),
         ('coordinator', 'Module Coordinator / Lead'),
         ('admin', 'Module Administrator'),
@@ -181,6 +184,7 @@ class UserModuleRole(models.Model):
         ('production', 'Production & Shop Floor'),
         ('management', 'Plant Management'),
         ('operator', 'Checklist Operator / Verification'),
+        ('medical_officer', 'Medical Officer (OHC)'),
         ('none', 'No Access Required'),
     ]
     MINI_FACTORY_CHOICES = [

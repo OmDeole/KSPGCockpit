@@ -333,12 +333,17 @@ class RedFlag(BaseModel):
         related_name='closure_redflags'
     )
 
-    # Planning
+    # Planning & Workflow Controls
     target_date = models.DateField()
     sustenance_start_date = models.DateField(null=True, blank=True)
     sustenance_cycle = models.SmallIntegerField(default=1)
     sustenance_achieved = models.BooleanField(default=False)
     closed_early = models.BooleanField(default=False)
+    is_reopened = models.BooleanField(default=False)
+    reopen_count = models.IntegerField(default=0)
+    reopen_reason = models.TextField(blank=True, default='')
+    action_draft = models.JSONField(default=dict, blank=True)
+    clarification_requested = models.BooleanField(default=False)
 
     class Meta:
         ordering = ['-raised_at']
@@ -377,6 +382,11 @@ class StageHistory(BaseModel):
         ('AUDIT_LOGGED', 'Audit Logged'),
         ('CLOSED', 'Closed'),
         ('ESCALATED', 'Escalated'),
+        ('ACTION_RETURNED', 'Action Returned for Corrections'),
+        ('REOPENED', 'Reopened'),
+        ('REASSIGNED', 'Owner Reassigned'),
+        ('COMMENT_ADDED', 'Comment / Clarification Added'),
+        ('OVERRIDE', 'Coordinator Override'),
     ]
 
     red_flag = models.ForeignKey(
@@ -701,3 +711,47 @@ class EscalationLink(BaseModel):
 
     def __str__(self):
         return f"{self.red_flag.red_flag_no} -> {self.target_module} ({self.target_no})"
+
+
+class RedFlagComment(BaseModel):
+    """
+    Comments, clarifications, Quality observations, and return feedback on a RedFlag.
+    Supports Initiator clarifications, Action Owner progress notes, Quality observations,
+    and Coordinator notes.
+    """
+    COMMENT_TYPE_CHOICES = [
+        ('COMMENT', 'Comment'),
+        ('CLARIFICATION_REQUEST', 'Clarification Requested'),
+        ('CLARIFICATION_RESPONSE', 'Clarification Response'),
+        ('QUALITY_OBSERVATION', 'Quality Observation'),
+        ('RETURN_FEEDBACK', 'Return / Rejection Feedback'),
+        ('COORDINATOR_NOTE', 'Coordinator Note'),
+    ]
+
+    red_flag = models.ForeignKey(
+        RedFlag,
+        on_delete=models.CASCADE,
+        related_name='comments'
+    )
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True, blank=True,
+        related_name='+'
+    )
+    author_employee = models.ForeignKey(
+        Employee,
+        on_delete=models.SET_NULL,
+        null=True, blank=True,
+        related_name='+'
+    )
+    author_name = models.CharField(max_length=200)
+    author_role = models.CharField(max_length=50, blank=True, default='')
+    comment_type = models.CharField(max_length=30, choices=COMMENT_TYPE_CHOICES, default='COMMENT')
+    body = models.TextField()
+
+    class Meta:
+        ordering = ['created_at']
+
+    def __str__(self):
+        return f"{self.red_flag.red_flag_no} [{self.comment_type}] by {self.author_name}"

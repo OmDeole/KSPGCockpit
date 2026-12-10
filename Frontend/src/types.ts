@@ -188,6 +188,24 @@ export interface MonthSustenanceCheck {
 
 export type RedFlagRole = 'Initiator' | 'Target Person' | 'Quality Custodian' | 'Plant Head';
 
+export interface RedFlagComment {
+  id: string;
+  authorName: string;
+  authorRole: string;
+  commentType: 'COMMENT' | 'CLARIFICATION_REQUEST' | 'CLARIFICATION_RESPONSE' | 'QUALITY_OBSERVATION' | 'RETURN_FEEDBACK' | 'COORDINATOR_NOTE';
+  body: string;
+  createdAt: string;
+}
+
+export interface RedFlagAuditLogEntry {
+  id: string;
+  action: string;
+  actorName: string;
+  changes: Record<string, any>;
+  ip?: string | null;
+  at: string;
+}
+
 export interface RedFlag {
   id: string;
   srNo: string;
@@ -276,7 +294,7 @@ export interface RedFlag {
   approvedByQA?: string;
   approvedByProduction?: string;
 
-  // Additive fields for Phase 8 integration
+  // Additive fields for Phase 8 integration & RBAC workflow controls
   allowedActions?: string[];
   containmentGapMinutes?: number;
   containmentWithinSla?: boolean;
@@ -284,6 +302,12 @@ export interface RedFlag {
   earlyClosureReason?: string;
   rowVersion?: number;
   sustenanceCycle?: number;
+  isReopened?: boolean;
+  reopenCount?: number;
+  reopenReason?: string;
+  actionDraft?: Record<string, any>;
+  clarificationRequested?: boolean;
+  comments?: RedFlagComment[];
   plantId?: string;
   lineId?: string;
   stationId?: string;
@@ -304,6 +328,7 @@ export interface UserMe {
   label: string | null;
   department: string | null;
   roles: string[];
+  moduleRole?: 'initiator' | 'action_owner' | 'quality_reviewer' | 'coordinator' | 'none';
   isPlantHead: boolean;
   isQualityCustodian: boolean;
 }
@@ -510,7 +535,7 @@ export type {
   AccidentIshikawaCauses,
   AccidentCorrectiveAction,
   AccidentReport
-} from './safety/types';
+} from './modules/safety/types';
 
 export interface PpsrReport {
   id: string;
@@ -526,6 +551,8 @@ export interface PpsrReport {
   leadOwner: string;
   createdAt: string;
   updatedAt?: string;
+  openingDate?: string;
+  closingDate?: string;
   lastSavedStep?: number;
 
   // Expanded BE detailed fields

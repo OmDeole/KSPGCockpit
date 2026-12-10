@@ -12,7 +12,7 @@ from ..models import (
 )
 from ..enums import Status, ContainmentStatus, AttachmentKind
 from ..exceptions import UnprocessableEntity
-from ..permissions import user_roles, ROLE_PLANT_HEAD, ROLE_TARGET_PERSON, GROUP_TARGET_PERSON
+from ..permissions import user_roles, ROLE_PLANT_HEAD, is_assigned_action_owner
 
 logger = logging.getLogger(__name__)
 
@@ -47,18 +47,11 @@ def submit_containment(flag_id, user, data, ip=None, user_agent=''):
         if flag.status != Status.OPEN:
             raise UnprocessableEntity(f"Containment can only be submitted when status is Open (current status: {flag.status}).")
 
-        # 2. Permission check: Target Person, target dept member with group, or Plant Head
-        is_authorized = False
-        if is_plant_head:
-            is_authorized = True
-        elif employee:
-            if flag.target_person_id == employee.id:
-                is_authorized = True
-            elif flag.target_department_id == employee.department_id and ROLE_TARGET_PERSON in roles:
-                is_authorized = True
+        # 2. Permission check: Assigned Action Owner or Coordinator
+        is_authorized = is_plant_head or is_assigned_action_owner(user, flag)
 
         if not is_authorized:
-            raise PermissionDenied("You do not have permission to submit containment for this Red Flag.")
+            raise PermissionDenied("Only the assigned Action Owner or Red Flag Coordinator can submit containment.")
 
         # 3. Action taken by employee
         action_emp = employee
@@ -182,6 +175,10 @@ def submit_containment(flag_id, user, data, ip=None, user_agent=''):
 
         # 8. Update Flag
         flag.status = Status.CONTAINED
+        if isinstance(flag.action_draft, dict) and 'containment' in flag.action_draft:
+            draft_copy = dict(flag.action_draft)
+            draft_copy.pop('containment', None)
+            flag.action_draft = draft_copy
         flag.row_version += 1
         flag.save()
 

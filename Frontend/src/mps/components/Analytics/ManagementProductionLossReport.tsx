@@ -399,7 +399,7 @@ export const ManagementProductionLossReport: React.FC<ManagementProductionLossRe
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 relative z-10">
           <div>
             <div className="flex items-center gap-2.5">
-              <span className="px-2.5 py-1 rounded bg-rose-100 text-rose-800 border border-rose-300 text-[11px] font-bold tracking-wider uppercase flex items-center gap-1.5">
+              <span className="px-2.5 py-1 rounded bg-rose-100 text-rose-800 border border-rose-300 text-xs font-bold tracking-wider uppercase flex items-center gap-1.5">
                 <ShieldAlert className="w-3.5 h-3.5 text-rose-600" />
                 Executive Management Briefing
               </span>
@@ -493,7 +493,7 @@ export const ManagementProductionLossReport: React.FC<ManagementProductionLossRe
             {reportData.totalProductionLossFGUnits.toLocaleString()}
             <span className="text-xs font-medium text-slate-500 ml-1.5">Units</span>
           </div>
-          <div className="text-[11px] text-slate-600 mt-1 flex items-center gap-1">
+          <div className="text-xs text-slate-600 mt-1 flex items-center gap-1">
             <span className="text-rose-700 font-semibold">Unbuildable volume</span> this week across assembly lines
           </div>
         </div>
@@ -509,7 +509,7 @@ export const ManagementProductionLossReport: React.FC<ManagementProductionLossRe
             ₹ {(reportData.totalFinancialLossINR / 100000).toFixed(2)}
             <span className="text-xs font-medium text-slate-500 ml-1.5">Lakhs</span>
           </div>
-          <div className="text-[11px] text-slate-600 mt-1">
+          <div className="text-xs text-slate-600 mt-1">
             Finished Goods revenue at risk from OEM line starvation
           </div>
         </div>
@@ -524,7 +524,7 @@ export const ManagementProductionLossReport: React.FC<ManagementProductionLossRe
             {reportData.criticalItems.length}
             <span className="text-xs font-medium text-slate-500 ml-1.5">Components</span>
           </div>
-          <div className="text-[11px] text-slate-600 mt-1">
+          <div className="text-xs text-slate-600 mt-1">
             Out of {reportData.allTrackedComponentsCount} active BOM components in production
           </div>
         </div>
@@ -539,7 +539,7 @@ export const ManagementProductionLossReport: React.FC<ManagementProductionLossRe
             {reportData.totalShiftsAtRisk}
             <span className="text-xs font-medium text-slate-500 ml-1.5">Shifts</span>
           </div>
-          <div className="text-[11px] text-slate-600 mt-1">
+          <div className="text-xs text-slate-600 mt-1">
             ~{reportData.totalShiftsAtRisk * 8} assembly hours across {reportData.impactedAssemblyLines.length} production lines
           </div>
         </div>
@@ -555,7 +555,7 @@ export const ManagementProductionLossReport: React.FC<ManagementProductionLossRe
             {reportData.totalRecoverableUnitsWithAction.toLocaleString()}
             <span className="text-xs font-medium text-slate-500 ml-1.5">FGs</span>
           </div>
-          <div className="text-[11px] text-slate-600 mt-1">
+          <div className="text-xs text-slate-600 mt-1">
             ₹ {(reportData.totalRecoverableValueINR / 100000).toFixed(2)} L saved with emergency expediting
           </div>
         </div>
@@ -603,17 +603,17 @@ export const ManagementProductionLossReport: React.FC<ManagementProductionLossRe
                   <div className="flex items-center justify-between text-xs">
                     <div>
                       <div className="font-bold text-slate-900 font-mono">{item.componentCode}</div>
-                      <div className="text-[11px] text-slate-600 truncate max-w-[180px]">
+                      <div className="text-xs text-slate-600 truncate max-w-[180px]">
                         {item.componentDescription}
                       </div>
                     </div>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-300">
+                    <span className="px-2 py-0.5 rounded text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300">
                       Deficit: -{maxNeeded.toLocaleString()} {item.uom}
                     </span>
                   </div>
 
                   <div className="space-y-1.5">
-                    <div className="flex items-center justify-between text-[11px]">
+                    <div className="flex items-center justify-between text-xs">
                       <span className="text-slate-600">Emergency Inward:</span>
                       <span className="font-bold text-amber-700 font-mono">
                         +{currentVal.toLocaleString()} {item.uom}
@@ -635,7 +635,7 @@ export const ManagementProductionLossReport: React.FC<ManagementProductionLossRe
                       className="w-full accent-amber-600 cursor-pointer"
                     />
 
-                    <div className="flex justify-between text-[10px] text-slate-500">
+                    <div className="flex justify-between text-xs text-slate-500">
                       <span>0</span>
                       <button
                         onClick={() =>
@@ -901,7 +901,7 @@ export const ManagementProductionLossReport: React.FC<ManagementProductionLossRe
                         <span className="text-sm font-semibold text-slate-800">
                           {item.componentDescription}
                         </span>
-                        <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-semibold uppercase">
+                        <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 text-xs font-semibold uppercase">
                           {item.categorySubtype}
                         </span>
                       </div>
@@ -928,7 +928,7 @@ export const ManagementProductionLossReport: React.FC<ManagementProductionLossRe
                   {/* Right Header Metrics */}
                   <div className="flex items-center gap-4 shrink-0 justify-between lg:justify-end border-t lg:border-t-0 pt-2 lg:pt-0 border-slate-200">
                     <div className="text-left lg:text-right">
-                      <div className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">
+                      <div className="text-xs uppercase font-bold text-slate-500 tracking-wider">
                         Production Loss
                       </div>
                       <div className="text-lg font-black text-rose-700 font-mono">
@@ -937,7 +937,7 @@ export const ManagementProductionLossReport: React.FC<ManagementProductionLossRe
                     </div>
 
                     <div className="text-left lg:text-right">
-                      <div className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">
+                      <div className="text-xs uppercase font-bold text-slate-500 tracking-wider">
                         Value at Risk
                       </div>
                       <div className="text-lg font-black text-amber-700 font-mono">
@@ -947,7 +947,7 @@ export const ManagementProductionLossReport: React.FC<ManagementProductionLossRe
 
                     <div className="flex items-center gap-2">
                       <span
-                        className={`px-2.5 py-1 rounded text-[11px] font-bold uppercase tracking-wider ${
+                        className={`px-2.5 py-1 rounded text-xs font-bold uppercase tracking-wider ${
                           item.decisionStatus === 'EXPEDITE_APPROVED'
                             ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
                             : item.decisionStatus === 'PENDING_EXECUTIVE_DECISION'
@@ -1028,7 +1028,7 @@ export const ManagementProductionLossReport: React.FC<ManagementProductionLossRe
                             </span>
                           </div>
 
-                          <div className="text-[11px] text-slate-500 pt-1 flex items-center justify-between">
+                          <div className="text-xs text-slate-500 pt-1 flex items-center justify-between">
                             <span>Stock Runout Buffer:</span>
                             <span className="font-bold text-amber-800 font-mono">
                               {item.coverageDays} Days of Production
@@ -1046,25 +1046,25 @@ export const ManagementProductionLossReport: React.FC<ManagementProductionLossRe
 
                         <div className="space-y-2 text-xs">
                           <div>
-                            <div className="text-slate-500 text-[11px]">Primary Vendor:</div>
+                            <div className="text-slate-500 text-xs">Primary Vendor:</div>
                             <div className="font-bold text-slate-900">
                               {item.vendorName}{' '}
                               <span className="font-mono text-slate-500 font-normal">
                                 ({item.vendorCode})
                               </span>
                             </div>
-                            <div className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5">
+                            <div className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
                               <span>📍 {item.vendorCity}</span> • <span>Lead Time: {item.leadTimeDays}d</span>
                             </div>
                           </div>
 
                           <div className="border-t border-slate-200 pt-1.5">
-                            <div className="text-slate-500 text-[11px]">Category Buyer:</div>
+                            <div className="text-slate-500 text-xs">Category Buyer:</div>
                             <div className="font-bold text-slate-900 flex items-center gap-1.5">
                               <User className="w-3 h-3 text-amber-600" />
                               {item.buyerName}
                             </div>
-                            <div className="flex items-center gap-3 text-[11px] text-slate-500 mt-0.5">
+                            <div className="flex items-center gap-3 text-xs text-slate-500 mt-0.5">
                               <span className="flex items-center gap-1 text-blue-700 font-medium">
                                 <PhoneCall className="w-3 h-3" /> {item.buyerPhone}
                               </span>
@@ -1072,10 +1072,10 @@ export const ManagementProductionLossReport: React.FC<ManagementProductionLossRe
                           </div>
 
                           <div className="border-t border-slate-200 pt-1.5">
-                            <div className="flex items-center justify-between text-[11px] text-slate-600 mb-1">
+                            <div className="flex items-center justify-between text-xs text-slate-600 mb-1">
                               <span>Active PO Delivery Commitments:</span>
                               <span
-                                className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                                className={`px-1.5 py-0.5 rounded text-xs font-bold ${
                                   item.deliveryStatusRating === 'NO_PO_ISSUED'
                                     ? 'bg-rose-100 text-rose-800 border border-rose-200'
                                     : 'bg-blue-100 text-blue-800 border border-blue-200'
@@ -1086,7 +1086,7 @@ export const ManagementProductionLossReport: React.FC<ManagementProductionLossRe
                             </div>
 
                             {item.activeDeliverySchedules.length === 0 ? (
-                              <div className="p-2 rounded bg-rose-50 border border-rose-200 text-[11px] text-rose-800 font-medium">
+                              <div className="p-2 rounded bg-rose-50 border border-rose-200 text-xs text-rose-800 font-medium">
                                 ⚠️ No vendor delivery schedule has been committed in SAP for Week{' '}
                                 {reportData.selectedWeek.weekNo}!
                               </div>
@@ -1095,7 +1095,7 @@ export const ManagementProductionLossReport: React.FC<ManagementProductionLossRe
                                 {item.activeDeliverySchedules.map((s) => (
                                   <div
                                     key={s.id}
-                                    className="p-1.5 rounded bg-slate-50 border border-slate-200 flex items-center justify-between text-[11px]"
+                                    className="p-1.5 rounded bg-slate-50 border border-slate-200 flex items-center justify-between text-xs"
                                   >
                                     <div>
                                       <span className="font-mono font-bold text-slate-900">
@@ -1116,7 +1116,7 @@ export const ManagementProductionLossReport: React.FC<ManagementProductionLossRe
                             {onNavigateToVendorSchedule && (
                               <button
                                 onClick={() => onNavigateToVendorSchedule(item.componentCode)}
-                                className="mt-2 w-full py-1 rounded bg-slate-100 hover:bg-slate-200 text-blue-700 text-[11px] font-semibold flex items-center justify-center gap-1 transition border border-slate-200"
+                                className="mt-2 w-full py-1 rounded bg-slate-100 hover:bg-slate-200 text-blue-700 text-xs font-semibold flex items-center justify-center gap-1 transition border border-slate-200"
                               >
                                 Open Vendor Schedule Manager
                                 <ExternalLink className="w-3 h-3" />
@@ -1143,24 +1143,24 @@ export const ManagementProductionLossReport: React.FC<ManagementProductionLossRe
                                 <div className="font-bold text-slate-900 truncate max-w-[150px]">
                                   {fg.fgDescription}
                                 </div>
-                                <span className="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 border border-blue-200 text-[10px] font-semibold">
+                                <span className="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 border border-blue-200 text-xs font-semibold">
                                   {fg.line}
                                 </span>
                               </div>
 
-                              <div className="text-[11px] text-slate-500 flex items-center justify-between">
+                              <div className="text-xs text-slate-500 flex items-center justify-between">
                                 <span>OEM Client:</span>
                                 <strong className="text-slate-900">{fg.customerName}</strong>
                               </div>
 
-                              <div className="text-[11px] text-slate-500 flex items-center justify-between">
+                              <div className="text-xs text-slate-500 flex items-center justify-between">
                                 <span>Gross Week Target:</span>
                                 <span className="font-mono text-slate-900 font-semibold">
                                   {fg.weekGrossTarget.toLocaleString()} units
                                 </span>
                               </div>
 
-                              <div className="text-[11px] text-slate-500 flex items-center justify-between">
+                              <div className="text-xs text-slate-500 flex items-center justify-between">
                                 <span>Max Buildable (Stock+Deliv):</span>
                                 <span className="font-mono text-emerald-700 font-semibold">
                                   {fg.maxBuildableWithDeliveries.toLocaleString()} units
@@ -1174,14 +1174,14 @@ export const ManagementProductionLossReport: React.FC<ManagementProductionLossRe
                                 </span>
                               </div>
 
-                              <div className="flex items-center justify-between text-amber-800 font-bold text-[11px]">
+                              <div className="flex items-center justify-between text-amber-800 font-bold text-xs">
                                 <span>Revenue at Risk:</span>
                                 <span className="font-mono">
                                   ₹ {(fg.financialLossINR / 100000).toFixed(2)} L
                                 </span>
                               </div>
 
-                              <div className="text-[10px] text-rose-800 bg-rose-50 p-1 rounded border border-rose-200 flex items-center gap-1 font-semibold">
+                              <div className="text-xs text-rose-800 bg-rose-50 p-1 rounded border border-rose-200 flex items-center gap-1 font-semibold">
                                 <AlertTriangle className="w-3 h-3 shrink-0" />
                                 <span>Line Stoppage: {fg.stoppageDayEstimate}</span>
                               </div>
@@ -1200,7 +1200,7 @@ export const ManagementProductionLossReport: React.FC<ManagementProductionLossRe
 
                           {/* Root Cause Card */}
                           <div className="p-2.5 rounded bg-slate-50 border border-slate-200 space-y-1">
-                            <div className="text-[10px] uppercase font-bold text-slate-500 flex items-center gap-1">
+                            <div className="text-xs uppercase font-bold text-slate-500 flex items-center gap-1">
                               <Info className="w-3 h-3 text-blue-600" />
                               Technical Root Cause:
                             </div>
@@ -1211,17 +1211,17 @@ export const ManagementProductionLossReport: React.FC<ManagementProductionLossRe
 
                           {/* Best Recommended Action */}
                           <div className="p-2.5 rounded bg-emerald-50/80 border border-emerald-200 space-y-1">
-                            <div className="text-[10px] uppercase font-bold text-emerald-800 flex items-center gap-1">
+                            <div className="text-xs uppercase font-bold text-emerald-800 flex items-center gap-1">
                               <Zap className="w-3 h-3" />
                               Recommended Intervention:
                             </div>
                             <div className="text-xs font-bold text-slate-900">
                               {item.recommendedActions[0]?.title}
                             </div>
-                            <p className="text-[11px] text-slate-700">
+                            <p className="text-xs text-slate-700">
                               {item.recommendedActions[0]?.description}
                             </p>
-                            <div className="flex items-center justify-between text-[11px] pt-1 border-t border-emerald-200 font-mono">
+                            <div className="flex items-center justify-between text-xs pt-1 border-t border-emerald-200 font-mono">
                               <span className="text-slate-600">
                                 Expedite Cost: ₹{item.recommendedActions[0]?.costINR.toLocaleString()}
                               </span>
@@ -1234,7 +1234,7 @@ export const ManagementProductionLossReport: React.FC<ManagementProductionLossRe
 
                         {/* Executive Decision Form */}
                         <div className="border-t border-slate-200 pt-2 space-y-2">
-                          <div className="text-[11px] font-bold text-slate-700">
+                          <div className="text-xs font-bold text-slate-700">
                             Plant Management Decision:
                           </div>
 
@@ -1264,9 +1264,9 @@ export const ManagementProductionLossReport: React.FC<ManagementProductionLossRe
                             </option>
                           </select>
 
-                          <div className="grid grid-cols-2 gap-2 text-[11px]">
+                          <div className="grid grid-cols-2 gap-2 text-xs">
                             <div>
-                              <span className="text-slate-500 text-[10px]">Action Owner:</span>
+                              <span className="text-slate-500 text-xs">Action Owner:</span>
                               <input
                                 type="text"
                                 value={item.actionOwner || ''}
@@ -1280,7 +1280,7 @@ export const ManagementProductionLossReport: React.FC<ManagementProductionLossRe
                               />
                             </div>
                             <div>
-                              <span className="text-slate-500 text-[10px]">Target Date:</span>
+                              <span className="text-slate-500 text-xs">Target Date:</span>
                               <input
                                 type="date"
                                 value={item.targetResolutionDate || ''}
@@ -1295,7 +1295,7 @@ export const ManagementProductionLossReport: React.FC<ManagementProductionLossRe
                           </div>
 
                           <div>
-                            <span className="text-slate-500 text-[10px]">Management Directives / Notes:</span>
+                            <span className="text-slate-500 text-xs">Management Directives / Notes:</span>
                             <textarea
                               rows={2}
                               value={item.managementNotes || ''}
@@ -1309,7 +1309,7 @@ export const ManagementProductionLossReport: React.FC<ManagementProductionLossRe
                             />
                           </div>
 
-                          <div className="flex items-center justify-between text-[10px] text-emerald-700 font-semibold pt-0.5">
+                          <div className="flex items-center justify-between text-xs text-emerald-700 font-semibold pt-0.5">
                             <span className="flex items-center gap-1">
                               <Check className="w-3 h-3" /> Auto-saved in system
                             </span>
@@ -1350,7 +1350,7 @@ export const ManagementProductionLossReport: React.FC<ManagementProductionLossRe
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="bg-slate-100 text-slate-700 font-bold uppercase tracking-wider text-[10px] border-b border-slate-200">
+              <tr className="bg-slate-100 text-slate-700 font-bold uppercase tracking-wider text-xs border-b border-slate-200">
                 <th className="p-3">Component / Description</th>
                 <th className="p-3 text-right">Free Stock</th>
                 <th className="p-3 text-right">Committed Inward</th>
@@ -1372,10 +1372,10 @@ export const ManagementProductionLossReport: React.FC<ManagementProductionLossRe
                     {idx === 0 ? (
                       <td className="p-3 font-semibold" rowSpan={item.impactedFGs.length}>
                         <div className="font-mono text-slate-900 font-bold">{item.componentCode}</div>
-                        <div className="text-slate-500 text-[11px] line-clamp-1">
+                        <div className="text-slate-500 text-xs line-clamp-1">
                           {item.componentDescription}
                         </div>
-                        <span className="inline-block mt-0.5 px-1.5 py-0.2 rounded text-[9px] bg-slate-100 text-slate-600 border border-slate-200">
+                        <span className="inline-block mt-0.5 px-1.5 py-0.2 rounded text-xs bg-slate-100 text-slate-600 border border-slate-200">
                           {item.categorySubtype}
                         </span>
                       </td>
@@ -1408,13 +1408,13 @@ export const ManagementProductionLossReport: React.FC<ManagementProductionLossRe
                     {idx === 0 ? (
                       <td className="p-3" rowSpan={item.impactedFGs.length}>
                         <div className="font-semibold text-slate-900 truncate max-w-[140px]">{item.vendorName}</div>
-                        <div className="text-[11px] text-slate-500 truncate max-w-[140px]">{item.buyerName}</div>
+                        <div className="text-xs text-slate-500 truncate max-w-[140px]">{item.buyerName}</div>
                       </td>
                     ) : null}
 
                     <td className="p-3">
                       <div className="font-semibold text-slate-900 truncate max-w-[160px]">{fg.fgDescription}</div>
-                      <div className="text-[11px] font-mono text-slate-500">{fg.fgCode} • {fg.line}</div>
+                      <div className="text-xs font-mono text-slate-500">{fg.fgCode} • {fg.line}</div>
                     </td>
 
                     <td className="p-3 font-semibold text-slate-700">
@@ -1429,14 +1429,14 @@ export const ManagementProductionLossReport: React.FC<ManagementProductionLossRe
                       ₹ {(fg.financialLossINR / 100000).toFixed(2)} L
                     </td>
 
-                    <td className="p-3 text-rose-700 font-semibold text-[11px]">
+                    <td className="p-3 text-rose-700 font-semibold text-xs">
                       {fg.stoppageDayEstimate}
                     </td>
 
                     {idx === 0 ? (
                       <td className="p-3" rowSpan={item.impactedFGs.length}>
                         <span
-                          className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                          className={`inline-block px-2 py-0.5 rounded text-xs font-bold uppercase ${
                             item.decisionStatus === 'EXPEDITE_APPROVED'
                               ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
                               : item.decisionStatus === 'PENDING_EXECUTIVE_DECISION'

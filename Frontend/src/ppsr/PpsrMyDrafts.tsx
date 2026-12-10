@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { PpsrReport } from '../types';
-import { Search, FileEdit, Trash2, Clock, ArrowRight, AlertCircle, PlusCircle } from 'lucide-react';
+import { Search, FileEdit, Trash2, Clock, ArrowRight, PlusCircle } from 'lucide-react';
 
 interface PpsrMyDraftsProps {
   drafts: PpsrReport[];
@@ -68,19 +68,16 @@ export default function PpsrMyDrafts({
       <div className="bg-gradient-to-r from-amber-50 via-orange-50 to-amber-50 border border-amber-200/60 rounded-2xl p-6 shadow-xs">
         <div className="flex items-center justify-between flex-wrap gap-3">
           <div>
-            <div className="inline-flex items-center space-x-2 bg-amber-100 text-amber-800 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest font-mono mb-2">
+            <div className="inline-flex items-center space-x-2 bg-amber-100 text-amber-800 px-3 py-1 rounded-full text-xs font-black uppercase tracking-widest font-mono mb-2">
               <FileEdit className="w-3 h-3" />
               <span>📝 PPSR Draft Repository</span>
-              <span className="bg-amber-800 text-amber-100 px-1.5 rounded-full text-[9px]">
+              <span className="bg-amber-800 text-amber-100 px-1.5 rounded-full text-xs">
                 {drafts.length} {drafts.length === 1 ? 'draft' : 'drafts'} saved
               </span>
             </div>
             <h2 className="text-xl font-black text-slate-900 leading-tight">
               My Saved PPSR Drafts
             </h2>
-            <p className="text-xs text-slate-500 mt-1 max-w-xl">
-              Continue working on your saved problem-solving reports. Drafts are kept securely until you're ready to submit. Only submitted reports appear in the Committee Review Board.
-            </p>
           </div>
           <button
             onClick={onStartNew}
@@ -105,7 +102,7 @@ export default function PpsrMyDrafts({
           </div>
         )}
         {drafts.length > 0 && (
-          <p className="text-[10px] text-slate-400 font-mono mt-2">
+          <p className="text-xs text-slate-400 font-mono mt-2">
             Showing <span className="font-bold text-slate-800">{filteredDrafts.length}</span> of {drafts.length} drafts
           </p>
         )}
@@ -147,7 +144,7 @@ export default function PpsrMyDrafts({
                 <div className="flex items-start justify-between gap-4">
                   {/* Left: Draft info */}
                   <div className="flex-1 min-w-0 space-y-2">
-                    <div className="flex items-center space-x-2 text-[10px] font-mono text-slate-400">
+                    <div className="flex items-center space-x-2 text-xs font-mono text-slate-400">
                       <span className="bg-amber-100 text-amber-700 px-2 py-0.5 rounded font-bold">
                         {draft.ppsrNo || 'DRAFT'}
                       </span>
@@ -166,7 +163,7 @@ export default function PpsrMyDrafts({
                     </p>
 
                     {/* Tags */}
-                    <div className="flex items-center flex-wrap gap-1.5 text-[10px]">
+                    <div className="flex items-center flex-wrap gap-1.5 text-xs">
                       {draft.plant && (
                         <span className="bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-medium">
                           🏭 {draft.plant}
@@ -193,7 +190,7 @@ export default function PpsrMyDrafts({
                           style={{ width: `${completeness}%` }}
                         />
                       </div>
-                      <span className="text-[10px] font-bold text-slate-500 font-mono">{completeness}%</span>
+                      <span className="text-xs font-bold text-slate-500 font-mono">{completeness}%</span>
                     </div>
                   </div>
 
@@ -225,16 +222,6 @@ export default function PpsrMyDrafts({
               </div>
             );
           })}
-        </div>
-      )}
-
-      {/* Info note */}
-      {drafts.length > 0 && (
-        <div className="flex items-start space-x-2 bg-blue-50 border border-blue-200 rounded-xl p-3 text-xs text-blue-700">
-          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-          <p>
-            <strong>Note:</strong> Drafts are only visible to you. They will appear in the Committee Review Board and PPSR Register only after you submit (Compile & Initiate) the report.
-          </p>
         </div>
       )}
     </div>

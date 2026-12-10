@@ -43,11 +43,11 @@ export default function Header({ currentPersona, setPersona, kaizens, openRedfla
                 <h1 className="text-xl font-bold tracking-tight text-slate-900">
                   SHOPFLOOR MS
                 </h1>
-                <span className="bg-slate-900 text-emerald-400 text-[9px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider font-mono">
+                <span className="bg-slate-900 text-emerald-400 text-xs font-bold px-1.5 py-0.5 rounded uppercase tracking-wider font-mono">
                   Master Hub
                 </span>
               </div>
-              <p className="text-[10px] font-semibold text-slate-500 font-mono tracking-wider uppercase">
+              <p className="text-xs font-semibold text-slate-500 font-mono tracking-wider uppercase">
                 Continuous Improvement & QA Portal
               </p>
             </div>
@@ -58,7 +58,7 @@ export default function Header({ currentPersona, setPersona, kaizens, openRedfla
             <div className="bg-emerald-50 border border-emerald-100 rounded-xl px-3 py-1.5 flex items-center space-x-2">
               <CheckCircle className="w-4 h-4 text-emerald-600" />
               <div>
-                <div className="text-[10px] font-bold text-emerald-700/70 uppercase tracking-wider leading-none">Kaizens</div>
+                <div className="text-xs font-bold text-emerald-700/70 uppercase tracking-wider leading-none">Kaizens</div>
                 <div className="text-xs font-bold text-emerald-800 leading-none mt-1 font-mono">{approvedCount} Solved</div>
               </div>
             </div>
@@ -66,7 +66,7 @@ export default function Header({ currentPersona, setPersona, kaizens, openRedfla
             <div className="bg-rose-50 border border-rose-100 rounded-xl px-3 py-1.5 flex items-center space-x-2">
               <Flag className="w-4 h-4 text-rose-600" />
               <div>
-                <div className="text-[10px] font-bold text-rose-700/70 uppercase tracking-wider leading-none">Red Flags</div>
+                <div className="text-xs font-bold text-rose-700/70 uppercase tracking-wider leading-none">Red Flags</div>
                 <div className={`text-xs font-bold leading-none mt-1 font-mono ${openRedflagsCount > 0 ? 'text-rose-600 animate-pulse' : 'text-slate-800'}`}>
                   {openRedflagsCount} Active
                 </div>
@@ -76,7 +76,7 @@ export default function Header({ currentPersona, setPersona, kaizens, openRedfla
             <div className="bg-slate-900 text-white rounded-xl px-4 py-1.5 flex items-center space-x-2 shadow-sm">
               <Database className="w-4 h-4 text-emerald-400" />
               <div>
-                <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider leading-none">Kaizen ROI</div>
+                <div className="text-xs font-bold text-slate-400 uppercase tracking-wider leading-none">Kaizen ROI</div>
                 <div className="text-xs font-bold text-emerald-400 leading-none mt-1 font-mono">
                   {formatIndianRupeesCompact(totalSavings)}/yr
                 </div>

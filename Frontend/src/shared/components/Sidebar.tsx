@@ -40,8 +40,8 @@ import {
   Clock
 } from 'lucide-react';
 import { UserPersona } from '../../types';
-import { RoleCategory, PpsrSubTab, canAccessTab, canAccessPpsrTab, hasModuleAccess, getModuleFriendlyName } from '../utils/rbac';
-import { AuthUser } from '../utils/auth';
+import { RoleCategory, PpsrSubTab, canAccessTab, canAccessPpsrTab, hasModuleAccess, getModuleFriendlyName, getUserRedFlagRole } from '../../lib/rbac';
+import { AuthUser } from '../../lib/auth';
 
 interface SidebarProps {
   activeModule: string;
@@ -92,6 +92,7 @@ export default function Sidebar({
   userRole = 'initiator',
   kaizenRole,
   ppsrRole,
+  activePpsrTab,
   setActivePpsrTab,
   setInitialRedFlagAction,
   setInitialFiveSAction,
@@ -132,7 +133,7 @@ export default function Sidebar({
     }
     setActiveModule(moduleKey);
     if (moduleKey === 'ppsr' && setActivePpsrTab) {
-      setActivePpsrTab(effectivePpsrRole === 'committee' ? 'meeting' : 'initiate');
+      setActivePpsrTab(canAccessPpsrTab(effectivePpsrRole, 'dashboard') ? 'dashboard' : (effectivePpsrRole === 'committee' ? 'meeting' : 'initiate'));
     }
     // Close mobile drawer on item click without auto-expanding submenus
     setIsMobileOpen(false);
@@ -201,7 +202,7 @@ export default function Sidebar({
                   <span className="font-display font-black text-sm tracking-wider text-white uppercase">
                     SHOPFLOOR MS
                   </span>
-                  <span className="text-[9px] text-emerald-400 font-bold uppercase tracking-wider font-mono">
+                  <span className="text-xs text-emerald-400 font-bold uppercase tracking-wider font-mono">
                     Master Hub
                   </span>
                 </div>
@@ -255,7 +256,7 @@ export default function Sidebar({
 
             <div className="pt-2 pb-1 border-t border-slate-900 my-2">
               {isExpanded && (
-                <span className="px-3 text-[10px] font-black text-slate-500 uppercase tracking-widest font-mono">
+                <span className="px-3 text-xs font-black text-slate-500 uppercase tracking-widest font-mono">
                   5 SFM Initiatives
                 </span>
               )}
@@ -292,63 +293,63 @@ export default function Sidebar({
                 <div className="pl-7 pr-1 py-1 space-y-1 border-l-2 border-slate-900 ml-5 animate-fade-in">
                   <button
                     onClick={() => selectSubTab('fives', 'dashboard')}
-                    className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-[11px] font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-900/30"
+                    className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-900/30"
                   >
                     <BarChart3 className="w-3 h-3 shrink-0 text-blue-400" />
                     <span>1. Dashboard (Radar &amp; KPIs)</span>
                   </button>
                   <button
                     onClick={() => selectSubTab('fives', 'form', 'audit-new')}
-                    className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-[11px] font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-900/30"
+                    className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-900/30"
                   >
                     <PlusCircle className="w-3 h-3 shrink-0 text-emerald-400" />
                     <span>2. Raise 25-Pt Audit Form</span>
                   </button>
                   <button
                     onClick={() => selectSubTab('fives', 'tracker', 'audits-list')}
-                    className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-[11px] font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-900/30"
+                    className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-900/30"
                   >
                     <ClipboardList className="w-3 h-3 shrink-0" />
                     <span>3. Master Tracker (Audit Logs)</span>
                   </button>
                   <button
                     onClick={() => selectSubTab('fives', 'presentation', 'presentation')}
-                    className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-[11px] font-semibold text-indigo-400 hover:text-indigo-300 hover:bg-slate-900/30"
+                    className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold text-indigo-400 hover:text-indigo-300 hover:bg-slate-900/30"
                   >
                     <Tv className="w-3 h-3 shrink-0 text-indigo-400" />
                     <span>4. Presentation Mode</span>
                   </button>
                   <button
                     onClick={() => selectSubTab('fives', 'other', 'redtags')}
-                    className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-[11px] font-semibold text-slate-500 hover:text-slate-300 hover:bg-slate-900/30"
+                    className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold text-slate-500 hover:text-slate-300 hover:bg-slate-900/30"
                   >
                     <Tag className="w-3 h-3 shrink-0 text-rose-400" />
                     <span>5. Other: 1S Red Tags</span>
                   </button>
                   <button
                     onClick={() => selectSubTab('fives', 'other', 'actions')}
-                    className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-[11px] font-semibold text-slate-500 hover:text-slate-300 hover:bg-slate-900/30"
+                    className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold text-slate-500 hover:text-slate-300 hover:bg-slate-900/30"
                   >
                     <CheckSquare className="w-3 h-3 shrink-0 text-amber-400" />
                     <span>5. Other: CAPA Action Items</span>
                   </button>
                   <button
                     onClick={() => selectSubTab('fives', 'other', 'soc')}
-                    className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-[11px] font-semibold text-slate-500 hover:text-slate-300 hover:bg-slate-900/30"
+                    className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold text-slate-500 hover:text-slate-300 hover:bg-slate-900/30"
                   >
                     <Sparkles className="w-3 h-3 shrink-0 text-cyan-400" />
                     <span>5. Other: 3S SOC Daily Gemba</span>
                   </button>
                   <button
                     onClick={() => selectSubTab('fives', 'other', 'standards')}
-                    className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-[11px] font-semibold text-slate-500 hover:text-slate-300 hover:bg-slate-900/30"
+                    className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold text-slate-500 hover:text-slate-300 hover:bg-slate-900/30"
                   >
                     <BookOpen className="w-3 h-3 shrink-0 text-indigo-400" />
                     <span>5. Other: Visual Standards</span>
                   </button>
                   <button
                     onClick={() => selectSubTab('fives', 'other', 'leaderboard')}
-                    className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-[11px] font-semibold text-amber-400/90 hover:text-amber-300 hover:bg-slate-900/30"
+                    className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold text-amber-400/90 hover:text-amber-300 hover:bg-slate-900/30"
                   >
                     <Trophy className="w-3 h-3 shrink-0 text-amber-400" />
                     <span>5. Other: Zone Championship</span>
@@ -388,63 +389,63 @@ export default function Sidebar({
                 <div className="pl-7 pr-1 py-1 space-y-1 border-l-2 border-slate-900 ml-5 animate-fade-in">
                   <button
                     onClick={() => selectSubTab('safety', 'dashboard')}
-                    className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-[11px] font-semibold text-emerald-400 hover:text-emerald-300 hover:bg-slate-900/30"
+                    className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold text-emerald-400 hover:text-emerald-300 hover:bg-slate-900/30"
                   >
                     <BarChart3 className="w-3 h-3 shrink-0 text-emerald-400" />
                     <span>1. 📊 Zero Harm Dashboard</span>
                   </button>
                   <button
                     onClick={() => selectSubTab('safety', 'observations')}
-                    className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-[11px] font-semibold text-amber-400 hover:text-amber-200 hover:bg-slate-900/30"
+                    className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold text-amber-400 hover:text-amber-200 hover:bg-slate-900/30"
                   >
                     <Eye className="w-3 h-3 shrink-0 text-amber-400" />
                     <span>2. 👁️ Safety Observations</span>
                   </button>
                   <button
                     onClick={() => selectSubTab('safety', 'raise-observation', 'raise-observation')}
-                    className="w-full flex items-center space-x-2 px-2.5 py-1 rounded-lg text-left text-[10px] font-medium text-amber-300/80 hover:text-amber-100 hover:bg-slate-900/30 pl-5"
+                    className="w-full flex items-center space-x-2 px-2.5 py-1 rounded-lg text-left text-xs font-medium text-amber-300/80 hover:text-amber-100 hover:bg-slate-900/30 pl-5"
                   >
                     <PlusCircle className="w-2.5 h-2.5 shrink-0 text-amber-400" />
                     <span>✍️ Raise Observation</span>
                   </button>
                   <button
                     onClick={() => selectSubTab('safety', 'nearmiss')}
-                    className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-[11px] font-semibold text-orange-400 hover:text-orange-200 hover:bg-slate-900/30"
+                    className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold text-orange-400 hover:text-orange-200 hover:bg-slate-900/30"
                   >
                     <AlertTriangle className="w-3 h-3 shrink-0 text-orange-400" />
                     <span>3. ⚠️ Near Miss Register</span>
                   </button>
                   <button
                     onClick={() => selectSubTab('safety', 'raise-nearmiss', 'raise-nearmiss')}
-                    className="w-full flex items-center space-x-2 px-2.5 py-1 rounded-lg text-left text-[10px] font-medium text-orange-300/80 hover:text-orange-100 hover:bg-slate-900/30 pl-5"
+                    className="w-full flex items-center space-x-2 px-2.5 py-1 rounded-lg text-left text-xs font-medium text-orange-300/80 hover:text-orange-100 hover:bg-slate-900/30 pl-5"
                   >
                     <PlusCircle className="w-2.5 h-2.5 shrink-0 text-orange-400" />
                     <span>✍️ Raise Near Miss</span>
                   </button>
                   <button
                     onClick={() => selectSubTab('safety', 'accidents')}
-                    className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-[11px] font-semibold text-rose-400 hover:text-rose-200 hover:bg-slate-900/30"
+                    className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold text-rose-400 hover:text-rose-200 hover:bg-slate-900/30"
                   >
                     <Stethoscope className="w-3 h-3 shrink-0 text-rose-400" />
                     <span>4. 🚑 Accident Reports</span>
                   </button>
                   <button
                     onClick={() => selectSubTab('safety', 'presentation', 'presentation')}
-                    className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-[11px] font-semibold text-indigo-400 hover:text-indigo-300 hover:bg-slate-900/30"
+                    className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold text-indigo-400 hover:text-indigo-300 hover:bg-slate-900/30"
                   >
                     <Tv className="w-3 h-3 shrink-0 text-indigo-400" />
                     <span>5. 🖨️ Presentation &amp; Print</span>
                   </button>
                   <button
                     onClick={() => selectSubTab('safety', 'timeline', 'timeline')}
-                    className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-[11px] font-semibold text-amber-400 hover:text-amber-200 hover:bg-slate-900/30"
+                    className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold text-amber-400 hover:text-amber-200 hover:bg-slate-900/30"
                   >
                     <Clock className="w-3 h-3 shrink-0 text-amber-400" />
                     <span>6. ⏱️ Incident Timeline</span>
                   </button>
                   <button
                     onClick={() => selectSubTab('safety', 'risk-matrix', 'risk-matrix')}
-                    className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-[11px] font-semibold text-blue-400 hover:text-blue-300 hover:bg-slate-900/30"
+                    className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold text-blue-400 hover:text-blue-300 hover:bg-slate-900/30"
                   >
                     <Layers className="w-3 h-3 shrink-0 text-blue-400" />
                     <span>7. 🎯 Risk Assessment Matrix</span>
@@ -489,35 +490,42 @@ export default function Sidebar({
                 <div className="pl-7 pr-1 py-1 space-y-1 border-l-2 border-slate-900 ml-5 animate-fade-in">
                   <button
                     onClick={() => selectSubTab('redflag', 'dashboard', 'dashboard')}
-                    className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-[11px] font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-900/30"
+                    className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-900/30"
                   >
                     <BarChart3 className="w-3 h-3 shrink-0 text-rose-400" />
                     <span>1. Dashboard (Matrix)</span>
                   </button>
-                  <button
-                    onClick={() => selectSubTab('redflag', 'form', 'raise-modal')}
-                    className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-[11px] font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-900/30"
-                  >
-                    <PlusCircle className="w-3 h-3 shrink-0 text-rose-400" />
-                    <span>2. Raise Red Flag Form</span>
-                  </button>
+                  {(() => {
+                    const rfRole = getUserRedFlagRole(currentUser);
+                    const canRaise = !currentUser || rfRole === 'superadmin' || rfRole === 'coordinator' || rfRole === 'initiator';
+                    if (!canRaise) return null;
+                    return (
+                      <button
+                        onClick={() => selectSubTab('redflag', 'form', 'raise-modal')}
+                        className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-900/30"
+                      >
+                        <PlusCircle className="w-3 h-3 shrink-0 text-rose-400" />
+                        <span>2. Raise Red Flag Form</span>
+                      </button>
+                    );
+                  })()}
                   <button
                     onClick={() => selectSubTab('redflag', 'tracker', 'filter-all')}
-                    className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-[11px] font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-900/30"
+                    className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-900/30"
                   >
                     <ClipboardList className="w-3 h-3 shrink-0" />
                     <span>3. Master Tracker</span>
                   </button>
                   <button
                     onClick={() => selectSubTab('redflag', 'presentation', 'presentation')}
-                    className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-[11px] font-semibold text-indigo-400 hover:text-indigo-300 hover:bg-slate-900/30"
+                    className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold text-indigo-400 hover:text-indigo-300 hover:bg-slate-900/30"
                   >
                     <Tv className="w-3 h-3 shrink-0 text-indigo-400" />
                     <span>4. Presentation Mode</span>
                   </button>
                   <button
                     onClick={() => selectSubTab('redflag', 'other', 'filter-sustenance')}
-                    className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-[11px] font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-900/30"
+                    className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-900/30"
                   >
                     <Calendar className="w-3 h-3 shrink-0 text-emerald-400" />
                     <span>5. Other: 3M Sustenance &amp; Print</span>
@@ -555,17 +563,23 @@ export default function Sidebar({
 
               {isExpanded && expandedMenus.ppsr && (
                 <div className="pl-7 pr-1 py-1 space-y-1 border-l-2 border-slate-900 ml-5 animate-fade-in">
-                  <button
-                    onClick={() => selectSubTab('ppsr', '', 'dashboard')}
-                    className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-[11px] font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-900/30"
-                  >
-                    <BarChart3 className="w-3 h-3 shrink-0 text-violet-400" />
-                    <span>1. Dashboard (8D Resolution)</span>
-                  </button>
+                  {canAccessPpsrTab(effectivePpsrRole, 'dashboard') && (
+                    <button
+                      onClick={() => selectSubTab('ppsr', 'dashboard', 'dashboard')}
+                      className={`w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold transition ${
+                        activeModule === 'ppsr' && activePpsrTab === 'dashboard'
+                          ? 'bg-violet-500/20 text-violet-300 font-bold'
+                          : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/30'
+                      }`}
+                    >
+                      <BarChart3 className="w-3 h-3 shrink-0 text-violet-400" />
+                      <span>1. Dashboard (8D Resolution)</span>
+                    </button>
+                  )}
                   {canAccessPpsrTab(effectivePpsrRole, 'initiate') && (
                     <button
                       onClick={() => selectSubTab('ppsr', 'initiate', 'initiate-ppsr')}
-                      className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-[11px] font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-900/30"
+                      className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-900/30"
                     >
                       <PlusCircle className="w-3 h-3 shrink-0 text-emerald-400" />
                       <span>2. Raise 8D Report Form</span>
@@ -574,7 +588,7 @@ export default function Sidebar({
                   {canAccessPpsrTab(effectivePpsrRole, 'register') && (
                     <button
                       onClick={() => selectSubTab('ppsr', 'register', 'register')}
-                      className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-[11px] font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-900/30"
+                      className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-900/30"
                     >
                       <ClipboardList className="w-3 h-3 shrink-0" />
                       <span>3. Master Tracker (8D Register)</span>
@@ -582,7 +596,7 @@ export default function Sidebar({
                   )}
                   <button
                     onClick={() => selectSubTab('ppsr', '', 'presentation')}
-                    className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-[11px] font-semibold text-indigo-400 hover:text-indigo-300 hover:bg-slate-900/30"
+                    className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold text-indigo-400 hover:text-indigo-300 hover:bg-slate-900/30"
                   >
                     <Tv className="w-3 h-3 shrink-0 text-indigo-400" />
                     <span>4. Presentation Mode</span>
@@ -590,7 +604,7 @@ export default function Sidebar({
                   {canAccessPpsrTab(effectivePpsrRole, 'cft-awards') && (
                     <button
                       onClick={() => selectSubTab('ppsr', 'cft-awards', 'cft-awards')}
-                      className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-[11px] font-semibold text-amber-400/80 hover:text-amber-300 hover:bg-slate-900/30"
+                      className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold text-amber-400/80 hover:text-amber-300 hover:bg-slate-900/30"
                     >
                       <Trophy className="w-3 h-3 shrink-0 text-amber-400" />
                       <span>5. Other: CFT Best Awards &amp; Review</span>
@@ -637,7 +651,7 @@ export default function Sidebar({
                 <div className="pl-7 pr-1 py-1 space-y-1 border-l-2 border-slate-900 ml-5 animate-fade-in">
                   <button
                     onClick={() => selectSubTab('kaizen', 'dashboard')}
-                    className={`w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-[11px] font-semibold transition ${
+                    className={`w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold transition ${
                       activeModule === 'kaizen' && activeTab === 'dashboard'
                         ? 'bg-emerald-500/20 text-emerald-300 font-bold'
                         : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/30'
@@ -649,7 +663,7 @@ export default function Sidebar({
                   {canAccessTab(effectiveKaizenRole, 'kaizen', 'form') && (
                     <button
                       onClick={() => selectSubTab('kaizen', 'form')}
-                      className={`w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-[11px] font-semibold transition ${
+                      className={`w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold transition ${
                         activeModule === 'kaizen' && activeTab === 'form'
                           ? 'bg-emerald-500/20 text-emerald-300 font-bold'
                           : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/30'
@@ -662,7 +676,7 @@ export default function Sidebar({
                   {canAccessTab(effectiveKaizenRole, 'kaizen', 'drafts') && (
                     <button
                       onClick={() => selectSubTab('kaizen', 'drafts')}
-                      className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-left text-[11px] font-semibold transition ${
+                      className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold transition ${
                         activeModule === 'kaizen' && activeTab === 'drafts'
                           ? 'bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30'
                           : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/30'
@@ -673,7 +687,7 @@ export default function Sidebar({
                         <span className="truncate">Save Draft / My Drafts</span>
                       </div>
                       {typeof draftsCount === 'number' && draftsCount > 0 && (
-                        <span className="px-1.5 py-0.2 rounded-full text-[9px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 shrink-0">
+                        <span className="px-1.5 py-0.2 rounded-full text-xs font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 shrink-0">
                           {draftsCount}
                         </span>
                       )}
@@ -682,7 +696,7 @@ export default function Sidebar({
                   {canAccessTab(effectiveKaizenRole, 'kaizen', 'list') && (
                     <button
                       onClick={() => selectSubTab('kaizen', 'list')}
-                      className={`w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-[11px] font-semibold transition ${
+                      className={`w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold transition ${
                         activeModule === 'kaizen' && activeTab === 'list'
                           ? 'bg-emerald-500/20 text-emerald-300 font-bold'
                           : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/30'
@@ -694,7 +708,7 @@ export default function Sidebar({
                   )}
                   <button
                     onClick={() => selectSubTab('kaizen', 'presentation')}
-                    className={`w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-[11px] font-semibold transition ${
+                    className={`w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold transition ${
                       activeModule === 'kaizen' && activeTab === 'presentation'
                         ? 'bg-indigo-500/20 text-indigo-300 font-bold'
                         : 'text-indigo-400 hover:text-indigo-300 hover:bg-slate-900/30'
@@ -706,7 +720,7 @@ export default function Sidebar({
                   {canAccessTab(effectiveKaizenRole, 'kaizen', 'committee') && (
                     <button
                       onClick={() => selectSubTab('kaizen', 'committee')}
-                      className={`w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-[11px] font-semibold transition ${
+                      className={`w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold transition ${
                         activeModule === 'kaizen' && activeTab === 'committee'
                           ? 'bg-emerald-500/20 text-emerald-300 font-bold'
                           : 'text-slate-500 hover:text-slate-300 hover:bg-slate-900/30'
@@ -719,7 +733,7 @@ export default function Sidebar({
                   {canAccessTab(effectiveKaizenRole, 'kaizen', 'impact-tracker') && (
                     <button
                       onClick={() => selectSubTab('kaizen', 'impact-tracker')}
-                      className={`w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-[11px] font-semibold transition ${
+                      className={`w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold transition ${
                         activeModule === 'kaizen' && activeTab === 'impact-tracker'
                           ? 'bg-amber-500/20 text-amber-300 font-bold'
                           : 'text-slate-500 hover:text-slate-300 hover:bg-slate-900/30'
@@ -731,7 +745,7 @@ export default function Sidebar({
                   )}
                   <button
                     onClick={() => selectSubTab('kaizen', 'gamification')}
-                    className={`w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-[11px] font-semibold transition ${
+                    className={`w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold transition ${
                       activeModule === 'kaizen' && activeTab === 'gamification'
                         ? 'bg-amber-500/20 text-amber-300 font-bold'
                         : 'text-slate-500 hover:text-slate-300 hover:bg-slate-900/30'
@@ -742,7 +756,7 @@ export default function Sidebar({
                   </button>
                   <button
                     onClick={() => selectSubTab('kaizen', 'process-flowchart')}
-                    className={`w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-[11px] font-semibold transition ${
+                    className={`w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold transition ${
                       activeModule === 'kaizen' && activeTab === 'process-flowchart'
                         ? 'bg-indigo-500/20 text-indigo-300 font-bold'
                         : 'text-slate-500 hover:text-slate-300 hover:bg-slate-900/30'
@@ -754,7 +768,7 @@ export default function Sidebar({
                   {canAccessTab(effectiveKaizenRole, 'kaizen', 'cft-awards') && (
                     <button
                       onClick={() => selectSubTab('cft-awards', '')}
-                      className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-[11px] font-semibold text-amber-400/80 hover:text-amber-300 hover:bg-slate-900/30"
+                      className="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold text-amber-400/80 hover:text-amber-300 hover:bg-slate-900/30"
                     >
                       <Trophy className="w-3 h-3 shrink-0 text-amber-400" />
                       <span>5. Other: Monthly Best Awards</span>
@@ -769,10 +783,10 @@ export default function Sidebar({
           {/* Persona quick switch panel at sidebar bottom (Very Enterprise!) */}
           {isExpanded && (
             <div className="p-3 border-t border-slate-800/80 bg-slate-950 shrink-0">
-              <span className="block text-[9px] font-black uppercase text-slate-500 tracking-wider mb-2 font-mono">
+              <span className="block text-xs font-black uppercase text-slate-500 tracking-wider mb-2 font-mono">
                 ⚡ WORKSPACE PERSONA
               </span>
-              <div className="grid grid-cols-1 gap-1 text-[11px]">
+              <div className="grid grid-cols-1 gap-1 text-xs">
                 <button
                   type="button"
                   onClick={() => setPersona('operator')}

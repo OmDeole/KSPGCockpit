@@ -21,7 +21,7 @@ from .models import (
     Department, Plant, Line, Station, ProductModel, Employee, RedFlagConfig,
     Attachment, RedFlag, StageHistory, RedFlagAuditLog,
     RedFlagContainment, RedFlagRootCause, SustenanceCheck, RedFlagClosure,
-    EscalationLink,
+    EscalationLink, RedFlagComment,
 )
 from .enums import (
     RedFlagType,
@@ -37,7 +37,8 @@ from .enums import (
 )
 from .permissions import (
     user_roles, ROLE_PLANT_HEAD, ROLE_QUALITY_CUSTODIAN, allowed_actions,
-    IsPlantHead,
+    IsPlantHead, HasRedFlagModuleAccess, can_view_flag, filter_flags_for_user,
+    get_redflag_module_role,
 )
 from .exceptions import UnprocessableEntity, ConflictError
 from .serializers import (
@@ -69,6 +70,13 @@ from .serializers import (
     SummaryAnalyticsResponseSerializer,
     PresentationDataResponseSerializer,
     HealthCheckResponseSerializer,
+    RedFlagCommentSerializer,
+    RedFlagAuditLogSerializer,
+    ActionDraftSerializer,
+    ReturnForCorrectionsSerializer,
+    ReopenRedFlagSerializer,
+    ReassignRedFlagSerializer,
+    CommentCreateSerializer,
 )
 from .selectors import (
     parse_analytics_filters,
@@ -84,6 +92,13 @@ from .services.save_root_cause import save_root_cause
 from .services.sustenance_engine import start_sustenance, log_month_check
 from .services.close_red_flag import close_red_flag
 from .services.escalate_red_flag import escalate_red_flag
+from .services.workflow_controls import (
+    save_action_draft,
+    return_for_corrections,
+    reopen_red_flag,
+    reassign_red_flag,
+    add_comment,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -95,7 +110,7 @@ class MeView(APIView):
     Returns current authenticated user details, roles, employee profile.
     GET /api/redflags/me
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasRedFlagModuleAccess]
     serializer_class = UserMeSerializer
 
     @extend_schema(
@@ -122,6 +137,7 @@ class MeView(APIView):
                 }
             )
         roles = user_roles(user)
+        mod_role = get_redflag_module_role(user)
         
         data = {
             'user_id': user.id,
@@ -129,6 +145,7 @@ class MeView(APIView):
             'label': employee.label if employee else (user.get_full_name() or user.username),
             'department': employee.department.name if employee and employee.department else None,
             'roles': roles,
+            'module_role': mod_role,
             'is_plant_head': ROLE_PLANT_HEAD in roles,
             'is_quality_custodian': ROLE_QUALITY_CUSTODIAN in roles,
         }
@@ -141,7 +158,7 @@ class LookupsView(APIView):
     Returns all master data, dropdown choices, and configuration needed by Red Flag frontend.
     GET /api/redflags/lookups
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasRedFlagModuleAccess]
     serializer_class = LookupsResponseSerializer
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = 'lookups'
@@ -290,7 +307,7 @@ class AttachmentUploadView(APIView):
     Multipart image upload to MinIO.
     POST /api/redflags/attachments
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasRedFlagModuleAccess]
     parser_classes = [MultiPartParser, FormParser]
     throttle_classes = [ScopedRateThrottle, UserRateThrottle]
     throttle_scope = 'attachment_upload'
@@ -345,7 +362,7 @@ class RedFlagListCreateView(APIView):
     GET /api/redflags
     POST /api/redflags
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasRedFlagModuleAccess]
     serializer_class = RedFlagReadSerializer
 
     @extend_schema(
@@ -353,7 +370,7 @@ class RedFlagListCreateView(APIView):
         responses={200: RedFlagReadSerializer(many=True)}
     )
     def get(self, request):
-        queryset = _filter_redflags(request.query_params)
+        queryset = filter_flags_for_user(_filter_redflags(request.query_params), request.user)
         serializer = RedFlagReadSerializer(queryset, many=True, context={'request': request})
         return Response(serializer.data)
 
@@ -376,7 +393,7 @@ class RedFlagDetailView(APIView):
     PATCH /api/redflags/:id
     DELETE /api/redflags/:id
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasRedFlagModuleAccess]
     serializer_class = RedFlagReadSerializer
 
     def _get_flag(self, pk):
@@ -387,7 +404,7 @@ class RedFlagDetailView(APIView):
                 'target_department', 'target_person',
                 'qa_custodian', 'evidence_photo', 'closure_responsibility',
                 'root_cause', 'closure'
-            ).prefetch_related('stage_history', 'containment_attempts', 'sustenance_checks', 'escalation_links'),
+            ).prefetch_related('stage_history', 'containment_attempts', 'sustenance_checks', 'escalation_links', 'comments'),
             pk=pk,
             deleted_at__isnull=True
         )
@@ -398,6 +415,11 @@ class RedFlagDetailView(APIView):
     )
     def get(self, request, pk):
         flag = self._get_flag(pk)
+        if not can_view_flag(request.user, flag):
+            return Response(
+                {'success': False, 'error': 'You do not have access to this Red Flag record.'},
+                status=status.HTTP_403_FORBIDDEN
+            )
         serializer = RedFlagReadSerializer(flag, context={'request': request})
         return Response(serializer.data)
 
@@ -428,19 +450,28 @@ class RedFlagDetailView(APIView):
             raise ConflictError("Conflict: Invalid rowVersion provided.")
 
         # 2. Permission check: who can edit
+        if not can_view_flag(user, flag):
+            return Response(
+                {'success': False, 'error': 'You do not have access to this Red Flag.'},
+                status=status.HTTP_403_FORBIDDEN
+            )
         actions = allowed_actions(user, flag)
         if 'editDetails' not in actions:
             return Response(
-                {'success': False, 'error': 'You do not have permission to edit this Red Flag.'},
+                {'success': False, 'error': 'Submitted records cannot be edited without an authorized reopen process.'},
                 status=status.HTTP_403_FORBIDDEN
             )
 
-        # 3. Identity fields: Plant Head only
-        identity_fields = ['raisedBy', 'raised_by', 'raisedByDepartment', 'raised_by_department', 'raisedByRole', 'raised_by_role']
-        for id_field in identity_fields:
-            if id_field in request.data and not is_plant_head:
+        # 3. Identity & ownership reassignment fields: Coordinator only
+        coord_only_fields = [
+            'raisedBy', 'raised_by', 'raisedByDepartment', 'raised_by_department',
+            'raisedByRole', 'raised_by_role', 'targetDepartment', 'target_department',
+            'targetPerson', 'target_person', 'qaCustodian', 'qa_custodian',
+        ]
+        for cf in coord_only_fields:
+            if cf in request.data and not is_plant_head:
                 return Response(
-                    {'success': False, 'error': f"Only Plant Head can edit identity field '{id_field}'."},
+                    {'success': False, 'error': f"Only Red Flag Coordinator can modify ownership/identity field '{cf}'."},
                     status=status.HTTP_403_FORBIDDEN
                 )
 
@@ -585,6 +616,10 @@ class RedFlagDetailView(APIView):
                     raise UnprocessableEntity({'raised_by_department': 'Invalid raised-by department.'})
 
             if changes:
+                # Re-lock reopened flag once Initiator completes edit
+                if not is_plant_head and flag.is_reopened:
+                    changes['is_reopened'] = [True, False]
+                    flag.is_reopened = False
                 flag.row_version += 1
                 flag.save()
 
@@ -647,7 +682,7 @@ class RedFlagExportCSVView(APIView):
     Export filtered Red Flags to CSV with UTF-8 BOM and formula injection protection.
     GET /api/redflags/export.csv
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasRedFlagModuleAccess]
     serializer_class = serializers.Serializer
 
     def _sanitize(self, val):
@@ -663,7 +698,7 @@ class RedFlagExportCSVView(APIView):
         responses={(200, 'text/csv'): bytes}
     )
     def get(self, request):
-        queryset = _filter_redflags(request.query_params)
+        queryset = filter_flags_for_user(_filter_redflags(request.query_params), request.user)
 
         headers = [
             "Sr No", "Red Flag No", "Raised Date", "Raised By", "Originating Dept",
@@ -725,7 +760,7 @@ def _fetch_refreshed_flag(pk):
             'target_department', 'target_person',
             'qa_custodian', 'evidence_photo', 'closure_responsibility',
             'root_cause', 'closure'
-        ).prefetch_related('stage_history', 'containment_attempts', 'sustenance_checks', 'escalation_links'),
+        ).prefetch_related('stage_history', 'containment_attempts', 'sustenance_checks', 'escalation_links', 'comments'),
         pk=pk,
         deleted_at__isnull=True
     )
@@ -736,7 +771,7 @@ class ContainmentSubmitView(APIView):
     Submit Stage 2 Immediate Containment & Physical Quarantine.
     POST /api/redflags/:id/containment
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasRedFlagModuleAccess]
     serializer_class = ContainmentSubmitSerializer
 
     @extend_schema(
@@ -778,7 +813,7 @@ class ContainmentApproveView(APIView):
     Quality Custodian approves physical containment & quarantine.
     POST /api/redflags/:id/containment/approve
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasRedFlagModuleAccess]
     serializer_class = ContainmentApproveSerializer
 
     @extend_schema(
@@ -820,7 +855,7 @@ class ContainmentRejectView(APIView):
     Flag is reset to Open, requiring Target Person to redo Stage 2.
     POST /api/redflags/:id/containment/reject
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasRedFlagModuleAccess]
     serializer_class = ContainmentRejectSerializer
 
     @extend_schema(
@@ -861,7 +896,7 @@ class RootCauseSubmitView(APIView):
     Submit Stage 3 5-Why Root Cause Analysis and Systematic Permanent Action.
     POST /api/redflags/:id/root-cause
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasRedFlagModuleAccess]
     serializer_class = RootCauseSubmitSerializer
 
     @extend_schema(
@@ -907,7 +942,7 @@ class SustenanceStartView(APIView):
     Quality Custodian verifies CAPA and initiates the 3-month (30/60/90-day) sustenance watch.
     POST /api/redflags/:id/sustenance/start
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasRedFlagModuleAccess]
     serializer_class = SustenanceStartSerializer
 
     @extend_schema(
@@ -935,6 +970,7 @@ class SustenanceStartView(APIView):
             user=request.user,
             notes=serializer.validated_data.get('notes', ''),
             standardization_updates=serializer.validated_data.get('standardization_updates'),
+            override_reason=serializer.validated_data.get('override_reason', ''),
             ip=ip,
             user_agent=user_agent
         )
@@ -951,7 +987,7 @@ class SustenanceCheckLogView(APIView):
     Log 30/60/90-day sustenance audit results (Passed | Recurrence Detected).
     POST /api/redflags/:id/sustenance/checks/:month
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasRedFlagModuleAccess]
     serializer_class = SustenanceCheckLogSerializer
 
     @extend_schema(
@@ -995,7 +1031,7 @@ class SustenanceDueView(APIView):
     List pending sustenance checks due within a lookahead window (feeds 'Other' tab).
     GET /api/redflags/sustenance/due?withinDays=7
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasRedFlagModuleAccess]
     serializer_class = SustenanceDueCheckSerializer
 
     @extend_schema(
@@ -1014,10 +1050,11 @@ class SustenanceDueView(APIView):
         today = timezone.localdate()
         cutoff_date = today + timedelta(days=within_days)
 
+        visible_flags = filter_flags_for_user(RedFlag.objects.filter(deleted_at__isnull=True), request.user)
         checks = SustenanceCheck.objects.filter(
             status=CheckStatus.PENDING,
             scheduled_date__lte=cutoff_date,
-            red_flag__deleted_at__isnull=True,
+            red_flag__in=visible_flags,
             red_flag__status=Status.UNDER_SUSTENANCE
         ).select_related('red_flag').order_by('scheduled_date')
 
@@ -1030,7 +1067,7 @@ class RedFlagCloseView(APIView):
     Close a Red Flag with dual QA and Plant Head sign-offs.
     POST /api/redflags/:id/close
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasRedFlagModuleAccess]
     serializer_class = RedFlagCloseSerializer
 
     @extend_schema(
@@ -1073,7 +1110,7 @@ class EscalatePpsrView(APIView):
     Escalate Red Flag to 8D PPSR.
     POST /api/redflags/:id/escalate-ppsr
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasRedFlagModuleAccess]
 
     @extend_schema(
         summary="Escalate Red Flag to 8D PPSR",
@@ -1105,7 +1142,7 @@ class ConvertKaizenView(APIView):
     Convert Red Flag to Kaizen Poka-Yoke.
     POST /api/redflags/:id/convert-kaizen
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasRedFlagModuleAccess]
 
     @extend_schema(
         summary="Convert Red Flag to Kaizen Poka-Yoke",
@@ -1137,7 +1174,7 @@ class LinkFiveSRedTagView(APIView):
     Link Red Flag to 5S Red Tag Holding.
     POST /api/redflags/:id/link-fives
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasRedFlagModuleAccess]
 
     @extend_schema(
         summary="Link Red Flag to 5S Red Tag Holding",
@@ -1171,7 +1208,7 @@ class RedFlagDashboardAnalyticsView(APIView):
     GET /api/redflags/analytics/dashboard
     Returns comprehensive analytics for the interactive Red Flag dashboard.
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasRedFlagModuleAccess]
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = 'analytics'
 
@@ -1180,7 +1217,8 @@ class RedFlagDashboardAnalyticsView(APIView):
         responses={200: DashboardAnalyticsResponseSerializer}
     )
     def get(self, request):
-        qs = parse_analytics_filters(request.query_params)
+        base_qs = filter_flags_for_user(RedFlag.objects.filter(deleted_at__isnull=True), request.user)
+        qs = parse_analytics_filters(request.query_params, base_qs=base_qs)
         data = get_dashboard_analytics(qs)
         return Response(data, status=status.HTTP_200_OK)
 
@@ -1190,7 +1228,7 @@ class RedFlagExecutiveAnalyticsView(APIView):
     GET /api/redflags/analytics/executive
     Returns executive deck analytics for presentation slides.
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasRedFlagModuleAccess]
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = 'analytics'
 
@@ -1199,7 +1237,8 @@ class RedFlagExecutiveAnalyticsView(APIView):
         responses={200: ExecutiveAnalyticsResponseSerializer}
     )
     def get(self, request):
-        qs = parse_analytics_filters(request.query_params)
+        base_qs = filter_flags_for_user(RedFlag.objects.filter(deleted_at__isnull=True), request.user)
+        qs = parse_analytics_filters(request.query_params, base_qs=base_qs)
         data = get_executive_analytics(qs)
         return Response(data, status=status.HTTP_200_OK)
 
@@ -1209,7 +1248,7 @@ class RedFlagSummaryAnalyticsView(APIView):
     GET /api/redflags/analytics/summary
     Returns summary analytics for Global Dashboard and sidebar badge.
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasRedFlagModuleAccess]
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = 'analytics'
 
@@ -1218,7 +1257,8 @@ class RedFlagSummaryAnalyticsView(APIView):
         responses={200: SummaryAnalyticsResponseSerializer}
     )
     def get(self, request):
-        qs = parse_analytics_filters(request.query_params)
+        base_qs = filter_flags_for_user(RedFlag.objects.filter(deleted_at__isnull=True), request.user)
+        qs = parse_analytics_filters(request.query_params, base_qs=base_qs)
         data = get_summary_analytics(qs)
         return Response(data, status=status.HTTP_200_OK)
 
@@ -1228,7 +1268,7 @@ class RedFlagPresentationModeView(APIView):
     GET /api/redflags/:id/presentation
     Returns 4-stage presentation data, queue, and allowed actions.
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasRedFlagModuleAccess]
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = 'analytics'
 
@@ -1247,13 +1287,164 @@ class RedFlagPresentationModeView(APIView):
                 'containment_attempts__action_taken_by',
                 'containment_attempts__verified_by',
                 'sustenance_checks__auditor',
-                'stage_history', 'attachments', 'escalation_links'
+                'stage_history', 'attachments', 'escalation_links', 'comments'
             ).get(id=pk, deleted_at__isnull=True)
         except RedFlag.DoesNotExist:
             raise NotFound("Red Flag not found.")
 
+        if not can_view_flag(request.user, flag):
+            return Response(
+                {'success': False, 'error': 'You do not have access to this Red Flag record.'},
+                status=status.HTTP_403_FORBIDDEN
+            )
+
         data = get_presentation_data(flag, request.user, request.query_params)
         return Response(data, status=status.HTTP_200_OK)
+
+
+class ActionDraftView(APIView):
+    """
+    POST /api/redflags/:id/action-draft
+    Assigned Action Owner (or Coordinator) saves Stage 2/3 progress drafts.
+    """
+    permission_classes = [IsAuthenticated, HasRedFlagModuleAccess]
+    serializer_class = ActionDraftSerializer
+
+    def post(self, request, pk):
+        serializer = self.serializer_class(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        ip = request.META.get('REMOTE_ADDR')
+        user_agent = request.META.get('HTTP_USER_AGENT', '')
+        save_action_draft(
+            flag_id=pk,
+            user=request.user,
+            draft_data=request.data,
+            ip=ip,
+            user_agent=user_agent,
+        )
+        flag = _fetch_refreshed_flag(pk)
+        return Response(RedFlagReadSerializer(flag, context={'request': request}).data, status=status.HTTP_200_OK)
+
+
+class ReturnForCorrectionsView(APIView):
+    """
+    POST /api/redflags/:id/return
+    Quality Reviewer or Coordinator returns Stage 2 / Stage 3 to Action Owner with mandatory remarks.
+    """
+    permission_classes = [IsAuthenticated, HasRedFlagModuleAccess]
+    serializer_class = ReturnForCorrectionsSerializer
+
+    def post(self, request, pk):
+        serializer = self.serializer_class(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        ip = request.META.get('REMOTE_ADDR')
+        user_agent = request.META.get('HTTP_USER_AGENT', '')
+        return_for_corrections(
+            flag_id=pk,
+            user=request.user,
+            reason=serializer.validated_data.get('reason'),
+            target_stage=serializer.validated_data.get('target_stage', 'rootcause'),
+            ip=ip,
+            user_agent=user_agent,
+        )
+        flag = _fetch_refreshed_flag(pk)
+        return Response(RedFlagReadSerializer(flag, context={'request': request}).data, status=status.HTTP_200_OK)
+
+
+class ReopenRedFlagView(APIView):
+    """
+    POST /api/redflags/:id/reopen
+    Coordinator-only authorized reopen process with mandatory reason & audit trail.
+    """
+    permission_classes = [IsAuthenticated, HasRedFlagModuleAccess, IsPlantHead]
+    serializer_class = ReopenRedFlagSerializer
+
+    def post(self, request, pk):
+        serializer = self.serializer_class(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        ip = request.META.get('REMOTE_ADDR')
+        user_agent = request.META.get('HTTP_USER_AGENT', '')
+        reopen_red_flag(
+            flag_id=pk,
+            user=request.user,
+            reason=serializer.validated_data.get('reason'),
+            target_status=serializer.validated_data.get('target_status'),
+            ip=ip,
+            user_agent=user_agent,
+        )
+        flag = _fetch_refreshed_flag(pk)
+        return Response(RedFlagReadSerializer(flag, context={'request': request}).data, status=status.HTTP_200_OK)
+
+
+class ReassignRedFlagView(APIView):
+    """
+    POST /api/redflags/:id/reassign
+    Coordinator-only reassignment of Action Owner, target department, or QA Reviewer.
+    """
+    permission_classes = [IsAuthenticated, HasRedFlagModuleAccess, IsPlantHead]
+    serializer_class = ReassignRedFlagSerializer
+
+    def post(self, request, pk):
+        serializer = self.serializer_class(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        ip = request.META.get('REMOTE_ADDR')
+        user_agent = request.META.get('HTTP_USER_AGENT', '')
+        reassign_red_flag(
+            flag_id=pk,
+            user=request.user,
+            data=serializer.validated_data,
+            ip=ip,
+            user_agent=user_agent,
+        )
+        flag = _fetch_refreshed_flag(pk)
+        return Response(RedFlagReadSerializer(flag, context={'request': request}).data, status=status.HTTP_200_OK)
+
+
+class FlagCommentsView(APIView):
+    """
+    GET / POST /api/redflags/:id/comments
+    Comments, clarification requests/responses, Quality observations.
+    """
+    permission_classes = [IsAuthenticated, HasRedFlagModuleAccess]
+
+    def get(self, request, pk):
+        flag = _fetch_refreshed_flag(pk)
+        if not can_view_flag(request.user, flag):
+            return Response(
+                {'success': False, 'error': 'You do not have access to this Red Flag record.'},
+                status=status.HTTP_403_FORBIDDEN
+            )
+        comments = flag.comments.all().order_by('created_at')
+        return Response(RedFlagCommentSerializer(comments, many=True).data, status=status.HTTP_200_OK)
+
+    def post(self, request, pk):
+        serializer = CommentCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        ip = request.META.get('REMOTE_ADDR')
+        user_agent = request.META.get('HTTP_USER_AGENT', '')
+        flag, comment = add_comment(
+            flag_id=pk,
+            user=request.user,
+            body=serializer.validated_data.get('body'),
+            comment_type=serializer.validated_data.get('comment_type', 'COMMENT'),
+            ip=ip,
+            user_agent=user_agent,
+        )
+        flag = _fetch_refreshed_flag(pk)
+        return Response(RedFlagReadSerializer(flag, context={'request': request}).data, status=status.HTTP_201_CREATED)
+
+
+class FlagAuditLogView(APIView):
+    """
+    GET /api/redflags/:id/audit-logs
+    Coordinator-only audit trail inspection for a Red Flag.
+    """
+    permission_classes = [IsAuthenticated, HasRedFlagModuleAccess, IsPlantHead]
+
+    def get(self, request, pk):
+        flag = _fetch_refreshed_flag(pk)
+        logs = flag.audit_logs.select_related('actor').all().order_by('-at')
+        return Response(RedFlagAuditLogSerializer(logs, many=True).data, status=status.HTTP_200_OK)
 
 
 class HealthCheckView(APIView):

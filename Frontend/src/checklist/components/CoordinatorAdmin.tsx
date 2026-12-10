@@ -298,9 +298,6 @@ export const CoordinatorAdmin: React.FC<CoordinatorAdminProps> = ({
             <ShieldCheck className="w-6 h-6 text-violet-600" />
             Coordinator Audit Portal
           </h2>
-          <p className="text-sm text-slate-500 mt-1">
-            Per-employee audit matrix, evidence inspection, and compliance reporting
-          </p>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
@@ -590,7 +587,7 @@ export const CoordinatorAdmin: React.FC<CoordinatorAdminProps> = ({
                                   <td className="py-2 px-2 text-slate-600">{sub.lineName}</td>
                                   <td className="py-2 px-2 text-center">
                                     <span
-                                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold ${
                                         sub.overallStatus === 'OK'
                                           ? 'bg-emerald-100 text-emerald-700'
                                           : 'bg-rose-100 text-rose-700'
@@ -623,7 +620,7 @@ export const CoordinatorAdmin: React.FC<CoordinatorAdminProps> = ({
                                       <AlertTriangle className="w-4 h-4 text-rose-500 mx-auto" />
                                     )}
                                   </td>
-                                  <td className="py-2 px-2 text-slate-400 font-mono text-[10px] max-w-[120px] truncate">
+                                  <td className="py-2 px-2 text-slate-400 font-mono text-xs max-w-[120px] truncate">
                                     {sub.verificationHash || '—'}
                                   </td>
                                 </tr>
@@ -675,7 +672,7 @@ export const CoordinatorAdmin: React.FC<CoordinatorAdminProps> = ({
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-2">
                       <span
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold uppercase ${
                           dev.status === 'Open'
                             ? 'bg-rose-100 text-rose-700'
                             : dev.status === 'In Progress'
@@ -720,7 +717,7 @@ export const CoordinatorAdmin: React.FC<CoordinatorAdminProps> = ({
                     {dev.status === 'Open' && (
                       <button
                         onClick={() => handleDeviationUpdate(dev.id, 'In Progress')}
-                        className="text-[10px] font-semibold px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition-colors"
+                        className="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition-colors"
                       >
                         Start WIP
                       </button>
@@ -728,7 +725,7 @@ export const CoordinatorAdmin: React.FC<CoordinatorAdminProps> = ({
                     {(dev.status === 'Open' || dev.status === 'In Progress') && (
                       <button
                         onClick={() => handleDeviationUpdate(dev.id, 'Resolved')}
-                        className="text-[10px] font-semibold px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-colors"
+                        className="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-colors"
                       >
                         Resolve
                       </button>
