@@ -115,126 +115,115 @@ export default function SafetyIncidents({
   const currentViewTitle = useMemo(() => {
     switch (activeView) {
       case 'dashboard':
-        return { title: 'Safety Dashboard', badge: 'Safety Desk' };
+        return 'Safety dashboard';
       case 'governance':
-        return { title: 'Committee Review Queue & Drafts', badge: 'Workflow Governance' };
+        return 'Review queue & drafts';
       case 'observations':
-        return { title: 'Safety Observation Register', badge: 'Submodule 01' };
+        return 'Safety observation register';
       case 'raise-observation':
-        return { title: 'Raise Safety Observation', badge: 'Submodule 01' };
+        return 'Raise safety observation';
       case 'nearmiss':
-        return { title: 'Near Miss Register', badge: 'Submodule 02' };
+        return 'Near-miss register';
       case 'raise-nearmiss':
-        return { title: 'Raise Near Miss Incident', badge: 'Submodule 02' };
+        return 'Raise near-miss report';
       case 'accidents':
-        return { title: 'Accident Reports Register', badge: 'Submodule 03' };
+        return 'Accident reports register';
       case 'raise-accident':
-        return { title: 'Raise Accident Report (Medical Officer)', badge: 'Submodule 03' };
+        return 'Raise accident report (Medical Officer)';
       case 'presentation':
-        return { title: 'Presentation & Print', badge: 'Safety Desk' };
+        return 'Presentation board';
       case 'timeline':
-        return { title: 'Incident Timeline', badge: 'Safety Desk' };
+        return 'Incident timeline';
       case 'risk-matrix':
-        return { title: 'Risk Assessment Matrix', badge: '5×5 Matrix' };
+        return 'Risk assessment matrix';
       default:
-        return { title: 'Safety Desk', badge: 'EHS' };
+        return 'Safety desk';
     }
   }, [activeView]);
 
   const unreadNotifCount = data.notifications.filter((n) => !n.isRead).length;
   const roleLabelMap: Record<SafetyRole, string> = {
-    initiator: 'Safety Initiator',
-    committee: 'Review Committee',
-    coordinator: 'Safety Coordinator',
-    medical_officer: 'Medical Officer',
+    initiator: 'Safety initiator',
+    committee: 'Review committee',
+    coordinator: 'Safety coordinator',
+    medical_officer: 'Medical officer',
   };
 
   return (
-    <div className="space-y-6 px-4 sm:px-6 lg:px-8 pt-4">
+    <div className="space-y-6 px-4 sm:px-6 lg:px-8 pt-4 pb-8">
       <PageHeader
-        title={currentViewTitle.title}
-        description="  "
-      />
-      <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div className="flex items-center space-x-3">
-          <div className="p-2 bg-amber-500/10 text-amber-600 rounded-xl">
-            <ShieldAlert className="w-5 h-5" />
-          </div>
-          <div>
-            <span className="text-xs font-bold text-slate-500 font-mono uppercase tracking-wider">
-              {currentViewTitle.badge}
-            </span>
-            <h1 className="text-lg font-bold text-slate-900 tracking-tight">{currentViewTitle.title}</h1>
-          </div>
-        </div>
+        title={currentViewTitle}
+        description="Safety observations, near-miss reports, accident records, and 5x5 risk matrix."
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            {(activeView === 'raise-observation' || activeView === 'raise-nearmiss' || activeView === 'raise-accident') && (
+              <Button
+                size="sm"
+                variant="secondary"
+                icon={ChevronLeft}
+                onClick={() => {
+                  if (activeView === 'raise-observation') setActiveView('observations');
+                  else if (activeView === 'raise-nearmiss') setActiveView('nearmiss');
+                  else if (activeView === 'raise-accident') setActiveView('accidents');
+                }}
+              >
+                Back to register
+              </Button>
+            )}
 
-        <div className="flex flex-wrap items-center gap-2">
-          {(activeView === 'raise-observation' || activeView === 'raise-nearmiss' || activeView === 'raise-accident') && (
             <Button
               size="sm"
-              variant="secondary"
-              icon={ChevronLeft}
-              onClick={() => {
-                if (activeView === 'raise-observation') setActiveView('observations');
-                else if (activeView === 'raise-nearmiss') setActiveView('nearmiss');
-                else if (activeView === 'raise-accident') setActiveView('accidents');
-              }}
+              variant={activeView === 'governance' ? 'primary' : 'secondary'}
+              onClick={() => setActiveView(activeView === 'governance' ? 'dashboard' : 'governance')}
             >
-              Back to register
+              <span>Review queue &amp; drafts</span>
+              {unreadNotifCount > 0 && <Badge tone="warn">{unreadNotifCount}</Badge>}
             </Button>
-          )}
 
-          <Button
-            size="sm"
-            variant={activeView === 'governance' ? 'primary' : 'secondary'}
-            onClick={() => setActiveView(activeView === 'governance' ? 'dashboard' : 'governance')}
-          >
-            <span>Review queue &amp; drafts</span>
-            {unreadNotifCount > 0 && <Badge tone="warn">{unreadNotifCount}</Badge>}
-          </Button>
+            <Button
+              size="sm"
+              variant={activeView === 'risk-matrix' ? 'primary' : 'secondary'}
+              onClick={() => setActiveView(activeView === 'risk-matrix' ? 'dashboard' : 'risk-matrix')}
+            >
+              Risk matrix
+            </Button>
 
-          <Button
-            size="sm"
-            variant={activeView === 'risk-matrix' ? 'primary' : 'secondary'}
-            onClick={() => setActiveView(activeView === 'risk-matrix' ? 'dashboard' : 'risk-matrix')}
-          >
-            Risk matrix
-          </Button>
+            <Button
+              size="sm"
+              variant={activeView === 'timeline' ? 'primary' : 'secondary'}
+              onClick={() => setActiveView(activeView === 'timeline' ? 'dashboard' : 'timeline')}
+            >
+              Timeline
+            </Button>
 
-          <Button
-            size="sm"
-            variant={activeView === 'timeline' ? 'primary' : 'secondary'}
-            onClick={() => setActiveView(activeView === 'timeline' ? 'dashboard' : 'timeline')}
-          >
-            Timeline
-          </Button>
-
-          {isSuperadmin ? (
-            <div className="flex items-center gap-1 rounded-md bg-sunken p-1 border border-line text-xs">
-              {(
-                [
-                  { id: 'initiator', label: 'Initiator' },
-                  { id: 'committee', label: 'Committee' },
-                  { id: 'coordinator', label: 'Coordinator' },
-                  { id: 'medical_officer', label: 'Medical officer' },
-                ] as { id: SafetyRole; label: string }[]
-              ).map((r) => (
-                <button
-                  key={r.id}
-                  type="button"
-                  onClick={() => handleSelectRole(r.id)}
-                  className={`px-2.5 py-1 rounded text-xs font-medium transition cursor-pointer ${activeRole === r.id ? 'bg-surface text-ink border border-line' : 'text-ink-muted hover:text-ink'
+            {isSuperadmin ? (
+              <div className="flex items-center gap-1 rounded-md bg-sunken p-1 border border-line text-xs">
+                {(
+                  [
+                    { id: 'initiator', label: 'Initiator' },
+                    { id: 'committee', label: 'Committee' },
+                    { id: 'coordinator', label: 'Coordinator' },
+                    { id: 'medical_officer', label: 'Medical officer' },
+                  ] as { id: SafetyRole; label: string }[]
+                ).map((r) => (
+                  <button
+                    key={r.id}
+                    type="button"
+                    onClick={() => handleSelectRole(r.id)}
+                    className={`px-2.5 py-1 rounded text-xs font-medium cursor-pointer ${
+                      activeRole === r.id ? 'bg-surface text-brand-ink border border-line font-semibold' : 'text-ink-muted hover:text-ink'
                     }`}
-                >
-                  {r.label}
-                </button>
-              ))}
-            </div>
-          ) : (
-            <Badge tone="info">{roleLabelMap[activeRole]}</Badge>
-          )}
-        </div>
-      </div>
+                  >
+                    {r.label}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <Badge tone="info">{roleLabelMap[activeRole]}</Badge>
+            )}
+          </div>
+        }
+      />
 
       {activeView === 'dashboard' && (
         <SafetyDashboardTab
@@ -299,7 +288,7 @@ export default function SafetyIncidents({
           />
         ) : (
           <Banner tone="warn" title="Restricted action">
-            Only Safety Initiators and the Safety Coordinator can raise new Safety Observations.
+            Only safety initiators and the safety coordinator can raise new safety observations.
           </Banner>
         )
       )}
@@ -325,7 +314,7 @@ export default function SafetyIncidents({
           />
         ) : (
           <Banner tone="warn" title="Restricted action">
-            Only Safety Initiators and the Safety Coordinator can log new Near Miss reports.
+            Only safety initiators and the safety coordinator can log new near-miss reports.
           </Banner>
         )
       )}
@@ -333,7 +322,7 @@ export default function SafetyIncidents({
       {activeView === 'accidents' && (
         activeRole === 'initiator' ? (
           <Banner tone="warn" title="Confidential medical records restricted">
-            Accident &amp; medical records have restricted visibility and are accessible only to the Medical Officer, Review Committee (safety-review fields only), and Safety Coordinator.
+            Accident and medical records are accessible only to the Medical Officer, Review Committee, and Safety Coordinator.
           </Banner>
         ) : (
           <AccidentSubmodule
@@ -359,7 +348,7 @@ export default function SafetyIncidents({
         ) : (
           <Banner tone="warn" title="Restricted to Medical Officer">
             <div className="space-y-3">
-              <p>Only the Medical Officer (OHC) can create and submit Accident &amp; Medical reports.</p>
+              <p>Only the Medical Officer (OHC) can create and submit accident and medical reports.</p>
               <Button size="sm" variant="secondary" onClick={() => setActiveView(activeRole === 'initiator' ? 'dashboard' : 'accidents')}>
                 Return to register
               </Button>
@@ -370,8 +359,8 @@ export default function SafetyIncidents({
 
       {activeView === 'presentation' && (
         <PresentationModeView
-          moduleName="EHS SAFETY EXECUTIVE BOARD"
-          moduleIcon={<ShieldAlert className="w-5 h-5 text-amber-500" />}
+          moduleName="EHS Safety Executive Board"
+          moduleIcon={<ShieldAlert className="w-5 h-5 text-warn" />}
           slides={presentationSlides}
           onExit={() => setActiveView('dashboard')}
         />

@@ -1,6 +1,7 @@
-import React, { useState, useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
+import { Download, Edit3, Eye, Plus, Printer, Search } from 'lucide-react';
+import { Badge, Button, Card, Input, Select, Stat, Table, Td, Th, Tr } from '../../../../ui';
 import { NearMissReport } from '../../types';
-import { Plus, Search, Download, Printer, Eye, Edit3 } from 'lucide-react';
 import { NearMissRaiseDialog, NearMissCoordinatorDialog, NearMissDetailDialog } from './NearMissDialogs';
 
 interface NearMissSubmoduleProps {
@@ -28,14 +29,10 @@ export default function NearMissSubmodule({
   const [coordinatorModalItem, setCoordinatorModalItem] = useState<NearMissReport | null>(null);
   const [viewDetailItem, setViewDetailItem] = useState<NearMissReport | null>(null);
 
-  const handleOpenCoordinatorModal = (nm: NearMissReport) => {
-    setCoordinatorModalItem(nm);
-  };
-
-  // Filter Near Misses
   const filteredNearMisses = useMemo(() => {
-    return nearMisses.filter(item => {
-      const matchesSearch = !searchTerm ||
+    return nearMisses.filter((item) => {
+      const matchesSearch =
+        !searchTerm ||
         String(item.srNo).includes(searchTerm) ||
         item.incidentReportedBy.toLowerCase().includes(searchTerm.toLowerCase()) ||
         item.deptPlant.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -44,21 +41,19 @@ export default function NearMissSubmodule({
 
       const matchesType = typeFilter === 'All' ? true : item.incidentType === typeFilter;
       const matchesStatus = statusFilter === 'All' ? true : item.status === statusFilter;
-
       return matchesSearch && matchesType && matchesStatus;
     });
   }, [nearMisses, searchTerm, typeFilter, statusFilter]);
 
-  // Export CSV
   const handleExportCSV = () => {
     const headers = [
       'Sr. No.', 'Incident Date', 'Incident Time', 'Incident type', 'Dept./ Plant',
       'Incident Reported by', 'Person involved & Dept', 'Ticket No.', 'Exact Location',
       'Brief Description', 'Cause of Incident', 'Corrective Action Recommended',
       'Action Target Date', 'Resp. for Action', 'Corrective Action Taken',
-      'Horizontal deployment identify', 'Closing date'
+      'Horizontal deployment identify', 'Closing date',
     ];
-    const rows = filteredNearMisses.map(nm => [
+    const rows = filteredNearMisses.map((nm) => [
       nm.srNo,
       `"${nm.incidentDate}"`,
       `"${nm.incidentTime}"`,
@@ -75,13 +70,12 @@ export default function NearMissSubmodule({
       `"${(nm.respForAction || '').replace(/"/g, '""')}"`,
       `"${(nm.correctiveActionTaken || '').replace(/"/g, '""')}"`,
       `"${nm.horizontalDeploymentIdentify || ''}"`,
-      `"${nm.closingDate || ''}"`
+      `"${nm.closingDate || ''}"`,
     ]);
 
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
-    const encodedUri = encodeURI(csvContent);
+    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
     const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
+    link.setAttribute('href', encodeURI(csvContent));
     link.setAttribute('download', `Near_Miss_Incident_Report_${new Date().toISOString().split('T')[0]}.csv`);
     document.body.appendChild(link);
     link.click();
@@ -90,264 +84,169 @@ export default function NearMissSubmodule({
 
   return (
     <div className="space-y-6">
-      {/* Header Banner */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <div>
-            <div className="flex items-center space-x-2">
-              <span className="text-xs font-bold text-orange-700 bg-orange-50 border border-orange-200 px-2.5 py-0.5 rounded-full font-mono">
-                Submodule 02 · Near-miss Incident Register
-              </span>
-              <span className="text-slate-400">·</span>
-              <span className="text-xs text-slate-500 font-mono">Attachment 2 Format</span>
-            </div>
-            <h2 className="text-xl font-bold text-slate-900 mt-1">
-              Near-miss Incident Report System
-            </h2>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <button
-              onClick={handleExportCSV}
-              className="flex items-center space-x-1.5 px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition"
-            >
-              <Download className="w-4 h-4 text-slate-600" />
-              <span>Export CSV</span>
-            </button>
-            <button
-              onClick={() => window.print()}
-              className="flex items-center space-x-1.5 px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition"
-            >
-              <Printer className="w-4 h-4 text-slate-600" />
-              <span>Print</span>
-            </button>
-            {canRaise && (
-              <button
-                onClick={() => onNavigateRaise ? onNavigateRaise() : setIsRaiseModalOpen(true)}
-                className="flex items-center space-x-2 px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-xl text-xs font-bold transition shadow-sm cursor-pointer"
-              >
-                <Plus className="w-4 h-4" />
-                <span>Raise Near Miss Report</span>
-              </button>
-            )}
-          </div>
+      <Card className="p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <span className="text-xs text-ink-muted">Submodule 02 • Attachment 2 format</span>
+          <h2 className="text-base font-semibold text-ink">Near-miss incident report register</h2>
         </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" variant="secondary" icon={Download} onClick={handleExportCSV}>
+            Export CSV
+          </Button>
+          <Button size="sm" variant="secondary" icon={Printer} onClick={() => window.print()}>
+            Print sheet
+          </Button>
+          {canRaise && (
+            <Button
+              size="sm"
+              variant="primary"
+              icon={Plus}
+              onClick={() => (onNavigateRaise ? onNavigateRaise() : setIsRaiseModalOpen(true))}
+            >
+              Raise near-miss report
+            </Button>
+          )}
+        </div>
+      </Card>
+
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+        <Stat label="Total near misses" value={nearMisses.length} />
+        <Stat
+          label="Open / investigation"
+          value={nearMisses.filter((n) => n.status !== 'Closed').length}
+          tone="warn"
+        />
+        <Stat label="Closed" value={nearMisses.filter((n) => n.status === 'Closed').length} tone="ok" />
       </div>
 
-      {/* Filter and Search Bar */}
-      <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-2xs flex flex-wrap items-center justify-between gap-3">
+      <Card className="p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3 flex-1 min-w-[280px]">
           <div className="relative flex-1 max-w-sm">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
+            <Search className="w-4 h-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Input
               type="text"
               placeholder="Search by ticket, reporter, dept, description..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+              className="pl-9"
             />
           </div>
 
-          <div className="flex items-center space-x-1.5 text-xs font-semibold text-slate-600">
-            <span>Incident Type:</span>
-            <select
-              value={typeFilter}
-              onChange={(e) => setTypeFilter(e.target.value)}
-              className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-700 focus:outline-none"
-            >
-              <option value="All">All Types</option>
+          <div className="w-48">
+            <Select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
+              <option value="All">All types</option>
               <option value="F">F (Fire / Fall)</option>
-              <option value="PD">PD (Property Damage)</option>
+              <option value="PD">PD (Property damage)</option>
               <option value="E">E (Environmental)</option>
               <option value="Other">Other</option>
-            </select>
+            </Select>
           </div>
 
-          <div className="flex items-center space-x-1.5 text-xs font-semibold text-slate-600">
-            <span>Status:</span>
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-700 focus:outline-none"
-            >
-              <option value="All">All Statuses</option>
-              <option value="Open">Open (Pending Coordinator)</option>
-              <option value="In-Progress">In-Progress</option>
+          <div className="w-48">
+            <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+              <option value="All">All statuses</option>
+              <option value="Open">Open (Pending coordinator)</option>
+              <option value="In-Progress">In progress</option>
               <option value="Closed">Closed</option>
-            </select>
+            </Select>
           </div>
         </div>
 
-        <div className="text-xs text-slate-500 font-mono">
-          Total Near-misses: <strong className="text-slate-800">{filteredNearMisses.length}</strong>
+        <div className="text-xs text-ink-muted tabular-nums">
+          Showing <strong className="text-ink">{filteredNearMisses.length}</strong> near-miss records
         </div>
-      </div>
+      </Card>
 
-      {/* Near Miss Table matching Attachment 2 Exact Layout */}
-      <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
+      <Card>
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs border-collapse">
+          <Table>
             <thead>
-              {/* Top Colored Category Headers (from Attachment 2) */}
-              <tr className="font-bold text-xs uppercase tracking-wider text-center border-b border-slate-300">
-                <th colSpan={10} className="px-3 py-2 bg-[#fbd4b4] text-red-900 border-r border-slate-300">
-                  Near-miss Incident Report
-                </th>
-                <th colSpan={1} className="px-3 py-2 bg-[#ffff99] text-amber-950 border-r border-slate-300">
-                  Investigation*
-                </th>
-                <th colSpan={4} className="px-3 py-2 bg-[#c6efce] text-emerald-950 border-r border-slate-300">
-                  Corrective Action
-                </th>
-                <th colSpan={2} className="px-3 py-2 bg-[#b6dde8] text-cyan-950 border-r border-slate-300">
-                  Horizontal deployment
-                </th>
-                <th className="px-3 py-2 bg-slate-200 text-slate-800">
-                  Action
-                </th>
+              <tr className="bg-sunken border-b border-line text-xs font-semibold text-ink">
+                <Th colSpan={10} className="border-r border-line">Near-miss incident report</Th>
+                <Th colSpan={1} className="border-r border-line bg-warn-tint/50">Investigation</Th>
+                <Th colSpan={4} className="border-r border-line bg-ok-tint/50">Corrective action</Th>
+                <Th colSpan={2} className="border-r border-line bg-brand-tint/40">Horizontal deployment</Th>
+                <Th className="text-center">Action</Th>
               </tr>
-              {/* Detailed Columns */}
-              <tr className="bg-slate-100 text-slate-800 font-semibold text-xs border-b border-slate-300 divide-x divide-slate-300/70">
-                <th className="px-3 py-2 whitespace-nowrap">Sr. No.</th>
-                <th className="px-3 py-2 whitespace-nowrap">Incident Date<br/><span className="text-xs font-normal text-slate-500">(dd-mmm-yy)</span></th>
-                <th className="px-3 py-2 whitespace-nowrap">Incident Time<br/><span className="text-xs font-normal text-slate-500">(hrs:mm)</span></th>
-                <th className="px-3 py-2 whitespace-nowrap">Incident type<br/><span className="text-xs font-normal text-slate-500">F/PD/E/Other</span></th>
-                <th className="px-3 py-2 min-w-[140px]">Dept./ Plant where incident occurred.</th>
-                <th className="px-3 py-2 whitespace-nowrap">Incident Reported by<br/><span className="text-xs font-normal text-slate-500">(Name of Manager)</span></th>
-                <th className="px-3 py-2 min-w-[140px]">Name of Person involved in Near-Miss incident, if any &amp; his Dept.</th>
-                <th className="px-3 py-2 whitespace-nowrap">Ticket No. of the person involved</th>
-                <th className="px-3 py-2 min-w-[140px]">Exact Location where incident happened</th>
-                <th className="px-4 py-2 min-w-[260px]">Brief Description of Incident</th>
-                
-                {/* Investigation (Yellow) */}
-                <th className="px-3 py-2 min-w-[180px] bg-[#ffffe0]">Cause of Incident</th>
-
-                {/* Corrective Action (Green) */}
-                <th className="px-3 py-2 min-w-[200px] bg-[#e2f0d9]">Corrective Action Recommended</th>
-                <th className="px-3 py-2 whitespace-nowrap bg-[#e2f0d9]">Action Target Date<br/><span className="text-xs font-normal text-slate-500">(dd-mmm-yy)</span></th>
-                <th className="px-3 py-2 min-w-[130px] bg-[#e2f0d9]">Resp. for Action</th>
-                <th className="px-3 py-2 min-w-[180px] bg-[#e2f0d9]">Corrective Action Taken</th>
-
-                {/* Horizontal Deployment (Teal) */}
-                <th className="px-3 py-2 min-w-[140px] bg-[#deebf7]">Horizontal deployment identify</th>
-                <th className="px-3 py-2 whitespace-nowrap bg-[#deebf7]">Closing date</th>
-
-                <th className="px-3 py-2 text-center whitespace-nowrap">Actions</th>
+              <tr>
+                <Th>Sr. no.</Th>
+                <Th>Incident date</Th>
+                <Th>Time</Th>
+                <Th>Type</Th>
+                <Th className="min-w-[140px]">Dept. / plant</Th>
+                <Th>Reported by</Th>
+                <Th className="min-w-[140px]">Person involved</Th>
+                <Th>Ticket no.</Th>
+                <Th className="min-w-[140px]">Exact location</Th>
+                <Th className="min-w-[240px]">Brief description</Th>
+                <Th className="min-w-[160px]">Cause of incident</Th>
+                <Th className="min-w-[180px]">Recommended action</Th>
+                <Th>Target date</Th>
+                <Th className="min-w-[120px]">Responsibility</Th>
+                <Th className="min-w-[160px]">Action taken</Th>
+                <Th className="min-w-[130px]">Deployment scope</Th>
+                <Th>Closing date</Th>
+                <Th className="text-center">Actions</Th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200">
+            <tbody>
               {filteredNearMisses.length === 0 ? (
                 <tr>
-                  <td colSpan={18} className="px-4 py-8 text-center text-slate-400">
-                    No near-miss records found matching filter.
-                  </td>
+                  <Td colSpan={18} className="text-center py-8 text-ink-muted">
+                    No near-miss records match the current filter.
+                  </Td>
                 </tr>
               ) : (
                 filteredNearMisses.map((nm) => {
                   const isPendingCoord = !nm.causeOfIncident || !nm.correctiveActionRecommended;
+                  const rowStatus: 'ok' | 'warn' | 'danger' | undefined =
+                    nm.status === 'Closed' ? 'ok' : isPendingCoord ? 'warn' : undefined;
                   return (
-                    <tr 
-                      key={nm.id}
-                      className={`hover:bg-slate-50 transition-colors divide-x divide-slate-100 ${
-                        isPendingCoord ? 'bg-orange-50/10' : ''
-                      }`}
-                    >
-                      <td className="px-3 py-2.5 font-bold font-mono text-slate-800 text-center whitespace-nowrap">
-                        {nm.srNo}
-                      </td>
-                      <td className="px-3 py-2.5 whitespace-nowrap font-mono text-slate-700">
-                        {nm.incidentDate}
-                      </td>
-                      <td className="px-3 py-2.5 whitespace-nowrap font-mono text-slate-600">
-                        {nm.incidentTime}
-                      </td>
-                      <td className="px-3 py-2.5 whitespace-nowrap text-center">
-                        <span className={`px-2 py-0.5 rounded font-mono font-bold text-xs ${
-                          nm.incidentType === 'F' ? 'bg-rose-100 text-rose-800' :
-                          nm.incidentType === 'PD' ? 'bg-amber-100 text-amber-800' :
-                          nm.incidentType === 'E' ? 'bg-emerald-100 text-emerald-800' :
-                          'bg-slate-100 text-slate-700'
-                        }`}>
+                    <Tr key={nm.id} status={rowStatus}>
+                      <Td numeric className="font-code font-semibold">{nm.srNo}</Td>
+                      <Td className="whitespace-nowrap tabular-nums">{nm.incidentDate}</Td>
+                      <Td className="whitespace-nowrap tabular-nums text-ink-muted">{nm.incidentTime}</Td>
+                      <Td className="whitespace-nowrap">
+                        <Badge tone={nm.incidentType === 'F' ? 'danger' : nm.incidentType === 'PD' ? 'warn' : nm.incidentType === 'E' ? 'ok' : 'neutral'}>
                           {nm.incidentType}
-                        </span>
-                      </td>
-                      <td className="px-3 py-2.5 text-slate-800 font-medium">
-                        {nm.deptPlant}
-                      </td>
-                      <td className="px-3 py-2.5 whitespace-nowrap text-slate-900 font-medium">
-                        {nm.incidentReportedBy}
-                      </td>
-                      <td className="px-3 py-2.5 text-slate-700">
-                        {nm.personInvolvedName || '—'}
-                      </td>
-                      <td className="px-3 py-2.5 whitespace-nowrap font-mono text-slate-600">
-                        {nm.ticketNo || '—'}
-                      </td>
-                      <td className="px-3 py-2.5 text-slate-800 font-medium">
-                        {nm.exactLocation}
-                      </td>
-                      <td className="px-4 py-2.5 text-slate-800 leading-snug">
-                        {nm.briefDescription}
-                      </td>
-
-                      {/* Coordinator Sections */}
-                      <td className="px-3 py-2.5 text-slate-700 whitespace-pre-line bg-amber-50/20">
-                        {nm.causeOfIncident || <span className="text-amber-700 italic text-xs">Pending Investigation</span>}
-                      </td>
-                      <td className="px-3 py-2.5 text-slate-700 whitespace-pre-line bg-emerald-50/20">
-                        {nm.correctiveActionRecommended || <span className="text-slate-400 italic">—</span>}
-                      </td>
-                      <td className="px-3 py-2.5 whitespace-pre-line font-mono text-slate-600 bg-emerald-50/20">
-                        {nm.actionTargetDate || '—'}
-                      </td>
-                      <td className="px-3 py-2.5 whitespace-pre-line text-slate-900 font-medium bg-emerald-50/20">
-                        {nm.respForAction || '—'}
-                      </td>
-                      <td className="px-3 py-2.5 text-slate-700 whitespace-pre-line bg-emerald-50/20">
-                        {nm.correctiveActionTaken || <span className="text-slate-400 italic">—</span>}
-                      </td>
-                      <td className="px-3 py-2.5 text-slate-700 bg-sky-50/20">
-                        {nm.horizontalDeploymentIdentify || 'NA'}
-                      </td>
-                      <td className="px-3 py-2.5 whitespace-nowrap font-mono text-slate-600 bg-sky-50/20">
-                        {nm.closingDate || '—'}
-                      </td>
-
-                      <td className="px-3 py-2.5 whitespace-nowrap text-center">
-                        <div className="flex items-center justify-center space-x-1.5">
-                          <button
-                            onClick={() => setViewDetailItem(nm)}
-                            className="p-1 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded"
-                            title="Inspect details"
-                          >
-                            <Eye className="w-3.5 h-3.5" />
-                          </button>
+                        </Badge>
+                      </Td>
+                      <Td className="font-medium">{nm.deptPlant}</Td>
+                      <Td className="whitespace-nowrap font-medium">{nm.incidentReportedBy}</Td>
+                      <Td>{nm.personInvolvedName || '—'}</Td>
+                      <Td className="whitespace-nowrap font-code text-ink-muted">{nm.ticketNo || '—'}</Td>
+                      <Td className="font-medium">{nm.exactLocation}</Td>
+                      <Td>{nm.briefDescription}</Td>
+                      <Td className="whitespace-pre-line">
+                        {nm.causeOfIncident || <Badge tone="warn">Pending investigation</Badge>}
+                      </Td>
+                      <Td className="whitespace-pre-line">{nm.correctiveActionRecommended || '—'}</Td>
+                      <Td className="whitespace-pre-line tabular-nums text-ink-muted">{nm.actionTargetDate || '—'}</Td>
+                      <Td className="whitespace-pre-line font-medium">{nm.respForAction || '—'}</Td>
+                      <Td className="whitespace-pre-line">{nm.correctiveActionTaken || '—'}</Td>
+                      <Td>{nm.horizontalDeploymentIdentify || 'NA'}</Td>
+                      <Td className="whitespace-nowrap tabular-nums text-ink-muted">{nm.closingDate || '—'}</Td>
+                      <Td className="whitespace-nowrap">
+                        <div className="flex items-center justify-center gap-1.5">
+                          <Button size="sm" variant="ghost" icon={Eye} onClick={() => setViewDetailItem(nm)} title="Inspect details" />
                           {isCoordinatorRole && (
-                            <button
-                              onClick={() => handleOpenCoordinatorModal(nm)}
-                              className="flex items-center space-x-1 px-2 py-1 bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200 rounded font-semibold text-xs"
-                              title="Fill Investigation & Actions"
-                            >
-                              <Edit3 className="w-3 h-3 text-orange-700" />
-                              <span>Coordinator</span>
-                            </button>
+                            <Button size="sm" variant="secondary" icon={Edit3} onClick={() => setCoordinatorModalItem(nm)}>
+                              Investigate
+                            </Button>
                           )}
                         </div>
-                      </td>
-                    </tr>
+                      </Td>
+                    </Tr>
                   );
                 })
               )}
             </tbody>
-          </table>
+          </Table>
         </div>
-      </div>
+      </Card>
 
-      <NearMissRaiseDialog
-        open={isRaiseModalOpen}
-        onClose={() => setIsRaiseModalOpen(false)}
-        onAddNearMiss={onAddNearMiss}
-      />
+      <NearMissRaiseDialog open={isRaiseModalOpen} onClose={() => setIsRaiseModalOpen(false)} onAddNearMiss={onAddNearMiss} />
 
       {isCoordinatorRole && (
         <NearMissCoordinatorDialog

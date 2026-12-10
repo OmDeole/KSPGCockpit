@@ -1,11 +1,8 @@
-import React, { useState, useMemo } from 'react';
-import { SafetyObservation, NearMissReport, AccidentReport, SafetyIncident } from '../../types';
-import { Target, CheckCircle, Crosshair, Zap } from 'lucide-react';
-import {
-  RiskMatrixResult,
-  computeTargetDateString,
-  evaluateRiskCell,
-} from './riskMatrixData';
+import React, { useMemo, useState } from 'react';
+import { Crosshair, Target, Zap } from 'lucide-react';
+import { Badge, Banner, Button, Card, Checkbox, Field, Select, Tabs } from '../../../../ui';
+import { AccidentReport, NearMissReport, SafetyIncident, SafetyObservation } from '../../types';
+import { RiskMatrixResult, computeTargetDateString, evaluateRiskCell } from './riskMatrixData';
 import { RiskMatrixGrid } from './RiskMatrixGrid';
 
 export type { RiskMatrixResult };
@@ -19,7 +16,6 @@ interface RiskAssessmentMatrixProps {
   onUpdateNearMiss?: (id: string, data: Partial<NearMissReport>) => Promise<void> | void;
   onUpdateAccident?: (id: string, data: Partial<AccidentReport>) => Promise<void> | void;
   onUpdateIncident?: (id: string, data: Partial<SafetyIncident>) => Promise<void> | void;
-  /** Compact mode for embedding inside Coordinator Assessment or Raise Modals */
   compact?: boolean;
   initialLikelihood?: number;
   initialSeverity?: number;
@@ -53,7 +49,7 @@ export default function RiskAssessmentMatrix({
   initialLikelihood = 4,
   initialSeverity = 4,
   onSelectPriority,
-  isCoordinatorRole = false
+  isCoordinatorRole = false,
 }: RiskAssessmentMatrixProps) {
   const [selectedLikelihood, setSelectedLikelihood] = useState<number>(initialLikelihood);
   const [selectedSeverity, setSelectedSeverity] = useState<number>(initialSeverity);
@@ -63,11 +59,10 @@ export default function RiskAssessmentMatrix({
   const [lastAssignedBanner, setLastAssignedBanner] = useState<string | null>(null);
   const [localPriorityOverrides, setLocalPriorityOverrides] = useState<Record<string, RiskMatrixResult>>({});
 
-  // Build unified list of safety items that can be prioritized
   const assessableItems = useMemo<UnifiedAssessableItem[]>(() => {
     const list: UnifiedAssessableItem[] = [];
 
-    observations.forEach(obs => {
+    observations.forEach((obs) => {
       const cat = obs.category;
       const infL = cat === 'A' ? 4 : cat === 'B' ? 3 : 2;
       const infS = cat === 'A' ? 4 : cat === 'B' ? 3 : 2;
@@ -81,13 +76,13 @@ export default function RiskAssessmentMatrix({
         date: obs.date,
         currentPriorityLabel: cat
           ? `Category ${cat} (${cat === 'A' ? 'P1 Critical' : cat === 'B' ? 'P2 High' : 'P3 Medium'})`
-          : 'Unassigned (Pending Coordinator)',
+          : 'Unassigned (Pending coordinator)',
         inferredLikelihood: infL,
-        inferredSeverity: infS
+        inferredSeverity: infS,
       });
     });
 
-    nearMisses.forEach(nm => {
+    nearMisses.forEach((nm) => {
       list.push({
         uid: `nm-${nm.id}`,
         rawId: nm.id,
@@ -96,13 +91,13 @@ export default function RiskAssessmentMatrix({
         title: nm.briefDescription,
         location: `${nm.deptPlant} · ${nm.exactLocation}`,
         date: nm.incidentDate,
-        currentPriorityLabel: nm.status === 'Closed' ? 'P3 Medium (Closed)' : 'P2 High (Active Investigation)',
+        currentPriorityLabel: nm.status === 'Closed' ? 'P3 Medium (Closed)' : 'P2 High (Active investigation)',
         inferredLikelihood: 3,
-        inferredSeverity: 3
+        inferredSeverity: 3,
       });
     });
 
-    accidents.forEach(acc => {
+    accidents.forEach((acc) => {
       const hasLti = (acc.mandaysLost || 0) > 0;
       list.push({
         uid: `acc-${acc.id}`,
@@ -114,11 +109,11 @@ export default function RiskAssessmentMatrix({
         date: acc.accidentDate,
         currentPriorityLabel: hasLti ? 'P1 Critical (Category A · LTI)' : 'P2 High (Category B · Medical)',
         inferredLikelihood: hasLti ? 4 : 3,
-        inferredSeverity: hasLti ? 4 : 3
+        inferredSeverity: hasLti ? 4 : 3,
       });
     });
 
-    incidents.forEach(inc => {
+    incidents.forEach((inc) => {
       const isHigh = inc.type === 'Minor Injury' || inc.type === 'Near Miss';
       list.push({
         uid: `inc-${inc.id}`,
@@ -130,7 +125,7 @@ export default function RiskAssessmentMatrix({
         date: inc.incidentDate,
         currentPriorityLabel: `${inc.type} (${inc.status})`,
         inferredLikelihood: isHigh ? 4 : 3,
-        inferredSeverity: isHigh ? 4 : 2
+        inferredSeverity: isHigh ? 4 : 2,
       });
     });
 
@@ -139,14 +134,12 @@ export default function RiskAssessmentMatrix({
 
   const filteredItems = useMemo(() => {
     if (sourceFilter === 'all') return assessableItems;
-    return assessableItems.filter(item => item.source === sourceFilter);
+    return assessableItems.filter((item) => item.source === sourceFilter);
   }, [assessableItems, sourceFilter]);
 
   const activeItem = useMemo(() => {
-    if (!selectedRecordUid && filteredItems.length > 0) {
-      return filteredItems[0];
-    }
-    return filteredItems.find(i => i.uid === selectedRecordUid) || filteredItems[0] || null;
+    if (!selectedRecordUid && filteredItems.length > 0) return filteredItems[0];
+    return filteredItems.find((i) => i.uid === selectedRecordUid) || filteredItems[0] || null;
   }, [filteredItems, selectedRecordUid]);
 
   const currentEvaluation = useMemo(
@@ -154,38 +147,23 @@ export default function RiskAssessmentMatrix({
     [selectedLikelihood, selectedSeverity]
   );
 
-  // Apply priority level to the selected record
   const applyPriorityToRecord = async (result: RiskMatrixResult, targetItem: UnifiedAssessableItem | null) => {
-    if (onSelectPriority) {
-      onSelectPriority(result);
-    }
-
+    if (onSelectPriority) onSelectPriority(result);
     if (!targetItem) return;
 
-    setLocalPriorityOverrides(prev => ({
-      ...prev,
-      [targetItem.uid]: result
-    }));
-
+    setLocalPriorityOverrides((prev) => ({ ...prev, [targetItem.uid]: result }));
     const targetDateStr = computeTargetDateString(result.recommendedTargetDays);
 
     if (targetItem.source === 'observation' && onUpdateObservation) {
-      await onUpdateObservation(targetItem.rawId, {
-        category: result.category,
-        targetDate: targetDateStr
-      });
+      await onUpdateObservation(targetItem.rawId, { category: result.category, targetDate: targetDateStr });
     } else if (targetItem.source === 'nearmiss' && onUpdateNearMiss) {
-      await onUpdateNearMiss(targetItem.rawId, {
-        actionTargetDate: targetDateStr
-      });
+      await onUpdateNearMiss(targetItem.rawId, { actionTargetDate: targetDateStr });
     } else if (targetItem.source === 'accident' && onUpdateAccident) {
       await onUpdateAccident(targetItem.rawId, {
-        status: result.score >= 15 ? 'Under Coordinator Investigation' : 'Actions In-Progress'
+        status: result.score >= 15 ? 'Under Coordinator Investigation' : 'Actions In-Progress',
       });
     } else if (targetItem.source === 'incident' && onUpdateIncident) {
-      await onUpdateIncident(targetItem.rawId, {
-        targetDate: targetDateStr
-      });
+      await onUpdateIncident(targetItem.rawId, { targetDate: targetDateStr });
     }
 
     setLastAssignedBanner(
@@ -200,9 +178,7 @@ export default function RiskAssessmentMatrix({
 
     if (compact && onSelectPriority) {
       onSelectPriority(result);
-      setLastAssignedBanner(
-        `Auto-assigned ${result.priorityLevel} → Category ${result.category} (Risk Score: ${result.score}/25)`
-      );
+      setLastAssignedBanner(`Selected ${result.priorityLevel} → Category ${result.category} (Score ${result.score}/25)`);
       return;
     }
 
@@ -211,20 +187,17 @@ export default function RiskAssessmentMatrix({
     }
   };
 
-  // COMPACT MODE (Used inside Coordinator Assessment Modal or Initiator Forms)
   if (compact) {
     return (
-      <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
-          <div className="flex items-center space-x-2">
-            <Crosshair className="w-4 h-4 text-amber-600" />
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-900 font-mono">
-              Interactive 5×5 Risk Assessment Matrix (Click Cell to Auto-Assign Priority)
-            </span>
+      <Card className="p-4 space-y-3 bg-sunken">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2">
+          <div className="flex items-center gap-2 text-xs font-semibold text-ink">
+            <Crosshair className="w-4 h-4 text-warn" />
+            <span>Interactive 5×5 risk matrix (click cell to set priority)</span>
           </div>
-          <span className="text-xs font-mono font-bold text-slate-700">
-            Score: {currentEvaluation.score}/25 · {currentEvaluation.priorityLevel} (Cat {currentEvaluation.category})
-          </span>
+          <Badge tone={currentEvaluation.score >= 15 ? 'danger' : currentEvaluation.score >= 8 ? 'warn' : 'info'}>
+            Score {currentEvaluation.score}/25 · {currentEvaluation.priorityLevel} (Cat {currentEvaluation.category})
+          </Badge>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
@@ -237,103 +210,63 @@ export default function RiskAssessmentMatrix({
             />
           </div>
 
-          {/* Selected Cell Output Summary */}
-          <div className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-3.5 space-y-2">
-            <div className="text-xs font-mono text-slate-500">
+          <Card className="lg:col-span-5 p-3.5 space-y-2">
+            <div className="text-xs text-ink-muted">
               L{selectedLikelihood} ({currentEvaluation.likelihoodLabel}) × S{selectedSeverity} ({currentEvaluation.severityLabel})
             </div>
-            <div className="text-sm font-black text-slate-900">
+            <div className="text-sm font-semibold text-ink">
               {currentEvaluation.priorityLevel} · Category {currentEvaluation.category}
             </div>
-            <div className="text-xs text-slate-600 leading-relaxed">
-              <strong className="text-slate-800">SLA:</strong> {currentEvaluation.slaTarget}
+            <div className="text-xs text-ink-muted">
+              <strong className="text-ink">SLA:</strong> {currentEvaluation.slaTarget}
             </div>
-            <div className="text-xs text-slate-600 leading-snug">
-              {currentEvaluation.actionProtocol}
-            </div>
-            {lastAssignedBanner && (
-              <div className="text-xs font-semibold text-emerald-700 flex items-center space-x-1 pt-1">
-                <CheckCircle className="w-3.5 h-3.5 shrink-0" />
-                <span>{lastAssignedBanner}</span>
-              </div>
-            )}
-          </div>
+            <div className="text-xs text-ink-muted">{currentEvaluation.actionProtocol}</div>
+            {lastAssignedBanner && <Badge tone="ok">{lastAssignedBanner}</Badge>}
+          </Card>
         </div>
-      </div>
+      </Card>
     );
   }
 
-  // FULL STANDALONE INTERACTIVE RISK MATRIX VIEW
   return (
     <div className="space-y-6">
-      {/* Top Executive Context Header */}
-      <div className="bg-slate-900 text-white rounded-2xl p-6 border border-slate-800 shadow-sm">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex items-center space-x-2 text-xs text-amber-400 font-mono">
-              <Target className="w-4 h-4" />
-              <span>ISO 45001 / EHS HIRA Risk Evaluation</span>
-              <span aria-hidden="true">·</span>
-              <span>5×5 Likelihood vs Severity</span>
-            </div>
-            <h2 className="text-xl font-bold tracking-tight text-white">
-              Risk Assessment Matrix (Likelihood × Severity)
-            </h2>
+      <Card className="p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2 text-xs text-ink-muted">
+            <Target className="w-4 h-4 text-danger" />
+            <span>ISO 45001 / EHS HIRA risk evaluation • 5×5 likelihood vs severity</span>
           </div>
-
-          {/* Live Calculated Score Readout */}
-          <div className="bg-slate-800/90 border border-slate-700 rounded-xl px-5 py-3.5 flex items-center space-x-4 shrink-0">
-            <div>
-              <div className="text-xs font-mono uppercase tracking-wider text-slate-400">
-                Active Matrix Cell
-              </div>
-              <div className="text-lg font-black font-mono text-white mt-0.5">
-                L{selectedLikelihood} × S{selectedSeverity} = {currentEvaluation.score}/25
-              </div>
-              <div className="text-xs font-semibold text-amber-400">
-                {currentEvaluation.priorityLevel} · Category {currentEvaluation.category}
-              </div>
-            </div>
-          </div>
+          <h2 className="text-base font-semibold text-ink">Risk assessment matrix</h2>
         </div>
-      </div>
 
-      {/* Confirmation Banner when a cell click assigns priority */}
+        <div className="bg-sunken border border-line rounded-lg px-4 py-2.5 shrink-0">
+          <div className="text-xs text-ink-muted">Active matrix cell</div>
+          <div className="text-base font-semibold tabular-nums text-ink">
+            L{selectedLikelihood} × S{selectedSeverity} = {currentEvaluation.score}/25
+          </div>
+          <Badge tone={currentEvaluation.score >= 15 ? 'danger' : currentEvaluation.score >= 8 ? 'warn' : 'info'}>
+            {currentEvaluation.priorityLevel} · Category {currentEvaluation.category}
+          </Badge>
+        </div>
+      </Card>
+
       {lastAssignedBanner && (
-        <div className="bg-emerald-950 text-emerald-200 border border-emerald-800 rounded-xl px-4 py-3 flex items-center justify-between text-xs">
-          <div className="flex items-center space-x-2.5">
-            <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" />
-            <span className="font-semibold">{lastAssignedBanner}</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setLastAssignedBanner(null)}
-            className="text-emerald-400 hover:text-white font-mono text-xs cursor-pointer"
-          >
-            Dismiss
-          </button>
-        </div>
+        <Banner
+          tone="ok"
+          title="Priority updated"
+          action={<Button size="sm" variant="ghost" onClick={() => setLastAssignedBanner(null)}>Dismiss</Button>}
+        >
+          {lastAssignedBanner}
+        </Banner>
       )}
 
-      {/* Main Two-Column Workspace: Left = 5x5 Interactive Grid, Right = Incident Selector & Priority Assignment Inspector */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        {/* LEFT COLUMN (7 cols): Interactive 5x5 Matrix Grid */}
-        <div className="xl:col-span-7 bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-            <div>
-              <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider font-mono">
-                5×5 Risk Matrix (Likelihood × Severity)
-              </h3>
-            </div>
-
+        <Card className="xl:col-span-7 p-5 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
+            <h3 className="text-sm font-semibold text-ink">5×5 Risk matrix (Likelihood × Severity)</h3>
             {isCoordinatorRole && (
-              <label className="flex items-center space-x-2 text-xs font-semibold text-slate-700 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={autoAssignOnClick}
-                  onChange={(e) => setAutoAssignOnClick(e.target.checked)}
-                  className="rounded border-slate-300 text-amber-600 focus:ring-amber-500"
-                />
+              <label className="flex items-center gap-2 text-xs text-ink cursor-pointer">
+                <Checkbox checked={autoAssignOnClick} onChange={(e) => setAutoAssignOnClick(e.target.checked)} />
                 <span>Auto-assign on cell click</span>
               </label>
             )}
@@ -345,198 +278,141 @@ export default function RiskAssessmentMatrix({
             onCellClick={handleCellClick}
           />
 
-          {/* Priority Band Legend (Clean unboxed rows with clear typographic hierarchy) */}
-          <div className="pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-            <div className="p-3 rounded-xl bg-rose-50/70 border border-rose-200">
-              <div className="font-mono font-bold text-rose-800">Score 15–25 · P1 Critical</div>
-              <div className="font-semibold text-slate-900 mt-0.5">Category A (Stop Work)</div>
-              <div className="text-xs text-slate-600 mt-0.5">&lt; 2 Hr Containment SLA</div>
-            </div>
-            <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200">
-              <div className="font-mono font-bold text-amber-900">Score 8–12 · P2 High</div>
-              <div className="font-semibold text-slate-900 mt-0.5">Category B (Urgent CAPA)</div>
-              <div className="text-xs text-slate-600 mt-0.5">24 Hr ICA · 3-Day PCA</div>
-            </div>
-            <div className="p-3 rounded-xl bg-yellow-50/80 border border-yellow-300">
-              <div className="font-mono font-bold text-yellow-900">Score 4–6 · P3 Medium</div>
-              <div className="font-semibold text-slate-900 mt-0.5">Category C (Standard Fix)</div>
-              <div className="text-xs text-slate-600 mt-0.5">7-Day Engineering / SOP</div>
-            </div>
-            <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
-              <div className="font-mono font-bold text-emerald-800">Score 1–3 · P4 Low</div>
-              <div className="font-semibold text-slate-900 mt-0.5">Category C (Monitor)</div>
-              <div className="text-xs text-slate-600 mt-0.5">14-Day Gemba Sustenance</div>
-            </div>
+          <div className="pt-4 border-t border-line grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <Card className="p-3" stripe="danger">
+              <div className="font-semibold text-danger-ink">Score 15–25 · P1 Critical</div>
+              <div className="text-ink mt-0.5">Category A (Stop work)</div>
+              <div className="text-ink-muted mt-0.5">&lt; 2 hr containment SLA</div>
+            </Card>
+            <Card className="p-3" stripe="warn">
+              <div className="font-semibold text-warn-ink">Score 8–12 · P2 High</div>
+              <div className="text-ink mt-0.5">Category B (Urgent CAPA)</div>
+              <div className="text-ink-muted mt-0.5">24 hr ICA · 3-day PCA</div>
+            </Card>
+            <Card className="p-3" stripe="brand">
+              <div className="font-semibold text-brand-ink">Score 4–6 · P3 Medium</div>
+              <div className="text-ink mt-0.5">Category C (Standard fix)</div>
+              <div className="text-ink-muted mt-0.5">7-day engineering / SOP</div>
+            </Card>
+            <Card className="p-3" stripe="ok">
+              <div className="font-semibold text-ok-ink">Score 1–3 · P4 Low</div>
+              <div className="text-ink mt-0.5">Category C (Monitor)</div>
+              <div className="text-ink-muted mt-0.5">14-day Gemba sustenance</div>
+            </Card>
           </div>
-        </div>
+        </Card>
 
-        {/* RIGHT COLUMN (5 cols): Target Incident Selector & Auto-Assigned Priority Action Card */}
         <div className="xl:col-span-5 space-y-5">
-          {/* Card 1: Target Incident Selector */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div>
-                <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider font-mono">
-                  1. Target Incident
-                </h3>
-              </div>
-              <span className="text-xs font-mono text-slate-500">
-                {filteredItems.length} records
-              </span>
+          <Card className="p-5 space-y-4">
+            <div className="flex items-center justify-between border-b border-line pb-2">
+              <h3 className="text-sm font-semibold text-ink">1. Target incident</h3>
+              <Badge tone="neutral">{filteredItems.length} records</Badge>
             </div>
 
-            {/* Interactive Source Filter Tabs */}
-            <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-xl">
-              {(['all', 'observation', 'nearmiss', 'accident'] as const).map((tab) => (
-                <button
-                  key={tab}
-                  type="button"
-                  onClick={() => {
-                    setSourceFilter(tab);
-                    setSelectedRecordUid('');
-                  }}
-                  className={`flex-1 py-1.5 px-2.5 rounded-lg text-xs font-semibold transition cursor-pointer capitalize ${
-                    sourceFilter === tab
-                      ? 'bg-white text-slate-900 shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  {tab === 'all'
-                    ? 'All Incidents'
-                    : tab === 'observation'
-                    ? 'Observations'
-                    : tab === 'nearmiss'
-                    ? 'Near Misses'
-                    : 'Accidents'}
-                </button>
-              ))}
-            </div>
+            <Tabs
+              value={sourceFilter}
+              onChange={(v) => {
+                setSourceFilter(v as any);
+                setSelectedRecordUid('');
+              }}
+              tabs={[
+                { id: 'all', label: 'All' },
+                { id: 'observation', label: 'Observations' },
+                { id: 'nearmiss', label: 'Near misses' },
+                { id: 'accident', label: 'Accidents' },
+              ]}
+            />
 
-            {/* Dropdown Selector */}
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Target Safety Record
-              </label>
-              <select
+            <Field label="Target safety record">
+              <Select
                 value={activeItem?.uid || ''}
                 onChange={(e) => {
                   const nextUid = e.target.value;
                   setSelectedRecordUid(nextUid);
-                  const found = assessableItems.find(i => i.uid === nextUid);
+                  const found = assessableItems.find((i) => i.uid === nextUid);
                   if (found) {
                     const override = localPriorityOverrides[found.uid];
                     setSelectedLikelihood(override ? override.likelihood : found.inferredLikelihood);
                     setSelectedSeverity(override ? override.severity : found.inferredSeverity);
                   }
                 }}
-                className="w-full text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
               >
                 {filteredItems.map((item) => (
                   <option key={item.uid} value={item.uid}>
                     [{item.code}] {item.location} — {item.title.slice(0, 65)}
                   </option>
                 ))}
-              </select>
-            </div>
+              </Select>
+            </Field>
 
-            {/* Active Incident Details Box */}
             {activeItem && (
-              <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2 text-xs">
-                <div className="flex items-center justify-between text-slate-500 font-mono text-xs">
-                  <span>{activeItem.code}</span>
+              <div className="bg-sunken border border-line rounded-lg p-3.5 space-y-2 text-xs">
+                <div className="flex flex-wrap items-center gap-2 text-ink-muted">
+                  <span className="font-code text-ink">{activeItem.code}</span>
                   <span>·</span>
                   <span>{activeItem.date}</span>
                   <span>·</span>
                   <span>{activeItem.location}</span>
                 </div>
-                <div className="font-semibold text-slate-900 leading-snug">
-                  {activeItem.title}
-                </div>
-                <div className="pt-1 flex items-center justify-between text-xs text-slate-600 border-t border-slate-200/80">
-                  <span>Current Assigned Priority:</span>
-                  <span className="font-mono font-bold text-slate-900">
+                <div className="font-medium text-ink">{activeItem.title}</div>
+                <div className="pt-2 flex items-center justify-between text-ink-muted border-t border-line">
+                  <span>Current priority:</span>
+                  <strong className="text-ink">
                     {localPriorityOverrides[activeItem.uid]
-                      ? `${localPriorityOverrides[activeItem.uid].priorityLevel} (Cat ${
-                          localPriorityOverrides[activeItem.uid].category
-                        } · Score ${localPriorityOverrides[activeItem.uid].score})`
+                      ? `${localPriorityOverrides[activeItem.uid].priorityLevel} (Cat ${localPriorityOverrides[activeItem.uid].category} · Score ${localPriorityOverrides[activeItem.uid].score})`
                       : activeItem.currentPriorityLabel}
-                  </span>
+                  </strong>
                 </div>
               </div>
             )}
-          </div>
+          </Card>
 
-          {/* Card 2: Evaluated Priority Level & One-Click Assignment */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-4">
-            <div className="border-b border-slate-100 pb-3 flex items-center justify-between">
+          <Card className="p-5 space-y-4">
+            <div className="border-b border-line pb-2 flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider font-mono">
-                  2. Calculated Priority &amp; Escalation SLA
-                </h3>
-                <p className="text-xs text-slate-500">
-                  Based on clicked cell (L{selectedLikelihood} × S{selectedSeverity})
-                </p>
+                <h3 className="text-sm font-semibold text-ink">2. Calculated priority &amp; SLA</h3>
+                <p className="text-xs text-ink-muted">Based on selected cell (L{selectedLikelihood} × S{selectedSeverity})</p>
               </div>
-              <div className="text-right font-mono">
-                <span className="text-xs text-slate-500">Risk Score: </span>
-                <span className="text-base font-black text-slate-900">
-                  {currentEvaluation.score}/25
-                </span>
+              <Badge tone="neutral">{currentEvaluation.score}/25</Badge>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 text-xs">
+              <div className="bg-sunken border border-line rounded-lg p-3">
+                <div className="text-ink-muted">Priority level</div>
+                <div className="text-sm font-semibold text-ink mt-1">{currentEvaluation.priorityLevel}</div>
+              </div>
+              <div className="bg-sunken border border-line rounded-lg p-3">
+                <div className="text-ink-muted">EHS category</div>
+                <div className="text-sm font-semibold text-ink mt-1">
+                  Category {currentEvaluation.category} ({currentEvaluation.incidentSeverity})
+                </div>
               </div>
             </div>
 
-            <div className="space-y-3 text-xs">
-              <div className="grid grid-cols-2 gap-3">
-                <div className="bg-slate-50 border border-slate-200 rounded-xl p-3">
-                  <div className="text-xs font-mono uppercase text-slate-500">
-                    Assigned Priority Level
-                  </div>
-                  <div className="text-sm font-black text-slate-900 mt-1">
-                    {currentEvaluation.priorityLevel}
-                  </div>
-                </div>
-                <div className="bg-slate-50 border border-slate-200 rounded-xl p-3">
-                  <div className="text-xs font-mono uppercase text-slate-500">
-                    EHS Hazard Category
-                  </div>
-                  <div className="text-sm font-black text-slate-900 mt-1">
-                    Category {currentEvaluation.category} ({currentEvaluation.incidentSeverity})
-                  </div>
-                </div>
+            <div className="bg-sunken border border-line rounded-lg p-3 space-y-1.5 text-xs">
+              <div className="flex items-center justify-between">
+                <span className="font-medium text-ink">Containment &amp; closure SLA:</span>
+                <strong className="text-ink">{currentEvaluation.slaTarget}</strong>
               </div>
-
-              <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <span className="font-semibold text-slate-700">Containment &amp; Closure SLA:</span>
-                  <span className="font-mono font-bold text-slate-900">
-                    {currentEvaluation.slaTarget}
-                  </span>
-                </div>
-                <div className="text-slate-600 leading-relaxed pt-1 border-t border-slate-200/70">
-                  <strong className="text-slate-800">Mandatory Protocol:</strong>{' '}
-                  {currentEvaluation.actionProtocol}
-                </div>
+              <div className="text-ink-muted pt-1 border-t border-line">
+                <strong className="text-ink">Mandatory protocol:</strong> {currentEvaluation.actionProtocol}
               </div>
-
-              {isCoordinatorRole ? (
-                <button
-                  type="button"
-                  onClick={() => applyPriorityToRecord(currentEvaluation, activeItem)}
-                  className="w-full py-2.5 px-4 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl text-xs transition flex items-center justify-center space-x-2 cursor-pointer shadow-xs"
-                >
-                  <Zap className="w-4 h-4" />
-                  <span>
-                    Assign {currentEvaluation.priorityLevel} (Category {currentEvaluation.category}) to{' '}
-                    {activeItem ? activeItem.code : 'Incident'}
-                  </span>
-                </button>
-              ) : (
-                <div className="w-full py-2.5 px-4 bg-slate-100 text-slate-600 border border-slate-200 font-mono font-semibold rounded-xl text-xs text-center">
-                  Safety Coordinator Role Required to Assign Priority
-                </div>
-              )}
             </div>
-          </div>
+
+            {isCoordinatorRole ? (
+              <Button
+                type="button"
+                variant="primary"
+                icon={Zap}
+                className="w-full"
+                onClick={() => applyPriorityToRecord(currentEvaluation, activeItem)}
+              >
+                Assign {currentEvaluation.priorityLevel} (Cat {currentEvaluation.category}) to {activeItem ? activeItem.code : 'Incident'}
+              </Button>
+            ) : (
+              <Banner tone="info">Safety coordinator role required to assign priority.</Banner>
+            )}
+          </Card>
         </div>
       </div>
     </div>

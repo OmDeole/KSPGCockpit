@@ -6,3 +6,4 @@ modules/login
 modules/landing
 modules/cft
 modules/dwm
+modules/safety

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Stethoscope, X } from 'lucide-react';
+import { Button, Card, Checkbox, Dialog, Field, Input, Select, Textarea } from '../../../../ui';
 import { AccidentReport, AccidentWitness } from '../../types';
 
 export function AccidentDoctorModal({
@@ -54,8 +54,6 @@ export function AccidentDoctorModal({
   const [docDoctorName, setDocDoctorName] = useState('Dr. ARJUN CHOUDHARY');
   const [docDoctorSign, setDocDoctorSign] = useState('Dr. A. Choudhary (MBBS / EHS Physician)');
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  if (!open) return null;
 
   const toggleLeadingActivity = (act: string) => {
     setDocLeadingActivities((prev) => (prev.includes(act) ? prev.filter((a) => a !== act) : [...prev, act]));
@@ -139,167 +137,125 @@ export function AccidentDoctorModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
-      <div className="bg-white rounded-2xl max-w-3xl w-full border border-slate-200 shadow-2xl overflow-hidden my-8 animate-fade-in max-h-[92vh] flex flex-col">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-rose-50">
-          <div className="flex items-center space-x-2.5">
-            <Stethoscope className="w-5 h-5 text-rose-600" />
-            <div>
-              <span className="text-xs font-bold text-rose-800 uppercase tracking-widest font-mono">
-                KSPG/EHS ACCIDENT REPORT · Page 01
-              </span>
-              <h3 className="text-base font-bold text-slate-900">
-                Raise Accident Report (Raised by Doctor / Process Owner)
-              </h3>
+    <Dialog open={open} onClose={onClose} title="Raise accident report (KSPG/EHS Page 01)" size="lg">
+      <form onSubmit={handleDoctorSubmit} className="space-y-5 text-xs">
+        <div className="space-y-3">
+          <div className="text-sm font-semibold text-ink border-b border-line pb-1">
+            1. Incident &amp; shift information (within 08 hrs of accident)
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <Field label="Division" required>
+              <Input type="text" value={docDivision} onChange={(e) => setDocDivision(e.target.value)} required />
+            </Field>
+            <Field label="Accident date" required>
+              <Input type="text" value={docAccidentDate} onChange={(e) => setDocAccidentDate(e.target.value)} required />
+            </Field>
+            <Field label="Accident time" required>
+              <Input type="text" value={docAccidentTime} onChange={(e) => setDocAccidentTime(e.target.value)} required />
+            </Field>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <Field label="Department" required>
+              <Input type="text" value={docDepartment} onChange={(e) => setDocDepartment(e.target.value)} required />
+            </Field>
+            <Field label="Exact site of accident" required>
+              <Input type="text" value={docExactSite} onChange={(e) => setDocExactSite(e.target.value)} required />
+            </Field>
+          </div>
+          <div>
+            <div className="font-medium text-ink mb-1.5">Leading activity</div>
+            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+              {['M/c. Operation', 'Matl. Handling', 'Maintenance', 'Office work', 'Driving', 'Other'].map((act) => (
+                <label key={act} className="flex items-center gap-1.5 cursor-pointer">
+                  <Checkbox checked={docLeadingActivities.includes(act)} onChange={() => toggleLeadingActivity(act)} />
+                  <span>{act}</span>
+                </label>
+              ))}
             </div>
           </div>
-          <button onClick={onClose} className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-200 transition">
-            <X className="w-5 h-5" />
-          </button>
+          <Field label="Brief description of accident" required>
+            <Textarea rows={2} value={docBriefDescription} onChange={(e) => setDocBriefDescription(e.target.value)} required />
+          </Field>
         </div>
 
-        <form onSubmit={handleDoctorSubmit} className="p-6 space-y-5 overflow-y-auto flex-1 text-xs">
-          <div className="space-y-3">
-            <h4 className="font-bold uppercase tracking-wider text-slate-900 font-mono border-b border-slate-100 pb-1">
-              1. Incident &amp; Shift Information (Within 08 Hrs of Accident)
-            </h4>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">Division</label>
-                <input type="text" value={docDivision} onChange={(e) => setDocDivision(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5" required />
-              </div>
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">Accident Date</label>
-                <input type="text" value={docAccidentDate} onChange={(e) => setDocAccidentDate(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 font-mono" required />
-              </div>
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">Accident Time</label>
-                <input type="text" value={docAccidentTime} onChange={(e) => setDocAccidentTime(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 font-mono" required />
-              </div>
+        <div className="space-y-3 pt-2 border-t border-line">
+          <div className="text-sm font-semibold text-ink border-b border-line pb-1">2. Injured person details</div>
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div className="sm:col-span-2">
+              <Field label="Name of injured" required>
+                <Input type="text" placeholder="e.g. PRINCE YADAV" value={docInjuredName} onChange={(e) => setDocInjuredName(e.target.value)} required />
+              </Field>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">Department where accident occurred</label>
-                <input type="text" value={docDepartment} onChange={(e) => setDocDepartment(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5" required />
-              </div>
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">Exact Site of Accident</label>
-                <input type="text" value={docExactSite} onChange={(e) => setDocExactSite(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5" required />
-              </div>
-            </div>
-            <div>
-              <label className="block font-semibold text-slate-700 mb-1.5">Leading Activity</label>
-              <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
-                {['M/c. Operation', 'Matl. Handling', 'Maintenance', 'Office work', 'Driving', 'Other'].map((act) => (
-                  <label key={act} className="flex items-center space-x-1.5 cursor-pointer">
-                    <input type="checkbox" checked={docLeadingActivities.includes(act)} onChange={() => toggleLeadingActivity(act)} className="rounded text-rose-600 focus:ring-rose-500" />
-                    <span>{act}</span>
-                  </label>
-                ))}
-              </div>
-            </div>
-            <div>
-              <label className="block font-semibold text-slate-700 mb-1">
-                Brief Description of Accident (Explain What happened, When &amp; How it happened?) <span className="text-rose-500">*</span>
-              </label>
-              <textarea rows={2} value={docBriefDescription} onChange={(e) => setDocBriefDescription(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5" required />
-            </div>
+            <Field label="Ticket no." required>
+              <Input type="text" placeholder="e.g. TS262" value={docTicketNo} onChange={(e) => setDocTicketNo(e.target.value)} required />
+            </Field>
+            <Field label="Age / Gender">
+              <Input type="text" placeholder="e.g. 24/M" value={docAgeGender} onChange={(e) => setDocAgeGender(e.target.value)} />
+            </Field>
           </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <Field label="Shift">
+              <Select value={docShift} onChange={(e) => setDocShift(e.target.value as any)}>
+                <option value="FIRST SHIFT">First shift</option>
+                <option value="SECOND SHIFT">Second shift</option>
+                <option value="THIRD SHIFT">Third shift</option>
+                <option value="GENERAL SHIFT">General shift</option>
+              </Select>
+            </Field>
+            <Field label="Duty start time">
+              <Input type="text" value={docDutyStartTime} onChange={(e) => setDocDutyStartTime(e.target.value)} />
+            </Field>
+            <Field label="Agency (caused injury)">
+              <Input type="text" value={docAgency} onChange={(e) => setDocAgency(e.target.value)} />
+            </Field>
+          </div>
+        </div>
 
-          <div className="space-y-3 pt-2 border-t border-slate-100">
-            <h4 className="font-bold uppercase tracking-wider text-slate-900 font-mono border-b border-slate-100 pb-1">
-              2. Injured Person Details
-            </h4>
-            <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-              <div className="sm:col-span-2">
-                <label className="block font-semibold text-slate-700 mb-1">Name of Injured <span className="text-rose-500">*</span></label>
-                <input type="text" placeholder="e.g. PRINCE YADAV" value={docInjuredName} onChange={(e) => setDocInjuredName(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5" required />
-              </div>
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">Ticket No. <span className="text-rose-500">*</span></label>
-                <input type="text" placeholder="e.g. TS262" value={docTicketNo} onChange={(e) => setDocTicketNo(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 font-mono" required />
-              </div>
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">Age / Gender</label>
-                <input type="text" placeholder="e.g. 24/M" value={docAgeGender} onChange={(e) => setDocAgeGender(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 font-mono" />
-              </div>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">Shift</label>
-                <select value={docShift} onChange={(e) => setDocShift(e.target.value as any)} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5">
-                  <option value="FIRST SHIFT">FIRST SHIFT</option>
-                  <option value="SECOND SHIFT">SECOND SHIFT</option>
-                  <option value="THIRD SHIFT">THIRD SHIFT</option>
-                  <option value="GENERAL SHIFT">GENERAL SHIFT</option>
-                </select>
-              </div>
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">Duty Start Time</label>
-                <input type="text" value={docDutyStartTime} onChange={(e) => setDocDutyStartTime(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 font-mono" />
-              </div>
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">Agency (Caused Injury)</label>
-                <input type="text" value={docAgency} onChange={(e) => setDocAgency(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5" />
-              </div>
-            </div>
+        <Card className="p-4 space-y-3" stripe="danger">
+          <div className="text-sm font-semibold text-ink border-b border-line pb-1">
+            3. Medical Officer (Doctor) assessment
           </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <Field label="Body part injured" required>
+              <Input type="text" placeholder="e.g. LEFT HAND THUMB" value={docBodyPartInjured} onChange={(e) => setDocBodyPartInjured(e.target.value)} required />
+            </Field>
+            <Field label="Nature of injury" required>
+              <Input type="text" placeholder="e.g. CUT INJURY" value={docNatureOfInjury} onChange={(e) => setDocNatureOfInjury(e.target.value)} required />
+            </Field>
+          </div>
+          <Field label="Treatment given at OHC" required>
+            <Input type="text" placeholder="e.g. CLEANING & DRESSING" value={docTreatmentGivenOHC} onChange={(e) => setDocTreatmentGivenOHC(e.target.value)} required />
+          </Field>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <Field label="Hospital sent">
+              <Input type="text" value={docHospitalSent} onChange={(e) => setDocHospitalSent(e.target.value)} />
+            </Field>
+            <Field label="Resumed duty date">
+              <Input type="text" value={docResumedDutyDate} onChange={(e) => setDocResumedDutyDate(e.target.value)} />
+            </Field>
+            <Field label="Mandays lost">
+              <Input type="number" min={0} value={docMandaysLost} onChange={(e) => setDocMandaysLost(Number(e.target.value) || 0)} />
+            </Field>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <Field label="Medical officer name" required>
+              <Input type="text" placeholder="e.g. Dr. ARJUN CHOUDHARY" value={docDoctorName} onChange={(e) => setDocDoctorName(e.target.value)} required />
+            </Field>
+            <Field label="Credential / signature">
+              <Input type="text" value={docDoctorSign} onChange={(e) => setDocDoctorSign(e.target.value)} />
+            </Field>
+          </div>
+        </Card>
 
-          <div className="space-y-3 pt-3 border-t-2 border-rose-300 bg-rose-50/50 p-4 rounded-xl">
-            <div className="flex items-center space-x-2 text-rose-900 font-bold border-b border-rose-200 pb-1">
-              <Stethoscope className="w-4 h-4 text-rose-600" />
-              <span className="uppercase tracking-wider font-mono">3. This Section TO BE FILLED BY MEDICAL OFFICER (Doctor)</span>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block font-semibold text-rose-950 mb-1">Body Part Injured <span className="text-rose-500">*</span></label>
-                <input type="text" placeholder="e.g. LEFT HAND THUMB" value={docBodyPartInjured} onChange={(e) => setDocBodyPartInjured(e.target.value)} className="w-full bg-white border border-rose-300 rounded-lg px-3 py-1.5 font-bold uppercase" required />
-              </div>
-              <div>
-                <label className="block font-semibold text-rose-950 mb-1">Nature of Injury <span className="text-rose-500">*</span></label>
-                <input type="text" placeholder="e.g. CUT INJURY, LACERATION, CONTUSION" value={docNatureOfInjury} onChange={(e) => setDocNatureOfInjury(e.target.value)} className="w-full bg-white border border-rose-300 rounded-lg px-3 py-1.5 font-bold uppercase" required />
-              </div>
-            </div>
-            <div>
-              <label className="block font-semibold text-slate-800 mb-1">What Treatment given at O.H.C. (Dispensary) <span className="text-rose-500">*</span></label>
-              <input type="text" placeholder="e.g. CLEANING & DRESSING, TETANUS TOXOID" value={docTreatmentGivenOHC} onChange={(e) => setDocTreatmentGivenOHC(e.target.value)} className="w-full bg-white border border-rose-300 rounded-lg px-3 py-1.5" required />
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">Injured Sent to which Hospital</label>
-                <input type="text" value={docHospitalSent} onChange={(e) => setDocHospitalSent(e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5" />
-              </div>
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">Resumed Duty Date</label>
-                <input type="text" value={docResumedDutyDate} onChange={(e) => setDocResumedDutyDate(e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5" />
-              </div>
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">Mandays Lost</label>
-                <input type="number" min={0} value={docMandaysLost} onChange={(e) => setDocMandaysLost(Number(e.target.value) || 0)} className="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 font-mono font-bold" />
-              </div>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-              <div>
-                <label className="block font-semibold text-rose-950 mb-1">Name of Medical Officer (Doctor) <span className="text-rose-500">*</span></label>
-                <input type="text" placeholder="e.g. Dr. ARJUN CHOUDHARY" value={docDoctorName} onChange={(e) => setDocDoctorName(e.target.value)} className="w-full bg-white border border-rose-300 rounded-lg px-3 py-1.5 font-bold" required />
-              </div>
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">Doctor Signature / Credential</label>
-                <input type="text" value={docDoctorSign} onChange={(e) => setDocDoctorSign(e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 italic" />
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center justify-end space-x-3 pt-4 border-t border-slate-200">
-            <button type="button" onClick={onClose} className="px-4 py-2 border border-slate-200 text-slate-700 rounded-xl font-semibold hover:bg-slate-50 transition">
-              Cancel
-            </button>
-            <button type="submit" disabled={isSubmitting} className="px-5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold transition shadow-sm">
-              {isSubmitting ? 'Submitting Form...' : 'Submit Doctor Report'}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <div className="flex items-center justify-end gap-2 pt-3 border-t border-line">
+          <Button type="button" variant="secondary" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button type="submit" variant="primary" disabled={isSubmitting} loading={isSubmitting}>
+            {isSubmitting ? 'Submitting form...' : 'Submit doctor report'}
+          </Button>
+        </div>
+      </form>
+    </Dialog>
   );
 }

@@ -1,6 +1,15 @@
 import React from 'react';
-import { Button, Dialog, Field, Input, Select, Textarea } from '../../../../ui';
-import { SafetyAuditLog, SafetyCommitteePolicy, SafetyReviewDecision } from '../../types';
+import { Badge, Button, Card, Dialog, Field, Input, Select, Textarea } from '../../../../ui';
+import {
+  AccidentReport,
+  NearMissReport,
+  SafetyAuditLog,
+  SafetyCommitteePolicy,
+  SafetyNotification,
+  SafetyObservation,
+  SafetyReviewDecision,
+  SafetyRole,
+} from '../../types';
 
 export type GovernanceRecordKind = 'observation' | 'nearmiss' | 'accident';
 
@@ -16,6 +25,113 @@ export interface GovernanceQueueItem {
   dueDate: string;
   createdAt: string;
   raw: any;
+}
+
+export function buildGovernanceQueueItems(
+  observations: SafetyObservation[],
+  nearMisses: NearMissReport[],
+  accidents: AccidentReport[],
+  safetyRole: SafetyRole,
+  filterMode: 'all' | 'pending' | 'clarification' | 'drafts' | 'overdue'
+): GovernanceQueueItem[] {
+  const todayStr = new Date().toISOString().split('T')[0];
+  const items: GovernanceQueueItem[] = [];
+
+  observations.forEach((o) => {
+    items.push({
+      kind: 'observation',
+      id: o.id,
+      code: `SO #${o.srNo}`,
+      title: o.beforeCondition || 'Safety observation',
+      location: `${o.minifactory} — ${o.station}`,
+      reporter: o.raisedBy,
+      status: o.status,
+      reviewStatus: o.reviewStatus || 'Pending Committee Review',
+      dueDate: o.dueDate || o.targetDate || '',
+      createdAt: o.createdAt,
+      raw: o,
+    });
+  });
+
+  nearMisses.forEach((n) => {
+    items.push({
+      kind: 'nearmiss',
+      id: n.id,
+      code: `NM #${n.srNo}`,
+      title: n.briefDescription || 'Near miss report',
+      location: `${n.deptPlant} — ${n.exactLocation}`,
+      reporter: n.incidentReportedBy,
+      status: n.status,
+      reviewStatus: n.reviewStatus || 'Pending Committee Review',
+      dueDate: n.actionTargetDate || '',
+      createdAt: n.createdAt,
+      raw: n,
+    });
+  });
+
+  if (safetyRole !== 'initiator') {
+    accidents.forEach((a) => {
+      items.push({
+        kind: 'accident',
+        id: a.id,
+        code: `ACC ${a.recordNo}`,
+        title: `${a.natureOfInjury || 'Injury'} (${a.bodyPartInjured || 'Unspecified'})`,
+        location: `${a.division} — ${a.exactSite || a.department}`,
+        reporter: a.medicalOfficerName,
+        status: a.status,
+        reviewStatus: a.reviewStatus || 'Pending Committee Review',
+        dueDate: a.investigationDate || '',
+        createdAt: a.createdAt,
+        raw: a,
+      });
+    });
+  }
+
+  return items.filter((it) => {
+    if (filterMode === 'pending') return it.reviewStatus === 'Pending Committee Review';
+    if (filterMode === 'clarification') {
+      const medClar = it.kind === 'accident' && (it.raw as AccidentReport).medicalClarificationRequested;
+      return it.reviewStatus === 'Clarification Requested' || it.reviewStatus === 'Changes Recommended' || medClar;
+    }
+    if (filterMode === 'drafts') return it.reviewStatus === 'Draft';
+    if (filterMode === 'overdue') {
+      return it.status !== 'Closed' && it.dueDate && /^\d{4}-\d{2}-\d{2}$/.test(it.dueDate) && it.dueDate < todayStr;
+    }
+    return true;
+  });
+}
+
+export function GovernanceNotificationsCard({
+  notifications,
+  onMarkNotificationsRead,
+}: {
+  notifications: SafetyNotification[];
+  onMarkNotificationsRead: (id?: string) => Promise<void>;
+}) {
+  if (notifications.length === 0) return null;
+  return (
+    <Card className="p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <div className="flex items-center gap-2">
+          <Badge tone="info">{notifications.length} unread</Badge>
+          <span className="text-sm font-medium text-ink">Safety workflow notifications</span>
+        </div>
+        <Button size="sm" variant="secondary" onClick={() => onMarkNotificationsRead()}>
+          Mark all read
+        </Button>
+      </div>
+      <div className="space-y-1.5">
+        {notifications.slice(0, 4).map((n) => (
+          <div key={n.id} className="flex items-center justify-between gap-3 rounded-md bg-sunken px-3 py-2 text-xs text-ink">
+            <span>{n.message}</span>
+            <Button size="sm" variant="ghost" onClick={() => onMarkNotificationsRead(n.id)}>
+              Dismiss
+            </Button>
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
 }
 
 export interface SafetyGovernanceDialogsProps {

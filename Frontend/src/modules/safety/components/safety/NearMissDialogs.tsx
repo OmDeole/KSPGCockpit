@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { X } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Badge, Button, Card, Dialog, Field, Input, Select, Textarea } from '../../../../ui';
 import { NearMissReport } from '../../types';
 
 export function NearMissRaiseDialog({
@@ -23,8 +23,6 @@ export function NearMissRaiseDialog({
   const [exactLocation, setExactLocation] = useState('');
   const [briefDescription, setBriefDescription] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  if (!open) return null;
 
   const handleRaiseSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -62,161 +60,61 @@ export function NearMissRaiseDialog({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
-      <div className="bg-white rounded-2xl max-w-xl w-full border border-slate-200 shadow-xl overflow-hidden my-8 animate-fade-in">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-orange-50">
-          <div>
-            <span className="text-xs font-bold text-orange-800 uppercase tracking-widest font-mono">
-              Near-miss Incident Report
-            </span>
-            <h3 className="text-base font-bold text-slate-900 mt-0.5">Raise Near-Miss Incident</h3>
-          </div>
-          <button
-            onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-200 transition"
-          >
-            <X className="w-5 h-5" />
-          </button>
+    <Dialog open={open} onClose={onClose} title="Raise near-miss incident" size="md">
+      <form onSubmit={handleRaiseSubmit} className="space-y-4">
+        <div className="grid grid-cols-3 gap-3">
+          <Field label="Incident date" required>
+            <Input type="text" value={incidentDate} onChange={(e) => setIncidentDate(e.target.value)} required />
+          </Field>
+          <Field label="Incident time" required>
+            <Input type="text" value={incidentTime} onChange={(e) => setIncidentTime(e.target.value)} required />
+          </Field>
+          <Field label="Incident type">
+            <Select value={incidentType} onChange={(e) => setIncidentType(e.target.value as any)}>
+              <option value="F">F (Fire / Fall)</option>
+              <option value="PD">PD (Property damage)</option>
+              <option value="E">E (Environmental)</option>
+              <option value="Other">Other</option>
+            </Select>
+          </Field>
         </div>
 
-        <form onSubmit={handleRaiseSubmit} className="p-6 space-y-4">
-          <div className="grid grid-cols-3 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Incident Date</label>
-              <input
-                type="text"
-                value={incidentDate}
-                onChange={(e) => setIncidentDate(e.target.value)}
-                className="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 font-mono"
-                required
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Incident Time</label>
-              <input
-                type="text"
-                value={incidentTime}
-                onChange={(e) => setIncidentTime(e.target.value)}
-                className="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 font-mono"
-                required
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Incident Type</label>
-              <select
-                value={incidentType}
-                onChange={(e) => setIncidentType(e.target.value as any)}
-                className="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2"
-              >
-                <option value="F">F (Fire / Fall)</option>
-                <option value="PD">PD (Property Damage)</option>
-                <option value="E">E (Environmental)</option>
-                <option value="Other">Other</option>
-              </select>
-            </div>
-          </div>
+        <Field label="Dept / plant where incident occurred" required>
+          <Input type="text" placeholder="e.g. MF1- Between L3& L4" value={deptPlant} onChange={(e) => setDeptPlant(e.target.value)} required />
+        </Field>
 
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Dept./ Plant where incident occurred <span className="text-rose-500">*</span>
-            </label>
-            <input
-              type="text"
-              placeholder="e.g. MF1- Between L3& L4"
-              value={deptPlant}
-              onChange={(e) => setDeptPlant(e.target.value)}
-              className="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2"
-              required
-            />
-          </div>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="Incident reported by" required>
+            <Input type="text" placeholder="e.g. Nagraj" value={incidentReportedBy} onChange={(e) => setIncidentReportedBy(e.target.value)} required />
+          </Field>
+          <Field label="Person involved &amp; dept">
+            <Input type="text" placeholder="e.g. Nagraj (Production)" value={personInvolvedName} onChange={(e) => setPersonInvolvedName(e.target.value)} />
+          </Field>
+        </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Incident Reported by (Name of Manager / Initiator) <span className="text-rose-500">*</span>
-              </label>
-              <input
-                type="text"
-                placeholder="e.g. Nagraj"
-                value={incidentReportedBy}
-                onChange={(e) => setIncidentReportedBy(e.target.value)}
-                className="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2"
-                required
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Person involved in incident &amp; Dept
-              </label>
-              <input
-                type="text"
-                placeholder="e.g. Nagraj (Production)"
-                value={personInvolvedName}
-                onChange={(e) => setPersonInvolvedName(e.target.value)}
-                className="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2"
-              />
-            </div>
-          </div>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="Ticket no. of person">
+            <Input type="text" placeholder="e.g. TK-9402" value={ticketNo} onChange={(e) => setTicketNo(e.target.value)} />
+          </Field>
+          <Field label="Exact location" required>
+            <Input type="text" placeholder="e.g. Between L3& L4" value={exactLocation} onChange={(e) => setExactLocation(e.target.value)} required />
+          </Field>
+        </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Ticket No. of Person</label>
-              <input
-                type="text"
-                placeholder="e.g. TK-9402"
-                value={ticketNo}
-                onChange={(e) => setTicketNo(e.target.value)}
-                className="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 font-mono"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Exact Location where incident happened <span className="text-rose-500">*</span>
-              </label>
-              <input
-                type="text"
-                placeholder="e.g. Between L3& L4"
-                value={exactLocation}
-                onChange={(e) => setExactLocation(e.target.value)}
-                className="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2"
-                required
-              />
-            </div>
-          </div>
+        <Field label="Brief description of incident" required>
+          <Textarea rows={3} placeholder="Describe what happened..." value={briefDescription} onChange={(e) => setBriefDescription(e.target.value)} required />
+        </Field>
 
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Brief Description of Incident <span className="text-rose-500">*</span>
-            </label>
-            <textarea
-              rows={3}
-              placeholder="e.g. During changeover, the trolley got stuck in a floor patch, causing the fixture to fall down..."
-              value={briefDescription}
-              onChange={(e) => setBriefDescription(e.target.value)}
-              className="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg p-3"
-              required
-            />
-          </div>
-
-          <div className="flex items-center justify-end space-x-3 pt-3 border-t border-slate-200">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 border border-slate-200 text-slate-700 rounded-xl text-xs font-semibold hover:bg-slate-50 transition"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="px-5 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-xl text-xs font-bold transition shadow-sm"
-            >
-              {isSubmitting ? 'Logging...' : 'Submit Near Miss'}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <div className="flex items-center justify-end gap-2 pt-3 border-t border-line">
+          <Button type="button" variant="secondary" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button type="submit" variant="primary" disabled={isSubmitting} loading={isSubmitting}>
+            {isSubmitting ? 'Logging...' : 'Submit near miss'}
+          </Button>
+        </div>
+      </form>
+    </Dialog>
   );
 }
 
@@ -278,147 +176,65 @@ export function NearMissCoordinatorDialog({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
-      <div className="bg-white rounded-2xl max-w-2xl w-full border border-slate-200 shadow-2xl overflow-hidden my-8 animate-fade-in">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-amber-100/50">
-          <div>
-            <span className="text-xs font-bold text-amber-900 uppercase tracking-widest font-mono">
-              Safety Coordinator Action
-            </span>
-            <h3 className="text-base font-bold text-slate-900 mt-0.5">
-              Near Miss #{item.srNo} · Investigation &amp; CAPA
-            </h3>
-          </div>
-          <button
-            onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-200 transition"
-          >
-            <X className="w-5 h-5" />
-          </button>
+    <Dialog
+      open={Boolean(item)}
+      onClose={onClose}
+      title={`Coordinator investigation — Near miss #${item.srNo}`}
+      size="lg"
+    >
+      <form onSubmit={handleCoordinatorSubmit} className="space-y-4 text-xs">
+        <div className="bg-sunken border border-line rounded-lg p-3 space-y-1">
+          <div><strong className="text-ink">Reported:</strong> {item.incidentReportedBy} ({item.deptPlant})</div>
+          <div><strong className="text-ink">Description:</strong> {item.briefDescription}</div>
         </div>
 
-        <form onSubmit={handleCoordinatorSubmit} className="p-6 space-y-4">
-          <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-700 space-y-1">
-            <div><strong>Reported:</strong> {item.incidentReportedBy} ({item.deptPlant})</div>
-            <div><strong>Description:</strong> {item.briefDescription}</div>
-          </div>
+        <Field label="Investigation cause of incident" required>
+          <Textarea rows={2} placeholder="1) Due to floor patch..." value={coordCause} onChange={(e) => setCoordCause(e.target.value)} required />
+        </Field>
 
-          <div>
-            <label className="block text-xs font-bold text-amber-950 mb-1">
-              Investigation* · Cause of Incident
-            </label>
-            <textarea
-              rows={2}
-              placeholder="e.g. 1) Due to floor patch&#10;2) Fixture not locked"
-              value={coordCause}
-              onChange={(e) => setCoordCause(e.target.value)}
-              className="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-mono"
-              required
-            />
-          </div>
+        <Field label="Corrective action recommended" required>
+          <Textarea rows={2} placeholder="1) Need to fill patch..." value={coordActionRec} onChange={(e) => setCoordActionRec(e.target.value)} required />
+        </Field>
 
-          <div>
-            <label className="block text-xs font-bold text-emerald-950 mb-1">
-              Corrective Action Recommended
-            </label>
-            <textarea
-              rows={2}
-              placeholder="e.g. 1) Need to fill patch&#10;2) Awareness to all team member"
-              value={coordActionRec}
-              onChange={(e) => setCoordActionRec(e.target.value)}
-              className="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-mono"
-              required
-            />
-          </div>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="Action target date">
+            <Input type="text" placeholder="e.g. 10/03/2026" value={coordTargetDate} onChange={(e) => setCoordTargetDate(e.target.value)} />
+          </Field>
+          <Field label="Responsibility for action">
+            <Input type="text" placeholder="e.g. Amol Patil / Ramesh S" value={coordResp} onChange={(e) => setCoordResp(e.target.value)} />
+          </Field>
+        </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Action Target Date (dd-mmm-yy)</label>
-              <input
-                type="text"
-                placeholder="e.g. 1) 10/03/2026 2) 18/02/2026"
-                value={coordTargetDate}
-                onChange={(e) => setCoordTargetDate(e.target.value)}
-                className="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 font-mono"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Resp. for Action</label>
-              <input
-                type="text"
-                placeholder="e.g. Amol Patil / Ramesh S"
-                value={coordResp}
-                onChange={(e) => setCoordResp(e.target.value)}
-                className="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2"
-              />
-            </div>
-          </div>
+        <Field label="Corrective action taken">
+          <Input type="text" placeholder="e.g. Patch filled with polymer mortar" value={coordActionTaken} onChange={(e) => setCoordActionTaken(e.target.value)} />
+        </Field>
 
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Corrective Action Taken</label>
-            <input
-              type="text"
-              placeholder="e.g. 1) Patch filled with polymer mortar"
-              value={coordActionTaken}
-              onChange={(e) => setCoordActionTaken(e.target.value)}
-              className="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2"
-            />
-          </div>
+        <div className="grid grid-cols-3 gap-3">
+          <Field label="Horizontal deployment scope">
+            <Input type="text" placeholder="e.g. NA or all lines" value={coordHorizDeploy} onChange={(e) => setCoordHorizDeploy(e.target.value)} />
+          </Field>
+          <Field label="Closing date">
+            <Input type="text" placeholder="e.g. 3-May-26" value={coordClosingDate} onChange={(e) => setCoordClosingDate(e.target.value)} />
+          </Field>
+          <Field label="Status">
+            <Select value={coordStatus} onChange={(e) => setCoordStatus(e.target.value as any)}>
+              <option value="Open">Open</option>
+              <option value="In-Progress">In progress</option>
+              <option value="Closed">Closed</option>
+            </Select>
+          </Field>
+        </div>
 
-          <div className="grid grid-cols-3 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Horizontal Deployment Identify</label>
-              <input
-                type="text"
-                placeholder="e.g. NA or All plant lines"
-                value={coordHorizDeploy}
-                onChange={(e) => setCoordHorizDeploy(e.target.value)}
-                className="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Closing Date</label>
-              <input
-                type="text"
-                placeholder="e.g. 3-May-26"
-                value={coordClosingDate}
-                onChange={(e) => setCoordClosingDate(e.target.value)}
-                className="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 font-mono"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Status</label>
-              <select
-                value={coordStatus}
-                onChange={(e) => setCoordStatus(e.target.value as any)}
-                className="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 font-bold"
-              >
-                <option value="Open">Open</option>
-                <option value="In-Progress">In-Progress</option>
-                <option value="Closed">Closed</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="flex items-center justify-end space-x-3 pt-3 border-t border-slate-200">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 border border-slate-200 text-slate-700 rounded-xl text-xs font-semibold hover:bg-slate-50 transition"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="px-5 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-xl text-xs font-bold transition shadow-sm"
-            >
-              {isSubmitting ? 'Saving...' : 'Save Investigation & Actions'}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <div className="flex items-center justify-end gap-2 pt-3 border-t border-line">
+          <Button type="button" variant="secondary" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button type="submit" variant="primary" disabled={isSubmitting} loading={isSubmitting}>
+            {isSubmitting ? 'Saving...' : 'Save investigation'}
+          </Button>
+        </div>
+      </form>
+    </Dialog>
   );
 }
 
@@ -432,88 +248,69 @@ export function NearMissDetailDialog({
   if (!item) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
-      <div className="bg-white rounded-2xl max-w-xl w-full border border-slate-200 shadow-xl overflow-hidden my-8 animate-fade-in">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-slate-50">
-          <h3 className="text-base font-bold text-slate-900">Near Miss Incident #{item.srNo}</h3>
-          <button
-            onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-200 transition"
-          >
-            <X className="w-5 h-5" />
-          </button>
+    <Dialog open={Boolean(item)} onClose={onClose} title={`Near miss incident #${item.srNo}`} size="lg">
+      <div className="space-y-4 text-xs">
+        <div className="grid grid-cols-2 gap-3 bg-sunken p-3 rounded-lg border border-line">
+          <div><span className="text-ink-muted">Date &amp; time:</span> <strong className="text-ink">{item.incidentDate} at {item.incidentTime}</strong></div>
+          <div><span className="text-ink-muted">Type:</span> <Badge tone="warn">{item.incidentType}</Badge></div>
+          <div><span className="text-ink-muted">Dept / plant:</span> <strong className="text-ink">{item.deptPlant}</strong></div>
+          <div><span className="text-ink-muted">Location:</span> <strong className="text-ink">{item.exactLocation}</strong></div>
+          <div><span className="text-ink-muted">Reported by:</span> <strong className="text-ink">{item.incidentReportedBy}</strong></div>
+          <div><span className="text-ink-muted">Person involved:</span> <strong className="text-ink">{item.personInvolvedName || 'N/A'} ({item.ticketNo || '—'})</strong></div>
         </div>
-        <div className="p-6 space-y-4 text-xs">
-          <div className="grid grid-cols-2 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
-            <div><span className="text-slate-500">Date &amp; Time:</span> <strong>{item.incidentDate} at {item.incidentTime}</strong></div>
-            <div><span className="text-slate-500">Type:</span> <strong>{item.incidentType}</strong></div>
-            <div><span className="text-slate-500">Dept/Plant:</span> <strong>{item.deptPlant}</strong></div>
-            <div><span className="text-slate-500">Location:</span> <strong>{item.exactLocation}</strong></div>
-            <div><span className="text-slate-500">Reported By:</span> <strong>{item.incidentReportedBy}</strong></div>
-            <div><span className="text-slate-500">Person Involved:</span> <strong>{item.personInvolvedName || 'N/A'} ({item.ticketNo || '—'})</strong></div>
-          </div>
 
-          <div>
-            <span className="font-bold text-slate-700 block mb-1">Brief Description:</span>
-            <div className="bg-slate-100 p-3 rounded-lg text-slate-800">{item.briefDescription}</div>
-          </div>
+        <Card className="p-3">
+          <div className="font-semibold text-ink mb-1">Brief description</div>
+          <div className="text-ink-muted">{item.briefDescription}</div>
+        </Card>
 
-          <div>
-            <span className="font-bold text-slate-700 block mb-1">Cause of Incident:</span>
-            <div className="bg-amber-50 border border-amber-200 p-3 rounded-lg text-amber-900 whitespace-pre-line">
-              {item.causeOfIncident || 'Pending Investigation'}
-            </div>
-          </div>
+        <Card className="p-3" stripe="warn">
+          <div className="font-semibold text-ink mb-1">Cause of incident</div>
+          <div className="text-ink-muted whitespace-pre-line">{item.causeOfIncident || 'Pending investigation'}</div>
+        </Card>
 
-          <div>
-            <span className="font-bold text-slate-700 block mb-1">Corrective Action Recommended &amp; Taken:</span>
-            <div className="bg-emerald-50 border border-emerald-200 p-3 rounded-lg text-emerald-950 whitespace-pre-line">
-              {item.correctiveActionRecommended || 'Pending recommendation'}
-              {item.correctiveActionTaken && (
-                <div className="mt-2 pt-2 border-t border-emerald-200">
-                  <strong>Action Taken:</strong> {item.correctiveActionTaken}
+        <Card className="p-3" stripe="ok">
+          <div className="font-semibold text-ink mb-1">Corrective action recommended &amp; taken</div>
+          <div className="text-ink-muted whitespace-pre-line">
+            {item.correctiveActionRecommended || 'Pending recommendation'}
+            {item.correctiveActionTaken && (
+              <div className="mt-2 pt-2 border-t border-line">
+                <strong className="text-ink">Action taken:</strong> {item.correctiveActionTaken}
+              </div>
+            )}
+          </div>
+        </Card>
+
+        {(item.photoBefore || item.photoAfter) && (
+          <div className="pt-3 border-t border-line space-y-2">
+            <div className="font-semibold text-ink">Visual proof documentation</div>
+            <div className="grid grid-cols-2 gap-3">
+              {item.photoBefore && (
+                <div className="space-y-1">
+                  <Badge tone="warn">Before (near-miss scene)</Badge>
+                  <div className="border border-line rounded-lg overflow-hidden aspect-video bg-sunken flex items-center justify-center p-1">
+                    <img src={item.photoBefore} alt="Before Near Miss" className="max-h-full max-w-full object-contain rounded" />
+                  </div>
+                </div>
+              )}
+              {item.photoAfter && (
+                <div className="space-y-1">
+                  <Badge tone="ok">After (containment)</Badge>
+                  <div className="border border-line rounded-lg overflow-hidden aspect-video bg-sunken flex items-center justify-center p-1">
+                    <img src={item.photoAfter} alt="After Containment" className="max-h-full max-w-full object-contain rounded" />
+                  </div>
                 </div>
               )}
             </div>
           </div>
+        )}
 
-          {(item.photoBefore || item.photoAfter) && (
-            <div className="pt-3 border-t border-slate-200">
-              <span className="font-bold text-slate-800 block mb-2 font-mono uppercase tracking-wider text-xs">
-                Visual Proof Documentation (Before &amp; After):
-              </span>
-              <div className="grid grid-cols-2 gap-3">
-                {item.photoBefore && (
-                  <div className="space-y-1">
-                    <span className="text-xs font-bold text-orange-700 font-mono uppercase block">Before Status (Near Miss Scene)</span>
-                    <div className="border border-orange-200 rounded-lg overflow-hidden aspect-video bg-orange-50/30 flex items-center justify-center p-1">
-                      <img src={item.photoBefore} alt="Before Near Miss" className="max-h-full max-w-full object-contain rounded" />
-                    </div>
-                  </div>
-                )}
-                {item.photoAfter && (
-                  <div className="space-y-1">
-                    <span className="text-xs font-bold text-emerald-700 font-mono uppercase block">After Containment (Workplace Safe)</span>
-                    <div className="border border-emerald-200 rounded-lg overflow-hidden aspect-video bg-emerald-50/30 flex items-center justify-center p-1">
-                      <img src={item.photoAfter} alt="After Containment" className="max-h-full max-w-full object-contain rounded" />
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-
-          <div className="flex justify-end pt-3 border-t border-slate-200">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-semibold"
-            >
-              Close
-            </button>
-          </div>
+        <div className="flex justify-end pt-3 border-t border-line">
+          <Button variant="primary" onClick={onClose}>
+            Close
+          </Button>
         </div>
       </div>
-    </div>
+    </Dialog>
   );
 }

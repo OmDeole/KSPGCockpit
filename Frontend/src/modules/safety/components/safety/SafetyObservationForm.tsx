@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { SafetyObservation } from '../../types';
-import { Check, X } from 'lucide-react';
-import { CameraModal } from '../../../../ui';
+import { Check } from 'lucide-react';
+import { Banner, Button, CameraModal, Card, Checkbox, Field, Input, Select, Textarea } from '../../../../ui';
 import { safetyPresets } from '../../../../lib/safetyPresets';
+import { SafetyObservation } from '../../types';
 import SafetyPhotoCaptureGrid from './SafetyPhotoCaptureGrid';
 
 interface SafetyObservationFormProps {
@@ -12,8 +12,12 @@ interface SafetyObservationFormProps {
   isCoordinatorRole?: boolean;
 }
 
-export default function SafetyObservationForm({ onAddObservation, onCancel, onSuccess, isCoordinatorRole = false }: SafetyObservationFormProps) {
-  // Initiator Fields (Attachment 1: till Before Condition)
+export default function SafetyObservationForm({
+  onAddObservation,
+  onCancel,
+  onSuccess,
+  isCoordinatorRole = false,
+}: SafetyObservationFormProps) {
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
   const [shift, setShift] = useState<'A' | 'B' | 'C' | 'General'>('A');
   const [raisedBy, setRaisedBy] = useState('');
@@ -25,7 +29,6 @@ export default function SafetyObservationForm({ onAddObservation, onCancel, onSu
   const [suggestedControl, setSuggestedControl] = useState('');
   const [isRestricted, setIsRestricted] = useState(false);
 
-  // Compulsory Before & After Photo Proofs (Replicating Kaizen standard)
   const [photoBefore, setPhotoBefore] = useState(safetyPresets.genericBefore);
   const [photoAfter, setPhotoAfter] = useState(safetyPresets.genericAfter);
   const [cameraTarget, setCameraTarget] = useState<'before' | 'after' | null>(null);
@@ -33,19 +36,17 @@ export default function SafetyObservationForm({ onAddObservation, onCancel, onSu
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // File Upload Handlers (Real FileReader support)
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>, target: 'before' | 'after') => {
     const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        if (typeof reader.result === 'string') {
-          if (target === 'before') setPhotoBefore(reader.result);
-          else setPhotoAfter(reader.result);
-        }
-      };
-      reader.readAsDataURL(file);
-    }
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      if (typeof reader.result === 'string') {
+        if (target === 'before') setPhotoBefore(reader.result);
+        else setPhotoAfter(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
   };
 
   const loadPreset = (type: 'water' | 'fumes') => {
@@ -79,15 +80,15 @@ export default function SafetyObservationForm({ onAddObservation, onCancel, onSu
 
   const submitObservationPayload = async (saveAsDraft: boolean) => {
     if (!raisedBy.trim()) {
-      setError('Please enter your Name (Raised By).');
+      setError('Enter the reporter name in Raised by before submitting.');
       return;
     }
     if (!station.trim()) {
-      setError('Please enter Station or Location where hazard was observed.');
+      setError('Enter the station or exact location where the hazard was observed.');
       return;
     }
     if (!beforeCondition.trim()) {
-      setError('Please describe the Unsafe Condition or Act in detail.');
+      setError('Describe the unsafe condition or unsafe act before submitting.');
       return;
     }
 
@@ -96,15 +97,15 @@ export default function SafetyObservationForm({ onAddObservation, onCancel, onSu
       const isAfterPhotoMissing = !photoAfter || photoAfter === safetyPresets.genericAfter;
 
       if (isBeforePhotoMissing && isAfterPhotoMissing) {
-        setError('Both BEFORE and AFTER visual photos are required (Kaizen standard). Please upload or take photos, or use a quick demo preset.');
+        setError('Attach both before and after photos, or load a sample preset to continue.');
         return;
       }
       if (isBeforePhotoMissing) {
-        setError('The BEFORE status photo is required to document the hazard. Please upload or capture photo.');
+        setError('Attach a before photo documenting the hazard.');
         return;
       }
       if (isAfterPhotoMissing) {
-        setError('The AFTER / containment photo is required. Please upload or capture photo.');
+        setError('Attach an after / containment photo documenting the action taken.');
         return;
       }
     }
@@ -142,7 +143,7 @@ export default function SafetyObservationForm({ onAddObservation, onCancel, onSu
 
       if (onSuccess) onSuccess();
     } catch (err: any) {
-      setError(err?.message || 'Failed to submit Safety Observation. Please try again.');
+      setError(err?.message || 'Could not save the safety observation. Verify required fields and try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -154,257 +155,165 @@ export default function SafetyObservationForm({ onAddObservation, onCancel, onSu
   };
 
   return (
-    <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden max-w-5xl mx-auto my-6">
-      
-      {/* Title Header */}
-      <div className="bg-slate-900 px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-800 gap-3">
-        <div>
-          <span className="text-xs font-bold text-amber-400 font-mono uppercase tracking-wider">
-            Submodule 01
-          </span>
-          <h2 className="text-lg font-bold text-white tracking-wide">
-            SAFETY OBSERVATION SHEET
-          </h2>
-        </div>
-        
-        {/* Preset Buttons */}
-        <div className="flex items-center space-x-2">
-          <span className="text-xs font-bold text-slate-400 uppercase tracking-wider font-mono">Presets:</span>
-          <button
-            type="button"
-            onClick={() => loadPreset('water')}
-            className="px-2.5 py-1 text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 rounded border border-slate-700 transition cursor-pointer"
-          >
-            💧 Water Near Electrical
-          </button>
-          <button
-            type="button"
-            onClick={() => loadPreset('fumes')}
-            className="px-2.5 py-1 text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 rounded border border-slate-700 transition cursor-pointer"
-          >
-            💨 Air Fumes in Shop
-          </button>
-        </div>
-      </div>
-
-      <form onSubmit={handleSubmit} className="p-6 space-y-6">
-
-        {/* Error Messages */}
-        {error && (
-          <div className="bg-red-50 border-l-4 border-red-500 p-4 text-sm text-red-800 rounded-r-lg font-medium flex items-center justify-between">
-            <span>⚠️ {error}</span>
-            <button type="button" onClick={() => setError(null)} className="text-red-500 hover:text-red-700">
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        )}
-
-        {/* Metadata Grid (Kaizen Style 4-Column Layout) */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 p-4 bg-slate-50 border border-slate-200 rounded-xl">
+    <div data-density="touch" className="max-w-5xl mx-auto">
+      <Card>
+        <div className="px-6 py-4 border-b border-line flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 font-mono">
-              Date <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="date"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-              className="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-medium focus:outline-none focus:ring-1 focus:ring-slate-800"
-              required
-            />
+            <span className="text-xs text-ink-muted">Submodule 01 • Initiator portal</span>
+            <h2 className="text-base font-semibold text-ink">Safety observation sheet</h2>
           </div>
-          <div>
-            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 font-mono">
-              Shift <span className="text-red-500">*</span>
-            </label>
-            <select
-              value={shift}
-              onChange={(e) => setShift(e.target.value as any)}
-              className="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-medium focus:outline-none focus:ring-1 focus:ring-slate-800"
+
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs text-ink-muted">Sample presets:</span>
+            <Button type="button" size="sm" variant="secondary" onClick={() => loadPreset('water')}>
+              Water near electrical
+            </Button>
+            <Button type="button" size="sm" variant="secondary" onClick={() => loadPreset('fumes')}>
+              Air fumes in shop
+            </Button>
+          </div>
+        </div>
+
+        <form onSubmit={handleSubmit} className="p-6 space-y-6">
+          {error && (
+            <Banner
+              tone="danger"
+              title="Cannot submit safety observation"
+              action={
+                <Button type="button" size="sm" variant="ghost" onClick={() => setError(null)}>
+                  Dismiss
+                </Button>
+              }
             >
-              <option value="A">Shift A (Morning)</option>
-              <option value="B">Shift B (Evening)</option>
-              <option value="C">Shift C (Night)</option>
-              <option value="General">General Shift</option>
-            </select>
-          </div>
-          <div>
-            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 font-mono">
-              Raised By (Initiator) <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
-              value={raisedBy}
-              onChange={(e) => setRaisedBy(e.target.value)}
-              className="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-medium focus:outline-none focus:ring-1 focus:ring-slate-800"
-              placeholder="e.g. Sagar Fadtare / Operator"
-              required
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 font-mono">
-              Legend / Type <span className="text-red-500">*</span>
-            </label>
-            <select
-              value={legend}
-              onChange={(e) => setLegend(e.target.value as any)}
-              className={`w-full border rounded-lg px-3 py-1.5 text-sm font-bold focus:outline-none focus:ring-1 focus:ring-slate-800 ${
-                legend === 'Unsafe condition' ? 'bg-amber-50 text-amber-900 border-amber-300' : 'bg-rose-50 text-rose-900 border-rose-300'
-              }`}
-            >
-              <option value="Unsafe condition">⚠️ Unsafe condition (Physical hazard)</option>
-              <option value="Unsafe act">🚫 Unsafe act (Behavioral breach)</option>
-            </select>
-          </div>
-        </div>
+              {error}
+            </Banner>
+          )}
 
-        {/* Location Info (3 Columns) */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 bg-slate-50 border border-slate-200 rounded-xl">
-          <div>
-            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 font-mono">
-              Minifactory / Department <span className="text-red-500">*</span>
-            </label>
-            <select
-              value={minifactory}
-              onChange={(e) => setMinifactory(e.target.value)}
-              className="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-medium focus:outline-none focus:ring-1 focus:ring-slate-800"
-            >
-              <option value="MF1">MF1 (Vacuum & Oil Pump)</option>
-              <option value="MF2">MF2 (EGR Products)</option>
-              <option value="MF3">MF3 (BPV Products)</option>
-              <option value="Machining">Machining Division</option>
-              <option value="Engineering">Central Engineering</option>
-              <option value="Stores">Warehouse & Logistics</option>
-            </select>
-          </div>
-          <div>
-            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 font-mono">
-              Line / Area
-            </label>
-            <input
-              type="text"
-              value={line}
-              onChange={(e) => setLine(e.target.value)}
-              className="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-medium focus:outline-none focus:ring-1 focus:ring-slate-800"
-              placeholder="e.g. Line 3, Sub-Assembly"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 font-mono">
-              Station / Specific Location <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
-              value={station}
-              onChange={(e) => setStation(e.target.value)}
-              className="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-medium focus:outline-none focus:ring-1 focus:ring-slate-800"
-              placeholder="e.g. Drinking water point, Press #4"
-              required
-            />
-          </div>
-        </div>
-
-        {/* Problem / Before Condition vs Suggested Action (Kaizen 2-Column Split) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          
-          {/* Before Condition */}
-          <div className="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-2">
-            <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-red-800 uppercase tracking-wider flex items-center space-x-1.5">
-                <span>BEFORE CONDITION</span>
-                <span className="text-red-500">*</span>
-              </label>
-            </div>
-            <textarea
-              value={beforeCondition}
-              onChange={(e) => setBeforeCondition(e.target.value)}
-              rows={4}
-              className="w-full bg-white border border-slate-300 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
-              placeholder="Enter before condition..."
-              required
-            />
-          </div>
-
-          {/* Suggested Immediate Safeguard */}
-          <div className="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-2">
-            <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-emerald-800 uppercase tracking-wider flex items-center space-x-1.5">
-                <span>IMMEDIATE ACTION / SAFEGUARD</span>
-              </label>
-            </div>
-            <textarea
-              value={suggestedControl}
-              onChange={(e) => setSuggestedControl(e.target.value)}
-              rows={4}
-              className="w-full bg-white border border-slate-300 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
-              placeholder="Enter immediate action..."
-            />
-          </div>
-
-        </div>
-
-        <SafetyPhotoCaptureGrid
-          title="📸 BEFORE & AFTER PHOTOS"
-          beforeLabel="Photo: BEFORE Condition"
-          afterLabel="Photo: AFTER / Contained"
-          beforeAlt="Hazard Before Condition"
-          afterAlt="Rectified After Condition"
-          photoBefore={photoBefore}
-          photoAfter={photoAfter}
-          defaultBefore={safetyPresets.genericBefore}
-          defaultAfter={safetyPresets.genericAfter}
-          onOpenCamera={setCameraTarget}
-          onPhotoUpload={handlePhotoUpload}
-        />
-
-        {/* Footer Actions */}
-        <div className="flex flex-col sm:flex-row items-center justify-between pt-4 border-t border-slate-200 gap-3">
-          <div className="flex items-center gap-4 w-full sm:w-auto">
-            <button
-              type="button"
-              onClick={onCancel}
-              className="px-5 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-100 rounded-xl transition cursor-pointer"
-            >
-              Cancel &amp; Return to Register
-            </button>
-            <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={isRestricted}
-                onChange={(e) => setIsRestricted(e.target.checked)}
-                className="rounded border-slate-300"
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 p-4 bg-sunken border border-line rounded-lg">
+            <Field label="Date" required>
+              <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
+            </Field>
+            <Field label="Shift" required>
+              <Select value={shift} onChange={(e) => setShift(e.target.value as any)}>
+                <option value="A">Shift A (Morning)</option>
+                <option value="B">Shift B (Evening)</option>
+                <option value="C">Shift C (Night)</option>
+                <option value="General">General shift</option>
+              </Select>
+            </Field>
+            <Field label="Raised by (Initiator)" required>
+              <Input
+                type="text"
+                value={raisedBy}
+                onChange={(e) => setRaisedBy(e.target.value)}
+                placeholder="e.g. Sagar Fadtare / Operator"
+                required
               />
-              <span>Restrict visibility (confidential)</span>
-            </label>
+            </Field>
+            <Field label="Legend / Type" required>
+              <Select value={legend} onChange={(e) => setLegend(e.target.value as any)}>
+                <option value="Unsafe condition">Unsafe condition (Physical hazard)</option>
+                <option value="Unsafe act">Unsafe act (Behavioral breach)</option>
+              </Select>
+            </Field>
           </div>
-          
-          <div className="flex items-center space-x-3 w-full sm:w-auto justify-end">
-            <button
-              type="button"
-              disabled={isSubmitting}
-              onClick={() => submitObservationPayload(true)}
-              className="w-full sm:w-auto px-5 py-2.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer disabled:opacity-50"
-            >
-              Save Draft
-            </button>
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full sm:w-auto px-6 py-2.5 text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 active:bg-amber-800 rounded-xl shadow-md transition flex items-center justify-center space-x-2 cursor-pointer disabled:opacity-50"
-            >
-              <Check className="w-4 h-4" />
-              <span>{isSubmitting ? 'Submitting...' : 'Submit Safety Observation'}</span>
-            </button>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 bg-sunken border border-line rounded-lg">
+            <Field label="Minifactory / Department" required>
+              <Select value={minifactory} onChange={(e) => setMinifactory(e.target.value)}>
+                <option value="MF1">MF1 (Vacuum &amp; Oil Pump)</option>
+                <option value="MF2">MF2 (EGR Products)</option>
+                <option value="MF3">MF3 (BPV Products)</option>
+                <option value="Machining">Machining Division</option>
+                <option value="Engineering">Central Engineering</option>
+                <option value="Stores">Warehouse &amp; Logistics</option>
+              </Select>
+            </Field>
+            <Field label="Line / Area">
+              <Input
+                type="text"
+                value={line}
+                onChange={(e) => setLine(e.target.value)}
+                placeholder="e.g. Line 3, Sub-Assembly"
+              />
+            </Field>
+            <Field label="Station / Specific location" required>
+              <Input
+                type="text"
+                value={station}
+                onChange={(e) => setStation(e.target.value)}
+                placeholder="e.g. Drinking water point, Press #4"
+                required
+              />
+            </Field>
           </div>
-        </div>
 
-      </form>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <Card className="p-4" stripe="danger">
+              <Field label="Before condition" required>
+                <Textarea
+                  value={beforeCondition}
+                  onChange={(e) => setBeforeCondition(e.target.value)}
+                  rows={4}
+                  placeholder="Describe what you observed and why it is hazardous..."
+                  required
+                />
+              </Field>
+            </Card>
 
-      {/* Live Device Camera Modal */}
+            <Card className="p-4" stripe="ok">
+              <Field label="Immediate action / safeguard">
+                <Textarea
+                  value={suggestedControl}
+                  onChange={(e) => setSuggestedControl(e.target.value)}
+                  rows={4}
+                  placeholder="Describe immediate containment taken or suggested..."
+                />
+              </Field>
+            </Card>
+          </div>
+
+          <SafetyPhotoCaptureGrid
+            title="Before and after photos"
+            beforeLabel="Before condition photo"
+            afterLabel="After / contained photo"
+            beforeAlt="Hazard before condition"
+            afterAlt="Rectified after condition"
+            photoBefore={photoBefore}
+            photoAfter={photoAfter}
+            defaultBefore={safetyPresets.genericBefore}
+            defaultAfter={safetyPresets.genericAfter}
+            onOpenCamera={setCameraTarget}
+            onPhotoUpload={handlePhotoUpload}
+          />
+
+          <div className="flex flex-col sm:flex-row items-center justify-between pt-4 border-t border-line gap-3">
+            <div className="flex flex-wrap items-center gap-4 w-full sm:w-auto">
+              <Button type="button" variant="ghost" onClick={onCancel}>
+                Cancel and return
+              </Button>
+              <label className="flex items-center gap-2 text-xs text-ink cursor-pointer">
+                <Checkbox checked={isRestricted} onChange={(e) => setIsRestricted(e.target.checked)} />
+                <span>Restrict visibility (confidential)</span>
+              </label>
+            </div>
+
+            <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
+              <Button type="button" variant="secondary" disabled={isSubmitting} onClick={() => submitObservationPayload(true)}>
+                Save draft
+              </Button>
+              <Button type="submit" variant="primary" icon={Check} disabled={isSubmitting} loading={isSubmitting}>
+                {isSubmitting ? 'Submitting...' : 'Submit safety observation'}
+              </Button>
+            </div>
+          </div>
+        </form>
+      </Card>
+
       {cameraTarget && (
         <CameraModal
           isOpen={true}
-          title={`Capture ${cameraTarget === 'before' ? 'BEFORE (Hazard)' : 'AFTER (Safe)'} Photo`}
+          title={`Capture ${cameraTarget === 'before' ? 'before (hazard)' : 'after (safe)'} photo`}
           onCapture={(dataUrl) => {
             if (cameraTarget === 'before') setPhotoBefore(dataUrl);
             else setPhotoAfter(dataUrl);
@@ -413,7 +322,6 @@ export default function SafetyObservationForm({ onAddObservation, onCancel, onSu
           onClose={() => setCameraTarget(null)}
         />
       )}
-
     </div>
   );
 }
