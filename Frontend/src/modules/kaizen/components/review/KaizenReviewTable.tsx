@@ -1,7 +1,7 @@
 import React from 'react';
 import { CheckCircle2, Compass, FileText, Settings, ShieldCheck, UserCheck } from 'lucide-react';
-import { Kaizen } from '../../../types';
-import { formatIndianRupees } from '../../../utils';
+import { Kaizen } from '../../../../types';
+import { formatIndianRupees } from '../../../../utils';
 
 export function KaizenReviewTable({
   filteredKaizens,

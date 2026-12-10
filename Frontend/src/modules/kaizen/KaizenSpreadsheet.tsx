@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { Kaizen } from '../types';
+import { Kaizen } from '../../types';
 import { Search, Download, Eye, ShieldCheck, Maximize2, UserCheck, Trophy } from 'lucide-react';
-import { formatIndianRupees } from '../utils';
+import { formatIndianRupees } from '../../utils';
 import KaizenImpactModal from './KaizenImpactModal';
 import KaizenPresentationMode from './KaizenPresentationMode';
 import { KaizenSpreadsheetReviewModal, KaizenCftVoteModal } from './components/spreadsheet/KaizenSpreadsheetModals';

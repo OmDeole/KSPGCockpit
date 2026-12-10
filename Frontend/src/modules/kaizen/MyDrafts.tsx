@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Kaizen } from '../types';
+import { Kaizen } from '../../types';
 import { 
   FileEdit, 
   Trash2, 
@@ -15,7 +15,7 @@ import {
   ArrowRight,
   Gauge
 } from 'lucide-react';
-import { formatIndianRupees } from '../utils';
+import { formatIndianRupees } from '../../utils';
 
 interface MyDraftsProps {
   drafts: Kaizen[];

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Kaizen } from '../../types';
+import { Kaizen } from '../../../types';
 import { dataUrlToFile } from '../components/form/kaizenFormUtils';
 
 interface UseKaizenSheetFormParams {

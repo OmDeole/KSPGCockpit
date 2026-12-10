@@ -9,8 +9,8 @@ import {
   UserCheck,
   ZoomIn
 } from 'lucide-react';
-import { Kaizen } from '../../../types';
-import { formatIndianRupees } from '../../../utils';
+import { Kaizen } from '../../../../types';
+import { formatIndianRupees } from '../../../../utils';
 
 export function KaizenReviewA3Sheet({
   kaizens,

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Compass, X } from 'lucide-react';
-import { Kaizen } from '../../../types';
+import { Kaizen } from '../../../../types';
 
 interface StepMeta {
   id: number;

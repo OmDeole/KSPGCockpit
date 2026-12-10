@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Kaizen } from '../types';
+import { Kaizen } from '../../types';
 import {
   CheckCircle2,
   AlertCircle,
@@ -11,8 +11,8 @@ import {
 } from 'lucide-react';
 import KaizenPresentationMode from './KaizenPresentationMode';
 import KaizenImpactModal from './KaizenImpactModal';
-import PhotoZoomModal from '../shared/components/PhotoZoomModal';
-import { downloadElementAsPdf } from '../lib/pdfExporter';
+import { PhotoZoomModal } from '../../ui';
+import { downloadElementAsPdf } from '../../lib/pdfExporter';
 import { KaizenReviewTable } from './components/review/KaizenReviewTable';
 import { KaizenReviewA3Sheet } from './components/review/KaizenReviewA3Sheet';
 import { KaizenReviewAuditModal } from './components/review/KaizenReviewAuditModal';

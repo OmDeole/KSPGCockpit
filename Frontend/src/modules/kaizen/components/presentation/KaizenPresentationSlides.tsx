@@ -11,7 +11,7 @@ import {
   ZoomIn,
   UserCheck
 } from 'lucide-react';
-import { Kaizen } from '../../../types';
+import { Kaizen } from '../../../../types';
 
 export function KaizenSlide1Before({
   kaizen,

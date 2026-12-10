@@ -1,7 +1,7 @@
 import React from 'react';
 import { ChevronDown, ChevronUp, Eye, Maximize2, Trophy, UserCheck } from 'lucide-react';
-import { Kaizen } from '../../../types';
-import { formatIndianRupees } from '../../../utils';
+import { Kaizen } from '../../../../types';
+import { formatIndianRupees } from '../../../../utils';
 
 export function KaizenSpreadsheetMobileCards({
   filteredKaizens,

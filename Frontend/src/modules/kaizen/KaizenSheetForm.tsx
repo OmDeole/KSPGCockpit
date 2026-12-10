@@ -1,7 +1,7 @@
 import React from 'react';
-import { Kaizen } from '../types';
+import { Kaizen } from '../../types';
 import { Clock, Save, Send } from 'lucide-react';
-import { CameraModal } from '../ui';
+import { CameraModal } from '../../ui';
 import { useKaizenSheetForm } from './hooks/useKaizenSheetForm';
 import { formatSavedTimestamp } from './components/form/kaizenFormUtils';
 import { KaizenPhotoDropBox } from './components/form/KaizenPhotoDropBox';

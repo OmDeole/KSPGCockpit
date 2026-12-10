@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { OpenImpactAction, Kaizen } from '../types';
+import { OpenImpactAction, Kaizen } from '../../types';
 import {
   ClipboardList,
   Plus,

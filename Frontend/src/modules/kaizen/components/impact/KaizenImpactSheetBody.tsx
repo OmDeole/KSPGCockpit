@@ -11,7 +11,7 @@ import {
   UserCheck,
   Check
 } from 'lucide-react';
-import { Kaizen, KaizenImpactAssessment, ImpactItem } from '../../../types';
+import { Kaizen, KaizenImpactAssessment, ImpactItem } from '../../../../types';
 
 interface ImpactCategoryMeta {
   key: 'fiveMChange' | 'safetyImpact' | 'pfdUpdate' | 'pfmeaUpdate';

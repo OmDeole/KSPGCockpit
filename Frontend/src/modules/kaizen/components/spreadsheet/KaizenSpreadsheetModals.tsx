@@ -1,7 +1,7 @@
 import React from 'react';
 import { Save, Trophy, UserCheck, X } from 'lucide-react';
-import { Kaizen } from '../../../types';
-import { formatIndianRupees } from '../../../utils';
+import { Kaizen } from '../../../../types';
+import { formatIndianRupees } from '../../../../utils';
 
 export function KaizenSpreadsheetReviewModal({
   kaizen,

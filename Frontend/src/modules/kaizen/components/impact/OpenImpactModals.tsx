@@ -1,6 +1,6 @@
 import React from 'react';
 import { Plus, X } from 'lucide-react';
-import { Kaizen, OpenImpactAction } from '../../../types';
+import { Kaizen, OpenImpactAction } from '../../../../types';
 
 interface OpenImpactCreateModalProps {
   kaizens: Kaizen[];

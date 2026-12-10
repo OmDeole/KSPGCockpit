@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { Kaizen } from '../types';
+import { Kaizen } from '../../types';
 import { ChevronLeft, ChevronRight, Download, Printer, Loader2 } from 'lucide-react';
-import PhotoZoomModal from '../shared/components/PhotoZoomModal';
-import { downloadElementAsPdf, triggerA4Print } from '../lib/pdfExporter';
+import { PhotoZoomModal } from '../../ui';
+import { downloadElementAsPdf, triggerA4Print } from '../../lib/pdfExporter';
 import { KaizenPresentationSidebar } from './components/presentation/KaizenPresentationSidebar';
 import {
   KaizenSlide1Before,

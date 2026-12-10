@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Kaizen, KaizenImpactAssessment, ImpactItem, AllocatedResource } from '../types';
+import { Kaizen, KaizenImpactAssessment, ImpactItem, AllocatedResource } from '../../types';
 import {
   ShieldCheck,
   Settings,
@@ -12,7 +12,7 @@ import {
   Download,
   Loader2
 } from 'lucide-react';
-import { downloadElementAsPdf, triggerA4Print } from '../lib/pdfExporter';
+import { downloadElementAsPdf, triggerA4Print } from '../../lib/pdfExporter';
 import { KaizenImpactSheetBody } from './components/impact/KaizenImpactSheetBody';
 
 interface KaizenImpactModalProps {

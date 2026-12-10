@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { CheckCircle, FileText, Loader2, Printer, X } from 'lucide-react';
-import { downloadElementAsPdf } from '../lib/pdfExporter';
-import type { Kaizen } from '../types';
-import { formatIndianRupees } from '../utils';
+import { downloadElementAsPdf } from '../../lib/pdfExporter';
+import type { Kaizen } from '../../types';
+import { formatIndianRupees } from '../../utils';
 
 export default function KaizenInspectModal({
   kaizen,

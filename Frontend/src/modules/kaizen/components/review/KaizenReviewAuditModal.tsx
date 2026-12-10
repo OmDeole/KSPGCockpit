@@ -1,6 +1,6 @@
 import React from 'react';
 import { Save, UserCheck, X } from 'lucide-react';
-import { Kaizen } from '../../../types';
+import { Kaizen } from '../../../../types';
 
 export function KaizenReviewAuditModal({
   kaizen,

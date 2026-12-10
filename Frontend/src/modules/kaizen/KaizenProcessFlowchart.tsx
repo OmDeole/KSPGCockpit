@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Printer, Download, Info, Flame, Code, Layers, Copy, Check } from 'lucide-react';
-import { downloadElementAsPdf, triggerA4Print } from '../lib/pdfExporter';
+import { downloadElementAsPdf, triggerA4Print } from '../../lib/pdfExporter';
 import { FLOWCHART_NODES, MERMAID_DIAGRAM_CODE } from './components/flowchart/kaizenFlowchartData';
 import { KaizenFlowchartCanvas } from './components/flowchart/KaizenFlowchartCanvas';
 

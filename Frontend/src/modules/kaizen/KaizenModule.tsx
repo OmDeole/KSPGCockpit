@@ -1,16 +1,16 @@
 import React from 'react';
-import Dashboard from '../dashboard/Dashboard';
+import Dashboard from '../../dashboard/Dashboard';
 import KaizenSheetForm from './KaizenSheetForm';
 import KaizenReviewBoard from './KaizenReviewBoard';
 import KaizenSpreadsheet from './KaizenSpreadsheet';
-import CftMonthlyAwards from '../modules/cft/CftMonthlyAwards';
+import CftMonthlyAwards from '../cft/CftMonthlyAwards';
 import OpenImpactTracker from './OpenImpactTracker';
 import KaizenProcessFlowchart from './KaizenProcessFlowchart';
 import MyDrafts from './MyDrafts';
-import AccessDenied from '../shared/components/AccessDenied';
-import { Button, PageHeader } from '../ui';
-import { Kaizen, PpsrReport, OpenImpactAction, UserPersona } from '../types';
-import { RoleCategory, KaizenSubTab, canAccessTab } from '../lib/rbac';
+import AccessDenied from '../../shared/components/AccessDenied';
+import { Button, PageHeader } from '../../ui';
+import { Kaizen, PpsrReport, OpenImpactAction, UserPersona } from '../../types';
+import { RoleCategory, KaizenSubTab, canAccessTab } from '../../lib/rbac';
 
 interface KaizenModuleProps {
   activeTab: KaizenSubTab;
