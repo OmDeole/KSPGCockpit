@@ -603,7 +603,7 @@ export default function IncidentTimeline({
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div>
             <div className="flex items-center space-x-2">
-              <span className="text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full font-mono uppercase tracking-wider">
+              <span className="text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full font-mono uppercase tracking-wider">
                 EHS Incident Lifecycle Stepper
               </span>
               <span className="text-slate-400">·</span>
@@ -648,7 +648,7 @@ export default function IncidentTimeline({
 
         {/* Incident Filter Selector Tabs */}
         <div className="mt-5 pt-4 border-t border-slate-100">
-          <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2 font-mono">
+          <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 font-mono">
             Select Active Incident to Trace Progression:
           </label>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -669,10 +669,10 @@ export default function IncidentTimeline({
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold font-mono text-slate-600 bg-white px-2 py-0.5 rounded border border-slate-200">
+                    <span className="text-xs font-bold font-mono text-slate-600 bg-white px-2 py-0.5 rounded border border-slate-200">
                       {item.referenceNo}
                     </span>
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full font-mono uppercase ${
+                    <span className={`text-xs font-bold px-2 py-0.5 rounded-full font-mono uppercase ${
                       item.type === 'Safety Observation' ? 'bg-amber-100 text-amber-900 border border-amber-300' :
                       item.type === 'Near Miss' ? 'bg-orange-100 text-orange-900 border border-orange-300' :
                       'bg-rose-100 text-rose-900 border border-rose-300'
@@ -683,7 +683,7 @@ export default function IncidentTimeline({
                   <h4 className="text-xs font-bold text-slate-900 mt-2 line-clamp-1">
                     {item.title}
                   </h4>
-                  <div className="flex items-center justify-between mt-2 pt-2 border-t border-slate-200/60 text-[11px] text-slate-500 font-mono">
+                  <div className="flex items-center justify-between mt-2 pt-2 border-t border-slate-200/60 text-xs text-slate-500 font-mono">
                     <span>{item.minifactory}</span>
                     <span className="font-semibold text-amber-700">
                       Stage {itemCurrentStage}/5
@@ -731,13 +731,13 @@ export default function IncidentTimeline({
           {/* Progress Circular Badge / Metrics */}
           <div className="flex items-center space-x-4 shrink-0 bg-slate-800/80 p-3.5 rounded-xl border border-slate-700/80">
             <div>
-              <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest font-mono">
+              <div className="text-xs font-bold text-slate-400 uppercase tracking-widest font-mono">
                 Current Status
               </div>
               <div className="text-sm font-black text-amber-400 mt-0.5">
                 {currentStageNum >= 5 ? '✅ Full Closure' : `Stage ${currentStageNum}: ${activeIncident.stages[currentStageNum - 1]?.shortName}`}
               </div>
-              <div className="text-[11px] text-slate-400 mt-0.5 font-mono">
+              <div className="text-xs text-slate-400 mt-0.5 font-mono">
                 {progressPercent}% Complete
               </div>
             </div>
@@ -749,7 +749,7 @@ export default function IncidentTimeline({
 
         {/* Horizontal Progress Bar Strip */}
         <div className="pt-4">
-          <div className="flex items-center justify-between text-[11px] font-mono text-slate-400 mb-1.5">
+          <div className="flex items-center justify-between text-xs font-mono text-slate-400 mb-1.5">
             <span>Stage 1: Logged</span>
             <span>Stage 2: Contained</span>
             <span>Stage 3: 5-Why RCA</span>
@@ -843,7 +843,7 @@ export default function IncidentTimeline({
                 >
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className={`text-[10px] font-bold font-mono px-2 py-0.5 rounded uppercase tracking-wider ${
+                      <span className={`text-xs font-bold font-mono px-2 py-0.5 rounded uppercase tracking-wider ${
                         isPassed
                           ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
                           : isCurrentActive
@@ -853,13 +853,13 @@ export default function IncidentTimeline({
                         {isPassed ? 'Completed' : isCurrentActive ? 'Active Stage' : 'Upcoming'}
                       </span>
                       <span className="text-slate-300 font-mono">·</span>
-                      <span className="text-[11px] font-mono font-semibold text-slate-500">
+                      <span className="text-xs font-mono font-semibold text-slate-500">
                         SLA: {stage.slaHours}
                       </span>
                       {stage.timestamp && (
                         <>
                           <span className="text-slate-300 font-mono">·</span>
-                          <span className="text-[11px] font-mono text-slate-600 flex items-center space-x-1">
+                          <span className="text-xs font-mono text-slate-600 flex items-center space-x-1">
                             <Clock className="w-3 h-3 text-slate-400" />
                             <span>{stage.timestamp}</span>
                           </span>
@@ -874,9 +874,9 @@ export default function IncidentTimeline({
                   {/* Responsible Role & Expand Arrow */}
                   <div className="flex items-center space-x-4">
                     <div className="text-right hidden sm:block">
-                      <div className="text-[10px] uppercase font-bold text-slate-400 font-mono">Responsible</div>
+                      <div className="text-xs uppercase font-bold text-slate-400 font-mono">Responsible</div>
                       <div className="text-xs font-bold text-slate-800">{stage.responsibleRole}</div>
-                      <div className="text-[11px] text-slate-500 font-mono">{stage.responsiblePerson}</div>
+                      <div className="text-xs text-slate-500 font-mono">{stage.responsiblePerson}</div>
                     </div>
                     <div className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition">
                       {isExpanded ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
@@ -896,7 +896,7 @@ export default function IncidentTimeline({
                     {/* Action Items List */}
                     {stage.actionDetails && stage.actionDetails.length > 0 && (
                       <div className="space-y-1.5">
-                        <span className="font-bold text-slate-700 uppercase tracking-wider font-mono text-[10px] block">
+                        <span className="font-bold text-slate-700 uppercase tracking-wider font-mono text-xs block">
                           Stage Execution Checklist &amp; Actions Taken:
                         </span>
                         <div className="space-y-1.5">
@@ -913,7 +913,7 @@ export default function IncidentTimeline({
                     {/* Photographic Visual Proof (If Available for this Stage) */}
                     {(stage.stageNumber === 1 && activeIncident.photoBefore) && (
                       <div className="pt-2 border-t border-slate-100">
-                        <span className="font-bold text-slate-800 uppercase tracking-wider font-mono text-[10px] block mb-1.5">
+                        <span className="font-bold text-slate-800 uppercase tracking-wider font-mono text-xs block mb-1.5">
                           📸 Stage 1 Visual Evidence (Before Status Hazard):
                         </span>
                         <div className="border border-red-200 rounded-xl overflow-hidden max-w-sm aspect-video bg-red-50/20 p-1 flex items-center justify-center shadow-xs">
@@ -924,7 +924,7 @@ export default function IncidentTimeline({
 
                     {(stage.stageNumber === 4 && activeIncident.photoAfter) && (
                       <div className="pt-2 border-t border-slate-100">
-                        <span className="font-bold text-slate-800 uppercase tracking-wider font-mono text-[10px] block mb-1.5">
+                        <span className="font-bold text-slate-800 uppercase tracking-wider font-mono text-xs block mb-1.5">
                           📸 Stage 4 Visual Verification (Permanent After Status):
                         </span>
                         <div className="border border-emerald-200 rounded-xl overflow-hidden max-w-sm aspect-video bg-emerald-50/20 p-1 flex items-center justify-center shadow-xs">
@@ -936,11 +936,11 @@ export default function IncidentTimeline({
                     {/* Deliverables Badges */}
                     {stage.deliverables && stage.deliverables.length > 0 && (
                       <div className="pt-2 flex flex-wrap items-center gap-1.5">
-                        <span className="text-[10px] font-bold font-mono text-slate-500 uppercase mr-1">
+                        <span className="text-xs font-bold font-mono text-slate-500 uppercase mr-1">
                           Audited Deliverables:
                         </span>
                         {stage.deliverables.map((deliv, dIdx) => (
-                          <span key={dIdx} className="text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 px-2 py-0.5 rounded font-mono">
+                          <span key={dIdx} className="text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 px-2 py-0.5 rounded font-mono">
                             📄 {deliv}
                           </span>
                         ))}

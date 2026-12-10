@@ -39,7 +39,7 @@ export const PsqGraphicTree: React.FC<PsqGraphicTreeProps> = ({
             <h3 className="text-xs sm:text-sm font-black uppercase tracking-wider font-mono text-slate-900 flex items-center gap-1.5">
               <span>PSQ Elimination Tree Canvas</span>
               {isEditable && (
-                <span className="bg-indigo-50 text-indigo-700 border border-indigo-200 text-[9px] font-bold px-1.5 py-0.2 rounded">
+                <span className="bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold px-1.5 py-0.2 rounded">
                   Interactive
                 </span>
               )}
@@ -49,10 +49,10 @@ export const PsqGraphicTree: React.FC<PsqGraphicTreeProps> = ({
 
         {/* Legend */}
         <div className="flex flex-wrap items-center gap-1.5 text-xs font-mono">
-          <span className="bg-sky-50 text-sky-900 border border-sky-300 px-2 py-0.5 rounded-lg font-bold text-[9px] flex items-center gap-1">
+          <span className="bg-sky-50 text-sky-900 border border-sky-300 px-2 py-0.5 rounded-lg font-bold text-xs flex items-center gap-1">
             <span className="text-sky-600 font-black">/</span> Slash = Eliminated
           </span>
-          <span className="bg-amber-100 text-amber-950 border border-amber-400 px-2 py-0.5 rounded-lg font-bold text-[9px] flex items-center gap-1">
+          <span className="bg-amber-100 text-amber-950 border border-amber-400 px-2 py-0.5 rounded-lg font-bold text-xs flex items-center gap-1">
             <Flame className="w-2.5 h-2.5 text-amber-600" /> Gold = Red X
           </span>
         </div>
@@ -68,7 +68,7 @@ export const PsqGraphicTree: React.FC<PsqGraphicTreeProps> = ({
           <div className="px-6 py-2.5 bg-slate-950 text-white font-black font-mono text-sm rounded-2xl border-2 border-slate-800 shadow-md tracking-wider flex items-center space-x-2">
             <span>Mone(Y) : Total Defect Variation</span>
           </div>
-          <span className="text-[10px] font-mono text-slate-500 mt-1 font-bold">
+          <span className="text-xs font-mono text-slate-500 mt-1 font-bold">
             {swapData.productName || 'Final Assembled Unit'} ({swapData.testResultSpecification || 'Output Spec'})
           </span>
           
@@ -101,7 +101,7 @@ export const PsqGraphicTree: React.FC<PsqGraphicTreeProps> = ({
                 }`}
               >
                 <span className="text-sm sm:text-base font-black">&Delta;M</span>
-                <span className="block text-[10px] font-medium text-slate-600 mt-0.5">Measurement System</span>
+                <span className="block text-xs font-medium text-slate-600 mt-0.5">Measurement System</span>
 
                 {/* Clean Diagonal Slash if eliminated */}
                 {deltaM === 'eliminated' && (
@@ -111,7 +111,7 @@ export const PsqGraphicTree: React.FC<PsqGraphicTreeProps> = ({
                 )}
               </div>
 
-              <span className={`text-[10px] font-mono mt-1.5 font-bold ${
+              <span className={`text-xs font-mono mt-1.5 font-bold ${
                 deltaM === 'eliminated' ? 'text-sky-700' : deltaM === 'target' ? 'text-rose-700' : 'text-slate-400'
               }`}>
                 {deltaM === 'eliminated' ? '✅ Eliminated (Repeatable)' : deltaM === 'target' ? '🚨 Measurement Defect' : 'Stage 0 Testing'}
@@ -121,7 +121,7 @@ export const PsqGraphicTree: React.FC<PsqGraphicTreeProps> = ({
                 <button
                   type="button"
                   onClick={() => onOpenStage(0)}
-                  className="mt-1 text-[10px] text-indigo-600 hover:text-indigo-800 underline font-mono cursor-pointer font-bold"
+                  className="mt-1 text-xs text-indigo-600 hover:text-indigo-800 underline font-mono cursor-pointer font-bold"
                 >
                   Stage 0 Card &rarr;
                 </button>
@@ -141,10 +141,10 @@ export const PsqGraphicTree: React.FC<PsqGraphicTreeProps> = ({
                 }`}
               >
                 <span className="text-sm sm:text-base font-black">&Delta;P</span>
-                <span className="block text-[10px] font-medium text-slate-600 mt-0.5">Process &amp; Product</span>
+                <span className="block text-xs font-medium text-slate-600 mt-0.5">Process &amp; Product</span>
               </div>
 
-              <span className={`text-[10px] font-mono mt-1.5 font-bold ${
+              <span className={`text-xs font-mono mt-1.5 font-bold ${
                 deltaP === 'active' ? 'text-violet-700' : 'text-slate-400'
               }`}>
                 {deltaP === 'active' ? '⚡ Active Problem Branch' : 'Pending'}
@@ -183,10 +183,10 @@ export const PsqGraphicTree: React.FC<PsqGraphicTreeProps> = ({
                   }`}
                 >
                   <span className="text-sm sm:text-base font-black">Child Parts</span>
-                  <span className="block text-[10px] font-medium text-slate-600 mt-0.5">Component Matrix</span>
+                  <span className="block text-xs font-medium text-slate-600 mt-0.5">Component Matrix</span>
                 </div>
 
-                <span className={`text-[10px] font-mono mt-1.5 font-bold ${
+                <span className={`text-xs font-mono mt-1.5 font-bold ${
                   parts === 'active' ? 'text-emerald-700' : 'text-slate-400'
                 }`}>
                   {parts === 'active' ? '⚡ Active to Stage 2' : 'Pending'}
@@ -213,7 +213,7 @@ export const PsqGraphicTree: React.FC<PsqGraphicTreeProps> = ({
                   }`}
                 >
                   <span className="text-sm sm:text-base font-black">Assembly Process</span>
-                  <span className="block text-[10px] font-medium text-slate-600 mt-0.5">Torque / Fixture / Method</span>
+                  <span className="block text-xs font-medium text-slate-600 mt-0.5">Torque / Fixture / Method</span>
 
                   {/* Clean Diagonal Slash if eliminated */}
                   {assembly === 'eliminated' && (
@@ -223,7 +223,7 @@ export const PsqGraphicTree: React.FC<PsqGraphicTreeProps> = ({
                   )}
                 </div>
 
-                <span className={`text-[10px] font-mono mt-1.5 font-bold ${
+                <span className={`text-xs font-mono mt-1.5 font-bold ${
                   assembly === 'eliminated' ? 'text-sky-700' : assembly === 'target' ? 'text-rose-700' : 'text-slate-400'
                 }`}>
                   {assembly === 'eliminated' ? '✅ Eliminated (Method OK)' : assembly === 'target' ? '🚨 Assembly Defect' : 'Stage 1 Testing'}
@@ -233,7 +233,7 @@ export const PsqGraphicTree: React.FC<PsqGraphicTreeProps> = ({
                   <button
                     type="button"
                     onClick={() => onOpenStage(1)}
-                    className="mt-1 text-[10px] text-indigo-600 hover:text-indigo-800 underline font-mono cursor-pointer font-bold"
+                    className="mt-1 text-xs text-indigo-600 hover:text-indigo-800 underline font-mono cursor-pointer font-bold"
                   >
                     Stage 1 Card &rarr;
                   </button>
@@ -258,7 +258,7 @@ export const PsqGraphicTree: React.FC<PsqGraphicTreeProps> = ({
             {childParts.length === 0 ? (
               <div className="p-5 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-300 text-center max-w-sm mt-4 shadow-2xs">
                 <p className="text-xs font-bold text-slate-700 font-mono">No child parts added yet.</p>
-                <p className="text-[10px] text-slate-500 mt-1">Add components in Stage 2 to populate individual branch nodes.</p>
+                <p className="text-xs text-slate-500 mt-1">Add components in Stage 2 to populate individual branch nodes.</p>
                 {onOpenStage && (
                   <button
                     type="button"
@@ -295,15 +295,15 @@ export const PsqGraphicTree: React.FC<PsqGraphicTreeProps> = ({
                         
                         <div className="mt-1.5">
                           {isRedX ? (
-                            <span className="bg-amber-500 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded-lg uppercase inline-flex items-center gap-1 shadow-2xs">
+                            <span className="bg-amber-500 text-slate-950 text-xs font-black px-2 py-0.5 rounded-lg uppercase inline-flex items-center gap-1 shadow-2xs">
                               <Flame className="w-3 h-3" /> RED X
                             </span>
                           ) : isElim ? (
-                            <span className="text-[10px] text-sky-800 font-bold bg-sky-100/60 px-1.5 py-0.5 rounded">
+                            <span className="text-xs text-sky-800 font-bold bg-sky-100/60 px-1.5 py-0.5 rounded">
                               Eliminated
                             </span>
                           ) : (
-                            <span className="text-[10px] text-slate-500">
+                            <span className="text-xs text-slate-500">
                               Testing
                             </span>
                           )}
@@ -334,7 +334,7 @@ export const PsqGraphicTree: React.FC<PsqGraphicTreeProps> = ({
               <Target className="w-6 h-6" />
             </div>
             <div>
-              <span className="text-[10px] font-black text-amber-800 uppercase font-mono block">
+              <span className="text-xs font-black text-amber-800 uppercase font-mono block">
                 Verified Root Cause Isolated (Red X)
               </span>
               <h4 className="text-base sm:text-lg font-black text-slate-950 font-mono">

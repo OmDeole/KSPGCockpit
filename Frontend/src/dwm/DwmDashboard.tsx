@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { AuthUser, logout as authLogout } from '../shared/utils/auth';
-import { getRoleBadge, RoleCategory, hasModuleAccess } from '../shared/utils/rbac';
+import { AuthUser, logout as authLogout } from '../lib/auth';
+import { getRoleBadge, RoleCategory, hasModuleAccess } from '../lib/rbac';
 import AccessDeniedModal from '../shared/components/AccessDeniedModal';
+import { PageHeader } from '../ui';
 import {
   ShieldCheck,
   ClipboardCheck,
@@ -308,12 +309,12 @@ export default function DwmDashboard({
               <span className="font-extrabold text-lg tracking-tight text-[#F2F2F2] font-['Hanken_Grotesk']">
                 DWM Cockpit
               </span>
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-emerald-950/70 text-emerald-300 border border-emerald-500/30">
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-mono font-bold bg-emerald-950/70 text-emerald-300 border border-emerald-500/30">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse mr-1.5" />
                 ONLINE
               </span>
             </div>
-            <div className="flex items-center gap-1 text-[10px] font-mono text-[#F2F2F2]/60">
+            <div className="flex items-center gap-1 text-xs font-mono text-[#F2F2F2]/60">
               <button
                 onClick={onBackToLanding}
                 className="hover:text-emerald-400 hover:underline transition cursor-pointer"
@@ -385,14 +386,14 @@ export default function DwmDashboard({
           {/* User Role Badge */}
           {currentUser && (
             <div className="hidden sm:flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-[#0E1626]/80 border border-[#F2F2F2]/10 text-xs shadow-inner">
-              <div className="w-6 h-6 rounded-lg bg-emerald-500 text-[#F2F2F2] flex items-center justify-center font-bold text-[11px] shadow-sm">
+              <div className="w-6 h-6 rounded-lg bg-emerald-500 text-[#F2F2F2] flex items-center justify-center font-bold text-xs shadow-sm">
                 {currentUser.full_name?.[0] || currentUser.username?.[0] || 'U'}
               </div>
               <div className="flex flex-col text-left leading-tight">
-                <span className="font-bold text-[#F2F2F2] text-[11px] truncate max-w-[120px]">
+                <span className="font-bold text-[#F2F2F2] text-xs truncate max-w-[120px]">
                   {currentUser.full_name || currentUser.username}
                 </span>
-                <span className="text-[9px] font-mono text-[#F2F2F2]/60">
+                <span className="text-xs font-mono text-[#F2F2F2]/60">
                   {roleBadge.label}
                 </span>
               </div>
@@ -444,11 +445,17 @@ export default function DwmDashboard({
 
       {/* Main Content Area */}
       <main className="flex-grow flex flex-col items-center justify-start relative z-10 px-6 md:px-12 py-10 md:py-14">
+        <div data-theme="control-room" className="w-full max-w-[1240px] mb-6">
+          <PageHeader
+            title="Daily Work Management"
+            description="Operator machine checklists, pokayoke verification, and shift production boards."
+          />
+        </div>
         {/* Hero Section */}
         <div className="w-full max-w-[1240px] mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#F2F2F2]/10 pb-6">
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <span className="font-mono text-[10px] font-bold text-emerald-400 uppercase tracking-widest bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 rounded-md flex items-center gap-1.5">
+              <span className="font-mono text-xs font-bold text-emerald-400 uppercase tracking-widest bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 rounded-md flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5" />
                 DWM ECOSYSTEM • 5 APPLICATIONS
               </span>
@@ -491,7 +498,7 @@ export default function DwmDashboard({
                 <div className="flex justify-between items-start mb-5 border-b border-[#F2F2F2]/10 pb-4">
                   <div>
                     <span
-                      className={`font-mono text-[10px] font-bold ${app.theme.badgeText} ${app.theme.badgeBg} px-2.5 py-1 rounded-md border ${app.theme.badgeBorder} mb-2 inline-flex items-center gap-1.5`}
+                      className={`font-mono text-xs font-bold ${app.theme.badgeText} ${app.theme.badgeBg} px-2.5 py-1 rounded-md border ${app.theme.badgeBorder} mb-2 inline-flex items-center gap-1.5`}
                     >
                       <span className={`w-1.5 h-1.5 rounded-full ${app.theme.pingBg} animate-ping`} />
                       {app.badge}
@@ -499,7 +506,7 @@ export default function DwmDashboard({
                     <h2 className="text-xl md:text-2xl font-black text-[#F2F2F2] font-['Hanken_Grotesk'] mt-1">
                       {app.name}
                     </h2>
-                    <span className="text-[10px] font-mono text-[#F2F2F2]/50 tracking-wider uppercase block mt-0.5">
+                    <span className="text-xs font-mono text-[#F2F2F2]/50 tracking-wider uppercase block mt-0.5">
                       {app.categoryLabel}
                     </span>
                   </div>
@@ -515,7 +522,7 @@ export default function DwmDashboard({
                 </p>
 
                 {/* Feature pill row */}
-                <div className="grid grid-cols-2 gap-2 mb-6 font-mono text-[10px]">
+                <div className="grid grid-cols-2 gap-2 mb-6 font-mono text-xs">
                   {app.pills.map((pill, idx) => (
                     <div
                       key={idx}
@@ -563,7 +570,7 @@ export default function DwmDashboard({
                   <selectedAppModal.icon className="w-6 h-6" />
                 </div>
                 <div>
-                  <span className={`text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full border ${selectedAppModal.theme.badgeBorder} ${selectedAppModal.theme.badgeBg} ${selectedAppModal.theme.badgeText}`}>
+                  <span className={`text-xs font-mono font-bold px-2.5 py-0.5 rounded-full border ${selectedAppModal.theme.badgeBorder} ${selectedAppModal.theme.badgeBg} ${selectedAppModal.theme.badgeText}`}>
                     {selectedAppModal.categoryLabel}
                   </span>
                   <h3 className="font-extrabold text-xl text-[#F2F2F2] font-['Hanken_Grotesk'] mt-1">
@@ -591,7 +598,7 @@ export default function DwmDashboard({
               </div>
 
               <div>
-                <span className="text-[11px] font-bold text-[#F2F2F2]/60 uppercase tracking-wider block mb-2">
+                <span className="text-xs font-bold text-[#F2F2F2]/60 uppercase tracking-wider block mb-2">
                   Key Capabilities in this App:
                 </span>
                 <div className="grid grid-cols-2 gap-2">
@@ -607,7 +614,7 @@ export default function DwmDashboard({
                 </div>
               </div>
 
-              <div className="p-3 bg-amber-950/30 border border-amber-500/30 rounded-xl text-amber-200/90 text-[11px]">
+              <div className="p-3 bg-amber-950/30 border border-amber-500/30 rounded-xl text-amber-200/90 text-xs">
                 <strong>Deployment Note:</strong> This application is linked to the plant's DWM database schema and will synchronize with the active Operator Checklist data once published.
               </div>
             </div>
@@ -654,7 +661,7 @@ export default function DwmDashboard({
                   <CheckCircle2 className="w-4 h-4 text-emerald-400" />
                   <span>Checklist Verification: Connected</span>
                 </div>
-                <div className="text-[11px] text-[#F2F2F2]/70 mt-1">
+                <div className="text-xs text-[#F2F2F2]/70 mt-1">
                   Operator machine &amp; pokayoke verification engine online.
                 </div>
               </div>
@@ -663,7 +670,7 @@ export default function DwmDashboard({
                   <FileCheck2 className="w-4 h-4 text-cyan-400" />
                   <span>Quality Inspection Reports: Staged</span>
                 </div>
-                <div className="text-[11px] text-[#F2F2F2]/70 mt-1">
+                <div className="text-xs text-[#F2F2F2]/70 mt-1">
                   First Piece and Last Piece protocols initialized.
                 </div>
               </div>
@@ -672,7 +679,7 @@ export default function DwmDashboard({
                   <Cpu className="w-4 h-4 text-[#4C7FFF]" />
                   <span>SSO Session Valid</span>
                 </div>
-                <div className="text-[11px] text-[#F2F2F2]/70 mt-1">
+                <div className="text-xs text-[#F2F2F2]/70 mt-1">
                   Authenticated as {currentUser?.username || 'User'} ({roleBadge.label}).
                 </div>
               </div>
@@ -735,7 +742,7 @@ export default function DwmDashboard({
       )}
 
       {/* Modern High-Tech Footer */}
-      <footer className="bg-[#191B40]/90 backdrop-blur-md font-mono text-[11px] border-t border-[#F2F2F2]/10 flex flex-col sm:flex-row justify-between items-center w-full px-6 md:px-12 py-4 z-40 relative gap-3 sm:gap-0">
+      <footer className="bg-[#191B40]/90 backdrop-blur-md font-mono text-xs border-t border-[#F2F2F2]/10 flex flex-col sm:flex-row justify-between items-center w-full px-6 md:px-12 py-4 z-40 relative gap-3 sm:gap-0">
         <div className="flex items-center gap-2 text-[#F2F2F2]/60">
           <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block animate-pulse" />
           <span>© 2026 KSPG DAILY WORK MANAGEMENT (DWM) | 5 SUITE APPS ONLINE</span>

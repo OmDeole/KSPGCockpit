@@ -9,8 +9,9 @@ import PpsrReviewBoard from './PpsrReviewBoard';
 import PpsrMyDrafts from './PpsrMyDrafts';
 import PpsrDashboard from './PpsrDashboard';
 import SpecLimitInputPanel from './SpecLimitInputPanel';
-import type { RoleCategory, PpsrSubTab } from '../shared/utils/rbac';
-import { canAccessPpsrTab } from '../shared/utils/rbac';
+import type { RoleCategory, PpsrSubTab } from '../lib/rbac';
+import { canAccessPpsrTab } from '../lib/rbac';
+import { Button, PageHeader } from '../ui';
 import {
   Compass,
   Plus,
@@ -965,9 +966,20 @@ export default function PpsrSystem({
 
   return (
     <div
-      className={`${currentTab === 'dashboard' ? 'max-w-[1600px]' : 'max-w-7xl'} mx-auto px-3 sm:px-4 lg:px-6 py-2 space-y-3.5`}
+      className={`${currentTab === 'dashboard' ? 'max-w-[1600px]' : 'max-w-7xl'} mx-auto px-3 sm:px-4 lg:px-6 py-4 space-y-3.5`}
       id="ppsr-system-hub"
     >
+      <PageHeader
+        title="PPSR 8D Problem Solving"
+        description="8D containment, root-cause investigation, committee review, and read-across."
+        actions={
+          canAccessPpsrTab(resolvedRole, 'initiate') && currentTab !== 'initiate' ? (
+            <Button variant="primary" size="sm" onClick={() => handleSetTab('initiate')}>
+              Initiate 8D report
+            </Button>
+          ) : undefined
+        }
+      />
 
       {/* PPSR Workflow Sub-Tabs Navigation */}
       <div className="bg-white border border-slate-200/80 rounded-xl p-1 shadow-2xs flex items-center justify-between gap-1 overflow-x-auto select-none">
@@ -977,7 +989,7 @@ export default function PpsrSystem({
             <button
               id="tab-ppsr-dashboard"
               onClick={() => handleSetTab('dashboard')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                 currentTab === 'dashboard'
                   ? 'bg-red-700 text-white shadow-sm'
                   : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
@@ -1016,7 +1028,7 @@ export default function PpsrSystem({
               <FileEdit className="w-3.5 h-3.5 shrink-0 text-amber-300" />
               <span>My Drafts</span>
               {drafts.length > 0 && (
-                <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono font-bold ${currentTab === 'drafts' ? 'bg-amber-700 text-amber-100' : 'bg-amber-100 text-amber-700'
+                <span className={`text-xs px-1.5 py-0.2 rounded-full font-mono font-bold ${currentTab === 'drafts' ? 'bg-amber-700 text-amber-100' : 'bg-amber-100 text-amber-700'
                   }`}>
                   {drafts.length}
                 </span>
@@ -1037,7 +1049,7 @@ export default function PpsrSystem({
               <Users className="w-3.5 h-3.5 shrink-0 text-emerald-300" />
               <span>2. Committee Review</span>
               {meetings && meetings.length > 0 && (
-                <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono font-bold ${currentTab === 'meeting' ? 'bg-emerald-800 text-emerald-100' : 'bg-slate-200 text-slate-700'
+                <span className={`text-xs px-1.5 py-0.2 rounded-full font-mono font-bold ${currentTab === 'meeting' ? 'bg-emerald-800 text-emerald-100' : 'bg-slate-200 text-slate-700'
                   }`}>
                   {meetings.length}
                 </span>
@@ -1072,7 +1084,7 @@ export default function PpsrSystem({
             >
               <ClipboardList className="w-3.5 h-3.5 shrink-0 text-blue-300" />
               <span>4. PPSR Register</span>
-              <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono font-bold ${currentTab === 'register' ? 'bg-blue-800 text-blue-100' : 'bg-slate-200 text-slate-700'
+              <span className={`text-xs px-1.5 py-0.2 rounded-full font-mono font-bold ${currentTab === 'register' ? 'bg-blue-800 text-blue-100' : 'bg-slate-200 text-slate-700'
                 }`}>
                 {reports.length}
               </span>
@@ -1080,7 +1092,7 @@ export default function PpsrSystem({
           )}
         </div>
 
-        <div className="hidden lg:flex items-center space-x-2 px-3 text-[11px] font-mono text-slate-400">
+        <div className="hidden lg:flex items-center space-x-2 px-3 text-xs font-mono text-slate-400">
           <Compass className="w-3.5 h-3.5 text-violet-500" />
           <span>8D Problem Solving Lifecycle</span>
         </div>
@@ -1143,7 +1155,7 @@ export default function PpsrSystem({
             <div className="flex items-center space-x-3 w-full md:w-auto">
               <div className="flex items-center space-x-1 shrink-0 text-slate-400">
                 <SlidersHorizontal className="w-4 h-4" />
-                <span className="text-[10px] font-bold uppercase font-mono">Filters:</span>
+                <span className="text-xs font-bold uppercase font-mono">Filters:</span>
               </div>
 
               <select
@@ -1173,7 +1185,7 @@ export default function PpsrSystem({
           {/* Master spreadsheet table */}
           <div className="overflow-x-auto border border-slate-200 rounded-2xl">
             <table className="w-full text-xs text-left border-collapse">
-              <thead className="bg-slate-900 text-slate-200 text-[10px] uppercase font-mono tracking-wider">
+              <thead className="bg-slate-900 text-slate-200 text-xs uppercase font-mono tracking-wider">
                 <tr className="divide-x divide-slate-800 border-b border-slate-800">
                   <th className="p-3 text-center w-24">Report ID</th>
                   <th className="p-3">Problem Title & Location</th>
@@ -1194,11 +1206,11 @@ export default function PpsrSystem({
                       <td className="p-3 text-center font-black font-mono text-slate-900">{r.ppsrNo}</td>
                       <td className="p-3 space-y-0.5">
                         <span className="font-bold text-slate-800 text-[13px] block">{r.title}</span>
-                        <span className="text-[10px] text-slate-400 font-mono font-medium block">
+                        <span className="text-xs text-slate-400 font-mono font-medium block">
                           🏭 {r.plant || 'Pune'} • Line: {r.lineStation || 'ST-3'}
                         </span>
                       </td>
-                      <td className="p-3 font-mono text-[10px] text-slate-600">
+                      <td className="p-3 font-mono text-xs text-slate-600">
                         <span className="block font-bold">👤 {r.discoveredBy || r.leadOwner}</span>
                         <span className="block text-slate-500">Opened: {r.openingDate || (r.createdAt ? r.createdAt.split('T')[0] : r.discoveredOn || '—')}</span>
                         {r.status === 'Closed' && (
@@ -1206,10 +1218,10 @@ export default function PpsrSystem({
                         )}
                       </td>
                       <td className="p-3">
-                        <p className="text-[11px] font-mono text-slate-600 line-clamp-2 max-w-sm whitespace-pre-wrap">{r.rootCauseAnalysis || 'Investigation in progress.'}</p>
+                        <p className="text-xs font-mono text-slate-600 line-clamp-2 max-w-sm whitespace-pre-wrap">{r.rootCauseAnalysis || 'Investigation in progress.'}</p>
                       </td>
                       <td className="p-3 text-center">
-                        <span className={`px-2 py-0.5 rounded text-[9px] font-bold uppercase font-mono ${r.status === 'Open' ? 'bg-rose-50 text-rose-700 border border-rose-100' :
+                        <span className={`px-2 py-0.5 rounded text-xs font-bold uppercase font-mono ${r.status === 'Open' ? 'bg-rose-50 text-rose-700 border border-rose-100' :
                           r.status === 'In-Progress' ? 'bg-amber-50 text-amber-700 border border-amber-100' :
                             'bg-emerald-50 text-emerald-700 border border-emerald-100'
                           }`}>
@@ -1220,7 +1232,7 @@ export default function PpsrSystem({
                         <div className="flex items-center justify-center space-x-1.5">
                           <button
                             onClick={() => setPresentingReport(r)}
-                            className="px-2 py-1 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white rounded-lg transition-all text-[10px] font-bold font-mono flex items-center space-x-1 cursor-pointer"
+                            className="px-2 py-1 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white rounded-lg transition-all text-xs font-bold font-mono flex items-center space-x-1 cursor-pointer"
                             title="Step-by-Step Committee Presentation Mode"
                           >
                             <Compass className="w-3.5 h-3.5" />
@@ -1265,7 +1277,7 @@ export default function PpsrSystem({
               <button
                 type="button"
                 onClick={() => { resetFormState(); }}
-                className="text-[10px] text-amber-600 hover:text-amber-800 font-bold uppercase font-mono"
+                className="text-xs text-amber-600 hover:text-amber-800 font-bold uppercase font-mono"
               >
                 ✕ Discard & Start New
               </button>
@@ -1278,11 +1290,11 @@ export default function PpsrSystem({
               <span className="text-sm font-black text-slate-800 uppercase tracking-tight">
                 🧠 {editingDraftId ? 'Continue PPSR Draft' : 'Initiate PPSR Report'}
               </span>
-              <span className="text-[10px] text-slate-400 font-mono hidden sm:inline">
+              <span className="text-xs text-slate-400 font-mono hidden sm:inline">
                 8D Problem Solving Wizard
               </span>
             </div>
-            <div className="bg-violet-50 text-violet-700 border border-violet-200 px-2 py-0.5 rounded text-[10px] font-black uppercase font-mono tracking-wider shrink-0">
+            <div className="bg-violet-50 text-violet-700 border border-violet-200 px-2 py-0.5 rounded text-xs font-black uppercase font-mono tracking-wider shrink-0">
               Step {formStep} / 5
             </div>
           </div>
@@ -1304,14 +1316,14 @@ export default function PpsrSystem({
                   onClick={() => setFormStep(step.num)}
                   className="flex items-center space-x-1.5 min-w-[120px] shrink-0 cursor-pointer hover:opacity-95"
                 >
-                  <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black transition-all ${isPassed ? 'bg-emerald-600 text-white' :
+                  <div className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-black transition-all ${isPassed ? 'bg-emerald-600 text-white' :
                     isActive ? 'bg-violet-600 text-white shadow-xs ring-2 ring-violet-200' :
                       'bg-slate-200 text-slate-500'
                     }`}>
                     {isPassed ? "✓" : step.num}
                   </div>
                   <div>
-                    <div className={`text-[10px] font-black uppercase tracking-tight leading-none ${isActive ? 'text-violet-600' : isPassed ? 'text-emerald-700' : 'text-slate-500'
+                    <div className={`text-xs font-black uppercase tracking-tight leading-none ${isActive ? 'text-violet-600' : isPassed ? 'text-emerald-700' : 'text-slate-500'
                       }`}>
                       {step.title}
                     </div>
@@ -1332,7 +1344,7 @@ export default function PpsrSystem({
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase font-mono mb-1">Problem / Project Title *</label>
+                    <label className="block text-xs font-bold text-slate-400 uppercase font-mono mb-1">Problem / Project Title *</label>
                     <input
                       type="text"
                       required
@@ -1343,7 +1355,7 @@ export default function PpsrSystem({
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase font-mono mb-1">Plant Location</label>
+                    <label className="block text-xs font-bold text-slate-400 uppercase font-mono mb-1">Plant Location</label>
                     <select
                       value={plant}
                       onChange={(e) => setPlant(e.target.value)}
@@ -1356,7 +1368,7 @@ export default function PpsrSystem({
 
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase font-mono mb-1">Line / Station</label>
+                    <label className="block text-xs font-bold text-slate-400 uppercase font-mono mb-1">Line / Station</label>
                     <input
                       type="text"
                       value={lineStation}
@@ -1366,7 +1378,7 @@ export default function PpsrSystem({
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase font-mono mb-1">Product / Component</label>
+                    <label className="block text-xs font-bold text-slate-400 uppercase font-mono mb-1">Product / Component</label>
                     <input
                       type="text"
                       value={productComponent}
@@ -1376,7 +1388,7 @@ export default function PpsrSystem({
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase font-mono mb-1">Amount Defects</label>
+                    <label className="block text-xs font-bold text-slate-400 uppercase font-mono mb-1">Amount Defects</label>
                     <input
                       type="text"
                       value={amountDefects}
@@ -1386,7 +1398,7 @@ export default function PpsrSystem({
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase font-mono mb-1">Discovered On</label>
+                    <label className="block text-xs font-bold text-slate-400 uppercase font-mono mb-1">Discovered On</label>
                     <input
                       type="date"
                       value={discoveredOn}
@@ -1398,7 +1410,7 @@ export default function PpsrSystem({
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase font-mono mb-1">Discovered By</label>
+                    <label className="block text-xs font-bold text-slate-400 uppercase font-mono mb-1">Discovered By</label>
                     <input
                       type="text"
                       value={discoveredBy}
@@ -1408,7 +1420,7 @@ export default function PpsrSystem({
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase font-mono mb-1">Repeat Case?</label>
+                    <label className="block text-xs font-bold text-slate-400 uppercase font-mono mb-1">Repeat Case?</label>
                     <select
                       value={repeatCase}
                       onChange={(e) => setRepeatCase(e.target.value as 'yes' | 'no')}
@@ -1427,13 +1439,13 @@ export default function PpsrSystem({
                       <h4 className="text-xs font-black text-slate-800 uppercase tracking-widest font-mono flex items-center gap-1.5">
                         <span>📊 Step 1.1: Initial Problem Evidence Options</span>
                       </h4>
-                      <p className="text-[10px] text-slate-500 mt-0.5 font-mono">
+                      <p className="text-xs text-slate-500 mt-0.5 font-mono">
                         Choose between entering initial defect trend data (generates initial baseline graph) or uploading photo evidence.
                       </p>
                     </div>
 
                     {/* TWO OPTION TOGGLE */}
-                    <div className="flex bg-white p-1 rounded-xl border border-slate-200 shadow-3xs font-mono text-[10px] font-bold">
+                    <div className="flex bg-white p-1 rounded-xl border border-slate-200 shadow-3xs font-mono text-xs font-bold">
                       <button
                         type="button"
                         onClick={() => setInitialEvidenceType('data')}
@@ -1465,11 +1477,11 @@ export default function PpsrSystem({
                     <div className="space-y-4 bg-white p-4 rounded-xl border border-slate-200 shadow-3xs animate-fade-in">
                       <div className="flex items-center justify-between border-b pb-2">
                         <div>
-                          <span className="text-[10px] font-black uppercase text-emerald-700 font-mono tracking-wider flex items-center space-x-1">
+                          <span className="text-xs font-black uppercase text-emerald-700 font-mono tracking-wider flex items-center space-x-1">
                             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                             <span>Option 1: Initial Defect Data Input</span>
                           </span>
-                          <p className="text-[10px] text-slate-500 mt-0.5">Input dates/days and defect counts. The baseline graph below updates automatically.</p>
+                          <p className="text-xs text-slate-500 mt-0.5">Input dates/days and defect counts. The baseline graph below updates automatically.</p>
                         </div>
                         <button
                           type="button"
@@ -1531,11 +1543,11 @@ export default function PpsrSystem({
                       {/* GENERATED GRAPH FOR STEP 1.1 */}
                       <div className="mt-4 pt-3 border-t border-slate-200 space-y-2">
                         <div className="flex items-center justify-between">
-                          <span className="text-[10px] font-black uppercase text-slate-700 font-mono tracking-wider flex items-center space-x-1">
+                          <span className="text-xs font-black uppercase text-slate-700 font-mono tracking-wider flex items-center space-x-1">
                             <TrendingDown className="w-3.5 h-3.5 text-emerald-600" />
                             <span>Initial Defect Baseline Chart (Generated Graph)</span>
                           </span>
-                          <span className="text-[9px] font-mono text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                          <span className="text-xs font-mono text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                             Real-time Plot ({initialDefectTrendData.length} stages)
                           </span>
                         </div>
@@ -1586,7 +1598,7 @@ export default function PpsrSystem({
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="space-y-1">
-                          <label className="block text-[10px] font-bold text-slate-500 uppercase font-mono">Upload Image File</label>
+                          <label className="block text-xs font-bold text-slate-500 uppercase font-mono">Upload Image File</label>
                           <input
                             type="file"
                             accept="image/*"
@@ -1611,7 +1623,7 @@ export default function PpsrSystem({
                         </div>
 
                         <div className="space-y-1">
-                          <label className="block text-[10px] font-bold text-slate-500 uppercase font-mono">Or Visual Image URL</label>
+                          <label className="block text-xs font-bold text-slate-500 uppercase font-mono">Or Visual Image URL</label>
                           <input
                             type="text"
                             value={sketchPhoto}
@@ -1626,11 +1638,11 @@ export default function PpsrSystem({
                         <div className="mt-3 flex items-center space-x-3 pt-3 border-t border-slate-100">
                           <img src={sketchPhoto} alt="Initial Defect Evidence" className="w-20 h-20 object-cover rounded-lg border border-slate-200" />
                           <div>
-                            <span className="text-[10px] font-black uppercase text-indigo-600 font-mono block">INITIAL PHOTO ATTACHED</span>
+                            <span className="text-xs font-black uppercase text-indigo-600 font-mono block">INITIAL PHOTO ATTACHED</span>
                             <button
                               type="button"
                               onClick={() => setSketchPhoto('')}
-                              className="text-[10px] font-mono text-rose-600 hover:underline font-bold"
+                              className="text-xs font-mono text-rose-600 hover:underline font-bold"
                             >
                               Remove
                             </button>
@@ -1642,7 +1654,7 @@ export default function PpsrSystem({
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-400 uppercase font-mono mb-1">1 Detailed Problem Statement *</label>
+                  <label className="block text-xs font-bold text-slate-400 uppercase font-mono mb-1">1 Detailed Problem Statement *</label>
                   <textarea
                     value={problemStatement}
                     onChange={(e) => setProblemStatement(e.target.value)}
@@ -1664,48 +1676,48 @@ export default function PpsrSystem({
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {/* NOK IS Block */}
                   <div className="bg-rose-50/30 p-4 rounded-xl border border-rose-100/50 space-y-3">
-                    <h5 className="text-[10px] font-black uppercase text-rose-600 font-mono flex items-center gap-1">
+                    <h5 className="text-xs font-black uppercase text-rose-600 font-mono flex items-center gap-1">
                       <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0" />
                       <span>The Problem IS (NOK - Non-conforming)</span>
                     </h5>
                     <div>
-                      <label className="block text-[9px] font-bold text-slate-500 uppercase font-mono mb-1">WHAT IS the problem?</label>
+                      <label className="block text-xs font-bold text-slate-500 uppercase font-mono mb-1">WHAT IS the problem?</label>
                       <input type="text" value={whatIs} onChange={(e) => setWhatIs(e.target.value)} placeholder="e.g. Specks on SUV side doors" className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-rose-900" />
                     </div>
                     <div>
-                      <label className="block text-[9px] font-bold text-slate-500 uppercase font-mono mb-1">WHERE IS the problem?</label>
+                      <label className="block text-xs font-bold text-slate-500 uppercase font-mono mb-1">WHERE IS the problem?</label>
                       <input type="text" value={whereIs} onChange={(e) => setWhereIs(e.target.value)} placeholder="e.g. ST-3 spray cabin" className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-rose-900" />
                     </div>
                     <div>
-                      <label className="block text-[9px] font-bold text-slate-500 uppercase font-mono mb-1">HOW IS the problem happening?</label>
+                      <label className="block text-xs font-bold text-slate-500 uppercase font-mono mb-1">HOW IS the problem happening?</label>
                       <input type="text" value={howIs} onChange={(e) => setHowIs(e.target.value)} placeholder="e.g. Continuous 8% rework rate" className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-rose-900" />
                     </div>
                     <div>
-                      <label className="block text-[9px] font-bold text-slate-500 uppercase font-mono mb-1">WHEN IS the problem observed?</label>
+                      <label className="block text-xs font-bold text-slate-500 uppercase font-mono mb-1">WHEN IS the problem observed?</label>
                       <input type="text" value={whenIs} onChange={(e) => setWhenIs(e.target.value)} placeholder="e.g. Shift B July 8" className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-rose-900" />
                     </div>
                   </div>
 
                   {/* OK IS NOT Block */}
                   <div className="bg-emerald-50/20 p-4 rounded-xl border border-emerald-100/50 space-y-3">
-                    <h5 className="text-[10px] font-black uppercase text-emerald-600 font-mono flex items-center gap-1">
+                    <h5 className="text-xs font-black uppercase text-emerald-600 font-mono flex items-center gap-1">
                       <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
                       <span>The Problem IS NOT (OK - Conforming)</span>
                     </h5>
                     <div>
-                      <label className="block text-[9px] font-bold text-slate-500 uppercase font-mono mb-1">WHAT IS NOT the problem?</label>
+                      <label className="block text-xs font-bold text-slate-500 uppercase font-mono mb-1">WHAT IS NOT the problem?</label>
                       <input type="text" value={whatIsNot} onChange={(e) => setWhatIsNot(e.target.value)} placeholder="e.g. No thin coat or paint runs" className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-emerald-900" />
                     </div>
                     <div>
-                      <label className="block text-[9px] font-bold text-slate-500 uppercase font-mono mb-1">WHERE IS NOT the problem?</label>
+                      <label className="block text-xs font-bold text-slate-500 uppercase font-mono mb-1">WHERE IS NOT the problem?</label>
                       <input type="text" value={whereIsNot} onChange={(e) => setWhereIsNot(e.target.value)} placeholder="e.g. Hosur or Chennai plants" className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-emerald-900" />
                     </div>
                     <div>
-                      <label className="block text-[9px] font-bold text-slate-500 uppercase font-mono mb-1">HOW IS NOT the problem?</label>
+                      <label className="block text-xs font-bold text-slate-500 uppercase font-mono mb-1">HOW IS NOT the problem?</label>
                       <input type="text" value={howIsNot} onChange={(e) => setHowIsNot(e.target.value)} placeholder="e.g. Intermittent, seasonal, random" className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-emerald-900" />
                     </div>
                     <div>
-                      <label className="block text-[9px] font-bold text-slate-500 uppercase font-mono mb-1">WHEN IS NOT the problem?</label>
+                      <label className="block text-xs font-bold text-slate-500 uppercase font-mono mb-1">WHEN IS NOT the problem?</label>
                       <input type="text" value={whenIsNot} onChange={(e) => setWhenIsNot(e.target.value)} placeholder="e.g. Previous month batches" className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-emerald-900" />
                     </div>
                   </div>
@@ -1725,7 +1737,7 @@ export default function PpsrSystem({
                     </div>
                     <div>
                       <h4 className="text-xs font-black text-slate-800 uppercase tracking-widest font-mono">Step 2: Temporary Containment Actions</h4>
-                      <p className="text-[10px] text-slate-400 mt-0.5">Protect the customer or downstream operations within 24 hours of discovery.</p>
+                      <p className="text-xs text-slate-400 mt-0.5">Protect the customer or downstream operations within 24 hours of discovery.</p>
                     </div>
                   </div>
                   <button
@@ -1902,15 +1914,15 @@ export default function PpsrSystem({
                     <button
                       type="button"
                       onClick={() => setShowFishbonePreview(prev => !prev)}
-                      className="inline-flex items-center gap-1.5 text-[10px] font-bold font-mono px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 text-xs font-bold font-mono px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition cursor-pointer"
                     >
                       <Eye className="w-3.5 h-3.5" />
                       <span>{showFishbonePreview ? 'Hide Fishbone Preview' : 'Preview Fishbone Presentation'}</span>
                     </button>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2 text-[10px] text-slate-600 font-mono bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-red-600 text-white text-[9px] font-black shrink-0">★ P#</span>
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600 font-mono bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-red-600 text-white text-xs font-black shrink-0">★ P#</span>
                     <span>
                       Use <strong className="text-red-700">★ Highlight</strong> on any point below (or add directly in the Highlight Box) to mark the <strong>key problem</strong>. Marked points display with unique <strong className="text-red-700">★ P# / ◆</strong> notation in Presentation Mode & auto-fill Step 3.2.
                     </span>
@@ -1929,18 +1941,18 @@ export default function PpsrSystem({
                       return (
                         <div key={cat.key} className="bg-white p-3 rounded-xl border border-slate-200 space-y-2">
                           <div className="flex items-center justify-between">
-                            <label className={`block text-[9px] font-black uppercase font-mono ${cat.labelCls}`}>{cat.label}</label>
+                            <label className={`block text-xs font-black uppercase font-mono ${cat.labelCls}`}>{cat.label}</label>
                             <button
                               type="button"
                               onClick={() => handleAddIshikawaPoint(cat.key)}
-                              className={`text-[9px] font-bold px-2 py-0.5 rounded-md border transition font-mono cursor-pointer ${cat.btnCls}`}
+                              className={`text-xs font-bold px-2 py-0.5 rounded-md border transition font-mono cursor-pointer ${cat.btnCls}`}
                             >
                               + Point
                             </button>
                           </div>
 
                           {points.length === 0 ? (
-                            <div className="text-[10px] text-slate-400 italic font-mono py-2 text-center border border-dashed border-slate-200 rounded-lg">
+                            <div className="text-xs text-slate-400 italic font-mono py-2 text-center border border-dashed border-slate-200 rounded-lg">
                               No points added yet. Click "+ Point" above.
                             </div>
                           ) : (
@@ -1963,7 +1975,7 @@ export default function PpsrSystem({
                                     <button
                                       type="button"
                                       onClick={() => handleToggleRootCause(cat.key, point)}
-                                      className={`px-1.5 py-0.5 rounded text-[9px] font-black font-mono shrink-0 transition-all cursor-pointer border ${isRootCause
+                                      className={`px-1.5 py-0.5 rounded text-xs font-black font-mono shrink-0 transition-all cursor-pointer border ${isRootCause
                                           ? 'bg-red-600 text-white border-red-700 shadow-2xs'
                                           : 'bg-slate-100 text-slate-500 border-slate-200 hover:bg-rose-50 hover:text-red-700 hover:border-red-300'
                                         }`}
@@ -1997,15 +2009,15 @@ export default function PpsrSystem({
                           <Target className="w-3.5 h-3.5" />
                         </div>
                         <div>
-                          <span className="text-[10px] font-black uppercase text-red-800 font-mono block">
+                          <span className="text-xs font-black uppercase text-red-800 font-mono block">
                             Highlight Problem Point for Presentation Fishbone
                           </span>
-                          <span className="text-[10px] text-slate-500">
+                          <span className="text-xs text-slate-500">
                             Add or select the specific cause causing the issue — reflected with <strong className="text-red-700">★ P# / ◆</strong> notation in Presentation Mode.
                           </span>
                         </div>
                       </div>
-                      <span className="text-[10px] font-mono font-black px-2 py-0.5 rounded bg-rose-50 text-red-700 border border-red-200">
+                      <span className="text-xs font-mono font-black px-2 py-0.5 rounded bg-rose-50 text-red-700 border border-red-200">
                         {ishikawaRootCauses.length} Highlighted
                       </span>
                     </div>
@@ -2052,7 +2064,7 @@ export default function PpsrSystem({
                     {/* Quick Select Chips from Entered 6M Points */}
                     {Object.entries(ishikawaPoints).some(([, arr]) => Array.isArray(arr) && arr.some(p => typeof p === 'string' && p.trim())) && (
                       <div className="space-y-1.5 pt-1">
-                        <span className="text-[9px] font-bold uppercase text-slate-400 font-mono block">
+                        <span className="text-xs font-bold uppercase text-slate-400 font-mono block">
                           Quick Select from Entered 6M Points (click to toggle highlight):
                         </span>
                         <div className="flex flex-wrap gap-1.5">
@@ -2069,7 +2081,7 @@ export default function PpsrSystem({
                                     key={`${catKey}-${idx}`}
                                     type="button"
                                     onClick={() => handleToggleRootCause(catKey, pt)}
-                                    className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-mono transition cursor-pointer border ${active
+                                    className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-mono transition cursor-pointer border ${active
                                         ? 'bg-red-600 text-white border-red-700 font-bold shadow-2xs'
                                         : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-rose-50 hover:text-red-700 hover:border-red-200 font-medium'
                                       }`}
@@ -2088,12 +2100,12 @@ export default function PpsrSystem({
                     {/* Highlighted Root Cause Summary */}
                     {ishikawaRootCauses.length > 0 && (
                       <div className="bg-rose-50 border border-red-200 rounded-xl p-3 space-y-2">
-                        <span className="text-[9px] font-black uppercase text-red-700 font-mono">
+                        <span className="text-xs font-black uppercase text-red-700 font-mono">
                           🎯 Highlighted Problem Points Shown with Unique Notation ({ishikawaRootCauses.length})
                         </span>
                         <div className="flex flex-wrap gap-2">
                           {ishikawaRootCauses.map((rc, idx) => (
-                            <span key={idx} className="inline-flex items-center gap-1.5 bg-white border border-red-300 text-red-900 text-[10px] font-bold font-mono px-2.5 py-1 rounded-lg shadow-2xs">
+                            <span key={idx} className="inline-flex items-center gap-1.5 bg-white border border-red-300 text-red-900 text-xs font-bold font-mono px-2.5 py-1 rounded-lg shadow-2xs">
                               <span className="px-1 py-0.2 rounded bg-red-600 text-white text-[8.5px] font-black">★ P{idx + 1}</span>
                               <span>[{(rc.category || '').toUpperCase()}] {rc.text}</span>
                               <button
@@ -2203,7 +2215,7 @@ export default function PpsrSystem({
                               </div>
                             </div>
                             {wIdx < 4 && (
-                              <div className="my-1 text-slate-400 font-bold font-mono animate-bounce text-[10px]">
+                              <div className="my-1 text-slate-400 font-bold font-mono animate-bounce text-xs">
                                 ↓ Why?
                               </div>
                             )}
@@ -2228,7 +2240,7 @@ export default function PpsrSystem({
                     </div>
                     <div>
                       <h4 className="text-xs font-black text-slate-800 uppercase tracking-widest font-mono">Step 4.1: Permanent Corrective Actions</h4>
-                      <p className="text-[10px] text-slate-400 mt-0.5">Eliminate the technical and systemic root cause permanently.</p>
+                      <p className="text-xs text-slate-400 mt-0.5">Eliminate the technical and systemic root cause permanently.</p>
                     </div>
                   </div>
                   <button
@@ -2325,13 +2337,13 @@ export default function PpsrSystem({
                     <h4 className="text-xs font-black text-slate-800 uppercase tracking-widest font-mono flex items-center gap-1.5">
                       <span>📊 Step 4.2: Evidence & Verification Options</span>
                     </h4>
-                    <p className="text-[10px] text-slate-500 mt-0.5 font-mono">
+                    <p className="text-xs text-slate-500 mt-0.5 font-mono">
                       Choose between entering defect reduction data (generates trend graph) or uploading photo evidence.
                     </p>
                   </div>
 
                   {/* TWO OPTION TOGGLE */}
-                  <div className="flex bg-white p-1 rounded-xl border border-slate-200 shadow-3xs font-mono text-[10px] font-bold">
+                  <div className="flex bg-white p-1 rounded-xl border border-slate-200 shadow-3xs font-mono text-xs font-bold">
                     <button
                       type="button"
                       onClick={() => setEvidenceType('data')}
@@ -2359,7 +2371,7 @@ export default function PpsrSystem({
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase font-mono mb-1">Effectiveness Summary Statement</label>
+                  <label className="block text-xs font-bold text-slate-500 uppercase font-mono mb-1">Effectiveness Summary Statement</label>
                   <textarea
                     value={effectivenessEvidence}
                     onChange={(e) => setEffectivenessEvidence(e.target.value)}
@@ -2374,11 +2386,11 @@ export default function PpsrSystem({
                   <div className="space-y-4 bg-white p-4 rounded-xl border border-slate-200 shadow-3xs animate-fade-in">
                     <div className="flex items-center justify-between border-b pb-2">
                       <div>
-                        <span className="text-[10px] font-black uppercase text-emerald-700 font-mono tracking-wider flex items-center space-x-1">
+                        <span className="text-xs font-black uppercase text-emerald-700 font-mono tracking-wider flex items-center space-x-1">
                           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                           <span>Option 1: Defect Trend Data Input</span>
                         </span>
-                        <p className="text-[10px] text-slate-500 mt-0.5">Input dates/days and defect counts. The trend graph below updates automatically.</p>
+                        <p className="text-xs text-slate-500 mt-0.5">Input dates/days and defect counts. The trend graph below updates automatically.</p>
                       </div>
                       <button
                         type="button"
@@ -2440,11 +2452,11 @@ export default function PpsrSystem({
                     {/* GENERATED GRAPH (DEFECT REDUCTION TREND CHART - IMAGE 3) */}
                     <div className="mt-4 pt-3 border-t border-slate-200 space-y-2">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-black uppercase text-slate-700 font-mono tracking-wider flex items-center space-x-1">
+                        <span className="text-xs font-black uppercase text-slate-700 font-mono tracking-wider flex items-center space-x-1">
                           <TrendingDown className="w-3.5 h-3.5 text-emerald-600" />
                           <span>Defect Reduction Trend Chart (Generated Graph)</span>
                         </span>
-                        <span className="text-[9px] font-mono text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                        <span className="text-xs font-mono text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                           Real-time Plot ({defectTrendData.length} stages)
                         </span>
                       </div>
@@ -2495,7 +2507,7 @@ export default function PpsrSystem({
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-1">
-                        <label className="block text-[10px] font-bold text-slate-500 uppercase font-mono">Upload Image File</label>
+                        <label className="block text-xs font-bold text-slate-500 uppercase font-mono">Upload Image File</label>
                         <input
                           type="file"
                           accept="image/*"
@@ -2520,7 +2532,7 @@ export default function PpsrSystem({
                       </div>
 
                       <div className="space-y-1">
-                        <label className="block text-[10px] font-bold text-slate-500 uppercase font-mono">Or Visual Image URL</label>
+                        <label className="block text-xs font-bold text-slate-500 uppercase font-mono">Or Visual Image URL</label>
                         <input
                           type="text"
                           value={sketchPhoto}
@@ -2535,11 +2547,11 @@ export default function PpsrSystem({
                       <div className="mt-3 flex items-center space-x-3 pt-3 border-t border-slate-100">
                         <img src={sketchPhoto} alt="Evidence" className="w-20 h-20 object-cover rounded-lg border border-slate-200" />
                         <div>
-                          <span className="text-[10px] font-black uppercase text-emerald-600 font-mono block">PHOTO ATTACHED</span>
+                          <span className="text-xs font-black uppercase text-emerald-600 font-mono block">PHOTO ATTACHED</span>
                           <button
                             type="button"
                             onClick={() => setSketchPhoto('')}
-                            className="text-[10px] font-mono text-rose-600 hover:underline font-bold"
+                            className="text-xs font-mono text-rose-600 hover:underline font-bold"
                           >
                             Remove
                           </button>
@@ -2564,7 +2576,7 @@ export default function PpsrSystem({
                     </div>
                     <div>
                       <h4 className="text-xs font-black text-slate-800 uppercase tracking-widest font-mono">Step 5.1: Standardization Measures (SOPs, control plans)</h4>
-                      <p className="text-[10px] text-slate-400 mt-0.5">Locks standard practices to prevent relapse.</p>
+                      <p className="text-xs text-slate-400 mt-0.5">Locks standard practices to prevent relapse.</p>
                     </div>
                   </div>
                   <button
@@ -2646,7 +2658,7 @@ export default function PpsrSystem({
                     </div>
                     <div>
                       <h4 className="text-xs font-black text-slate-800 uppercase tracking-widest font-mono">Step 5.2: Read Across (Lessons Shared)</h4>
-                      <p className="text-[10px] text-slate-400 mt-0.5">Shares the lesson learned across other parallel lines, plants, or machinery.</p>
+                      <p className="text-xs text-slate-400 mt-0.5">Shares the lesson learned across other parallel lines, plants, or machinery.</p>
                     </div>
                   </div>
                   <button
@@ -2727,7 +2739,7 @@ export default function PpsrSystem({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="bg-white p-3 rounded-xl border border-slate-200">
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase font-mono mb-1">Project Leader (Prepared By) *</label>
+                    <label className="block text-xs font-bold text-slate-400 uppercase font-mono mb-1">Project Leader (Prepared By) *</label>
                     <input
                       type="text"
                       required
@@ -2738,7 +2750,7 @@ export default function PpsrSystem({
                     />
                   </div>
                   <div className="bg-white p-3 rounded-xl border border-slate-200">
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase font-mono mb-1">Steering Committee sign-off (Supervisor)</label>
+                    <label className="block text-xs font-bold text-slate-400 uppercase font-mono mb-1">Steering Committee sign-off (Supervisor)</label>
                     <input
                       type="text"
                       value={steeringCommittee}
@@ -2853,7 +2865,7 @@ export default function PpsrSystem({
             <form onSubmit={handleSaveMeetingMinutes} className="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-400 uppercase font-mono mb-1">Meeting Date *</label>
+                  <label className="block text-xs font-bold text-slate-400 uppercase font-mono mb-1">Meeting Date *</label>
                   <input
                     type="date"
                     required
@@ -2863,7 +2875,7 @@ export default function PpsrSystem({
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-400 uppercase font-mono mb-1">Next Review Date</label>
+                  <label className="block text-xs font-bold text-slate-400 uppercase font-mono mb-1">Next Review Date</label>
                   <input
                     type="date"
                     value={mtgNextReviewDate}
@@ -2874,7 +2886,7 @@ export default function PpsrSystem({
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-slate-400 uppercase font-mono mb-1">Meeting Chairperson / Lead *</label>
+                <label className="block text-xs font-bold text-slate-400 uppercase font-mono mb-1">Meeting Chairperson / Lead *</label>
                 <input
                   type="text"
                   required
@@ -2886,7 +2898,7 @@ export default function PpsrSystem({
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-slate-400 uppercase font-mono mb-1">Attendees (Comma separated) *</label>
+                <label className="block text-xs font-bold text-slate-400 uppercase font-mono mb-1">Attendees (Comma separated) *</label>
                 <input
                   type="text"
                   required
@@ -2898,7 +2910,7 @@ export default function PpsrSystem({
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-slate-400 uppercase font-mono mb-1">Associate Reviewed PPSRs</label>
+                <label className="block text-xs font-bold text-slate-400 uppercase font-mono mb-1">Associate Reviewed PPSRs</label>
                 <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 grid grid-cols-2 gap-2 max-h-[110px] overflow-y-auto">
                   {reports.map(r => (
                     <label key={r.id} className="flex items-center space-x-2 text-xs font-bold text-slate-700 cursor-pointer">
@@ -2921,7 +2933,7 @@ export default function PpsrSystem({
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-slate-400 uppercase font-mono mb-1">Key Decisions & Action Plan *</label>
+                <label className="block text-xs font-bold text-slate-400 uppercase font-mono mb-1">Key Decisions & Action Plan *</label>
                 <textarea
                   required
                   rows={4}
@@ -2960,7 +2972,7 @@ export default function PpsrSystem({
             {/* Header */}
             <div className="bg-slate-900 text-white px-6 py-5 flex items-center justify-between shrink-0">
               <div>
-                <span className="bg-yellow-400 text-yellow-950 px-2.5 py-0.5 rounded-md text-[9px] font-mono font-black uppercase tracking-widest">
+                <span className="bg-yellow-400 text-yellow-950 px-2.5 py-0.5 rounded-md text-xs font-mono font-black uppercase tracking-widest">
                   SPREADSHEET METRICS LOG
                 </span>
                 <h3 className="text-sm font-black font-mono tracking-tight text-white mt-1">
@@ -2976,16 +2988,16 @@ export default function PpsrSystem({
             <form onSubmit={handleSaveSpreadsheetMetrics} className="flex-1 overflow-y-auto p-6 space-y-5">
 
               <div className="bg-slate-50 border border-slate-200 p-4 rounded-2xl">
-                <h4 className="text-[11px] font-black uppercase font-mono tracking-wide text-slate-800 mb-2">
+                <h4 className="text-xs font-black uppercase font-mono tracking-wide text-slate-800 mb-2">
                   BE Problem Context Info
                 </h4>
                 <div className="grid grid-cols-2 gap-3 text-xs">
                   <div>
-                    <span className="text-[9px] font-mono text-slate-400 uppercase block font-bold">Standard No:</span>
+                    <span className="text-xs font-mono text-slate-400 uppercase block font-bold">Standard No:</span>
                     <span className="font-bold text-slate-700">{editingReport.ppsrNo}</span>
                   </div>
                   <div>
-                    <span className="text-[9px] font-mono text-slate-400 uppercase block font-bold">Project Title:</span>
+                    <span className="text-xs font-mono text-slate-400 uppercase block font-bold">Project Title:</span>
                     <span className="font-bold text-slate-700 truncate block" title={editingReport.title}>{editingReport.title}</span>
                   </div>
                 </div>
@@ -2994,7 +3006,7 @@ export default function PpsrSystem({
               {/* JIRA, Week, Coach, CFT */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-400 uppercase font-mono mb-1">JIRA Reference No</label>
+                  <label className="block text-xs font-bold text-slate-400 uppercase font-mono mb-1">JIRA Reference No</label>
                   <input
                     type="text"
                     placeholder="e.g. JIRA-QA-1082"
@@ -3004,7 +3016,7 @@ export default function PpsrSystem({
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-400 uppercase font-mono mb-1">PPSR Review Week</label>
+                  <label className="block text-xs font-bold text-slate-400 uppercase font-mono mb-1">PPSR Review Week</label>
                   <input
                     type="text"
                     placeholder="e.g. WK-28"
@@ -3017,7 +3029,7 @@ export default function PpsrSystem({
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-400 uppercase font-mono mb-1">Team Coach / Sponsor</label>
+                  <label className="block text-xs font-bold text-slate-400 uppercase font-mono mb-1">Team Coach / Sponsor</label>
                   <input
                     type="text"
                     placeholder="e.g. Amit Mehta"
@@ -3027,7 +3039,7 @@ export default function PpsrSystem({
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-400 uppercase font-mono mb-1">Cross Functional Team (CFT)</label>
+                  <label className="block text-xs font-bold text-slate-400 uppercase font-mono mb-1">Cross Functional Team (CFT)</label>
                   <input
                     type="text"
                     placeholder="e.g. Assembly CFT"
@@ -3041,7 +3053,7 @@ export default function PpsrSystem({
               {/* Std Status, Date, Responsibility, End Date */}
               <div className="grid grid-cols-2 gap-4 bg-slate-50/50 p-4 rounded-2xl border border-slate-100">
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-400 uppercase font-mono mb-1">Standard (MF) Status</label>
+                  <label className="block text-xs font-bold text-slate-400 uppercase font-mono mb-1">Standard (MF) Status</label>
                   <select
                     value={editStdStatusMF}
                     onChange={(e: any) => setEditStdStatusMF(e.target.value)}
@@ -3053,7 +3065,7 @@ export default function PpsrSystem({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-400 uppercase font-mono mb-1">Standard (MF) Date</label>
+                  <label className="block text-xs font-bold text-slate-400 uppercase font-mono mb-1">Standard (MF) Date</label>
                   <input
                     type="date"
                     value={editStdDate}
@@ -3065,7 +3077,7 @@ export default function PpsrSystem({
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-400 uppercase font-mono mb-1">Lead Responsibility</label>
+                  <label className="block text-xs font-bold text-slate-400 uppercase font-mono mb-1">Lead Responsibility</label>
                   <input
                     type="text"
                     required
@@ -3075,7 +3087,7 @@ export default function PpsrSystem({
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold text-amber-600 uppercase font-mono mb-1">PPSR End Date (Yellow Column)</label>
+                  <label className="block text-xs font-bold text-amber-600 uppercase font-mono mb-1">PPSR End Date (Yellow Column)</label>
                   <input
                     type="date"
                     value={editPpsrEndDate}
@@ -3087,13 +3099,13 @@ export default function PpsrSystem({
 
               {/* Qty and Financial calculations */}
               <div className="bg-slate-50/50 p-4 rounded-2xl border border-slate-200 space-y-4">
-                <h4 className="text-[11px] font-black uppercase font-mono tracking-wide text-slate-800 border-b pb-2">
+                <h4 className="text-xs font-black uppercase font-mono tracking-wide text-slate-800 border-b pb-2">
                   Production vs Rejection Sizing
                 </h4>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase font-mono mb-1">Prod Qty (Before)</label>
+                    <label className="block text-xs font-bold text-slate-400 uppercase font-mono mb-1">Prod Qty (Before)</label>
                     <input
                       type="number"
                       value={editProdQtyBefore}
@@ -3102,7 +3114,7 @@ export default function PpsrSystem({
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase font-mono mb-1">Rejected Qty (Before)</label>
+                    <label className="block text-xs font-bold text-slate-400 uppercase font-mono mb-1">Rejected Qty (Before)</label>
                     <input
                       type="number"
                       value={editRejectedQtyBefore}
@@ -3114,7 +3126,7 @@ export default function PpsrSystem({
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase font-mono mb-1">Prod Qty (After)</label>
+                    <label className="block text-xs font-bold text-slate-400 uppercase font-mono mb-1">Prod Qty (After)</label>
                     <input
                       type="number"
                       value={editProdQtyAfter}
@@ -3123,7 +3135,7 @@ export default function PpsrSystem({
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase font-mono mb-1">Rejected Qty (After)</label>
+                    <label className="block text-xs font-bold text-slate-400 uppercase font-mono mb-1">Rejected Qty (After)</label>
                     <input
                       type="number"
                       value={editRejectedQtyAfter}
@@ -3135,7 +3147,7 @@ export default function PpsrSystem({
 
                 <div className="grid grid-cols-2 gap-4 pt-2 border-t border-slate-200/60">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase font-mono mb-1">Monthly Cust Demand</label>
+                    <label className="block text-xs font-bold text-slate-400 uppercase font-mono mb-1">Monthly Cust Demand</label>
                     <input
                       type="number"
                       value={editCustDemandQtyMonth}
@@ -3144,7 +3156,7 @@ export default function PpsrSystem({
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase font-mono mb-1">Per Set Rejection Cost (₹)</label>
+                    <label className="block text-xs font-bold text-slate-400 uppercase font-mono mb-1">Per Set Rejection Cost (₹)</label>
                     <input
                       type="number"
                       value={editPerSetRejectionCost}
@@ -3183,7 +3195,7 @@ export default function PpsrSystem({
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-slate-400 uppercase font-mono mb-1">Effectivity Results Summary</label>
+                <label className="block text-xs font-bold text-slate-400 uppercase font-mono mb-1">Effectivity Results Summary</label>
                 <input
                   type="text"
                   placeholder="e.g. Zero defects achieved after implementation."
@@ -3194,7 +3206,7 @@ export default function PpsrSystem({
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-slate-400 uppercase font-mono mb-1">Remarks</label>
+                <label className="block text-xs font-bold text-slate-400 uppercase font-mono mb-1">Remarks</label>
                 <textarea
                   rows={2}
                   placeholder="Any additional feedback or validation results..."

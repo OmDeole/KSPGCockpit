@@ -226,7 +226,7 @@ export const Actor2Dispatch: React.FC = () => {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-indigo-100 text-indigo-800">
+              <span className="px-2 py-0.5 rounded text-xs font-bold bg-indigo-100 text-indigo-800">
                 {t.actor2Badge}
               </span>
               <h2 className="text-lg font-bold text-slate-900">
@@ -263,7 +263,7 @@ export const Actor2Dispatch: React.FC = () => {
             >
               <Table className="w-3.5 h-3.5" />
               <span>{isGerman ? 'Status-Tabelle & Historie' : 'Status Tabular View'}</span>
-              <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-indigo-100 text-indigo-800">
+              <span className="px-1.5 py-0.5 rounded-full text-xs bg-indigo-100 text-indigo-800">
                 {boxes.length}
               </span>
             </button>
@@ -326,7 +326,7 @@ export const Actor2Dispatch: React.FC = () => {
                     <span className="text-xs font-bold text-slate-900 block">
                       {t.actor2TypeDirect}
                     </span>
-                    <span className="text-[11px] text-slate-500">
+                    <span className="text-xs text-slate-500">
                       Dispatched directly to OEM / Customer. Traceability lifecycle completes here.
                     </span>
                   </div>
@@ -354,7 +354,7 @@ export const Actor2Dispatch: React.FC = () => {
                     <span className="text-xs font-bold text-slate-900 block">
                       {t.actor2TypeSister}
                     </span>
-                    <span className="text-[11px] text-slate-500">
+                    <span className="text-xs text-slate-500">
                       Transfer to German Sister Hub (Horizon Auto Sister Concern GmbH) for regional customer distribution.
                     </span>
                   </div>
@@ -482,10 +482,10 @@ export const Actor2Dispatch: React.FC = () => {
               {selectedBoxes.length > 0 ? (
                 <div className="border border-indigo-200 rounded-lg overflow-hidden space-y-2 bg-indigo-50/20 p-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold text-indigo-950 uppercase">
+                    <span className="text-xs font-bold text-indigo-950 uppercase">
                       Boxes Married to Current Dispatch ({selectedBoxes.length}):
                     </span>
-                    <span className="text-[11px] font-mono text-indigo-700 font-bold">
+                    <span className="text-xs font-mono text-indigo-700 font-bold">
                       {totalUnitsInDispatch} Total FG Units
                     </span>
                   </div>
@@ -508,7 +508,7 @@ export const Actor2Dispatch: React.FC = () => {
                             <td className="py-2 px-3 font-mono font-bold text-indigo-950">{box.id}</td>
                             <td className="py-2 px-3">
                               <span className="font-semibold text-slate-800">{box.productName}</span>
-                              <span className="text-[11px] text-slate-500 font-mono ml-1.5">({box.partNumber})</span>
+                              <span className="text-xs text-slate-500 font-mono ml-1.5">({box.partNumber})</span>
                             </td>
                             <td className="py-2 px-3 text-center font-bold text-indigo-800">{box.itemSerials.length}</td>
                             <td className="py-2 px-3 text-slate-600">{box.productionDate}</td>
@@ -556,7 +556,7 @@ export const Actor2Dispatch: React.FC = () => {
               <div>
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
                   <span>Ready in Factory Stock</span>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
+                  <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
                     {readyBoxes.length} Available
                   </span>
                 </h3>
@@ -644,7 +644,7 @@ export const Actor2Dispatch: React.FC = () => {
                           </td>
                           <td className="py-2.5 px-3">
                             <div className="font-semibold text-slate-800">{box.productName}</div>
-                            <div className="text-[10px] text-slate-400 font-mono">{box.partNumber}</div>
+                            <div className="text-xs text-slate-400 font-mono">{box.partNumber}</div>
                           </td>
                           <td className="py-2.5 px-3 text-center font-bold text-slate-800 whitespace-nowrap">
                             {box.itemSerials.length} pcs
@@ -654,7 +654,7 @@ export const Actor2Dispatch: React.FC = () => {
                           </td>
                           <td className="py-2.5 px-3 text-right whitespace-nowrap">
                             <span
-                              className={`text-[11px] font-bold ${
+                              className={`text-xs font-bold ${
                                 isSelected ? 'text-red-600 hover:text-red-800' : 'text-indigo-600 hover:text-indigo-800'
                               }`}
                             >
@@ -675,11 +675,11 @@ export const Actor2Dispatch: React.FC = () => {
             <div className="flex items-center justify-between border-b border-slate-100 pb-2">
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
                 <span>Recent Factory Dispatches</span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800">
+                <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">
                   {dispatches.length} Logs
                 </span>
               </h3>
-              <span className="text-[11px] text-slate-400">SAP & Marriage Audit</span>
+              <span className="text-xs text-slate-400">SAP & Marriage Audit</span>
             </div>
 
             {dispatches.length === 0 ? (
@@ -711,7 +711,7 @@ export const Actor2Dispatch: React.FC = () => {
                           {disp.customerName}
                         </td>
                         <td className="py-2.5 px-3 whitespace-nowrap">
-                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                          <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
                             disp.dispatchType === 'DIRECT_SALE'
                               ? 'bg-emerald-100 text-emerald-800'
                               : 'bg-purple-100 text-purple-800'
@@ -731,7 +731,7 @@ export const Actor2Dispatch: React.FC = () => {
                         <td className="py-2.5 px-3 text-slate-600 whitespace-nowrap">
                           {disp.dispatchDate}
                         </td>
-                        <td className="py-2.5 px-3 font-mono text-[11px] text-slate-500 whitespace-nowrap">
+                        <td className="py-2.5 px-3 font-mono text-xs text-slate-500 whitespace-nowrap">
                           {disp.vehicleNumber || 'Standard Freight'}
                         </td>
                         <td className="py-2.5 px-3 text-right whitespace-nowrap">
@@ -739,7 +739,7 @@ export const Actor2Dispatch: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => setTargetAppendDispatch(disp)}
-                              className="px-2 py-1 bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 rounded text-[11px] font-bold flex items-center gap-1 transition-colors"
+                              className="px-2 py-1 bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 rounded text-xs font-bold flex items-center gap-1 transition-colors"
                               title="Append additional boxes to this dispatch invoice"
                             >
                               <PlusCircle className="w-3 h-3 text-indigo-600" />
@@ -751,7 +751,7 @@ export const Actor2Dispatch: React.FC = () => {
                                 setGeneratedDispatch(disp);
                                 setIsPackingListOpen(true);
                               }}
-                              className="px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded text-[11px] font-bold flex items-center gap-1 transition-colors"
+                              className="px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded text-xs font-bold flex items-center gap-1 transition-colors"
                             >
                               <Printer className="w-3 h-3 text-indigo-600" />
                               <span>Packing List</span>
@@ -865,11 +865,11 @@ export const Actor2Dispatch: React.FC = () => {
               <div>
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
                   <span>Mother Boxes Traceability Register</span>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800">
+                  <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">
                     {filteredBoxes.length} Boxes Listed
                   </span>
                 </h3>
-                <p className="text-[11px] text-slate-500 mt-0.5">
+                <p className="text-xs text-slate-500 mt-0.5">
                   KSPG Automotive India Pvt. Ltd. (Takwe Plant) &bull; Live Status Audit
                 </p>
               </div>
@@ -914,7 +914,7 @@ export const Actor2Dispatch: React.FC = () => {
                           </td>
                           <td className="py-2.5 px-3">
                             <div className="font-semibold text-slate-900">{box.productName}</div>
-                            <div className="text-[10px] font-mono text-slate-500">PN: {box.partNumber}</div>
+                            <div className="text-xs font-mono text-slate-500">PN: {box.partNumber}</div>
                           </td>
                           <td className="py-2.5 px-3 text-center font-bold text-slate-800 whitespace-nowrap">
                             {box.itemSerials.length} / {box.capacity}
@@ -923,7 +923,7 @@ export const Actor2Dispatch: React.FC = () => {
                             {box.productionDate}
                           </td>
                           <td className="py-2.5 px-3 whitespace-nowrap">
-                            <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold border inline-flex items-center gap-1.5 ${statusConf.badgeBg} ${statusConf.badgeText} ${statusConf.badgeBorder}`}>
+                            <span className={`px-2.5 py-1 rounded-full text-xs font-bold border inline-flex items-center gap-1.5 ${statusConf.badgeBg} ${statusConf.badgeText} ${statusConf.badgeBorder}`}>
                               <span className="w-1.5 h-1.5 rounded-full bg-current" />
                               <span>{statusConf.labelEn}</span>
                             </span>
@@ -957,12 +957,12 @@ export const Actor2Dispatch: React.FC = () => {
                                     setSelectedBoxIds((prev) => [...prev, box.id]);
                                   }
                                 }}
-                                className="px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded text-[11px] font-bold transition-colors"
+                                className="px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded text-xs font-bold transition-colors"
                               >
                                 + Dispatch
                               </button>
                             ) : (
-                              <span className="text-[11px] text-slate-400 italic">Dispatched</span>
+                              <span className="text-xs text-slate-400 italic">Dispatched</span>
                             )}
                           </td>
                         </tr>
@@ -979,11 +979,11 @@ export const Actor2Dispatch: React.FC = () => {
             <div className="flex items-center justify-between border-b border-slate-100 pb-2">
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
                 <span>Dispatch Batches & SAP Marriage History</span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800">
+                <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">
                   {dispatches.length} Batches
                 </span>
               </h3>
-              <span className="text-[11px] text-slate-400">VDA-Compliant Packing Logs</span>
+              <span className="text-xs text-slate-400">VDA-Compliant Packing Logs</span>
             </div>
 
             {dispatches.length === 0 ? (
@@ -1015,7 +1015,7 @@ export const Actor2Dispatch: React.FC = () => {
                           {disp.customerName}
                         </td>
                         <td className="py-2.5 px-3 whitespace-nowrap">
-                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                          <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
                             disp.dispatchType === 'DIRECT_SALE'
                               ? 'bg-blue-100 text-blue-800'
                               : 'bg-purple-100 text-purple-800'
@@ -1035,7 +1035,7 @@ export const Actor2Dispatch: React.FC = () => {
                         <td className="py-2.5 px-3 text-slate-600 whitespace-nowrap">
                           {disp.dispatchDate}
                         </td>
-                        <td className="py-2.5 px-3 font-mono text-[11px] text-slate-500 whitespace-nowrap">
+                        <td className="py-2.5 px-3 font-mono text-xs text-slate-500 whitespace-nowrap">
                           {disp.vehicleNumber || 'Standard Freight'}
                         </td>
                         <td className="py-2.5 px-3 text-right whitespace-nowrap">
@@ -1045,7 +1045,7 @@ export const Actor2Dispatch: React.FC = () => {
                               setGeneratedDispatch(disp);
                               setIsPackingListOpen(true);
                             }}
-                            className="px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded text-[11px] font-bold inline-flex items-center gap-1 transition-colors"
+                            className="px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded text-xs font-bold inline-flex items-center gap-1 transition-colors"
                           >
                             <Printer className="w-3 h-3 text-indigo-600" />
                             <span>Packing List</span>

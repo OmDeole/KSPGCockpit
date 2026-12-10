@@ -21,7 +21,7 @@ import {
   Download,
   Loader2
 } from 'lucide-react';
-import { downloadElementAsPdf, triggerA4Print } from '../shared/utils/pdfExporter';
+import { downloadElementAsPdf, triggerA4Print } from '../lib/pdfExporter';
 
 interface KaizenImpactModalProps {
   kaizen: Kaizen;
@@ -289,13 +289,13 @@ export default function KaizenImpactModal({
           <div className="border-b-2 border-slate-900 pb-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <div className="flex items-center space-x-2 mb-1">
-                <span className="bg-amber-500 text-slate-950 text-[11px] font-mono font-black px-3 py-0.5 rounded-md uppercase">
+                <span className="bg-amber-500 text-slate-950 text-xs font-mono font-black px-3 py-0.5 rounded-md uppercase">
                   5M & PROCESS IMPACT SHEET
                 </span>
-                <span className="bg-slate-900 text-white text-[11px] font-mono font-black px-2.5 py-0.5 rounded-md uppercase">
+                <span className="bg-slate-900 text-white text-xs font-mono font-black px-2.5 py-0.5 rounded-md uppercase">
                   {kaizen.srNo}
                 </span>
-                <span className={`text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-md uppercase ${
+                <span className={`text-xs font-mono font-bold px-2.5 py-0.5 rounded-md uppercase ${
                   impactData.overallClosureStatus === 'Fully Closed'
                     ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
                     : 'bg-amber-100 text-amber-800 border border-amber-300'
@@ -312,7 +312,7 @@ export default function KaizenImpactModal({
             </div>
 
             <div className="bg-slate-900 text-white rounded-2xl p-3 text-right font-mono shrink-0 border border-slate-800">
-              <span className="text-[10px] text-amber-400 font-bold block uppercase">Review Completion Progress</span>
+              <span className="text-xs text-amber-400 font-bold block uppercase">Review Completion Progress</span>
               <span className="text-lg font-black text-emerald-400">{totalCompleted} / {totalRequired} Items Signed Off</span>
             </div>
           </div>
@@ -321,15 +321,15 @@ export default function KaizenImpactModal({
           <div className="bg-slate-900 text-white rounded-2xl p-4 text-xs space-y-2 border border-slate-800">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-2">
               <div>
-                <span className="text-slate-400 text-[10px] font-mono block">Kaizen Title:</span>
+                <span className="text-slate-400 text-xs font-mono block">Kaizen Title:</span>
                 <span className="font-bold text-amber-300 text-sm">{kaizen.title}</span>
               </div>
               <div className="sm:text-right">
-                <span className="text-slate-400 text-[10px] font-mono block">Kaizen Initiator:</span>
+                <span className="text-slate-400 text-xs font-mono block">Kaizen Initiator:</span>
                 <span className="font-mono font-bold text-emerald-400 text-xs">{kaizen.ideaBy}</span>
               </div>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] font-mono text-slate-300 pt-1">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono text-slate-300 pt-1">
               <div><span className="text-slate-500">Minifactory:</span> <strong className="text-white">{kaizen.minifactory}</strong></div>
               <div><span className="text-slate-500">Location:</span> <strong className="text-white">{kaizen.location}</strong></div>
               <div><span className="text-slate-500">Machine/Equipment:</span> <strong className="text-white">{kaizen.machine}</strong></div>
@@ -348,7 +348,7 @@ export default function KaizenImpactModal({
                   1. Committee Review Matrix (5M, Safety, PFD & PFMEA)
                 </h3>
               </div>
-              <span className="text-[10px] font-mono text-slate-500 font-bold">
+              <span className="text-xs font-mono text-slate-500 font-bold">
                 Toggle requirement & assign actions
               </span>
             </div>
@@ -373,7 +373,7 @@ export default function KaizenImpactModal({
                       <button
                         type="button"
                         onClick={() => toggleRequired(item.key)}
-                        className={`px-2.5 py-1 rounded-xl text-[10px] font-mono font-bold transition cursor-pointer ${
+                        className={`px-2.5 py-1 rounded-xl text-xs font-mono font-bold transition cursor-pointer ${
                           data.required
                             ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
                             : 'bg-slate-200 text-slate-600 border border-slate-300'
@@ -386,7 +386,7 @@ export default function KaizenImpactModal({
                     {data.required && (
                       <div className="mt-3 space-y-2.5 text-xs">
                         <div>
-                          <label className="block text-[10px] font-bold text-slate-500 uppercase font-mono mb-1">
+                          <label className="block text-xs font-bold text-slate-500 uppercase font-mono mb-1">
                             Action Description / Specific Standard Update
                           </label>
                           <input
@@ -398,7 +398,7 @@ export default function KaizenImpactModal({
                           />
                         </div>
                         <div>
-                          <label className="block text-[10px] font-bold text-slate-500 uppercase font-mono mb-1">
+                          <label className="block text-xs font-bold text-slate-500 uppercase font-mono mb-1">
                             Assigned Responsibility
                           </label>
                           <input
@@ -427,7 +427,7 @@ export default function KaizenImpactModal({
                   2. Allocated Helper Resources ({impactData.allocatedResources.length})
                 </h3>
               </div>
-              <span className="text-[10px] font-mono text-slate-500 font-bold">
+              <span className="text-xs font-mono text-slate-500 font-bold">
                 Assign plant experts to assist initiator
               </span>
             </div>
@@ -442,7 +442,7 @@ export default function KaizenImpactModal({
 
                 <div className="space-y-2 text-xs">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase font-mono mb-0.5">Member Name *</label>
+                    <label className="block text-xs font-bold text-slate-400 uppercase font-mono mb-0.5">Member Name *</label>
                     <input
                       type="text"
                       value={newResourceName}
@@ -452,7 +452,7 @@ export default function KaizenImpactModal({
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase font-mono mb-0.5">Role / Dept</label>
+                    <label className="block text-xs font-bold text-slate-400 uppercase font-mono mb-0.5">Role / Dept</label>
                     <select
                       value={newResourceRole}
                       onChange={(e) => setNewResourceRole(e.target.value)}
@@ -466,7 +466,7 @@ export default function KaizenImpactModal({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase font-mono mb-0.5">Assigned Task</label>
+                    <label className="block text-xs font-bold text-slate-400 uppercase font-mono mb-0.5">Assigned Task</label>
                     <input
                       type="text"
                       value={newResourceTask}
@@ -501,11 +501,11 @@ export default function KaizenImpactModal({
                         <div className="space-y-0.5">
                           <div className="flex items-center space-x-1.5">
                             <span className="font-bold text-xs text-slate-900">{res.name}</span>
-                            <span className="text-[9px] bg-slate-100 text-slate-600 font-mono px-1.5 py-0.5 rounded font-bold">
+                            <span className="text-xs bg-slate-100 text-slate-600 font-mono px-1.5 py-0.5 rounded font-bold">
                               {res.role}
                             </span>
                           </div>
-                          <p className="text-[10px] text-slate-500 font-sans">
+                          <p className="text-xs text-slate-500 font-sans">
                             Task: <strong>{res.taskAssigned}</strong>
                           </p>
                         </div>
@@ -540,7 +540,7 @@ export default function KaizenImpactModal({
               {/* CREDENTIAL PERSONA SELECTOR */}
               <div className="flex items-center space-x-2 bg-slate-900 text-white rounded-xl px-3 py-1 text-xs">
                 <UserCheck className="w-3.5 h-3.5 text-emerald-400" />
-                <span className="text-[10px] text-slate-400 font-mono uppercase">Role:</span>
+                <span className="text-xs text-slate-400 font-mono uppercase">Role:</span>
                 <select
                   value={currentWorker}
                   onChange={(e) => setCurrentWorker(e.target.value)}
@@ -572,7 +572,7 @@ export default function KaizenImpactModal({
                         <IconComp className="w-4 h-4 text-slate-400" />
                         <span className="font-mono font-bold uppercase">{item.label}</span>
                       </div>
-                      <span className="bg-slate-200 text-slate-600 px-2 py-0.5 rounded text-[10px] font-mono font-bold">
+                      <span className="bg-slate-200 text-slate-600 px-2 py-0.5 rounded text-xs font-mono font-bold">
                         Not Required
                       </span>
                     </div>
@@ -591,7 +591,7 @@ export default function KaizenImpactModal({
                         </h4>
                       </div>
 
-                      <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase ${
+                      <span className={`px-2.5 py-0.5 rounded-full text-xs font-mono font-bold uppercase ${
                         data.status === 'Completed'
                           ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
                           : 'bg-amber-100 text-amber-800 border border-amber-300'
@@ -602,12 +602,12 @@ export default function KaizenImpactModal({
 
                     <div className="text-xs text-slate-700 font-sans bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-0.5">
                       <div>Action Needed: <strong>{data.description || 'Action required as per committee review'}</strong></div>
-                      <div className="text-[10px] text-slate-500 font-mono">Assigned Responsibility: <strong>{data.assignedTo || kaizen.ideaBy}</strong></div>
+                      <div className="text-xs text-slate-500 font-mono">Assigned Responsibility: <strong>{data.assignedTo || kaizen.ideaBy}</strong></div>
                     </div>
 
                     {/* CLOSURE EVIDENCE / NOTES INPUT */}
                     <div className="space-y-1.5">
-                      <label className="block text-[10px] font-bold text-slate-500 uppercase font-mono">
+                      <label className="block text-xs font-bold text-slate-500 uppercase font-mono">
                         Evidence / Verification Remarks:
                       </label>
                       <textarea
@@ -649,7 +649,7 @@ export default function KaizenImpactModal({
               <div className="text-xs font-bold text-amber-300 font-mono uppercase">
                 Overall Impact Closure Progress: {totalCompleted} of {totalRequired} Completed
               </div>
-              <p className="text-[11px] text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-400 mt-0.5">
                 {isAllCompleted
                   ? '🎉 All required process impacts have been signed off! Click below to finalize closure.'
                   : 'Complete all required 5M, Safety, PFD, and PFMEA items above to submit final closure.'}

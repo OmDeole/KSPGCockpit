@@ -1,7 +1,7 @@
 import React from 'react';
 import SfcDashboard from '../sfc/SfcDashboard';
 import { Kaizen, RedFlag, FiveSAudit, SafetyIncident, PpsrReport } from '../types';
-import { AuthUser, getUser } from '../shared/utils/auth';
+import { AuthUser, getUser } from '../lib/auth';
 
 export interface GlobalDashboardProps {
   kaizens: Kaizen[];

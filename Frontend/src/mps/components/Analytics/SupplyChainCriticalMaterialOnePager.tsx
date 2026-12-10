@@ -612,12 +612,12 @@ export const SupplyChainCriticalMaterialOnePager: React.FC<SupplyChainCriticalMa
                 Upcoming Line Capacity Risk ({capacityForecast.upcomingWeeks.map((w) => `W${w.weekNo}`).join(', ')})
               </span>
               {capacityForecast.criticalAlertsCount > 0 && (
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-600 text-white">
+                <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-rose-600 text-white">
                   {capacityForecast.criticalAlertsCount} Critical (&gt;{capacityForecast.criticalThresholdShiftsPerDay} s/d)
                 </span>
               )}
               {capacityForecast.warningAlertsCount > 0 && (
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500 text-white">
+                <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-500 text-white">
                   {capacityForecast.warningAlertsCount} Warning (&ge;{capacityForecast.warningThresholdShiftsPerDay} s/d)
                 </span>
               )}
@@ -645,13 +645,13 @@ export const SupplyChainCriticalMaterialOnePager: React.FC<SupplyChainCriticalMa
                 >
                   <span className={`w-2 h-2 rounded-full ${isCrit ? 'bg-rose-600' : 'bg-amber-500'}`} />
                   <span className="font-bold">{alert.line}</span>
-                  <span className="font-mono text-[10px] px-1 bg-slate-100 rounded text-slate-700">
+                  <span className="font-mono text-xs px-1 bg-slate-100 rounded text-slate-700">
                     W{alert.weekNo}
                   </span>
                   <span className={`font-mono font-bold ${isCrit ? 'text-rose-700' : 'text-amber-800'}`}>
                     {alert.requiredShiftsPerDay.toFixed(2)} s/d
                   </span>
-                  <span className="text-[11px] text-slate-500">
+                  <span className="text-xs text-slate-500">
                     ({alert.plannedUnits.toLocaleString()} pcs)
                   </span>
                 </span>
@@ -689,7 +689,7 @@ export const SupplyChainCriticalMaterialOnePager: React.FC<SupplyChainCriticalMa
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="bg-slate-100 text-slate-700 font-bold border-b border-slate-300 text-[11px] uppercase tracking-wide">
+                <tr className="bg-slate-100 text-slate-700 font-bold border-b border-slate-300 text-xs uppercase tracking-wide">
                   <th className="py-2.5 px-3 w-10 text-center">#</th>
                   <th className="py-2.5 px-3 min-w-[110px]">Part Number</th>
                   <th className="py-2.5 px-3 min-w-[200px]">Description</th>
@@ -720,7 +720,7 @@ export const SupplyChainCriticalMaterialOnePager: React.FC<SupplyChainCriticalMa
                       className="hover:bg-slate-50/80 transition-colors"
                     >
                       {/* 1. Sr. No. */}
-                      <td className="py-3 px-3 text-center text-slate-400 font-mono text-[11px]">
+                      <td className="py-3 px-3 text-center text-slate-400 font-mono text-xs">
                         {index + 1}
                       </td>
 
@@ -732,7 +732,7 @@ export const SupplyChainCriticalMaterialOnePager: React.FC<SupplyChainCriticalMa
                       {/* 3. Description */}
                       <td className="py-3 px-3 text-slate-800 font-medium">
                         {item.componentDescription}
-                        <span className="block text-[10px] text-slate-400 font-normal mt-0.5">
+                        <span className="block text-xs text-slate-400 font-normal mt-0.5">
                           {item.category} • {item.storageLocation}
                         </span>
                       </td>
@@ -767,7 +767,7 @@ export const SupplyChainCriticalMaterialOnePager: React.FC<SupplyChainCriticalMa
                       <td className="py-3 px-3 text-right font-mono font-bold text-rose-700 bg-rose-50/60 border-l border-r border-rose-100">
                         <div>-{item.shortageQty.toLocaleString()}</div>
                         {horizon === 'EXTEND_MONTH_END' && item.stockoutWeekLabel && (
-                          <span className="text-[10px] font-semibold text-rose-600 block mt-0.5">
+                          <span className="text-xs font-semibold text-rose-600 block mt-0.5">
                             Hits {item.stockoutWeekLabel}
                           </span>
                         )}
@@ -785,7 +785,7 @@ export const SupplyChainCriticalMaterialOnePager: React.FC<SupplyChainCriticalMa
                       <td className="py-3 px-3">
                         <div className="space-y-0.5">
                           {item.impactedFGs.map((fg) => (
-                            <div key={fg.fgCode} className="text-[11px] text-slate-800">
+                            <div key={fg.fgCode} className="text-xs text-slate-800">
                               <span className="font-semibold">{fg.customerName || fg.fgCode}:</span>{' '}
                               <span className="text-slate-600">{fg.line}</span>
                             </div>
@@ -796,7 +796,7 @@ export const SupplyChainCriticalMaterialOnePager: React.FC<SupplyChainCriticalMa
                       {/* 11. Vendor / Supplier */}
                       <td className="py-3 px-3 text-slate-800">
                         <div className="font-medium text-xs">{item.vendorName}</div>
-                        <div className="text-[10px] text-slate-400 font-mono">
+                        <div className="text-xs text-slate-400 font-mono">
                           {item.vendorCode} • {item.vendorCity}
                         </div>
                       </td>
@@ -804,7 +804,7 @@ export const SupplyChainCriticalMaterialOnePager: React.FC<SupplyChainCriticalMa
                       {/* 12. Category Buyer */}
                       <td className="py-3 px-3 text-slate-800">
                         <div className="font-medium text-xs">{item.buyerName}</div>
-                        <div className="text-[10px] text-slate-400">
+                        <div className="text-xs text-slate-400">
                           {item.buyerEmail}
                         </div>
                       </td>
@@ -822,7 +822,7 @@ export const SupplyChainCriticalMaterialOnePager: React.FC<SupplyChainCriticalMa
             Showing <strong className="text-slate-900">{displayedRows.length}</strong> critical shortage material(s){' '}
             {horizon === 'CURRENT_WEEK' ? 'for Current Week (Week 2)' : 'projected through Month End (Weeks 2–4)'}.
           </div>
-          <div className="text-slate-500 font-mono text-[11px]">
+          <div className="text-slate-500 font-mono text-xs">
             {horizon === 'CURRENT_WEEK'
               ? 'Shortage = Free Stock + Scheduled Week 2 Inwards - Week 2 Requirement'
               : 'Shortage = Free Stock + Total Month-End Inwards - Cumulative Month-End Requirement'}

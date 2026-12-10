@@ -212,7 +212,7 @@ export const AuditTrail: React.FC = () => {
           <div>
             <h4 className="text-sm font-bold tracking-tight uppercase flex items-center gap-2">
               <span>IATF 16949 / ISO 9001 System Audit Trail</span>
-              <span className="text-[10px] px-2 py-0.5 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded font-mono">
+              <span className="text-xs px-2 py-0.5 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded font-mono">
                 COMPLIANT
               </span>
             </h4>
@@ -234,23 +234,23 @@ export const AuditTrail: React.FC = () => {
       {/* Metrics Row */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
         <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg">
-          <span className="text-[11px] text-slate-500 font-medium block">Total Logged Events</span>
+          <span className="text-xs text-slate-500 font-medium block">Total Logged Events</span>
           <span className="text-lg font-extrabold text-slate-900 mt-0.5 block">{stats.total}</span>
         </div>
         <div className="p-3 bg-emerald-50/60 border border-emerald-200/80 rounded-lg">
-          <span className="text-[11px] text-emerald-700 font-medium block">Packaging Events</span>
+          <span className="text-xs text-emerald-700 font-medium block">Packaging Events</span>
           <span className="text-lg font-extrabold text-emerald-900 mt-0.5 block">{stats.packaging}</span>
         </div>
         <div className="p-3 bg-blue-50/60 border border-blue-200/80 rounded-lg">
-          <span className="text-[11px] text-blue-700 font-medium block">Factory Dispatches</span>
+          <span className="text-xs text-blue-700 font-medium block">Factory Dispatches</span>
           <span className="text-lg font-extrabold text-blue-900 mt-0.5 block">{stats.factoryDispatch}</span>
         </div>
         <div className="p-3 bg-purple-50/60 border border-purple-200/80 rounded-lg">
-          <span className="text-[11px] text-purple-700 font-medium block">Sister Concern Events</span>
+          <span className="text-xs text-purple-700 font-medium block">Sister Concern Events</span>
           <span className="text-lg font-extrabold text-purple-900 mt-0.5 block">{stats.sisterConcern}</span>
         </div>
         <div className="p-3 bg-rose-50/60 border border-rose-200/80 rounded-lg col-span-2 sm:col-span-1">
-          <span className="text-[11px] text-rose-700 font-medium block">QA Containments</span>
+          <span className="text-xs text-rose-700 font-medium block">QA Containments</span>
           <span className="text-lg font-extrabold text-rose-900 mt-0.5 block">{stats.qaRecall}</span>
         </div>
       </div>
@@ -323,7 +323,7 @@ export const AuditTrail: React.FC = () => {
       <div className="border border-slate-200 rounded-xl overflow-hidden shadow-xs bg-white">
         <div className="overflow-x-auto max-h-[500px]">
           <table className="w-full text-left text-xs border-collapse">
-            <thead className="bg-slate-100/80 sticky top-0 z-10 border-b border-slate-200 text-slate-700 uppercase font-bold tracking-wider text-[11px]">
+            <thead className="bg-slate-100/80 sticky top-0 z-10 border-b border-slate-200 text-slate-700 uppercase font-bold tracking-wider text-xs">
               <tr>
                 <th
                   onClick={() => handleSort('timestamp')}
@@ -433,7 +433,7 @@ export const AuditTrail: React.FC = () => {
                     <tr key={log.id} className="hover:bg-slate-50/80 transition-colors">
                       {/* Timestamp */}
                       <td className="px-4 py-3 whitespace-nowrap">
-                        <div className="flex items-center gap-1.5 font-mono text-slate-700 text-[11px]">
+                        <div className="flex items-center gap-1.5 font-mono text-slate-700 text-xs">
                           <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                           <span>{log.timestamp}</span>
                         </div>
@@ -442,7 +442,7 @@ export const AuditTrail: React.FC = () => {
                       {/* Event Action */}
                       <td className="px-4 py-3 whitespace-nowrap">
                         <span
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold border ${badge.bg}`}
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold border ${badge.bg}`}
                         >
                           {badge.icon}
                           <span>{log.actionTitle}</span>
@@ -465,7 +465,7 @@ export const AuditTrail: React.FC = () => {
                       <td className="px-4 py-3 text-slate-700 max-w-sm">
                         <p className="leading-snug text-xs">{log.description}</p>
                         {log.location && (
-                          <span className="text-[10px] text-slate-400 block mt-0.5">
+                          <span className="text-xs text-slate-400 block mt-0.5">
                             📍 {log.location}
                           </span>
                         )}
@@ -474,7 +474,7 @@ export const AuditTrail: React.FC = () => {
                       {/* Status Transition */}
                       <td className="px-3 py-3 whitespace-nowrap">
                         <span
-                          className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold border ${getStatusAfterBadge(
+                          className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold border ${getStatusAfterBadge(
                             log.statusAfter
                           )}`}
                         >
@@ -502,7 +502,7 @@ export const AuditTrail: React.FC = () => {
           <span>
             Showing <strong>{processedLogs.length}</strong> of <strong>{auditLogs.length}</strong> recorded audit events
           </span>
-          <span className="font-mono text-[11px] text-slate-400">
+          <span className="font-mono text-xs text-slate-400">
             Plant ID: Takwe-IN • Traceability Architecture v2.4
           </span>
         </div>

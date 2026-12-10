@@ -70,7 +70,7 @@ export function AnalyticsEmpty({
     >
       <Inbox className="w-8 h-8 opacity-40 mb-1" />
       <h4 className="text-xs font-bold font-mono uppercase">{title}</h4>
-      <p className="text-[11px] opacity-75 max-w-sm">{subtitle}</p>
+      <p className="text-xs opacity-75 max-w-sm">{subtitle}</p>
     </div>
   );
 }
@@ -93,7 +93,7 @@ export function LastUpdatedBadge({
 
   return (
     <span
-      className={`inline-flex items-center space-x-1.5 text-[10px] font-mono px-2.5 py-1 rounded-full border transition ${
+      className={`inline-flex items-center space-x-1.5 text-xs font-mono px-2.5 py-1 rounded-full border transition ${
         darkMode
           ? 'bg-sky-950/80 border-sky-800/60 text-sky-300'
           : 'bg-slate-100 border-slate-200 text-slate-600'

@@ -83,7 +83,7 @@ export default function MyDrafts({
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2">
             <div className="flex items-center space-x-2">
-              <span className="text-[10px] font-bold text-emerald-400 bg-emerald-950/80 border border-emerald-800/60 px-2.5 py-0.5 rounded-full uppercase tracking-widest font-mono">
+              <span className="text-xs font-bold text-emerald-400 bg-emerald-950/80 border border-emerald-800/60 px-2.5 py-0.5 rounded-full uppercase tracking-widest font-mono">
                 📝 INITIATOR DRAFT REPOSITORY
               </span>
               <span className="text-xs text-slate-400 font-mono">
@@ -167,10 +167,10 @@ export default function MyDrafts({
                 {/* Top Status & Date */}
                 <div>
                   <div className="flex items-center justify-between mb-2.5">
-                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-600 border border-amber-500/20">
+                    <span className="text-xs font-mono font-bold px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-600 border border-amber-500/20">
                       {draft.srNo || draft.id || 'DRAFT'}
                     </span>
-                    <span className="text-[10px] text-slate-400 font-mono flex items-center space-x-1">
+                    <span className="text-xs text-slate-400 font-mono flex items-center space-x-1">
                       <Clock className="w-3 h-3 inline" />
                       <span>{formatTimestamp((draft as any).updatedAt || (draft as any).updated_at)}</span>
                     </span>
@@ -187,7 +187,7 @@ export default function MyDrafts({
                   </p>
 
                   {/* Meta Chips */}
-                  <div className="mt-3.5 flex flex-wrap gap-1.5 text-[10px] font-medium text-slate-600">
+                  <div className="mt-3.5 flex flex-wrap gap-1.5 text-xs font-medium text-slate-600">
                     {draft.area && (
                       <span className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 flex items-center space-x-1">
                         <MapPin className="w-2.5 h-2.5 text-slate-400" />
@@ -204,7 +204,7 @@ export default function MyDrafts({
 
                   {/* Completeness Bar */}
                   <div className="mt-4 pt-3 border-t border-slate-100">
-                    <div className="flex items-center justify-between text-[11px] font-mono mb-1">
+                    <div className="flex items-center justify-between text-xs font-mono mb-1">
                       <span className="text-slate-400">Readiness</span>
                       <span className={`font-bold ${
                         completeness.percent >= 80 ? 'text-emerald-600' :

@@ -400,7 +400,7 @@ export default function AccidentSubmodule({
                     <div className="flex items-center space-x-2">
                       <span className="font-bold text-slate-900 text-base">{acc.nameOfInjured}</span>
                       <span className="text-xs text-slate-500 font-mono">({acc.ticketNo} · {acc.divDepartment})</span>
-                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                      <span className={`px-2 py-0.5 rounded text-xs font-bold ${
                         acc.status === 'Closed' ? 'bg-emerald-100 text-emerald-800' :
                         acc.status === 'Reported by Doctor' ? 'bg-rose-100 text-rose-800 animate-pulse' :
                         'bg-amber-100 text-amber-800'
@@ -443,14 +443,24 @@ export default function AccidentSubmodule({
                   <div className="flex items-center space-x-1.5 text-slate-900 font-bold border-b border-slate-200 pb-1">
                     <Stethoscope className="w-4 h-4 text-rose-600" />
                     <span>Medical Officer (Doctor) Assessment</span>
+                    {acc.medicalRedacted && (
+                      <span className="ml-auto text-xs font-medium text-amber-800 bg-amber-100 px-2 py-0.5 rounded">
+                        Safety Review Subset Only
+                      </span>
+                    )}
                   </div>
-                  <div className="grid grid-cols-2 gap-2 text-[11px]">
+                  <div className="grid grid-cols-2 gap-2 text-xs">
                     <div><span className="text-slate-500">Body Part:</span> <strong className="text-rose-950 uppercase">{acc.bodyPartInjured}</strong></div>
                     <div><span className="text-slate-500">Nature:</span> <strong className="text-rose-950 uppercase">{acc.natureOfInjury}</strong></div>
-                    <div><span className="text-slate-500">Treatment at OHC:</span> <strong className="text-slate-800">{acc.treatmentGivenOHC}</strong></div>
+                    <div>
+                      <span className="text-slate-500">Treatment at OHC:</span>{' '}
+                      <strong className={acc.medicalRedacted ? 'text-slate-500 italic' : 'text-slate-800'}>
+                        {acc.medicalRedacted ? 'Restricted (Medical Officer & Coordinator)' : acc.treatmentGivenOHC}
+                      </strong>
+                    </div>
                     <div><span className="text-slate-500">Mandays Lost:</span> <strong className="font-mono text-slate-800">{acc.mandaysLost}</strong></div>
                   </div>
-                  <div className="text-[11px] pt-1 border-t border-slate-200/60 flex justify-between text-slate-500 font-mono">
+                  <div className="text-xs pt-1 border-t border-slate-200/60 flex justify-between text-slate-500 font-mono">
                     <span>Medical Officer: {acc.medicalOfficerName}</span>
                     <span>Resumed: {acc.resumedDutyDate}</span>
                   </div>
@@ -463,7 +473,7 @@ export default function AccidentSubmodule({
                     <span>Safety Coordinator 5-Why RCA &amp; Corrective Action</span>
                   </div>
                   {acc.rootCauseDescription ? (
-                    <div className="space-y-1.5 text-[11px]">
+                    <div className="space-y-1.5 text-xs">
                       <div>
                         <strong className="text-amber-900">Root Cause (5-Why):</strong>
                         <div className="text-slate-800 italic mt-0.5">{acc.rootCauseDescription}</div>
@@ -473,7 +483,7 @@ export default function AccidentSubmodule({
                       </div>
                     </div>
                   ) : (
-                    <div className="text-[11px] text-amber-700 italic py-2">
+                    <div className="text-xs text-amber-700 italic py-2">
                       Pending coordinator 5-Why root cause breakdown and action assignment.
                     </div>
                   )}
@@ -493,7 +503,7 @@ export default function AccidentSubmodule({
                 <div className="pt-3 border-t border-slate-100 grid grid-cols-2 gap-3">
                   {acc.photoBefore && (
                     <div className="space-y-1">
-                      <span className="text-[10px] font-bold text-rose-700 font-mono uppercase block">📸 Before (Incident / Injury)</span>
+                      <span className="text-xs font-bold text-rose-700 font-mono uppercase block">📸 Before (Incident / Injury)</span>
                       <div className="border border-rose-200 rounded-lg overflow-hidden h-28 bg-rose-50/20 flex items-center justify-center p-1">
                         <img src={acc.photoBefore} alt="Before Incident" className="max-h-full max-w-full object-contain rounded" />
                       </div>
@@ -501,7 +511,7 @@ export default function AccidentSubmodule({
                   )}
                   {acc.photoAfter && (
                     <div className="space-y-1">
-                      <span className="text-[10px] font-bold text-emerald-700 font-mono uppercase block">📸 After (Treatment / Safeguard)</span>
+                      <span className="text-xs font-bold text-emerald-700 font-mono uppercase block">📸 After (Treatment / Safeguard)</span>
                       <div className="border border-emerald-200 rounded-lg overflow-hidden h-28 bg-emerald-50/20 flex items-center justify-center p-1">
                         <img src={acc.photoAfter} alt="After Treatment" className="max-h-full max-w-full object-contain rounded" />
                       </div>
@@ -522,7 +532,7 @@ export default function AccidentSubmodule({
               <div className="flex items-center space-x-2.5">
                 <Stethoscope className="w-5 h-5 text-rose-600" />
                 <div>
-                  <span className="text-[10px] font-bold text-rose-800 uppercase tracking-widest font-mono">
+                  <span className="text-xs font-bold text-rose-800 uppercase tracking-widest font-mono">
                     KSPG/EHS ACCIDENT REPORT · Page 01
                   </span>
                   <h3 className="text-base font-bold text-slate-900">
@@ -847,7 +857,7 @@ export default function AccidentSubmodule({
               <div className="flex items-center space-x-2.5">
                 <ShieldAlert className="w-5 h-5 text-amber-700" />
                 <div>
-                  <span className="text-[10px] font-bold text-amber-800 uppercase tracking-widest font-mono">
+                  <span className="text-xs font-bold text-amber-800 uppercase tracking-widest font-mono">
                     KSPG/EHS Page 02 · Safety Coordinator Investigation
                   </span>
                   <h3 className="text-base font-bold text-slate-900">
@@ -900,7 +910,7 @@ export default function AccidentSubmodule({
                   <h4 className="font-bold uppercase tracking-wider text-amber-950 font-mono">
                     2. Describe the Causes (What went wrong?) · 5-Why Analysis
                   </h4>
-                  <span className="text-[10px] text-amber-800 font-medium">Mandatory 5-Why Drilldown</span>
+                  <span className="text-xs text-amber-800 font-medium">Mandatory 5-Why Drilldown</span>
                 </div>
 
                 <div className="space-y-2">

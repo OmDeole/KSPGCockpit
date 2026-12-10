@@ -75,7 +75,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               style={{ width: `${completionPercentage}%` }}
             ></div>
           </div>
-          <p className="text-[11px] text-slate-500 mt-2 font-mono">{completionPercentage}% Verified On-Time</p>
+          <p className="text-xs text-slate-500 mt-2 font-mono">{completionPercentage}% Verified On-Time</p>
         </div>
 
         {/* Stopped Stations Alert */}
@@ -91,7 +91,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           <div className="text-2xl font-extrabold text-slate-900 font-mono">
             {stoppedStations} <span className="text-sm font-normal text-slate-500">Active Stops</span>
           </div>
-          <p className="text-[11px] text-slate-500 mt-3 flex items-center gap-1">
+          <p className="text-xs text-slate-500 mt-3 flex items-center gap-1">
             {stoppedStations > 0 ? (
               <span className="text-rose-600 font-bold flex items-center gap-1">
                 <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span> Station Action Required
@@ -120,7 +120,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             )}{' '}
             <span className="text-sm font-normal text-slate-500">Photos Attached</span>
           </div>
-          <p className="text-[11px] text-emerald-700 mt-3 font-mono flex items-center gap-1">
+          <p className="text-xs text-emerald-700 mt-3 font-mono flex items-center gap-1">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> 100% Watermarked & Geotagged
           </p>
         </div>
@@ -136,7 +136,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           <div className="text-base font-bold text-amber-700 font-mono truncate">
             {getCurrentShift().split(' ')[0]}
           </div>
-          <p className="text-[11px] text-slate-500 mt-2 font-mono">
+          <p className="text-xs text-slate-500 mt-2 font-mono">
             3-Shift Rotational Monitoring Active
           </p>
         </div>
@@ -236,12 +236,12 @@ export const Dashboard: React.FC<DashboardProps> = ({
                       </span>
                       <div>
                         <h4 className="font-bold text-slate-900 text-sm">{st.name}</h4>
-                        <p className="text-[11px] text-slate-500">{st.lineName}</p>
+                        <p className="text-xs text-slate-500">{st.lineName}</p>
                       </div>
                     </div>
 
                     <span
-                      className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold border ${
+                      className={`px-2.5 py-1 rounded-full text-xs font-extrabold border ${
                         st.status === 'COMPLETED'
                           ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                           : st.status === 'DEVIATION_STOPPED'
@@ -265,7 +265,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-slate-500">Last Verified At:</span>
-                      <span className="font-mono text-sky-700 font-semibold text-[11px]">{st.lastSubmittedAt || 'Awaiting entry'}</span>
+                      <span className="font-mono text-sky-700 font-semibold text-xs">{st.lastSubmittedAt || 'Awaiting entry'}</span>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-slate-500">Direct Photos:</span>
@@ -349,7 +349,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     <td className="py-3 px-3 font-mono text-slate-500">{dev.targetDate}</td>
                     <td className="py-3 px-3 text-center">
                       <span
-                        className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold border ${
+                        className={`px-2.5 py-1 rounded-full text-xs font-extrabold border ${
                           dev.status === 'Open'
                             ? 'bg-rose-50 text-rose-700 border-rose-200'
                             : dev.status === 'In Progress'

@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { RedFlag, RedFlagRole } from '../types';
-import { getUser } from '../shared/utils/auth';
-import { RoleCategory, getUserRedFlagRole, getRedFlagRoleBadge } from '../shared/utils/rbac';
+import { getUser } from '../lib/auth';
+import { RoleCategory, getUserRedFlagRole, getRedFlagRoleBadge } from '../lib/rbac';
 import CameraModal from './components/CameraModal';
 import { useRedFlag } from './context/RedFlagContext';
 import RedFlagActionModal from './components/RedFlagActionModal';
@@ -11,6 +11,7 @@ import RedFlagDashboard from './components/RedFlagDashboard';
 import ErrorBoundary from './components/common/ErrorBoundary';
 import RedFlagPresentationMode from './components/RedFlagPresentationMode';
 import PresentationModeView, { SlideItem } from './components/common/PresentationModeView';
+import { Button, PageHeader } from '../ui';
 import { 
   ShieldAlert, 
   AlertTriangle, 
@@ -141,7 +142,7 @@ export default function RedFlagSystem({
     if (initialAction === 'dashboard') {
       setActiveTab('dashboard');
       if (onClearInitialAction) onClearInitialAction();
-    } else if (initialAction === 'form' || initialAction === 'raise-modal') {
+    } else if (initialAction === 'form' || initialAction === 'raise-modal' || initialAction === 'new') {
       if (canRaiseRedFlag) {
         setFormWorkflowStage('initiator');
         setActiveTab('form');
@@ -286,7 +287,7 @@ export default function RedFlagSystem({
                   <span className="text-xs font-black font-mono text-rose-400">{rf.redFlagNo}</span>
                   <span className="text-xs font-bold text-slate-300">({rf.stationName})</span>
                 </div>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded font-bold uppercase bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                <span className="text-xs font-mono px-2 py-0.5 rounded font-bold uppercase bg-rose-500/20 text-rose-300 border border-rose-500/30">
                   {rf.severity || 'Major'}
                 </span>
               </div>
@@ -295,21 +296,21 @@ export default function RedFlagSystem({
                 {rf.redFlagDescription}
               </p>
 
-              <div className="grid grid-cols-2 gap-3 text-[11px] font-mono bg-slate-950 p-3 rounded-xl border border-slate-800">
+              <div className="grid grid-cols-2 gap-3 text-xs font-mono bg-slate-950 p-3 rounded-xl border border-slate-800">
                 <div>
-                  <span className="text-slate-500 block uppercase text-[9px]">Raised By</span>
+                  <span className="text-slate-500 block uppercase text-xs">Raised By</span>
                   <span className="text-slate-200 font-bold">{rf.raisedByDepartment}</span>
                 </div>
                 <div>
-                  <span className="text-slate-500 block uppercase text-[9px]">Target Dept</span>
+                  <span className="text-slate-500 block uppercase text-xs">Target Dept</span>
                   <span className="text-rose-400 font-bold">{rf.targetDepartment || rf.responsibleDepartment}</span>
                 </div>
                 <div>
-                  <span className="text-slate-500 block uppercase text-[9px]">Quarantined WIP</span>
+                  <span className="text-slate-500 block uppercase text-xs">Quarantined WIP</span>
                   <span className="text-amber-400 font-bold">{rf.suspectQtyQuarantined || 0} Pcs</span>
                 </div>
                 <div>
-                  <span className="text-slate-500 block uppercase text-[9px]">Status</span>
+                  <span className="text-slate-500 block uppercase text-xs">Status</span>
                   <span className="text-emerald-400 font-bold">{rf.status}</span>
                 </div>
               </div>
@@ -339,7 +340,7 @@ export default function RedFlagSystem({
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left">
                 <thead>
-                  <tr className="border-b border-slate-800 text-[10px] uppercase font-mono text-slate-400">
+                  <tr className="border-b border-slate-800 text-xs uppercase font-mono text-slate-400">
                     <th className="p-3">RF Number &amp; Station</th>
                     <th className="p-3">Sustenance Start</th>
                     <th className="p-3">Month 1 (30d)</th>
@@ -349,12 +350,12 @@ export default function RedFlagSystem({
                     <th className="p-3 text-right">QA Custodian</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/60 font-mono text-[11px]">
+                <tbody className="divide-y divide-slate-800/60 font-mono text-xs">
                   {redFlags.slice(0, 6).map(rf => (
                     <tr key={rf.id} className="hover:bg-slate-800/40">
                       <td className="p-3">
                         <span className="text-rose-400 font-bold block">{rf.redFlagNo}</span>
-                        <span className="text-[10px] text-slate-400">{rf.stationName}</span>
+                        <span className="text-xs text-slate-400">{rf.stationName}</span>
                       </td>
                       <td className="p-3 text-slate-300">{rf.sustenanceStartDate || rf.raisedDate}</td>
                       <td className="p-3">
@@ -437,7 +438,7 @@ export default function RedFlagSystem({
                 <div key={item.flow} className="p-3 bg-slate-950 rounded-xl border border-slate-800 flex items-center justify-between">
                   <div>
                     <span className="text-rose-400 font-bold block">{item.flow}</span>
-                    <span className="text-[10px] text-slate-500">{item.desc}</span>
+                    <span className="text-xs text-slate-500">{item.desc}</span>
                   </div>
                   <CheckCircle className="w-4 h-4 text-emerald-400" />
                 </div>
@@ -451,53 +452,16 @@ export default function RedFlagSystem({
 
   return (
     <div className="space-y-6 font-sans text-slate-900 animate-fade-in px-4 sm:px-6 lg:px-8 py-5 sm:py-6 bg-slate-50/50 min-h-screen">
-
-      {/* Header Bar with Role-Based Access Switcher & Enhanced Spacing */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200 bg-white p-4 sm:p-5 rounded-xl shadow-xs">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 flex items-center gap-2">
-              <ShieldAlert className="w-6 h-6 text-rose-600" />
-              <span>SFC Red Flag Incident Tracker</span>
-              <span className="text-[10px] font-mono bg-rose-100 text-rose-800 px-2 py-0.5 rounded font-bold uppercase">
-                IATF 16949 / SFC / QA / RF-01
-              </span>
-            </h1>
-          </div>
-          <div className="text-xs text-slate-600 mt-1 flex flex-wrap items-center gap-2">
-            <span>Shop Floor Rule: <strong className="text-slate-800">Anyone can raise on anyone</strong></span>
-            <span>·</span>
-            <span>Custodian: <strong className="text-slate-800">QA is Custodian</strong></span>
-            <span>·</span>
-            <span>Sustenance: <strong className="text-slate-800">Point kept open for 3 months (90 days)</strong></span>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5">
-          {/* Active Role Badge */}
-          {(() => {
-            const roleBadge = getRedFlagRoleBadge(effectiveModuleRole);
-            return (
-              <div
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-bold bg-slate-900 text-slate-100 border-slate-700"
-                title={roleBadge.description}
-              >
-                <span>{roleBadge.icon}</span>
-                <span>{effectiveModuleRole === 'superadmin' ? 'Superadmin' : roleBadge.label}</span>
-              </div>
-            );
-          })()}
-
-          {/* Active Role Selector (Dev / Testing Only) */}
-          {showDevRoleSwitch && (
-          <div className="flex items-center gap-2 bg-slate-50 border border-slate-300 px-3 py-1.5 rounded-lg shadow-2xs">
-            <UserCheck className="w-4 h-4 text-rose-600 shrink-0" />
-            <div className="text-left">
-              <span className="text-[10px] uppercase font-mono text-slate-500 font-bold block leading-none">Dev Role Preview:</span>
+      <PageHeader
+        title="Red Flag Incident Tracker"
+        description="Shop floor quality escalation, containment, root cause, and 90-day sustenance."
+        actions={
+          <>
+            {showDevRoleSwitch && (
               <select
                 value={currentRole}
                 onChange={(e) => setCurrentRole(e.target.value as RedFlagRole)}
-                className="text-xs font-bold text-slate-900 bg-transparent outline-none cursor-pointer pr-1"
+                className="h-[var(--control-h)] rounded-md border border-control bg-surface px-2.5 text-xs font-medium text-ink cursor-pointer"
                 title="Switch active role preview in Dev mode"
               >
                 <option value="Initiator">Initiator (Stage 1 Raising)</option>
@@ -505,33 +469,26 @@ export default function RedFlagSystem({
                 <option value="Quality Custodian">Quality Reviewer (Stage 4 &amp; 3M)</option>
                 <option value="Plant Head">Red Flag Coordinator (Full Access)</option>
               </select>
-            </div>
-          </div>
-          )}
-
-          <button
-            onClick={exportToCSV}
-            className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors shadow-xs cursor-pointer"
-            title="Export full Red Flag spreadsheet to CSV"
-          >
-            <Download className="w-3.5 h-3.5 text-slate-600" />
-            <span>Export CSV</span>
-          </button>
-
-          {canRaiseRedFlag && (
-            <button
-              onClick={() => {
-                setFormWorkflowStage('initiator');
-                setActiveTab('form');
-              }}
-              className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-lg transition-colors shadow-xs cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Raise Stage 1 Red Flag</span>
-            </button>
-          )}
-        </div>
-      </div>
+            )}
+            <Button variant="secondary" size="sm" icon={Download} onClick={exportToCSV}>
+              Export CSV
+            </Button>
+            {canRaiseRedFlag && (
+              <Button
+                variant="danger"
+                size="sm"
+                icon={Plus}
+                onClick={() => {
+                  setFormWorkflowStage('initiator');
+                  setActiveTab('form');
+                }}
+              >
+                Raise stage 1 red flag
+              </Button>
+            )}
+          </>
+        }
+      />
 
       {/* Unified Top Navigation in EXACT sequence requested:
           1. Dashboard -> 2. Raise the Form -> 3. Master Tracker -> 4. Presentation Mode -> 5. Other */}
@@ -615,7 +572,7 @@ export default function RedFlagSystem({
           <Calendar className="w-3.5 h-3.5 text-emerald-500" />
           <span>5. More / Sustenance &amp; Print</span>
           {underSustenanceCount > 0 && (
-            <span className="text-[10px] font-mono font-bold text-amber-700 bg-amber-100 px-1.5 py-0.2 rounded ml-1">
+            <span className="text-xs font-mono font-bold text-amber-700 bg-amber-100 px-1.5 py-0.2 rounded ml-1">
               {underSustenanceCount} Open
             </span>
           )}
@@ -695,7 +652,7 @@ export default function RedFlagSystem({
                 <Calendar className="w-4 h-4 text-emerald-600" />
                 <span>3-Month Sustenance Tracking Engine</span>
               </h2>
-              <span className="text-[10px] font-mono bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded font-bold">
+              <span className="text-xs font-mono bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded font-bold">
                 IATF 16949 Sustenance Rule
               </span>
             </div>
@@ -708,7 +665,7 @@ export default function RedFlagSystem({
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left">
                 <thead>
-                  <tr className="bg-slate-50 border-b border-slate-200 text-slate-600 font-mono text-[11px] uppercase">
+                  <tr className="bg-slate-50 border-b border-slate-200 text-slate-600 font-mono text-xs uppercase">
                     <th className="p-3">Red Flag No &amp; Station</th>
                     <th className="p-3">Sustenance Start</th>
                     <th className="p-3 min-w-[150px]">Month 1 Audit (30d)</th>
@@ -724,7 +681,7 @@ export default function RedFlagSystem({
                     <tr key={rf.id} className="hover:bg-slate-50 transition-colors">
                       <td className="p-3">
                         <span className="font-mono font-bold text-rose-700 block">{rf.redFlagNo}</span>
-                        <span className="text-[10px] text-slate-600">{rf.stationName} ({rf.lineAreaName})</span>
+                        <span className="text-xs text-slate-600">{rf.stationName} ({rf.lineAreaName})</span>
                       </td>
 
                       <td className="p-3 font-mono">
@@ -734,12 +691,12 @@ export default function RedFlagSystem({
                       {/* Month 1 */}
                       <td className="p-3">
                         <div className="space-y-0.5">
-                          <span className={`font-bold block text-[11px] ${
+                          <span className={`font-bold block text-xs ${
                             rf.month1Check?.status === 'Passed' ? 'text-emerald-700' : 'text-slate-600'
                           }`}>
                             {rf.month1Check?.status === 'Passed' ? '✓ M1 Passed' : rf.month1Check?.status || 'Scheduled'}
                           </span>
-                          <span className="text-[10px] text-slate-500 font-mono">
+                          <span className="text-xs text-slate-500 font-mono">
                             {rf.month1Check?.auditDate || rf.month1Check?.scheduledDate || 'Day 30'}
                           </span>
                         </div>
@@ -748,12 +705,12 @@ export default function RedFlagSystem({
                       {/* Month 2 */}
                       <td className="p-3">
                         <div className="space-y-0.5">
-                          <span className={`font-bold block text-[11px] ${
+                          <span className={`font-bold block text-xs ${
                             rf.month2Check?.status === 'Passed' ? 'text-emerald-700' : 'text-slate-600'
                           }`}>
                             {rf.month2Check?.status === 'Passed' ? '✓ M2 Passed' : rf.month2Check?.status || 'Scheduled'}
                           </span>
-                          <span className="text-[10px] text-slate-500 font-mono">
+                          <span className="text-xs text-slate-500 font-mono">
                             {rf.month2Check?.auditDate || rf.month2Check?.scheduledDate || 'Day 60'}
                           </span>
                         </div>
@@ -762,12 +719,12 @@ export default function RedFlagSystem({
                       {/* Month 3 */}
                       <td className="p-3">
                         <div className="space-y-0.5">
-                          <span className={`font-bold block text-[11px] ${
+                          <span className={`font-bold block text-xs ${
                             rf.month3Check?.status === 'Passed' ? 'text-emerald-700' : 'text-slate-600'
                           }`}>
                             {rf.month3Check?.status === 'Passed' ? '✓ M3 Passed' : rf.month3Check?.status || 'Scheduled'}
                           </span>
-                          <span className="text-[10px] text-slate-500 font-mono">
+                          <span className="text-xs text-slate-500 font-mono">
                             {rf.month3Check?.auditDate || rf.month3Check?.scheduledDate || 'Day 90'}
                           </span>
                         </div>
@@ -776,11 +733,11 @@ export default function RedFlagSystem({
                       {/* Outcome */}
                       <td className="p-3">
                         {rf.sustenanceAchieved ? (
-                          <span className="text-emerald-800 font-bold bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded text-[11px]">
+                          <span className="text-emerald-800 font-bold bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded text-xs">
                             Achieved &amp; Closed
                           </span>
                         ) : (
-                          <span className="text-amber-800 font-bold bg-amber-50 border border-amber-200 px-2 py-0.5 rounded text-[11px]">
+                          <span className="text-amber-800 font-bold bg-amber-50 border border-amber-200 px-2 py-0.5 rounded text-xs">
                             Point Kept Open
                           </span>
                         )}
@@ -823,35 +780,35 @@ export default function RedFlagSystem({
           {/* KPI Metric Strip (High-density, zero-pill) */}
           <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
             <div className="p-3 bg-white border border-slate-200 rounded-lg shadow-2xs">
-              <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">Total Raised</span>
+              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Total Raised</span>
               <div className="text-xl font-bold font-mono text-slate-900 mt-0.5 tabular-nums">{totalFlags}</div>
-              <div className="text-[11px] text-slate-500 mt-0.5">Shop floor non-conformances</div>
+              <div className="text-xs text-slate-500 mt-0.5">Shop floor non-conformances</div>
             </div>
 
             <div className="p-3 bg-white border border-rose-200 rounded-lg shadow-2xs">
-              <span className="text-[11px] font-semibold text-rose-600 uppercase tracking-wider block">Open / Action Needed</span>
+              <span className="text-xs font-semibold text-rose-600 uppercase tracking-wider block">Open / Action Needed</span>
               <div className="text-xl font-bold font-mono text-rose-700 mt-0.5 tabular-nums">{openCount + containedCount}</div>
-              <div className="text-[11px] text-slate-500 mt-0.5">{containedCount} WIP lots contained</div>
+              <div className="text-xs text-slate-500 mt-0.5">{containedCount} WIP lots contained</div>
             </div>
 
             <div className="p-3 bg-white border border-amber-200 rounded-lg shadow-2xs">
-              <span className="text-[11px] font-semibold text-amber-700 uppercase tracking-wider block">Under 3M Sustenance</span>
+              <span className="text-xs font-semibold text-amber-700 uppercase tracking-wider block">Under 3M Sustenance</span>
               <div className="text-xl font-bold font-mono text-amber-800 mt-0.5 tabular-nums">{underSustenanceCount}</div>
-              <div className="text-[11px] text-amber-800 mt-0.5 font-medium">Points Kept Open (M1/M2/M3)</div>
+              <div className="text-xs text-amber-800 mt-0.5 font-medium">Points Kept Open (M1/M2/M3)</div>
             </div>
 
             <div className="p-3 bg-white border border-emerald-200 rounded-lg shadow-2xs">
-              <span className="text-[11px] font-semibold text-emerald-700 uppercase tracking-wider block">3M Sustained &amp; Closed</span>
+              <span className="text-xs font-semibold text-emerald-700 uppercase tracking-wider block">3M Sustained &amp; Closed</span>
               <div className="text-xl font-bold font-mono text-emerald-800 mt-0.5 tabular-nums">{closedCount}</div>
-              <div className="text-[11px] text-slate-500 mt-0.5">90-day zero recurrence audited</div>
+              <div className="text-xs text-slate-500 mt-0.5">90-day zero recurrence audited</div>
             </div>
 
             <div className="p-3 bg-white border border-slate-200 rounded-lg shadow-2xs">
-              <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">QA Custodian Backlog</span>
+              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block">QA Custodian Backlog</span>
               <div className="text-xl font-bold font-mono text-slate-800 mt-0.5 tabular-nums">
                 {redFlags.filter(r => r.qaCustodianStatus === 'Review Pending' || !r.qaCustodianStatus).length}
               </div>
-              <div className="text-[11px] text-slate-500 mt-0.5">Pending QA verification</div>
+              <div className="text-xs text-slate-500 mt-0.5">Pending QA verification</div>
             </div>
           </div>
 
@@ -965,7 +922,7 @@ export default function RedFlagSystem({
               <div className="overflow-x-auto">
                 <table className="w-full text-xs text-left border-collapse font-sans">
                   <thead>
-                    <tr className="bg-slate-100 border-b border-slate-200 text-slate-700 font-mono text-[11px] uppercase tracking-wider">
+                    <tr className="bg-slate-100 border-b border-slate-200 text-slate-700 font-mono text-xs uppercase tracking-wider">
                       <th className="p-2.5 font-bold">Sr / RF No</th>
                       <th className="p-2.5 font-bold">1. Initiator (T0 Defect)</th>
                       <th className="p-2.5 font-bold">2. Target Person (T1 Containment)</th>
@@ -993,36 +950,36 @@ export default function RedFlagSystem({
                           {/* Sr & RF No */}
                           <td className="p-2.5 whitespace-nowrap">
                             <span className="font-mono font-bold text-rose-700 block">{rf.redFlagNo}</span>
-                            <span className="text-[10px] text-slate-600 font-mono">{rf.raisedDate}</span>
+                            <span className="text-xs text-slate-600 font-mono">{rf.raisedDate}</span>
                           </td>
 
                           {/* 1. Initiator (Raised By) */}
                           <td className="p-2.5">
                             <span className="font-semibold text-slate-900 block truncate max-w-[140px]">{rf.raisedBy}</span>
-                            <span className="text-[10px] text-emerald-700 font-mono block">Dept: {rf.raisedByDepartment}</span>
+                            <span className="text-xs text-emerald-700 font-mono block">Dept: {rf.raisedByDepartment}</span>
                           </td>
 
                           {/* 2. Target Person (Raised On — Responsible for Containment) */}
                           <td className="p-2.5">
                             <span className="font-bold text-slate-900 block truncate max-w-[140px]">{rf.targetPerson || 'Area In-charge'}</span>
-                            <span className="text-[10px] text-amber-700 font-mono font-bold block">Target: {rf.targetDepartment || rf.responsibleDepartment}</span>
+                            <span className="text-xs text-amber-700 font-mono font-bold block">Target: {rf.targetDepartment || rf.responsibleDepartment}</span>
                           </td>
 
                           {/* Line & Station */}
                           <td className="p-2.5">
                             <span className="font-medium text-slate-800 block truncate max-w-[130px]">{rf.stationName}</span>
-                            <span className="text-[10px] text-slate-600 truncate block max-w-[130px]">{rf.lineAreaName} ({rf.mfName})</span>
+                            <span className="text-xs text-slate-600 truncate block max-w-[130px]">{rf.lineAreaName} ({rf.mfName})</span>
                           </td>
 
                           {/* Type & Severity */}
                           <td className="p-2.5 whitespace-nowrap">
-                            <span className={`font-mono text-[11px] font-bold block ${
+                            <span className={`font-mono text-xs font-bold block ${
                               rf.severity?.includes('Critical') ? 'text-rose-700' :
                               rf.severity?.includes('Major') ? 'text-amber-700' : 'text-slate-600'
                             }`}>
                               {rf.severity || 'Major'}
                             </span>
-                            <span className="text-[10px] text-slate-600 font-mono">{rf.redFlagType} · 5M: {rf.category5M || 'Method'}</span>
+                            <span className="text-xs text-slate-600 font-mono">{rf.redFlagType} · 5M: {rf.category5M || 'Method'}</span>
                           </td>
 
                           {/* Defect & Containment Description */}
@@ -1031,11 +988,11 @@ export default function RedFlagSystem({
                               <strong className="text-rose-700">Defect:</strong> {rf.redFlagDescription}
                             </p>
                             {rf.containmentAction ? (
-                              <p className="text-[10px] text-emerald-800 font-mono truncate max-w-[240px] mt-0.5" title={rf.containmentAction}>
+                              <p className="text-xs text-emerald-800 font-mono truncate max-w-[240px] mt-0.5" title={rf.containmentAction}>
                                 <strong>Containment:</strong> {rf.containmentAction}
                               </p>
                             ) : (
-                              <span className="text-[10px] text-amber-600 font-mono font-semibold block mt-0.5">
+                              <span className="text-xs text-amber-600 font-mono font-semibold block mt-0.5">
                                 ⏳ Awaiting Target Person Containment
                               </span>
                             )}
@@ -1048,31 +1005,31 @@ export default function RedFlagSystem({
                                 <button
                                   type="button"
                                   onClick={() => setPreviewPhoto(rf.evidencePhoto)}
-                                  className="px-1.5 py-0.5 bg-rose-50 border border-rose-200 text-rose-700 rounded text-[10px] font-mono font-bold hover:bg-rose-100 cursor-pointer"
+                                  className="px-1.5 py-0.5 bg-rose-50 border border-rose-200 text-rose-700 rounded text-xs font-mono font-bold hover:bg-rose-100 cursor-pointer"
                                   title="View Initiator Point-of-Defect Photo (T0)"
                                 >
                                   T0 Photo
                                 </button>
                               ) : (
-                                <span className="text-[10px] text-slate-400">No T0</span>
+                                <span className="text-xs text-slate-400">No T0</span>
                               )}
-                              <span className="text-slate-400 text-[10px]">➔</span>
+                              <span className="text-slate-400 text-xs">➔</span>
                               {rf.countermeasurePhoto || rf.closureEvidence ? (
                                 <button
                                   type="button"
                                   onClick={() => setPreviewPhoto(rf.countermeasurePhoto || rf.closureEvidence || null)}
-                                  className="px-1.5 py-0.5 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded text-[10px] font-mono font-bold hover:bg-emerald-100 cursor-pointer"
+                                  className="px-1.5 py-0.5 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded text-xs font-mono font-bold hover:bg-emerald-100 cursor-pointer"
                                   title="View Target Person Containment Photo (T1)"
                                 >
                                   T1 Photo
                                 </button>
                               ) : (
-                                <span className="px-1.5 py-0.5 bg-amber-50 border border-amber-200 text-amber-700 rounded text-[10px] font-mono">
+                                <span className="px-1.5 py-0.5 bg-amber-50 border border-amber-200 text-amber-700 rounded text-xs font-mono">
                                   T1 Pending
                                 </span>
                               )}
                             </div>
-                            <span className="text-[10px] font-mono text-slate-500 block mt-0.5">
+                            <span className="text-xs font-mono text-slate-500 block mt-0.5">
                               {rf.containmentTimeGap || (rf.status === 'Open' ? 'Pending' : '—')}
                             </span>
                           </td>
@@ -1084,19 +1041,19 @@ export default function RedFlagSystem({
                                 <span className="font-bold text-rose-700 bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200 block">
                                   {rf.suspectQtyQuarantined} pcs
                                 </span>
-                                <span className="text-[9px] text-slate-500 block mt-0.5">
+                                <span className="text-xs text-slate-500 block mt-0.5">
                                   {rf.quarantineTagNo || `QT-${rf.redFlagNo}`}
                                 </span>
                               </div>
                             ) : (
-                              <span className="text-[10px] text-amber-600 font-semibold">Pending</span>
+                              <span className="text-xs text-amber-600 font-semibold">Pending</span>
                             )}
                           </td>
 
                           {/* 3. Quality Custodian & 3-Month Sustenance */}
                           <td className="p-2.5 whitespace-nowrap">
-                            <span className="font-semibold text-slate-800 block text-[11px]">{rf.qaCustodian || '—'}</span>
-                            <div className="flex items-center gap-1 font-mono text-[10px] mt-0.5">
+                            <span className="font-semibold text-slate-800 block text-xs">{rf.qaCustodian || '—'}</span>
+                            <div className="flex items-center gap-1 font-mono text-xs mt-0.5">
                               <span className={`px-1 rounded ${rf.month1Check?.status === 'Passed' ? 'bg-emerald-100 text-emerald-800 font-bold' : 'bg-slate-100 text-slate-500'}`}>M1</span>
                               <span className={`px-1 rounded ${rf.month2Check?.status === 'Passed' ? 'bg-emerald-100 text-emerald-800 font-bold' : 'bg-slate-100 text-slate-500'}`}>M2</span>
                               <span className={`px-1 rounded ${rf.month3Check?.status === 'Passed' ? 'bg-emerald-100 text-emerald-800 font-bold' : 'bg-slate-100 text-slate-500'}`}>M3</span>
@@ -1104,7 +1061,7 @@ export default function RedFlagSystem({
                           </td>
 
                           {/* Workflow Stage Status */}
-                          <td className="p-2.5 whitespace-nowrap font-mono text-[11px]">
+                          <td className="p-2.5 whitespace-nowrap font-mono text-xs">
                             <span className={`font-bold block ${
                               rf.status === 'Open' ? 'text-rose-600' :
                               rf.status === 'Contained' ? 'text-amber-600' :
@@ -1114,7 +1071,7 @@ export default function RedFlagSystem({
                             }`}>
                               {rf.status}
                             </span>
-                            <span className="text-[9px] text-slate-500 block">
+                            <span className="text-xs text-slate-500 block">
                               {rf.status === 'Open'
                                 ? 'At: Target Person'
                                 : rf.status === 'Contained'
@@ -1133,7 +1090,7 @@ export default function RedFlagSystem({
                                     setFormWorkflowStage('containment');
                                     setActiveTab('form');
                                   }}
-                                  className="px-2 py-1 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded text-[11px] font-bold transition-colors cursor-pointer"
+                                  className="px-2 py-1 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded text-xs font-bold transition-colors cursor-pointer"
                                   title="Open Action Owner Stage 2 Containment Form"
                                 >
                                   Stage 2: Contain
@@ -1145,7 +1102,7 @@ export default function RedFlagSystem({
                                     setFormWorkflowStage('rootcause');
                                     setActiveTab('form');
                                   }}
-                                  className="px-2 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded text-[11px] font-bold transition-colors cursor-pointer"
+                                  className="px-2 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded text-xs font-bold transition-colors cursor-pointer"
                                   title="Open Action Owner Stage 3 Root Cause Form"
                                 >
                                   Stage 3: 5-Why
@@ -1159,7 +1116,7 @@ export default function RedFlagSystem({
                                     setFormWorkflowStage('quality');
                                     setActiveTab('form');
                                   }}
-                                  className="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-[11px] font-bold transition-colors cursor-pointer"
+                                  className="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-xs font-bold transition-colors cursor-pointer"
                                   title="Open Quality Reviewer Stage 4 Verification Form"
                                 >
                                   Quality: Verify
@@ -1176,7 +1133,7 @@ export default function RedFlagSystem({
                                 title="Open 4-Stage Executive Slide Deck for this Red Flag"
                               >
                                 <Tv className="w-3.5 h-3.5" />
-                                <span className="text-[10px] font-bold">Slides</span>
+                                <span className="text-xs font-bold">Slides</span>
                               </button>
 
                               <button
@@ -1233,9 +1190,9 @@ export default function RedFlagSystem({
                     <div className="flex items-center justify-between border-b border-slate-100 pb-2">
                       <div className="flex items-center gap-1.5 font-mono">
                         <span className="font-bold text-rose-700">{rf.redFlagNo}</span>
-                        <span className="text-[10px] text-slate-500">· {rf.raisedDate}</span>
+                        <span className="text-xs text-slate-500">· {rf.raisedDate}</span>
                       </div>
-                      <span className={`font-mono text-[10px] font-bold ${
+                      <span className={`font-mono text-xs font-bold ${
                         rf.status === 'Open' ? 'text-rose-600' :
                         rf.status === 'Contained' ? 'text-amber-600' : 'text-emerald-700'
                       }`}>
@@ -1247,20 +1204,20 @@ export default function RedFlagSystem({
                       {rf.redFlagDescription}
                     </p>
 
-                    <div className="grid grid-cols-2 gap-2 text-[11px] bg-slate-50 p-2 rounded border border-slate-100">
+                    <div className="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-2 rounded border border-slate-100">
                       <div>
-                        <span className="text-[10px] text-slate-400 block font-mono">Raised By</span>
+                        <span className="text-xs text-slate-400 block font-mono">Raised By</span>
                         <span className="font-semibold text-slate-800">{rf.raisedByDepartment}</span>
                       </div>
                       <div>
-                        <span className="text-[10px] text-slate-400 block font-mono">Target Dept</span>
+                        <span className="text-xs text-slate-400 block font-mono">Target Dept</span>
                         <span className="font-bold text-slate-800">{rf.targetDepartment || rf.responsibleDepartment}</span>
                       </div>
                     </div>
                   </div>
 
                   <div className="flex items-center justify-between pt-2 border-t border-slate-100">
-                    <span className="text-[10px] font-mono text-slate-500">
+                    <span className="text-xs font-mono text-slate-500">
                       QA: {rf.qaCustodian || '—'}
                     </span>
                     <div className="flex items-center gap-1.5">

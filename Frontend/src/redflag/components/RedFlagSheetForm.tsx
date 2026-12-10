@@ -29,8 +29,8 @@ import {
 import CameraModal from './CameraModal';
 import { useRedFlag, useRedFlagLookups } from '../context/RedFlagContext';
 import * as api from '../api/redflags';
-import { getUser } from '../../shared/utils/auth';
-import { getUserRedFlagRole } from '../../shared/utils/rbac';
+import { getUser } from '../../lib/auth';
+import { getUserRedFlagRole } from '../../lib/rbac';
 
 interface RedFlagSheetFormProps {
   redFlags?: RedFlag[];
@@ -801,7 +801,7 @@ export default function RedFlagSheetForm({
               <h2 className="text-lg sm:text-xl font-black text-white tracking-wide">
                 RED FLAG 4-STAGE GOVERNANCE FORM
               </h2>
-              <span className="text-[10px] font-mono bg-rose-500/30 text-rose-300 border border-rose-500/40 px-2 py-0.5 rounded uppercase font-bold">
+              <span className="text-xs font-mono bg-rose-500/30 text-rose-300 border border-rose-500/40 px-2 py-0.5 rounded uppercase font-bold">
                 SFC / QA / RF-01
               </span>
             </div>
@@ -816,7 +816,7 @@ export default function RedFlagSheetForm({
           <div className="flex items-center space-x-3 bg-slate-900 border border-slate-800 px-3.5 py-2 rounded-2xl">
             <div className="flex items-center space-x-1.5 text-xs text-slate-300 font-mono">
               <ShieldCheck className="w-4 h-4 text-emerald-400" />
-              <span className="text-[10px] uppercase font-bold text-slate-400">Active Role:</span>
+              <span className="text-xs uppercase font-bold text-slate-400">Active Role:</span>
               <select
                 value={activeRole}
                 onChange={(e) => handleRoleChange(e.target.value as RedFlagRole)}
@@ -847,7 +847,7 @@ export default function RedFlagSheetForm({
             }`}
           >
             <div className="flex items-center justify-between">
-              <span className={`w-5 h-5 rounded-full text-[11px] font-black font-mono flex items-center justify-center ${
+              <span className={`w-5 h-5 rounded-full text-xs font-black font-mono flex items-center justify-center ${
                 workflowStage === 'initiator' ? 'bg-rose-600 text-white' : 'bg-slate-200 text-slate-700'
               }`}>
                 1
@@ -856,7 +856,7 @@ export default function RedFlagSheetForm({
             </div>
             <div className="mt-2">
               <span className="text-xs font-black uppercase text-slate-900 block truncate">1. Initiator Form</span>
-              <span className="text-[10px] text-slate-500 font-mono block">Point-of-Defect T0 Photo</span>
+              <span className="text-xs text-slate-500 font-mono block">Point-of-Defect T0 Photo</span>
             </div>
           </button>
 
@@ -871,7 +871,7 @@ export default function RedFlagSheetForm({
             }`}
           >
             <div className="flex items-center justify-between">
-              <span className={`w-5 h-5 rounded-full text-[11px] font-black font-mono flex items-center justify-center ${
+              <span className={`w-5 h-5 rounded-full text-xs font-black font-mono flex items-center justify-center ${
                 workflowStage === 'containment' ? 'bg-amber-500 text-slate-950 font-black' : 'bg-slate-200 text-slate-700'
               }`}>
                 2
@@ -880,7 +880,7 @@ export default function RedFlagSheetForm({
             </div>
             <div className="mt-2">
               <span className="text-xs font-black uppercase text-slate-900 block truncate">2. Containment Action</span>
-              <span className="text-[10px] text-slate-500 font-mono block">Quarantine &amp; T1 Photo</span>
+              <span className="text-xs text-slate-500 font-mono block">Quarantine &amp; T1 Photo</span>
             </div>
           </button>
 
@@ -895,7 +895,7 @@ export default function RedFlagSheetForm({
             }`}
           >
             <div className="flex items-center justify-between">
-              <span className={`w-5 h-5 rounded-full text-[11px] font-black font-mono flex items-center justify-center ${
+              <span className={`w-5 h-5 rounded-full text-xs font-black font-mono flex items-center justify-center ${
                 workflowStage === 'rootcause' ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-700'
               }`}>
                 3
@@ -904,7 +904,7 @@ export default function RedFlagSheetForm({
             </div>
             <div className="mt-2">
               <span className="text-xs font-black uppercase text-slate-900 block truncate">3. Root Cause &amp; CAPA</span>
-              <span className="text-[10px] text-slate-500 font-mono block">5-Why &amp; Permanent Action</span>
+              <span className="text-xs text-slate-500 font-mono block">5-Why &amp; Permanent Action</span>
             </div>
           </button>
 
@@ -919,7 +919,7 @@ export default function RedFlagSheetForm({
             }`}
           >
             <div className="flex items-center justify-between">
-              <span className={`w-5 h-5 rounded-full text-[11px] font-black font-mono flex items-center justify-center ${
+              <span className={`w-5 h-5 rounded-full text-xs font-black font-mono flex items-center justify-center ${
                 workflowStage === 'quality' ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700'
               }`}>
                 4
@@ -928,7 +928,7 @@ export default function RedFlagSheetForm({
             </div>
             <div className="mt-2">
               <span className="text-xs font-black uppercase text-slate-900 block truncate">4. Quality Verification</span>
-              <span className="text-[10px] text-slate-500 font-mono block">QA Verify &amp; 3M Sustenance</span>
+              <span className="text-xs text-slate-500 font-mono block">QA Verify &amp; 3M Sustenance</span>
             </div>
           </button>
 
@@ -986,18 +986,18 @@ export default function RedFlagSheetForm({
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              <span className="text-[10px] font-mono font-bold uppercase text-slate-400">Presets:</span>
+              <span className="text-xs font-mono font-bold uppercase text-slate-400">Presets:</span>
               <button
                 type="button"
                 onClick={() => loadInitiatorPreset('torque')}
-                className="px-2.5 py-1 text-[10px] font-bold bg-white hover:bg-slate-100 text-slate-700 rounded-lg border border-slate-300 transition cursor-pointer"
+                className="px-2.5 py-1 text-xs font-bold bg-white hover:bg-slate-100 text-slate-700 rounded-lg border border-slate-300 transition cursor-pointer"
               >
                 Torque Defect
               </button>
               <button
                 type="button"
                 onClick={() => loadInitiatorPreset('leak')}
-                className="px-2.5 py-1 text-[10px] font-bold bg-white hover:bg-slate-100 text-slate-700 rounded-lg border border-slate-300 transition cursor-pointer"
+                className="px-2.5 py-1 text-xs font-bold bg-white hover:bg-slate-100 text-slate-700 rounded-lg border border-slate-300 transition cursor-pointer"
               >
                 Hydraulic Leak
               </button>
@@ -1010,7 +1010,7 @@ export default function RedFlagSheetForm({
               <h3 className="text-xs font-black uppercase text-slate-900 font-mono tracking-wider">
                 1. Initiator (Raised By) &amp; Target Person (Raised On — Responsible for Stage 2)
               </h3>
-              <span className="text-[10px] font-mono text-slate-500">Anyone On Anyone Rule</span>
+              <span className="text-xs font-mono text-slate-500">Anyone On Anyone Rule</span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -1018,12 +1018,12 @@ export default function RedFlagSheetForm({
               <div className="bg-white p-4.5 rounded-2xl border border-slate-200 space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-slate-900 uppercase">1A. Initiator (Person Raising)</span>
-                  <span className="text-[10px] font-mono bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded font-bold">
+                  <span className="text-xs font-mono bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded font-bold">
                     Raiser (T0)
                   </span>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">Your Name &amp; Designation *</label>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">Your Name &amp; Designation *</label>
                   <input
                     type="text"
                     required
@@ -1034,7 +1034,7 @@ export default function RedFlagSheetForm({
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">Originator Dept</label>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">Originator Dept</label>
                     <select
                       value={raisedByDepartment}
                       onChange={(e) => setRaisedByDepartment(e.target.value)}
@@ -1050,12 +1050,12 @@ export default function RedFlagSheetForm({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">Detection Time (T0)</label>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">Detection Time (T0)</label>
                     <input
                       type="datetime-local"
                       value={raisedTimestamp}
                       onChange={(e) => setRaisedTimestamp(e.target.value)}
-                      className="w-full px-2 py-2 bg-white border border-slate-300 rounded-xl text-[11px] font-mono outline-none"
+                      className="w-full px-2 py-2 bg-white border border-slate-300 rounded-xl text-xs font-mono outline-none"
                     />
                   </div>
                 </div>
@@ -1065,12 +1065,12 @@ export default function RedFlagSheetForm({
               <div className="bg-white p-4.5 rounded-2xl border-2 border-amber-300 space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-slate-900 uppercase">1B. Target Person (Raised Against)</span>
-                  <span className="text-[10px] font-mono bg-amber-100 text-amber-900 px-2 py-0.5 rounded font-bold">
+                  <span className="text-xs font-mono bg-amber-100 text-amber-900 px-2 py-0.5 rounded font-bold">
                     Action Owner (Stage 2 &amp; 3)
                   </span>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">Target Department *</label>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">Target Department *</label>
                   <select
                     value={targetDepartment}
                     onChange={(e) => setTargetDepartment(e.target.value)}
@@ -1096,7 +1096,7 @@ export default function RedFlagSheetForm({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">Target Person / Area Lead *</label>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">Target Person / Area Lead *</label>
                   <input
                     type="text"
                     required
@@ -1105,7 +1105,7 @@ export default function RedFlagSheetForm({
                     placeholder="Target Department Lead"
                     className="w-full px-3 py-2 bg-amber-50/40 border border-amber-300 rounded-xl text-xs font-bold text-slate-900 outline-none focus:bg-white"
                   />
-                  <span className="text-[10px] text-amber-800 font-medium block mt-1">
+                  <span className="text-xs text-amber-800 font-medium block mt-1">
                     → Will receive Red Flag to take Stage 2 Containment Action and upload T1 photo.
                   </span>
                 </div>
@@ -1227,7 +1227,7 @@ export default function RedFlagSheetForm({
           <div className="bg-slate-50 border border-slate-200 rounded-2xl p-6 space-y-4">
             <h3 className="text-xs font-black uppercase text-slate-900 font-mono tracking-wider border-b border-slate-200 pb-3 flex items-center justify-between">
               <span>3. Anomaly Description &amp; Compulsory Point-of-Defect Photo (T0)</span>
-              <span className="text-[10px] text-rose-600 font-bold">* Compulsory Evidence</span>
+              <span className="text-xs text-rose-600 font-bold">* Compulsory Evidence</span>
             </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
@@ -1239,7 +1239,7 @@ export default function RedFlagSheetForm({
                     <span className="w-2 h-2 rounded-full bg-rose-600" />
                     Point-of-Defect Photo (T0)
                   </span>
-                  <span className="text-[10px] font-mono text-slate-500 font-bold">
+                  <span className="text-xs font-mono text-slate-500 font-bold">
                     {raisedTimestamp.replace('T', ' ')}
                   </span>
                 </div>
@@ -1289,7 +1289,7 @@ export default function RedFlagSheetForm({
                     <Clock className="w-4 h-4 text-amber-700" />
                     Handoff to Stage 2 (Containment Action)
                   </span>
-                  <p className="text-[11px] leading-relaxed text-amber-800">
+                  <p className="text-xs leading-relaxed text-amber-800">
                     Submitting this form routes the Red Flag to <strong>{targetPerson}</strong> ({targetDepartment}) with status <strong>Open</strong>. The Target Person will execute physical containment, quarantine suspect parts, and log the Containment Photo (T1) in Stage 2.
                   </p>
                 </div>
@@ -1345,7 +1345,7 @@ export default function RedFlagSheetForm({
             </div>
 
             <div className="min-w-[280px]">
-              <label className="block text-[10px] font-mono font-bold text-amber-900 uppercase mb-1">
+              <label className="block text-xs font-mono font-bold text-amber-900 uppercase mb-1">
                 Select Red Flag for Containment:
               </label>
               <select
@@ -1368,7 +1368,7 @@ export default function RedFlagSheetForm({
                 <div className="p-4 bg-rose-50 border border-rose-300 rounded-2xl text-xs text-rose-900 flex items-start gap-2.5">
                   <MessageSquare className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
                   <div>
-                    <span className="font-black uppercase block text-[10px] text-rose-700">Quality Feedback / Returned Remarks:</span>
+                    <span className="font-black uppercase block text-xs text-rose-700">Quality Feedback / Returned Remarks:</span>
                     <span className="font-semibold">{latestReturnFeedback}</span>
                   </div>
                 </div>
@@ -1403,7 +1403,7 @@ export default function RedFlagSheetForm({
                   <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-2">
                     <div className="flex items-center justify-between text-xs font-mono">
                       <span className="font-bold text-rose-700 uppercase">1. Initiator Point-of-Defect (T0)</span>
-                      <span className="text-[10px] text-slate-500">{activeFlag.raisedTimestamp || activeFlag.raisedDate}</span>
+                      <span className="text-xs text-slate-500">{activeFlag.raisedTimestamp || activeFlag.raisedDate}</span>
                     </div>
                     <div className="aspect-video bg-rose-50/30 rounded-xl overflow-hidden border border-rose-200 flex items-center justify-center">
                       {activeFlag.evidencePhoto ? (
@@ -1421,7 +1421,7 @@ export default function RedFlagSheetForm({
                   <div className="bg-white p-4 rounded-xl border-2 border-emerald-300 space-y-2">
                     <div className="flex items-center justify-between text-xs font-mono">
                       <span className="font-bold text-emerald-700 uppercase">2. Target Containment Photo (T1) *</span>
-                      <span className="text-[10px] text-slate-500">{containmentTimestamp.replace('T', ' ')}</span>
+                      <span className="text-xs text-slate-500">{containmentTimestamp.replace('T', ' ')}</span>
                     </div>
                     <div className="aspect-video bg-emerald-50/30 rounded-xl overflow-hidden border border-emerald-200 flex items-center justify-center">
                       <img crossOrigin="anonymous" src={photoAfter} alt="T1" className="w-full h-full object-contain" />
@@ -1459,7 +1459,7 @@ export default function RedFlagSheetForm({
                   <button
                     type="button"
                     onClick={loadContainmentPreset}
-                    className="px-2.5 py-1 text-[10px] font-bold bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-lg transition cursor-pointer flex items-center gap-1"
+                    className="px-2.5 py-1 text-xs font-bold bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-lg transition cursor-pointer flex items-center gap-1"
                   >
                     <Sparkles className="w-3 h-3" />
                     <span>Auto-Fill Containment Preset</span>
@@ -1510,7 +1510,7 @@ export default function RedFlagSheetForm({
 
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-2 border-t border-slate-200">
                   <div className="bg-rose-50/70 p-3 rounded-xl border border-rose-200">
-                    <label className="block text-[11px] font-bold text-rose-800 uppercase mb-1">Suspect WIP Quarantined (Pcs) *</label>
+                    <label className="block text-xs font-bold text-rose-800 uppercase mb-1">Suspect WIP Quarantined (Pcs) *</label>
                     <input
                       type="number"
                       min="0"
@@ -1520,7 +1520,7 @@ export default function RedFlagSheetForm({
                     />
                   </div>
                   <div className="bg-white p-3 rounded-xl border border-slate-200">
-                    <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">100% Sorting Inspected</label>
+                    <label className="block text-xs font-bold text-slate-600 uppercase mb-1">100% Sorting Inspected</label>
                     <input
                       type="number"
                       min="0"
@@ -1530,7 +1530,7 @@ export default function RedFlagSheetForm({
                     />
                   </div>
                   <div className="bg-emerald-50/70 p-3 rounded-xl border border-emerald-200">
-                    <label className="block text-[11px] font-bold text-emerald-800 uppercase mb-1">Sorting OK Released</label>
+                    <label className="block text-xs font-bold text-emerald-800 uppercase mb-1">Sorting OK Released</label>
                     <input
                       type="number"
                       min="0"
@@ -1540,7 +1540,7 @@ export default function RedFlagSheetForm({
                     />
                   </div>
                   <div className="bg-amber-50/70 p-3 rounded-xl border border-amber-200">
-                    <label className="block text-[11px] font-bold text-amber-800 uppercase mb-1">Rejected / Scrap</label>
+                    <label className="block text-xs font-bold text-amber-800 uppercase mb-1">Rejected / Scrap</label>
                     <input
                       type="number"
                       min="0"
@@ -1657,7 +1657,7 @@ export default function RedFlagSheetForm({
 
                 <div className="space-y-3">
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">Why 1 (Immediate Symptom):</label>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">Why 1 (Immediate Symptom):</label>
                     <input
                       type="text"
                       value={why1}
@@ -1667,7 +1667,7 @@ export default function RedFlagSheetForm({
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">Why 2 (Condition / Mechanism):</label>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">Why 2 (Condition / Mechanism):</label>
                     <input
                       type="text"
                       value={why2}
@@ -1677,7 +1677,7 @@ export default function RedFlagSheetForm({
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">Why 3 (Control / Standard Gap):</label>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">Why 3 (Control / Standard Gap):</label>
                     <input
                       type="text"
                       value={why3}
@@ -1687,7 +1687,7 @@ export default function RedFlagSheetForm({
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">Why 4 (Fail-Safe Absence):</label>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">Why 4 (Fail-Safe Absence):</label>
                     <input
                       type="text"
                       value={why4}
@@ -1733,7 +1733,7 @@ export default function RedFlagSheetForm({
                 </div>
 
                 <div className="p-4 bg-white border border-slate-200 rounded-2xl space-y-2">
-                  <span className="text-[11px] font-bold text-slate-700 uppercase block font-mono">
+                  <span className="text-xs font-bold text-slate-700 uppercase block font-mono">
                     Engineering Standardization Required
                   </span>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs font-medium">
@@ -1829,7 +1829,7 @@ export default function RedFlagSheetForm({
             </div>
 
             <div className="min-w-[280px]">
-              <label className="block text-[10px] font-mono font-bold text-emerald-900 uppercase mb-1">
+              <label className="block text-xs font-mono font-bold text-emerald-900 uppercase mb-1">
                 Select Red Flag for QA Review:
               </label>
               <select

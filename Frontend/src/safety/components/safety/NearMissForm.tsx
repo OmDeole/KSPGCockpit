@@ -7,6 +7,7 @@ interface NearMissFormProps {
   onAddNearMiss: (nm: Partial<NearMissReport>) => Promise<void>;
   onCancel: () => void;
   onSuccess?: () => void;
+  isCoordinatorRole?: boolean;
 }
 
 // Preset SVGs for mock Near Miss images
@@ -19,7 +20,7 @@ const nearMissPresets = {
   genericAfter: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="250" viewBox="0 0 400 250"><rect width="100%" height="100%" fill="%23f0fdf4"/><rect x="50" y="50" width="300" height="150" rx="8" fill="none" stroke="%234ade80" stroke-width="2" stroke-dasharray="6,6"/><circle cx="200" cy="120" r="30" fill="%23bbf7d0"/><path d="M190,120 L197,127 L210,114" stroke="%2316a34a" stroke-width="4" fill="none"/><text x="200" y="175" font-family="sans-serif" font-size="12" font-weight="bold" fill="%2315803d" text-anchor="middle">AFTER: CORRECTIVE ACTION PHOTO</text></svg>`
 };
 
-export default function NearMissForm({ onAddNearMiss, onCancel, onSuccess }: NearMissFormProps) {
+export default function NearMissForm({ onAddNearMiss, onCancel, onSuccess, isCoordinatorRole = false }: NearMissFormProps) {
   // Initiator Fields (Attachment 2: Near-miss Incident Report left zone)
   const [incidentDate, setIncidentDate] = useState(new Date().toISOString().split('T')[0]);
   const [incidentTime, setIncidentTime] = useState('18:30');
@@ -31,6 +32,7 @@ export default function NearMissForm({ onAddNearMiss, onCancel, onSuccess }: Nea
   const [exactLocation, setExactLocation] = useState('Between L3& L4');
   const [briefDescription, setBriefDescription] = useState('');
   const [immediateActionTaken, setImmediateActionTaken] = useState('');
+  const [isRestricted, setIsRestricted] = useState(false);
 
   // Compulsory Before & After Photo Proofs (Replicating Kaizen standard)
   const [photoBefore, setPhotoBefore] = useState(nearMissPresets.genericBefore);
@@ -85,8 +87,7 @@ export default function NearMissForm({ onAddNearMiss, onCancel, onSuccess }: Nea
     setError(null);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const submitNearMissPayload = async (saveAsDraft: boolean) => {
     if (!reportedBy.trim()) {
       setError('Please enter Incident Reported By (Name / Manager).');
       return;
@@ -100,26 +101,33 @@ export default function NearMissForm({ onAddNearMiss, onCancel, onSuccess }: Nea
       return;
     }
 
-    const isBeforePhotoMissing = !photoBefore || photoBefore === nearMissPresets.genericBefore;
-    const isAfterPhotoMissing = !photoAfter || photoAfter === nearMissPresets.genericAfter;
+    if (!saveAsDraft) {
+      const isBeforePhotoMissing = !photoBefore || photoBefore === nearMissPresets.genericBefore;
+      const isAfterPhotoMissing = !photoAfter || photoAfter === nearMissPresets.genericAfter;
 
-    if (isBeforePhotoMissing && isAfterPhotoMissing) {
-      setError('Both BEFORE (Incident) and AFTER (Containment) visual photos are required (Kaizen standard). Please upload or take photos, or use a quick demo preset.');
-      return;
-    }
-    if (isBeforePhotoMissing) {
-      setError('The BEFORE status photo is required to document the near-miss hazard. Please upload or capture photo.');
-      return;
-    }
-    if (isAfterPhotoMissing) {
-      setError('The AFTER / containment photo is required. Please upload or capture photo.');
-      return;
+      if (isBeforePhotoMissing && isAfterPhotoMissing) {
+        setError('Both BEFORE (Incident) and AFTER (Containment) visual photos are required (Kaizen standard). Please upload or take photos, or use a quick demo preset.');
+        return;
+      }
+      if (isBeforePhotoMissing) {
+        setError('The BEFORE status photo is required to document the near-miss hazard. Please upload or capture photo.');
+        return;
+      }
+      if (isAfterPhotoMissing) {
+        setError('The AFTER / containment photo is required. Please upload or capture photo.');
+        return;
+      }
     }
 
     setIsSubmitting(true);
     setError(null);
 
     try {
+      const descriptionWithAction =
+        !isCoordinatorRole && immediateActionTaken.trim()
+          ? `${briefDescription.trim()} (Containment taken: ${immediateActionTaken.trim()})`
+          : briefDescription;
+
       await onAddNearMiss({
         incidentDate,
         incidentTime,
@@ -129,11 +137,17 @@ export default function NearMissForm({ onAddNearMiss, onCancel, onSuccess }: Nea
         personInvolvedName: personInvolved,
         ticketNo,
         exactLocation,
-        briefDescription,
+        briefDescription: descriptionWithAction,
         photoBefore,
-        photoAfter,
-        correctiveActionTaken: immediateActionTaken ? `Immediate action: ${immediateActionTaken}` : undefined,
-        status: 'Open'
+        photoAfter: isCoordinatorRole ? photoAfter : undefined,
+        isRestricted,
+        reviewStatus: saveAsDraft ? 'Draft' : 'Pending Committee Review',
+        ...(isCoordinatorRole
+          ? {
+              correctiveActionTaken: immediateActionTaken ? `Immediate action: ${immediateActionTaken}` : undefined,
+              status: 'Open',
+            }
+          : {}),
       });
 
       if (onSuccess) onSuccess();
@@ -144,6 +158,11 @@ export default function NearMissForm({ onAddNearMiss, onCancel, onSuccess }: Nea
     }
   };
 
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await submitNearMissPayload(false);
+  };
+
   return (
     <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden max-w-5xl mx-auto my-6">
       
@@ -151,10 +170,10 @@ export default function NearMissForm({ onAddNearMiss, onCancel, onSuccess }: Nea
       <div className="bg-slate-900 px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-800 gap-3">
         <div>
           <div className="flex items-center space-x-2">
-            <span className="text-[10px] font-bold bg-orange-500/20 text-orange-400 border border-orange-500/30 px-2 py-0.5 rounded-full font-mono uppercase tracking-wider">
+            <span className="text-xs font-bold bg-orange-500/20 text-orange-400 border border-orange-500/30 px-2 py-0.5 rounded-full font-mono uppercase tracking-wider">
               Submodule 2: Initiator Portal
             </span>
-            <span className="text-[10px] font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30 px-2 py-0.5 rounded-full font-mono uppercase tracking-wider">
+            <span className="text-xs font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30 px-2 py-0.5 rounded-full font-mono uppercase tracking-wider">
               Anyone in Organisation
             </span>
           </div>
@@ -165,18 +184,18 @@ export default function NearMissForm({ onAddNearMiss, onCancel, onSuccess }: Nea
         
         {/* Test Preset Buttons */}
         <div className="flex items-center space-x-2">
-          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider font-mono">Demo Presets:</span>
+          <span className="text-xs font-bold text-slate-400 uppercase tracking-wider font-mono">Demo Presets:</span>
           <button
             type="button"
             onClick={() => loadPreset('trolley')}
-            className="px-2.5 py-1 text-[10px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 rounded border border-slate-700 transition cursor-pointer"
+            className="px-2.5 py-1 text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 rounded border border-slate-700 transition cursor-pointer"
           >
             🛒 Trolley Floor Patch
           </button>
           <button
             type="button"
             onClick={() => loadPreset('hoist')}
-            className="px-2.5 py-1 text-[10px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 rounded border border-slate-700 transition cursor-pointer"
+            className="px-2.5 py-1 text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 rounded border border-slate-700 transition cursor-pointer"
           >
             ⚡ Crane Hoist Close Call
           </button>
@@ -200,7 +219,7 @@ export default function NearMissForm({ onAddNearMiss, onCancel, onSuccess }: Nea
         {/* Metadata Grid (4-Column Layout) */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 p-4 bg-slate-50 border border-slate-200 rounded-xl">
           <div>
-            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1 font-mono">
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 font-mono">
               Incident Date <span className="text-red-500">*</span>
             </label>
             <input
@@ -212,7 +231,7 @@ export default function NearMissForm({ onAddNearMiss, onCancel, onSuccess }: Nea
             />
           </div>
           <div>
-            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1 font-mono">
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 font-mono">
               Incident Time (hrs:mm) <span className="text-red-500">*</span>
             </label>
             <input
@@ -224,7 +243,7 @@ export default function NearMissForm({ onAddNearMiss, onCancel, onSuccess }: Nea
             />
           </div>
           <div>
-            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1 font-mono">
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 font-mono">
               Incident Type <span className="text-red-500">*</span>
             </label>
             <select
@@ -239,7 +258,7 @@ export default function NearMissForm({ onAddNearMiss, onCancel, onSuccess }: Nea
             </select>
           </div>
           <div>
-            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1 font-mono">
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 font-mono">
               Dept / Plant Location <span className="text-red-500">*</span>
             </label>
             <input
@@ -256,7 +275,7 @@ export default function NearMissForm({ onAddNearMiss, onCancel, onSuccess }: Nea
         {/* Personnel Grid (3 Columns) */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 bg-slate-50 border border-slate-200 rounded-xl">
           <div>
-            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1 font-mono">
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 font-mono">
               Incident Reported By <span className="text-red-500">*</span>
             </label>
             <input
@@ -269,7 +288,7 @@ export default function NearMissForm({ onAddNearMiss, onCancel, onSuccess }: Nea
             />
           </div>
           <div>
-            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1 font-mono">
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 font-mono">
               Person Involved (If Any)
             </label>
             <input
@@ -281,7 +300,7 @@ export default function NearMissForm({ onAddNearMiss, onCancel, onSuccess }: Nea
             />
           </div>
           <div>
-            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1 font-mono">
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 font-mono">
               Ticket / Employee No.
             </label>
             <input
@@ -304,7 +323,7 @@ export default function NearMissForm({ onAddNearMiss, onCancel, onSuccess }: Nea
                 <span>BRIEF DESCRIPTION OF NEAR-MISS INCIDENT</span>
                 <span className="text-red-500">*</span>
               </label>
-              <span className="text-[10px] font-bold text-orange-700 bg-orange-100 px-2 py-0.5 rounded-full uppercase tracking-wider font-mono">
+              <span className="text-xs font-bold text-orange-700 bg-orange-100 px-2 py-0.5 rounded-full uppercase tracking-wider font-mono">
                 What Happened
               </span>
             </div>
@@ -358,7 +377,7 @@ export default function NearMissForm({ onAddNearMiss, onCancel, onSuccess }: Nea
                 <span className="text-red-500 font-bold text-sm">*</span>
               </h3>
             </div>
-            <span className="text-[10px] font-bold text-red-700 bg-red-100 border border-red-200 px-2.5 py-0.5 rounded-full font-mono uppercase tracking-wider shrink-0">
+            <span className="text-xs font-bold text-red-700 bg-red-100 border border-red-200 px-2.5 py-0.5 rounded-full font-mono uppercase tracking-wider shrink-0">
               Compulsory Photos Required
             </span>
           </div>
@@ -371,11 +390,11 @@ export default function NearMissForm({ onAddNearMiss, onCancel, onSuccess }: Nea
                 <div className="flex items-center space-x-2">
                   <span className="text-xs font-semibold text-slate-700 uppercase font-mono">Photo: BEFORE (Incident Scene)</span>
                   {photoBefore && photoBefore !== nearMissPresets.genericBefore ? (
-                    <span className="text-[9px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 px-1.5 py-0.5 rounded font-mono">
+                    <span className="text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 px-1.5 py-0.5 rounded font-mono">
                       ✓ Attached
                     </span>
                   ) : (
-                    <span className="text-[9px] font-bold bg-red-100 text-red-800 border border-red-300 px-1.5 py-0.5 rounded font-mono animate-pulse">
+                    <span className="text-xs font-bold bg-red-100 text-red-800 border border-red-300 px-1.5 py-0.5 rounded font-mono animate-pulse">
                       ⚠️ Required *
                     </span>
                   )}
@@ -438,11 +457,11 @@ export default function NearMissForm({ onAddNearMiss, onCancel, onSuccess }: Nea
                 <div className="flex items-center space-x-2">
                   <span className="text-xs font-semibold text-slate-700 uppercase font-mono">Photo: AFTER (Containment)</span>
                   {photoAfter && photoAfter !== nearMissPresets.genericAfter ? (
-                    <span className="text-[9px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 px-1.5 py-0.5 rounded font-mono">
+                    <span className="text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 px-1.5 py-0.5 rounded font-mono">
                       ✓ Attached
                     </span>
                   ) : (
-                    <span className="text-[9px] font-bold bg-red-100 text-red-800 border border-red-300 px-1.5 py-0.5 rounded font-mono animate-pulse">
+                    <span className="text-xs font-bold bg-red-100 text-red-800 border border-red-300 px-1.5 py-0.5 rounded font-mono animate-pulse">
                       ⚠️ Required *
                     </span>
                   )}
@@ -504,22 +523,41 @@ export default function NearMissForm({ onAddNearMiss, onCancel, onSuccess }: Nea
 
         {/* Footer Actions */}
         <div className="flex flex-col sm:flex-row items-center justify-between pt-4 border-t border-slate-200 gap-3">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="w-full sm:w-auto px-5 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-100 rounded-xl transition cursor-pointer"
-          >
-            Cancel &amp; Return to Register
-          </button>
+          <div className="flex items-center gap-4 w-full sm:w-auto">
+            <button
+              type="button"
+              onClick={onCancel}
+              className="px-5 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-100 rounded-xl transition cursor-pointer"
+            >
+              Cancel &amp; Return to Register
+            </button>
+            <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={isRestricted}
+                onChange={(e) => setIsRestricted(e.target.checked)}
+                className="rounded border-slate-300"
+              />
+              <span>Restrict visibility (confidential)</span>
+            </label>
+          </div>
           
-          <div className="flex items-center space-x-3 w-full sm:w-auto">
+          <div className="flex items-center space-x-3 w-full sm:w-auto justify-end">
+            <button
+              type="button"
+              disabled={isSubmitting}
+              onClick={() => submitNearMissPayload(true)}
+              className="w-full sm:w-auto px-5 py-2.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer disabled:opacity-50"
+            >
+              Save Draft
+            </button>
             <button
               type="submit"
               disabled={isSubmitting}
               className="w-full sm:w-auto px-6 py-2.5 text-xs font-bold text-white bg-orange-600 hover:bg-orange-700 active:bg-orange-800 rounded-xl shadow-md transition flex items-center justify-center space-x-2 cursor-pointer disabled:opacity-50"
             >
               <Check className="w-4 h-4" />
-              <span>{isSubmitting ? 'Submitting to Coordinator...' : 'Submit Near-Miss Report'}</span>
+              <span>{isSubmitting ? 'Submitting...' : 'Submit Near-Miss Report'}</span>
             </button>
           </div>
         </div>

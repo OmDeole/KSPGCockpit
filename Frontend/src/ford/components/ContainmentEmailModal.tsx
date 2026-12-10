@@ -100,7 +100,7 @@ export const ContainmentEmailModal: React.FC<ContainmentEmailModalProps> = ({
                 <h3 className="text-base font-bold text-red-950">
                   Automated Customer Containment Notification
                 </h3>
-                <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-red-200 text-red-900">
+                <span className="px-2 py-0.5 rounded text-xs font-bold bg-red-200 text-red-900">
                   IATF 16949
                 </span>
               </div>
@@ -138,7 +138,7 @@ export const ContainmentEmailModal: React.FC<ContainmentEmailModalProps> = ({
                 <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                 <div>
                   <p className="font-semibold">Suspected Non-Conformance Action</p>
-                  <p className="text-[11px] text-amber-800">
+                  <p className="text-xs text-amber-800">
                     This notification will alert the customer quality head to freeze stock and isolate suspected lots immediately.
                   </p>
                 </div>
@@ -148,7 +148,7 @@ export const ContainmentEmailModal: React.FC<ContainmentEmailModalProps> = ({
               <div className="space-y-3 bg-slate-50 p-4 rounded-lg border border-slate-200">
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-slate-500 text-[10px] uppercase font-bold mb-1">
+                    <label className="block text-slate-500 text-xs uppercase font-bold mb-1">
                       Target Customer / OEM:
                     </label>
                     <input
@@ -159,7 +159,7 @@ export const ContainmentEmailModal: React.FC<ContainmentEmailModalProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="block text-slate-500 text-[10px] uppercase font-bold mb-1">
+                    <label className="block text-slate-500 text-xs uppercase font-bold mb-1">
                       Recipient Quality Email:
                     </label>
                     <input
@@ -172,7 +172,7 @@ export const ContainmentEmailModal: React.FC<ContainmentEmailModalProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-slate-500 text-[10px] uppercase font-bold mb-1">
+                  <label className="block text-slate-500 text-xs uppercase font-bold mb-1">
                     Subject Line:
                   </label>
                   <input
@@ -185,7 +185,7 @@ export const ContainmentEmailModal: React.FC<ContainmentEmailModalProps> = ({
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-slate-500 text-[10px] uppercase font-bold mb-1">
+                    <label className="block text-slate-500 text-xs uppercase font-bold mb-1">
                       Severity Level:
                     </label>
                     <select
@@ -199,7 +199,7 @@ export const ContainmentEmailModal: React.FC<ContainmentEmailModalProps> = ({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-slate-500 text-[10px] uppercase font-bold mb-1">
+                    <label className="block text-slate-500 text-xs uppercase font-bold mb-1">
                       QA Officer In-Charge:
                     </label>
                     <input
@@ -212,7 +212,7 @@ export const ContainmentEmailModal: React.FC<ContainmentEmailModalProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-slate-500 text-[10px] uppercase font-bold mb-1">
+                  <label className="block text-slate-500 text-xs uppercase font-bold mb-1">
                     Defect Description & Root Cause Summary:
                   </label>
                   <textarea
@@ -226,10 +226,10 @@ export const ContainmentEmailModal: React.FC<ContainmentEmailModalProps> = ({
                 {/* Suspected QR Serials Summary */}
                 <div>
                   <div className="flex justify-between items-center mb-1">
-                    <label className="text-slate-500 text-[10px] uppercase font-bold">
+                    <label className="text-slate-500 text-xs uppercase font-bold">
                       Suspected FG QR Serial Numbers ({affectedSerials.length} Items):
                     </label>
-                    <span className="text-[10px] text-slate-500">
+                    <span className="text-xs text-slate-500">
                       Boxes: {affectedBoxIds.join(', ')}
                     </span>
                   </div>
@@ -237,7 +237,7 @@ export const ContainmentEmailModal: React.FC<ContainmentEmailModalProps> = ({
                     {affectedSerials.map((s, idx) => (
                       <span
                         key={`${s}-${idx}`}
-                        className="px-2 py-0.5 bg-red-50 text-red-800 border border-red-200 font-mono text-[10px] font-bold rounded"
+                        className="px-2 py-0.5 bg-red-50 text-red-800 border border-red-200 font-mono text-xs font-bold rounded"
                       >
                         {s}
                       </span>
@@ -246,14 +246,14 @@ export const ContainmentEmailModal: React.FC<ContainmentEmailModalProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-slate-500 text-[10px] uppercase font-bold mb-1">
+                  <label className="block text-slate-500 text-xs uppercase font-bold mb-1">
                     Quarantine & Containment Instructions:
                   </label>
                   <textarea
                     rows={3}
                     value={quarantineInstructions}
                     onChange={(e) => setQuarantineInstructions(e.target.value)}
-                    className="w-full bg-white border border-slate-300 rounded p-2 font-mono text-[11px] text-slate-800 leading-relaxed"
+                    className="w-full bg-white border border-slate-300 rounded p-2 font-mono text-xs text-slate-800 leading-relaxed"
                   />
                 </div>
               </div>

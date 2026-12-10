@@ -203,7 +203,7 @@ export const MasterDataModal: React.FC<MasterDataModalProps> = ({
                   <h4 className="text-xs font-bold text-indigo-950 uppercase">New Product Specification</h4>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
                     <div>
-                      <label className="block text-[11px] font-medium text-slate-700 mb-1">Part Number *</label>
+                      <label className="block text-xs font-medium text-slate-700 mb-1">Part Number *</label>
                       <input
                         type="text"
                         required
@@ -214,7 +214,7 @@ export const MasterDataModal: React.FC<MasterDataModalProps> = ({
                       />
                     </div>
                     <div className="md:col-span-2">
-                      <label className="block text-[11px] font-medium text-slate-700 mb-1">Product Name *</label>
+                      <label className="block text-xs font-medium text-slate-700 mb-1">Product Name *</label>
                       <input
                         type="text"
                         required
@@ -225,7 +225,7 @@ export const MasterDataModal: React.FC<MasterDataModalProps> = ({
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-medium text-slate-700 mb-1">Box Capacity (Pcs) *</label>
+                      <label className="block text-xs font-medium text-slate-700 mb-1">Box Capacity (Pcs) *</label>
                       <input
                         type="number"
                         required
@@ -335,7 +335,7 @@ export const MasterDataModal: React.FC<MasterDataModalProps> = ({
                   <h4 className="text-xs font-bold text-indigo-950 uppercase">New Customer Entity</h4>
                   <div className="grid grid-cols-2 md:grid-cols-3 gap-3 text-xs">
                     <div>
-                      <label className="block text-[11px] font-medium text-slate-700 mb-1">Company / Customer Name *</label>
+                      <label className="block text-xs font-medium text-slate-700 mb-1">Company / Customer Name *</label>
                       <input
                         type="text"
                         required
@@ -346,7 +346,7 @@ export const MasterDataModal: React.FC<MasterDataModalProps> = ({
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-medium text-slate-700 mb-1">Customer Code</label>
+                      <label className="block text-xs font-medium text-slate-700 mb-1">Customer Code</label>
                       <input
                         type="text"
                         placeholder="e.g. OEM-TM-05"
@@ -356,7 +356,7 @@ export const MasterDataModal: React.FC<MasterDataModalProps> = ({
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-medium text-slate-700 mb-1">QA / Logistics Email *</label>
+                      <label className="block text-xs font-medium text-slate-700 mb-1">QA / Logistics Email *</label>
                       <input
                         type="email"
                         required
@@ -367,7 +367,7 @@ export const MasterDataModal: React.FC<MasterDataModalProps> = ({
                       />
                     </div>
                     <div className="md:col-span-2">
-                      <label className="block text-[11px] font-medium text-slate-700 mb-1">Plant Address</label>
+                      <label className="block text-xs font-medium text-slate-700 mb-1">Plant Address</label>
                       <input
                         type="text"
                         placeholder="e.g. Pimpri Works, Pune 411018"
@@ -424,15 +424,15 @@ export const MasterDataModal: React.FC<MasterDataModalProps> = ({
                       <tr key={c.id} className="hover:bg-slate-50">
                         <td className="py-2.5 px-3">
                           <div className="font-bold text-slate-900">{c.name}</div>
-                          <div className="text-[10px] font-mono text-slate-500">{c.code}</div>
+                          <div className="text-xs font-mono text-slate-500">{c.code}</div>
                         </td>
                         <td className="py-2.5 px-3">
                           {c.isSisterConcern ? (
-                            <span className="px-2 py-0.5 bg-amber-100 text-amber-800 font-semibold rounded text-[10px]">
+                            <span className="px-2 py-0.5 bg-amber-100 text-amber-800 font-semibold rounded text-xs">
                               Sister Concern (Intercompany)
                             </span>
                           ) : (
-                            <span className="px-2 py-0.5 bg-blue-100 text-blue-800 font-semibold rounded text-[10px]">
+                            <span className="px-2 py-0.5 bg-blue-100 text-blue-800 font-semibold rounded text-xs">
                               Direct OEM Customer
                             </span>
                           )}
@@ -457,7 +457,7 @@ export const MasterDataModal: React.FC<MasterDataModalProps> = ({
 
         {/* Footer & Company Details */}
         <div className="px-6 py-3 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-2 text-slate-500 text-[11px]">
+          <div className="flex items-center gap-2 text-slate-500 text-xs">
             <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
             <span className="truncate">
               <strong>{COMPANY_INFO.name}</strong> • {COMPANY_INFO.addressLine1}, {COMPANY_INFO.city}, {COMPANY_INFO.state} {COMPANY_INFO.pincode} • Tel: {COMPANY_INFO.phone}

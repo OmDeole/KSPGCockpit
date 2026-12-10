@@ -26,7 +26,7 @@ import {
 } from 'lucide-react';
 import { formatIndianRupees } from '../utils';
 import PhotoZoomModal from '../shared/components/PhotoZoomModal';
-import { downloadElementAsPdf, triggerA4Print, triggerA3Print } from '../shared/utils/pdfExporter';
+import { downloadElementAsPdf, triggerA4Print, triggerA3Print } from '../lib/pdfExporter';
 
 interface KaizenPresentationModeProps {
   kaizen: Kaizen;
@@ -142,7 +142,7 @@ export default function KaizenPresentationMode({
                 <Compass className="w-5 h-5 text-white" />
               </div>
               <div>
-                <span className="text-[11px] font-black uppercase tracking-widest text-indigo-300 font-mono block">
+                <span className="text-xs font-black uppercase tracking-widest text-indigo-300 font-mono block">
                   KAIZEN REVIEW PRESENTATION
                 </span>
                 <span className="text-xs font-mono font-bold text-slate-300">[{kaizen.srNo}]</span>
@@ -163,21 +163,21 @@ export default function KaizenPresentationMode({
             {kaizen.title}
           </h2>
 
-          <div className="mt-3 pt-3 border-t border-indigo-800/60 grid grid-cols-2 gap-2 text-[11px] font-mono">
+          <div className="mt-3 pt-3 border-t border-indigo-800/60 grid grid-cols-2 gap-2 text-xs font-mono">
             <div>
-              <span className="text-indigo-300 block text-[9px] uppercase">Idea By</span>
+              <span className="text-indigo-300 block text-xs uppercase">Idea By</span>
               <span className="font-bold text-white truncate block">{kaizen.ideaBy}</span>
             </div>
             <div>
-              <span className="text-indigo-300 block text-[9px] uppercase">Minifactory</span>
+              <span className="text-indigo-300 block text-xs uppercase">Minifactory</span>
               <span className="font-bold text-white truncate block">{kaizen.minifactory}</span>
             </div>
           </div>
 
           {/* Classification Status Badge */}
           <div className="mt-3 flex items-center justify-between bg-black/30 p-2 rounded-xl border border-white/10 text-xs">
-            <span className="text-[10px] uppercase font-mono font-bold text-slate-300">Status:</span>
-            <span className={`px-2.5 py-0.5 rounded-full font-bold font-mono text-[10px] uppercase ${
+            <span className="text-xs uppercase font-mono font-bold text-slate-300">Status:</span>
+            <span className={`px-2.5 py-0.5 rounded-full font-bold font-mono text-xs uppercase ${
               kaizen.classification === 'Kaizen'
                 ? 'bg-emerald-500 text-white'
                 : kaizen.classification === 'Good Point'
@@ -221,7 +221,7 @@ export default function KaizenPresentationMode({
         <div className="flex-1 overflow-y-auto p-3 space-y-2">
           {activeLeftTab === 'slides' && (
             <div className="space-y-1.5 animate-fade-in">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 font-mono block px-2 pt-1">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400 font-mono block px-2 pt-1">
                 Select Slide Step
               </span>
 
@@ -248,7 +248,7 @@ export default function KaizenPresentationMode({
                         <div className="text-xs font-bold truncate leading-snug">
                           {step.title.split('. ')[1]}
                         </div>
-                        <div className={`text-[10px] truncate ${isCurrent ? 'text-indigo-100 font-normal' : 'text-slate-500'}`}>
+                        <div className={`text-xs truncate ${isCurrent ? 'text-indigo-100 font-normal' : 'text-slate-500'}`}>
                           {step.subtitle}
                         </div>
                       </div>
@@ -259,7 +259,7 @@ export default function KaizenPresentationMode({
 
               {/* Quick Decision Buttons in Left Menu */}
               <div className="mt-4 pt-4 border-t border-slate-200 space-y-2 px-1">
-                <span className="text-[10px] font-bold uppercase font-mono text-slate-500 block">
+                <span className="text-xs font-bold uppercase font-mono text-slate-500 block">
                   Quick Committee Classification
                 </span>
                 <div className="grid grid-cols-2 gap-2">
@@ -270,7 +270,7 @@ export default function KaizenPresentationMode({
                       setStatus('Approved');
                       onUpdateKaizen(kaizen.id, { classification: 'Kaizen', status: 'Approved' });
                     }}
-                    className={`py-2 px-2 rounded-lg font-mono font-bold text-[11px] uppercase text-center transition border cursor-pointer ${
+                    className={`py-2 px-2 rounded-lg font-mono font-bold text-xs uppercase text-center transition border cursor-pointer ${
                       classification === 'Kaizen'
                         ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
                         : 'bg-slate-50 text-emerald-800 border-slate-200 hover:bg-emerald-50'
@@ -285,7 +285,7 @@ export default function KaizenPresentationMode({
                       setStatus('Good Point');
                       onUpdateKaizen(kaizen.id, { classification: 'Good Point', status: 'Good Point' });
                     }}
-                    className={`py-2 px-2 rounded-lg font-mono font-bold text-[11px] uppercase text-center transition border cursor-pointer ${
+                    className={`py-2 px-2 rounded-lg font-mono font-bold text-xs uppercase text-center transition border cursor-pointer ${
                       classification === 'Good Point'
                         ? 'bg-amber-500 text-slate-950 font-black border-amber-500 shadow-xs'
                         : 'bg-slate-50 text-amber-900 border-slate-200 hover:bg-amber-50'
@@ -300,7 +300,7 @@ export default function KaizenPresentationMode({
 
           {activeLeftTab === 'queue' && (
             <div className="space-y-1 animate-fade-in">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 font-mono block px-2 pt-1">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400 font-mono block px-2 pt-1">
                 Kaizen Queue Items
               </span>
               {allKaizens.map((item) => {
@@ -317,8 +317,8 @@ export default function KaizenPresentationMode({
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-mono text-slate-500">{item.srNo}</span>
-                      <span className={`text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 rounded ${
+                      <span className="text-xs font-mono text-slate-500">{item.srNo}</span>
+                      <span className={`text-xs font-mono font-bold uppercase px-1.5 py-0.5 rounded ${
                         item.classification === 'Kaizen'
                           ? 'bg-emerald-100 text-emerald-800'
                           : item.classification === 'Good Point'
@@ -329,7 +329,7 @@ export default function KaizenPresentationMode({
                       </span>
                     </div>
                     <div className="text-xs font-bold line-clamp-1 mt-1">{item.title}</div>
-                    <div className="text-[10px] text-slate-500 truncate mt-0.5">{item.ideaBy}</div>
+                    <div className="text-xs text-slate-500 truncate mt-0.5">{item.ideaBy}</div>
                   </button>
                 );
               })}
@@ -353,7 +353,7 @@ export default function KaizenPresentationMode({
               ← Prev Kaizen
             </button>
 
-            <span className="text-[10px] text-slate-500">
+            <span className="text-xs text-slate-500">
               {currentKaizenIndex + 1} / {allKaizens.length}
             </span>
 

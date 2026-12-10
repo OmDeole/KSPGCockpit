@@ -298,17 +298,17 @@ export const CameraModal: React.FC<CameraModalProps> = ({
                   <div className="absolute bottom-2 left-2 w-4 h-4 border-b-2 border-l-2 border-sky-400"></div>
                   <div className="absolute bottom-2 right-2 w-4 h-4 border-b-2 border-r-2 border-sky-400"></div>
 
-                  <div className="text-center bg-slate-900/80 px-3 py-1.5 rounded-full border border-slate-700 text-[11px] text-sky-300">
+                  <div className="text-center bg-slate-900/80 px-3 py-1.5 rounded-full border border-slate-700 text-xs text-sky-300">
                     Align {checkpointTitle.slice(0, 24)}...
                   </div>
                 </div>
 
                 {/* Top overlay badges */}
                 <div className="absolute top-3 left-3 flex flex-wrap gap-2">
-                  <span className="bg-slate-900/80 border border-slate-700 text-slate-200 text-[11px] px-2.5 py-1 rounded-md flex items-center gap-1 backdrop-blur-md font-mono">
+                  <span className="bg-slate-900/80 border border-slate-700 text-slate-200 text-xs px-2.5 py-1 rounded-md flex items-center gap-1 backdrop-blur-md font-mono">
                     <Clock className="w-3 h-3 text-sky-400" /> {formatTimestamp().slice(11)}
                   </span>
-                  <span className="bg-slate-900/80 border border-slate-700 text-slate-200 text-[11px] px-2.5 py-1 rounded-md flex items-center gap-1 backdrop-blur-md font-mono">
+                  <span className="bg-slate-900/80 border border-slate-700 text-slate-200 text-xs px-2.5 py-1 rounded-md flex items-center gap-1 backdrop-blur-md font-mono">
                     <MapPin className="w-3 h-3 text-emerald-400" /> {locationCoords.latitude.toFixed(4)}°, {locationCoords.longitude.toFixed(4)}°
                   </span>
                 </div>

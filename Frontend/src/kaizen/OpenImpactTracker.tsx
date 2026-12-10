@@ -177,7 +177,7 @@ export default function OpenImpactTracker({
           </div>
           <div>
             <div className="flex items-center space-x-2">
-              <span className="text-[10px] font-mono font-black uppercase text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded border border-indigo-500/20">
+              <span className="text-xs font-mono font-black uppercase text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded border border-indigo-500/20">
                 ACTION CLOSURE TRACKER
               </span>
             </div>
@@ -205,7 +205,7 @@ export default function OpenImpactTracker({
         
         <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs flex items-center justify-between">
           <div>
-            <span className="text-[10px] font-mono font-bold uppercase text-slate-400 block">TOTAL IMPACT POINTS</span>
+            <span className="text-xs font-mono font-bold uppercase text-slate-400 block">TOTAL IMPACT POINTS</span>
             <span className="text-2xl font-black text-slate-900 font-mono mt-0.5 block">{totalCount}</span>
           </div>
           <div className="p-2.5 bg-slate-100 text-slate-700 rounded-xl">
@@ -215,7 +215,7 @@ export default function OpenImpactTracker({
 
         <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs flex items-center justify-between">
           <div>
-            <span className="text-[10px] font-mono font-bold uppercase text-amber-600 block">OPEN ACTION ITEMS</span>
+            <span className="text-xs font-mono font-bold uppercase text-amber-600 block">OPEN ACTION ITEMS</span>
             <span className="text-2xl font-black text-amber-600 font-mono mt-0.5 block">{openCount}</span>
           </div>
           <div className="p-2.5 bg-amber-50 text-amber-600 rounded-xl">
@@ -225,7 +225,7 @@ export default function OpenImpactTracker({
 
         <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs flex items-center justify-between">
           <div>
-            <span className="text-[10px] font-mono font-bold uppercase text-blue-600 block">IN PROGRESS</span>
+            <span className="text-xs font-mono font-bold uppercase text-blue-600 block">IN PROGRESS</span>
             <span className="text-2xl font-black text-blue-600 font-mono mt-0.5 block">{inProgressCount}</span>
           </div>
           <div className="p-2.5 bg-blue-50 text-blue-600 rounded-xl">
@@ -235,7 +235,7 @@ export default function OpenImpactTracker({
 
         <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs flex items-center justify-between">
           <div>
-            <span className="text-[10px] font-mono font-bold uppercase text-emerald-600 block">VERIFIED CLOSED</span>
+            <span className="text-xs font-mono font-bold uppercase text-emerald-600 block">VERIFIED CLOSED</span>
             <span className="text-2xl font-black text-emerald-600 font-mono mt-0.5 block">{closedCount}</span>
           </div>
           <div className="p-2.5 bg-emerald-50 text-emerald-600 rounded-xl">
@@ -320,7 +320,7 @@ export default function OpenImpactTracker({
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left border-collapse min-w-[1200px]">
             <thead>
-              <tr className="bg-slate-900 text-white font-mono text-[11px] uppercase border-b border-slate-800">
+              <tr className="bg-slate-900 text-white font-mono text-xs uppercase border-b border-slate-800">
                 <th className="p-3.5 border-r border-slate-800 w-[130px]">Kaizen SR No</th>
                 <th className="p-3.5 border-r border-slate-800 w-[110px]">Department</th>
                 <th className="p-3.5 border-r border-slate-800 w-[130px]">Impact Category</th>
@@ -349,19 +349,19 @@ export default function OpenImpactTracker({
                       {/* Kaizen Ref SR No */}
                       <td className="p-3.5 border-r border-slate-200 font-mono">
                         <span className="font-bold text-slate-900 block">{action.kaizenSrNo}</span>
-                        <span className="text-[10px] text-slate-400 block mt-0.5 line-clamp-1">{action.kaizenTitle}</span>
+                        <span className="text-xs text-slate-400 block mt-0.5 line-clamp-1">{action.kaizenTitle}</span>
                       </td>
 
                       {/* Department */}
                       <td className="p-3.5 border-r border-slate-200 font-mono">
-                        <span className="inline-block px-2 py-1 bg-slate-100 text-slate-800 border border-slate-200 rounded-lg text-[10px] font-black">
+                        <span className="inline-block px-2 py-1 bg-slate-100 text-slate-800 border border-slate-200 rounded-lg text-xs font-black">
                           {action.department}
                         </span>
                       </td>
 
                       {/* Category */}
                       <td className="p-3.5 border-r border-slate-200 font-mono">
-                        <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold border ${
+                        <span className={`inline-block px-2 py-0.5 rounded text-xs font-bold border ${
                           action.category === 'Safety'
                             ? 'bg-amber-50 text-amber-800 border-amber-200'
                             : action.category === 'Horizontal Deployment'
@@ -378,9 +378,9 @@ export default function OpenImpactTracker({
                       </td>
 
                       {/* Owner & Target Date */}
-                      <td className="p-3.5 border-r border-slate-200 font-mono text-[11px]">
+                      <td className="p-3.5 border-r border-slate-200 font-mono text-xs">
                         <div className="font-bold text-slate-900">{action.assignedOwner}</div>
-                        <div className="text-[10px] text-slate-500 mt-0.5 flex items-center space-x-1">
+                        <div className="text-xs text-slate-500 mt-0.5 flex items-center space-x-1">
                           <Calendar className="w-3 h-3 text-slate-400" />
                           <span>Target: {action.targetDate}</span>
                         </div>
@@ -388,7 +388,7 @@ export default function OpenImpactTracker({
 
                       {/* Status Badge */}
                       <td className="p-3.5 border-r border-slate-200 text-center font-mono">
-                        <span className={`inline-block px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${
+                        <span className={`inline-block px-2.5 py-1 rounded-full text-xs font-black uppercase tracking-wider ${
                           isClosed
                             ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
                             : isInProgress
@@ -405,13 +405,13 @@ export default function OpenImpactTracker({
                           <div className="space-y-1">
                             <p className="text-slate-800 font-medium leading-relaxed">{action.actionTaken}</p>
                             {action.verifiedBy && (
-                              <span className="inline-block text-[10px] font-mono text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 font-bold">
+                              <span className="inline-block text-xs font-mono text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 font-bold">
                                 Verified by: {action.verifiedBy} ({action.closedDate || 'Closed'})
                               </span>
                             )}
                           </div>
                         ) : (
-                          <span className="text-slate-400 italic text-[11px] font-mono">Pending action closure details...</span>
+                          <span className="text-slate-400 italic text-xs font-mono">Pending action closure details...</span>
                         )}
                       </td>
 
@@ -420,7 +420,7 @@ export default function OpenImpactTracker({
                         <button
                           type="button"
                           onClick={() => startEdit(action)}
-                          className="px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-[11px] font-bold transition flex items-center space-x-1 mx-auto cursor-pointer shadow-2xs"
+                          className="px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition flex items-center space-x-1 mx-auto cursor-pointer shadow-2xs"
                         >
                           <Edit3 className="w-3 h-3 text-amber-400" />
                           <span>Closure</span>
@@ -458,7 +458,7 @@ export default function OpenImpactTracker({
               
               {/* Select Kaizen or Custom SR */}
               <div>
-                <label className="block text-[11px] font-bold font-mono text-slate-700 uppercase mb-1">
+                <label className="block text-xs font-bold font-mono text-slate-700 uppercase mb-1">
                   Link to Kaizen Sheet (Optional):
                 </label>
                 <select
@@ -484,7 +484,7 @@ export default function OpenImpactTracker({
 
               {/* Title if not linked */}
               <div>
-                <label className="block text-[11px] font-bold font-mono text-slate-700 uppercase mb-1">
+                <label className="block text-xs font-bold font-mono text-slate-700 uppercase mb-1">
                   Action Ref / Title:
                 </label>
                 <input
@@ -499,7 +499,7 @@ export default function OpenImpactTracker({
               {/* Department & Category */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold font-mono text-slate-700 uppercase mb-1">
+                  <label className="block text-xs font-bold font-mono text-slate-700 uppercase mb-1">
                     Department:
                   </label>
                   <select
@@ -517,7 +517,7 @@ export default function OpenImpactTracker({
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold font-mono text-slate-700 uppercase mb-1">
+                  <label className="block text-xs font-bold font-mono text-slate-700 uppercase mb-1">
                     5M Impact Category:
                   </label>
                   <select
@@ -538,7 +538,7 @@ export default function OpenImpactTracker({
 
               {/* Description */}
               <div>
-                <label className="block text-[11px] font-bold font-mono text-slate-700 uppercase mb-1">
+                <label className="block text-xs font-bold font-mono text-slate-700 uppercase mb-1">
                   Open Impact Point / Action Required: *
                 </label>
                 <textarea
@@ -554,7 +554,7 @@ export default function OpenImpactTracker({
               {/* Owner & Target Date */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold font-mono text-slate-700 uppercase mb-1">
+                  <label className="block text-xs font-bold font-mono text-slate-700 uppercase mb-1">
                     Assigned Owner:
                   </label>
                   <input
@@ -567,7 +567,7 @@ export default function OpenImpactTracker({
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold font-mono text-slate-700 uppercase mb-1">
+                  <label className="block text-xs font-bold font-mono text-slate-700 uppercase mb-1">
                     Target Date:
                   </label>
                   <input
@@ -610,7 +610,7 @@ export default function OpenImpactTracker({
             
             <div className="bg-slate-900 text-white px-6 py-4 flex items-center justify-between border-b border-slate-800">
               <div>
-                <span className="text-[10px] font-mono text-amber-400 font-bold block">
+                <span className="text-xs font-mono text-amber-400 font-bold block">
                   REF: {editItem.kaizenSrNo} • {editItem.department}
                 </span>
                 <h3 className="font-mono text-xs font-bold text-white uppercase mt-0.5">
@@ -625,16 +625,16 @@ export default function OpenImpactTracker({
             <form onSubmit={handleSaveEdit} className="p-6 space-y-4 font-sans text-xs">
               
               <div className="bg-slate-50 p-3 rounded-2xl border border-slate-200 space-y-1">
-                <span className="text-[10px] font-mono font-bold text-slate-400 uppercase block">Impact Description:</span>
+                <span className="text-xs font-mono font-bold text-slate-400 uppercase block">Impact Description:</span>
                 <p className="font-bold text-slate-900">{editItem.impactDescription}</p>
-                <div className="text-[11px] font-mono text-slate-500 pt-1">
+                <div className="text-xs font-mono text-slate-500 pt-1">
                   Assigned Owner: <strong className="text-slate-800">{editItem.assignedOwner}</strong> | Target: <strong className="text-slate-800">{editItem.targetDate}</strong>
                 </div>
               </div>
 
               {/* Status Selector */}
               <div>
-                <label className="block text-[11px] font-bold font-mono text-slate-700 uppercase mb-1">
+                <label className="block text-xs font-bold font-mono text-slate-700 uppercase mb-1">
                   Update Closure Status:
                 </label>
                 <div className="grid grid-cols-3 gap-2 font-mono">
@@ -657,7 +657,7 @@ export default function OpenImpactTracker({
 
               {/* Action Taken */}
               <div>
-                <label className="block text-[11px] font-bold font-mono text-slate-700 uppercase mb-1">
+                <label className="block text-xs font-bold font-mono text-slate-700 uppercase mb-1">
                   Action Taken & Implementation Details:
                 </label>
                 <textarea
@@ -671,7 +671,7 @@ export default function OpenImpactTracker({
 
               {/* Verified By */}
               <div>
-                <label className="block text-[11px] font-bold font-mono text-slate-700 uppercase mb-1">
+                <label className="block text-xs font-bold font-mono text-slate-700 uppercase mb-1">
                   Verified By (Auditor / Supervisor):
                 </label>
                 <input

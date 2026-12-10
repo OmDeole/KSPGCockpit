@@ -190,7 +190,7 @@ export const StandardWorksheetEditor: React.FC<StandardWorksheetEditorProps> = (
           </div>
           <div>
             <div className="flex items-center space-x-2">
-              <span className="bg-indigo-100 text-indigo-800 text-[10px] font-black uppercase font-mono px-2 py-0.5 rounded-md">
+              <span className="bg-indigo-100 text-indigo-800 text-xs font-black uppercase font-mono px-2 py-0.5 rounded-md">
                 Standard Worksheet
               </span>
               <span className="text-xs font-mono text-slate-500 font-bold">
@@ -287,7 +287,7 @@ export const StandardWorksheetEditor: React.FC<StandardWorksheetEditorProps> = (
       <div className="border border-slate-300 rounded-2xl overflow-hidden bg-white shadow-xs">
         <div className="overflow-x-auto">
           <table className="w-full text-xs font-mono border-collapse">
-            <thead className="bg-slate-900 text-white font-black text-[11px] border-b border-slate-800">
+            <thead className="bg-slate-900 text-white font-black text-xs border-b border-slate-800">
               <tr>
                 <th className="p-2.5 text-center w-14">Op #</th>
                 <th className="p-2.5 text-left w-52">Work Element / Parameter</th>
@@ -311,7 +311,7 @@ export const StandardWorksheetEditor: React.FC<StandardWorksheetEditorProps> = (
                       <p className="text-xs font-bold font-mono text-slate-600">
                         Standard Worksheet is currently blank.
                       </p>
-                      <p className="text-[11px] text-slate-400">
+                      <p className="text-xs text-slate-400">
                         Add rows to log process parameters and observations, or click &quot;Load Sample&quot; to test with high-pressure fuel pump data.
                       </p>
                       {isEditable && (
@@ -396,7 +396,7 @@ export const StandardWorksheetEditor: React.FC<StandardWorksheetEditorProps> = (
                           <option value="parameter">⚙️ Machine Param</option>
                         </select>
                       ) : (
-                        <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                        <span className={`inline-block px-2 py-0.5 rounded text-xs font-bold uppercase ${
                           row.category === 'measurement' ? 'bg-blue-100 text-blue-800' :
                           row.category === 'assembly' ? 'bg-amber-100 text-amber-800' :
                           row.category === 'component' ? 'bg-purple-100 text-purple-800' :
@@ -471,7 +471,7 @@ export const StandardWorksheetEditor: React.FC<StandardWorksheetEditorProps> = (
                           <option value="pending">⏳ Pending</option>
                         </select>
                       ) : (
-                        <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-black uppercase ${
+                        <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-black uppercase ${
                           row.status === 'eliminated' ? 'bg-blue-100 text-blue-900' :
                           row.status === 'target' ? 'bg-red-600 text-white' :
                           row.status === 'suspect' ? 'bg-amber-100 text-amber-900' :
@@ -495,7 +495,7 @@ export const StandardWorksheetEditor: React.FC<StandardWorksheetEditorProps> = (
                           className="w-full bg-white border border-slate-300 rounded px-2 py-1 text-slate-700 text-xs"
                         />
                       ) : (
-                        <span className="text-slate-600 text-[11px]">{row.notes || '—'}</span>
+                        <span className="text-slate-600 text-xs">{row.notes || '—'}</span>
                       )}
                     </td>
 

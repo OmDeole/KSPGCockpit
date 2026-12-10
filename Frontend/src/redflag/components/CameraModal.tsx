@@ -279,12 +279,12 @@ export default function CameraModal({ isOpen, onClose, onCapture, title = 'Take 
                     <div className="aspect-video w-full rounded-lg bg-slate-900 overflow-hidden relative border border-slate-800">
                       <img src={sim.url} alt={sim.name} className="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition duration-300" referrerPolicy="no-referrer" />
                       <div className="absolute inset-0 bg-indigo-600/10 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                        <span className="text-[10px] bg-slate-950/90 text-indigo-400 font-bold px-2 py-1 rounded border border-indigo-500/30">
+                        <span className="text-xs bg-slate-950/90 text-indigo-400 font-bold px-2 py-1 rounded border border-indigo-500/30">
                           Select Photo
                         </span>
                       </div>
                     </div>
-                    <span className="text-[11px] font-bold text-slate-300 mt-1.5 px-0.5 group-hover:text-indigo-400 transition">
+                    <span className="text-xs font-bold text-slate-300 mt-1.5 px-0.5 group-hover:text-indigo-400 transition">
                       {sim.name}
                     </span>
                   </button>

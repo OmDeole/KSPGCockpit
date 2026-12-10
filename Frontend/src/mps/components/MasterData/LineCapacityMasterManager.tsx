@@ -693,7 +693,7 @@ export const LineCapacityMasterManager: React.FC<LineCapacityMasterManagerProps>
                     >
                       {ls.line}
                     </button>
-                    <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700 shrink-0">
+                    <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700 shrink-0">
                       {ls.count} FG{ls.count !== 1 ? 's' : ''} • Avg {ls.avgEfficiency}%
                     </span>
                   </div>
@@ -719,7 +719,7 @@ export const LineCapacityMasterManager: React.FC<LineCapacityMasterManagerProps>
                         type="button"
                         disabled={isApplying}
                         onClick={() => handleApplyLineEfficiency(ls.line, ls.fgCodes, false)}
-                        className="px-2 py-1 text-[11px] font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded transition-colors disabled:opacity-50"
+                        className="px-2 py-1 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded transition-colors disabled:opacity-50"
                       >
                         {isApplying ? '...' : 'Apply'}
                       </button>
@@ -728,7 +728,7 @@ export const LineCapacityMasterManager: React.FC<LineCapacityMasterManagerProps>
                           type="button"
                           disabled={isApplying}
                           onClick={() => handleApplyLineEfficiency(ls.line, ls.fgCodes, true)}
-                          className="px-2 py-1 text-[11px] font-medium text-slate-600 bg-white border border-slate-300 hover:bg-slate-100 rounded transition-colors disabled:opacity-50"
+                          className="px-2 py-1 text-xs font-medium text-slate-600 bg-white border border-slate-300 hover:bg-slate-100 rounded transition-colors disabled:opacity-50"
                           title="Reset all FGs on this line to plant default efficiency"
                         >
                           Default

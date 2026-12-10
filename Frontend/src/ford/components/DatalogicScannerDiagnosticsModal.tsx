@@ -154,7 +154,7 @@ export const DatalogicScannerDiagnosticsModal: React.FC = () => {
                 <h2 className="text-base font-bold text-white tracking-wide">
                   Datalogic Gryphon™ 4500 Handheld 2D Imager
                 </h2>
-                <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-mono font-semibold">
+                <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-mono font-semibold">
                   GD4500 Corded
                 </span>
               </div>
@@ -299,10 +299,10 @@ export const DatalogicScannerDiagnosticsModal: React.FC = () => {
                     </p>
                   </div>
                   <div className="text-right shrink-0">
-                    <span className="text-[11px] font-mono text-emerald-700 block">
+                    <span className="text-xs font-mono text-emerald-700 block">
                       Audio Beep: {settings.audioFeedback ? 'ON' : 'OFF'}
                     </span>
-                    <span className="text-[11px] font-mono text-emerald-700 block">
+                    <span className="text-xs font-mono text-emerald-700 block">
                       AIM ID Strip: {settings.stripAimId ? 'ON' : 'OFF'}
                     </span>
                   </div>
@@ -318,15 +318,15 @@ export const DatalogicScannerDiagnosticsModal: React.FC = () => {
                   >
                     <div>
                       <div className="flex items-center justify-between mb-2">
-                        <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-bold">
+                        <span className="text-xs font-mono uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-bold">
                           {item.type}
                         </span>
-                        <span className="text-[10px] text-blue-600 font-mono">
+                        <span className="text-xs text-blue-600 font-mono">
                           {item.symbology}
                         </span>
                       </div>
                       <h4 className="text-xs font-bold text-slate-900 mb-1">{item.title}</h4>
-                      <p className="text-[11px] text-slate-500 mb-3">{item.description}</p>
+                      <p className="text-xs text-slate-500 mb-3">{item.description}</p>
                     </div>
 
                     <div className="flex flex-col items-center justify-center p-3 bg-slate-50 border border-slate-100 rounded-lg mb-3">
@@ -341,7 +341,7 @@ export const DatalogicScannerDiagnosticsModal: React.FC = () => {
                           Generating...
                         </div>
                       )}
-                      <span className="mt-2 text-[10px] font-mono text-slate-600 bg-white px-2 py-0.5 rounded border border-slate-200 max-w-full truncate">
+                      <span className="mt-2 text-xs font-mono text-slate-600 bg-white px-2 py-0.5 rounded border border-slate-200 max-w-full truncate">
                         {item.cleanCode}
                       </span>
                     </div>
@@ -380,26 +380,26 @@ export const DatalogicScannerDiagnosticsModal: React.FC = () => {
                       <CheckCircle2 className="w-4 h-4" />
                       <span>Last Decoded Barcode Event</span>
                     </span>
-                    <span className="text-slate-400 font-mono text-[11px]">
+                    <span className="text-slate-400 font-mono text-xs">
                       {new Date(lastScan.timestamp).toLocaleTimeString()}
                     </span>
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 text-xs">
                     <div>
-                      <span className="text-slate-400 text-[10px] block">Decoded Code</span>
+                      <span className="text-slate-400 text-xs block">Decoded Code</span>
                       <span className="font-mono font-bold text-white text-sm">{lastScan.cleanCode}</span>
                     </div>
                     <div>
-                      <span className="text-slate-400 text-[10px] block">Symbology</span>
+                      <span className="text-slate-400 text-xs block">Symbology</span>
                       <span className="font-mono text-emerald-300">{lastScan.symbology}</span>
                     </div>
                     <div>
-                      <span className="text-slate-400 text-[10px] block">Classification</span>
+                      <span className="text-slate-400 text-xs block">Classification</span>
                       <span className="font-mono text-blue-300">{lastScan.codeType}</span>
                     </div>
                     <div>
-                      <span className="text-slate-400 text-[10px] block">Interface / Latency</span>
+                      <span className="text-slate-400 text-xs block">Interface / Latency</span>
                       <span className="font-mono text-amber-300">
                         {lastScan.source}
                         {lastScan.interKeyLatencyAvg ? ` (${lastScan.interKeyLatencyAvg.toFixed(1)}ms)` : ''}
@@ -440,7 +440,7 @@ export const DatalogicScannerDiagnosticsModal: React.FC = () => {
                         <th className="py-2.5 px-3">Raw Input</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 font-mono text-[11px]">
+                    <tbody className="divide-y divide-slate-100 font-mono text-xs">
                       {scanHistory.map((item, idx) => (
                         <tr key={idx} className="hover:bg-slate-50">
                           <td className="py-2 px-3 text-slate-500">
@@ -491,7 +491,7 @@ export const DatalogicScannerDiagnosticsModal: React.FC = () => {
                     <Usb className="w-4 h-4 text-blue-600" />
                     <span>Mode 1: USB Keyboard Wedge (Recommended)</span>
                   </h4>
-                  <p className="text-slate-600 leading-relaxed text-[11px]">
+                  <p className="text-slate-600 leading-relaxed text-xs">
                     1. Plug the Datalogic Gryphon GD4500 USB cable into your workstation.<br />
                     2. Scan the <em>Restore USB Keyboard Default</em> barcode from the Datalogic Quick Reference Guide.<br />
                     3. Scan the <em>Enter Suffix (CR/LF)</em> barcode.<br />
@@ -504,7 +504,7 @@ export const DatalogicScannerDiagnosticsModal: React.FC = () => {
                     <Cpu className="w-4 h-4 text-emerald-600" />
                     <span>Mode 2: USB-COM (Virtual COM Port)</span>
                   </h4>
-                  <p className="text-slate-600 leading-relaxed text-[11px]">
+                  <p className="text-slate-600 leading-relaxed text-xs">
                     1. Scan the <em>USB-COM Mode</em> programming barcode on the scanner.<br />
                     2. Click the <strong>Connect USB-COM Port</strong> button in this modal.<br />
                     3. Select the Datalogic device from the browser popup.<br />
@@ -513,7 +513,7 @@ export const DatalogicScannerDiagnosticsModal: React.FC = () => {
                 </div>
               </div>
 
-              <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl space-y-2 text-amber-900 text-[11px]">
+              <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl space-y-2 text-amber-900 text-xs">
                 <p className="font-bold">Automotive Symbologies Configured:</p>
                 <ul className="list-disc list-inside space-y-1 text-amber-800">
                   <li><strong>Data Matrix (ECC 200)</strong>: Direct Part Marking (DPM) and laser etched serial tags on brake discs, engines, gears.</li>
@@ -530,7 +530,7 @@ export const DatalogicScannerDiagnosticsModal: React.FC = () => {
               <div className="flex items-center justify-between p-3 border border-slate-200 rounded-lg">
                 <div>
                   <h4 className="text-xs font-bold text-slate-900">Hardware Wedge Listener</h4>
-                  <p className="text-[11px] text-slate-500">Capture background keystroke bursts from GD4500 USB</p>
+                  <p className="text-xs text-slate-500">Capture background keystroke bursts from GD4500 USB</p>
                 </div>
                 <input
                   type="checkbox"
@@ -543,7 +543,7 @@ export const DatalogicScannerDiagnosticsModal: React.FC = () => {
               <div className="flex items-center justify-between p-3 border border-slate-200 rounded-lg">
                 <div>
                   <h4 className="text-xs font-bold text-slate-900">Strip AIM Symbology Identifiers</h4>
-                  <p className="text-[11px] text-slate-500">Remove ]d1, ]Q1, ]C0 prefixes from decoded payloads</p>
+                  <p className="text-xs text-slate-500">Remove ]d1, ]Q1, ]C0 prefixes from decoded payloads</p>
                 </div>
                 <input
                   type="checkbox"
@@ -556,7 +556,7 @@ export const DatalogicScannerDiagnosticsModal: React.FC = () => {
               <div className="flex items-center justify-between p-3 border border-slate-200 rounded-lg">
                 <div>
                   <h4 className="text-xs font-bold text-slate-900">Parse Automotive Structured Data</h4>
-                  <p className="text-[11px] text-slate-500">Extract pure serials from Ford AIAG, GS1, and JSON formats</p>
+                  <p className="text-xs text-slate-500">Extract pure serials from Ford AIAG, GS1, and JSON formats</p>
                 </div>
                 <input
                   type="checkbox"
@@ -569,7 +569,7 @@ export const DatalogicScannerDiagnosticsModal: React.FC = () => {
               <div className="flex items-center justify-between p-3 border border-slate-200 rounded-lg">
                 <div>
                   <h4 className="text-xs font-bold text-slate-900">Audio Feedback (Good Read Tone)</h4>
-                  <p className="text-[11px] text-slate-500">Play authentic Datalogic 1800Hz-2400Hz frequency chime</p>
+                  <p className="text-xs text-slate-500">Play authentic Datalogic 1800Hz-2400Hz frequency chime</p>
                 </div>
                 <input
                   type="checkbox"
@@ -582,7 +582,7 @@ export const DatalogicScannerDiagnosticsModal: React.FC = () => {
               <div className="flex items-center justify-between p-3 border border-slate-200 rounded-lg">
                 <div>
                   <h4 className="text-xs font-bold text-slate-900">Datalogic Green Spot™ Animation</h4>
-                  <p className="text-[11px] text-slate-500">Visual feedback simulating the physical green spot</p>
+                  <p className="text-xs text-slate-500">Visual feedback simulating the physical green spot</p>
                 </div>
                 <input
                   type="checkbox"
@@ -597,7 +597,7 @@ export const DatalogicScannerDiagnosticsModal: React.FC = () => {
                   <h4 className="text-xs font-bold text-slate-900">Hardware Burst Threshold (ms)</h4>
                   <span className="text-xs font-mono font-bold text-blue-600">{settings.interCharThresholdMs} ms</span>
                 </div>
-                <p className="text-[11px] text-slate-500">Max delay between characters to separate scanner from human typing</p>
+                <p className="text-xs text-slate-500">Max delay between characters to separate scanner from human typing</p>
                 <input
                   type="range"
                   min="20"

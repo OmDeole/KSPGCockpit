@@ -249,10 +249,10 @@ export default function AccidentDoctorForm({ onAddAccident, onCancel, onSuccess 
       <div className="bg-slate-900 px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-800 gap-3">
         <div>
           <div className="flex items-center space-x-2">
-            <span className="text-[10px] font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30 px-2 py-0.5 rounded-full font-mono uppercase tracking-wider">
+            <span className="text-xs font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30 px-2 py-0.5 rounded-full font-mono uppercase tracking-wider">
               Submodule 3: Doctor Initiation Portal
             </span>
-            <span className="text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full font-mono uppercase tracking-wider">
+            <span className="text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full font-mono uppercase tracking-wider">
               OHC Medical Officer
             </span>
           </div>
@@ -263,18 +263,18 @@ export default function AccidentDoctorForm({ onAddAccident, onCancel, onSuccess 
         
         {/* Test Preset Buttons */}
         <div className="flex items-center space-x-2">
-          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider font-mono">Demo Presets:</span>
+          <span className="text-xs font-bold text-slate-400 uppercase tracking-wider font-mono">Demo Presets:</span>
           <button
             type="button"
             onClick={() => loadPreset('thumb')}
-            className="px-2.5 py-1 text-[10px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 rounded border border-slate-700 transition cursor-pointer"
+            className="px-2.5 py-1 text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 rounded border border-slate-700 transition cursor-pointer"
           >
             🩹 Thumb Cut (Pierburg)
           </button>
           <button
             type="button"
             onClick={() => loadPreset('ankle')}
-            className="px-2.5 py-1 text-[10px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 rounded border border-slate-700 transition cursor-pointer"
+            className="px-2.5 py-1 text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 rounded border border-slate-700 transition cursor-pointer"
           >
             🦶 Ankle Sprain (Machining)
           </button>
@@ -303,7 +303,7 @@ export default function AccidentDoctorForm({ onAddAccident, onCancel, onSuccess 
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div>
-              <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1 font-mono">Division</label>
+              <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 font-mono">Division</label>
               <input
                 type="text"
                 value={division}
@@ -313,7 +313,7 @@ export default function AccidentDoctorForm({ onAddAccident, onCancel, onSuccess 
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1 font-mono">Department Occurred</label>
+              <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 font-mono">Department Occurred</label>
               <input
                 type="text"
                 value={department}
@@ -323,7 +323,7 @@ export default function AccidentDoctorForm({ onAddAccident, onCancel, onSuccess 
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1 font-mono">Accident Date</label>
+              <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 font-mono">Accident Date</label>
               <input
                 type="date"
                 value={accidentDate}
@@ -333,7 +333,7 @@ export default function AccidentDoctorForm({ onAddAccident, onCancel, onSuccess 
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1 font-mono">Accident Time (hh:mm)</label>
+              <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 font-mono">Accident Time (hh:mm)</label>
               <input
                 type="time"
                 value={accidentTime}
@@ -346,7 +346,7 @@ export default function AccidentDoctorForm({ onAddAccident, onCancel, onSuccess 
 
           {/* Leading Activity Checkboxes (Attachment 3 Page 01 format) */}
           <div className="pt-2 border-t border-slate-200">
-            <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-2 font-mono">
+            <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2 font-mono">
               Leading Activity:
             </label>
             <div className="flex flex-wrap gap-4 text-xs font-semibold text-slate-700">
@@ -376,7 +376,7 @@ export default function AccidentDoctorForm({ onAddAccident, onCancel, onSuccess 
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1 font-mono">Name of Injured *</label>
+                <label className="block text-xs font-bold text-slate-500 uppercase mb-1 font-mono">Name of Injured *</label>
                 <input
                   type="text"
                   value={injuredName}
@@ -386,7 +386,7 @@ export default function AccidentDoctorForm({ onAddAccident, onCancel, onSuccess 
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1 font-mono">Ticket No. *</label>
+                <label className="block text-xs font-bold text-slate-500 uppercase mb-1 font-mono">Ticket No. *</label>
                 <input
                   type="text"
                   value={ticketNo}
@@ -399,7 +399,7 @@ export default function AccidentDoctorForm({ onAddAccident, onCancel, onSuccess 
 
             <div className="grid grid-cols-3 gap-3">
               <div>
-                <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1 font-mono">Age / Gender</label>
+                <label className="block text-xs font-bold text-slate-500 uppercase mb-1 font-mono">Age / Gender</label>
                 <input
                   type="text"
                   value={ageYrs}
@@ -409,7 +409,7 @@ export default function AccidentDoctorForm({ onAddAccident, onCancel, onSuccess 
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1 font-mono">Shift</label>
+                <label className="block text-xs font-bold text-slate-500 uppercase mb-1 font-mono">Shift</label>
                 <select
                   value={shift}
                   onChange={(e) => setShift(e.target.value as any)}
@@ -422,7 +422,7 @@ export default function AccidentDoctorForm({ onAddAccident, onCancel, onSuccess 
                 </select>
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1 font-mono">Duty Start Time</label>
+                <label className="block text-xs font-bold text-slate-500 uppercase mb-1 font-mono">Duty Start Time</label>
                 <input
                   type="time"
                   value={dutyStartTime}
@@ -433,7 +433,7 @@ export default function AccidentDoctorForm({ onAddAccident, onCancel, onSuccess 
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1 font-mono">Agency (What caused injury?)</label>
+              <label className="block text-xs font-bold text-slate-500 uppercase mb-1 font-mono">Agency (What caused injury?)</label>
               <input
                 type="text"
                 value={agency}
@@ -444,7 +444,7 @@ export default function AccidentDoctorForm({ onAddAccident, onCancel, onSuccess 
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1 font-mono">Exact Site of Accident</label>
+              <label className="block text-xs font-bold text-slate-500 uppercase mb-1 font-mono">Exact Site of Accident</label>
               <input
                 type="text"
                 value={exactSite}
@@ -489,7 +489,7 @@ export default function AccidentDoctorForm({ onAddAccident, onCancel, onSuccess 
 
             <div className="grid grid-cols-2 gap-3 pt-1">
               <div>
-                <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1 font-mono">Witness 1</label>
+                <label className="block text-xs font-bold text-slate-500 uppercase mb-1 font-mono">Witness 1</label>
                 <input
                   type="text"
                   value={witnessName1}
@@ -499,7 +499,7 @@ export default function AccidentDoctorForm({ onAddAccident, onCancel, onSuccess 
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1 font-mono">Witness 2</label>
+                <label className="block text-xs font-bold text-slate-500 uppercase mb-1 font-mono">Witness 2</label>
                 <input
                   type="text"
                   value={witnessName2}
@@ -522,14 +522,14 @@ export default function AccidentDoctorForm({ onAddAccident, onCancel, onSuccess 
                 THIS SECTION TO BE FILLED BY MEDICAL OFFICER (Doctor / OHC)
               </h3>
             </div>
-            <span className="text-[10px] font-bold bg-indigo-100 text-indigo-800 border border-indigo-300 px-2.5 py-0.5 rounded-full font-mono uppercase tracking-wider">
+            <span className="text-xs font-bold bg-indigo-100 text-indigo-800 border border-indigo-300 px-2.5 py-0.5 rounded-full font-mono uppercase tracking-wider">
               Doctor Verified
             </span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="block text-[11px] font-bold text-indigo-900 uppercase tracking-wider mb-1 font-mono">
+              <label className="block text-xs font-bold text-indigo-900 uppercase tracking-wider mb-1 font-mono">
                 Body Part Injured <span className="text-red-500">*</span>
               </label>
               <input
@@ -542,7 +542,7 @@ export default function AccidentDoctorForm({ onAddAccident, onCancel, onSuccess 
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-indigo-900 uppercase tracking-wider mb-1 font-mono">
+              <label className="block text-xs font-bold text-indigo-900 uppercase tracking-wider mb-1 font-mono">
                 Nature of Injury <span className="text-red-500">*</span>
               </label>
               <input
@@ -555,7 +555,7 @@ export default function AccidentDoctorForm({ onAddAccident, onCancel, onSuccess 
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-indigo-900 uppercase tracking-wider mb-1 font-mono">
+              <label className="block text-xs font-bold text-indigo-900 uppercase tracking-wider mb-1 font-mono">
                 What Treatment Given at O.H.C.
               </label>
               <input
@@ -570,7 +570,7 @@ export default function AccidentDoctorForm({ onAddAccident, onCancel, onSuccess 
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4 pt-1">
             <div>
-              <label className="block text-[11px] font-bold text-indigo-900 uppercase tracking-wider mb-1 font-mono">
+              <label className="block text-xs font-bold text-indigo-900 uppercase tracking-wider mb-1 font-mono">
                 Injured Sent to Hospital?
               </label>
               <input
@@ -582,7 +582,7 @@ export default function AccidentDoctorForm({ onAddAccident, onCancel, onSuccess 
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-indigo-900 uppercase tracking-wider mb-1 font-mono">
+              <label className="block text-xs font-bold text-indigo-900 uppercase tracking-wider mb-1 font-mono">
                 Resumed Duty Date
               </label>
               <input
@@ -594,7 +594,7 @@ export default function AccidentDoctorForm({ onAddAccident, onCancel, onSuccess 
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-indigo-900 uppercase tracking-wider mb-1 font-mono">
+              <label className="block text-xs font-bold text-indigo-900 uppercase tracking-wider mb-1 font-mono">
                 Mandays Lost
               </label>
               <input
@@ -606,7 +606,7 @@ export default function AccidentDoctorForm({ onAddAccident, onCancel, onSuccess 
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-indigo-900 uppercase tracking-wider mb-1 font-mono">
+              <label className="block text-xs font-bold text-indigo-900 uppercase tracking-wider mb-1 font-mono">
                 Doctor Name <span className="text-red-500">*</span>
               </label>
               <input
@@ -630,7 +630,7 @@ export default function AccidentDoctorForm({ onAddAccident, onCancel, onSuccess 
                 <span className="text-red-500 font-bold text-sm">*</span>
               </h3>
             </div>
-            <span className="text-[10px] font-bold text-red-700 bg-red-100 border border-red-200 px-2.5 py-0.5 rounded-full font-mono uppercase tracking-wider shrink-0">
+            <span className="text-xs font-bold text-red-700 bg-red-100 border border-red-200 px-2.5 py-0.5 rounded-full font-mono uppercase tracking-wider shrink-0">
               Compulsory Photos Required
             </span>
           </div>
@@ -643,11 +643,11 @@ export default function AccidentDoctorForm({ onAddAccident, onCancel, onSuccess 
                 <div className="flex items-center space-x-2">
                   <span className="text-xs font-semibold text-slate-700 uppercase font-mono">Photo: BEFORE (Injury / Incident Site)</span>
                   {photoBefore && photoBefore !== accidentPresets.genericBefore ? (
-                    <span className="text-[9px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 px-1.5 py-0.5 rounded font-mono">
+                    <span className="text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 px-1.5 py-0.5 rounded font-mono">
                       ✓ Attached
                     </span>
                   ) : (
-                    <span className="text-[9px] font-bold bg-red-100 text-red-800 border border-red-300 px-1.5 py-0.5 rounded font-mono animate-pulse">
+                    <span className="text-xs font-bold bg-red-100 text-red-800 border border-red-300 px-1.5 py-0.5 rounded font-mono animate-pulse">
                       ⚠️ Required *
                     </span>
                   )}
@@ -710,11 +710,11 @@ export default function AccidentDoctorForm({ onAddAccident, onCancel, onSuccess 
                 <div className="flex items-center space-x-2">
                   <span className="text-xs font-semibold text-slate-700 uppercase font-mono">Photo: AFTER (Medical Treatment / Guard)</span>
                   {photoAfter && photoAfter !== accidentPresets.genericAfter ? (
-                    <span className="text-[9px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 px-1.5 py-0.5 rounded font-mono">
+                    <span className="text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 px-1.5 py-0.5 rounded font-mono">
                       ✓ Attached
                     </span>
                   ) : (
-                    <span className="text-[9px] font-bold bg-red-100 text-red-800 border border-red-300 px-1.5 py-0.5 rounded font-mono animate-pulse">
+                    <span className="text-xs font-bold bg-red-100 text-red-800 border border-red-300 px-1.5 py-0.5 rounded font-mono animate-pulse">
                       ⚠️ Required *
                     </span>
                   )}

@@ -7,9 +7,10 @@
  */
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { ArrowLeft, LogOut, Boxes } from 'lucide-react';
-import { AuthUser } from '../shared/utils/auth';
+import { AuthUser } from '../lib/auth';
 import AccessDeniedModal from '../shared/components/AccessDeniedModal';
-import { hasModuleAccess, getUserMpsRole } from '../shared/utils/rbac';
+import { PageHeader } from '../ui';
+import { hasModuleAccess, getUserMpsRole } from '../lib/rbac';
 
 // MPS internal types & data
 import {
@@ -591,17 +592,17 @@ export default function MpsModule({
           </button>
           <div className="flex items-center gap-3">
             {currentUser?.is_superadmin && (
-              <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-rose-900/60 text-rose-300 border border-rose-500/40">
+              <span className="px-2 py-0.5 rounded text-xs font-mono font-bold bg-rose-900/60 text-rose-300 border border-rose-500/40">
                 SUPERADMIN ROOT
               </span>
             )}
-            <span className="text-[10px] font-mono text-slate-400">
+            <span className="text-xs font-mono text-slate-400">
               {currentUser?.full_name || currentUser?.username} • MPS Module
             </span>
             {onNavigateToSuperadmin && currentUser?.is_superadmin && (
               <button
                 onClick={onNavigateToSuperadmin}
-                className="flex items-center gap-1 px-2 py-1 rounded bg-rose-950/40 text-rose-300 border border-rose-500/30 text-[10px] font-mono font-bold hover:bg-rose-600 hover:text-white transition cursor-pointer"
+                className="flex items-center gap-1 px-2 py-1 rounded bg-rose-950/40 text-rose-300 border border-rose-500/30 text-xs font-mono font-bold hover:bg-rose-600 hover:text-white transition cursor-pointer"
                 title="SuperAdmin Governance"
               >
                 GOVERNANCE
@@ -636,6 +637,10 @@ export default function MpsModule({
         {/* Scrollable View Container */}
         <main className="flex-1 overflow-y-auto p-2 sm:p-3 md:p-3.5 bg-slate-100">
           <div className="w-full space-y-3 max-w-[100vw]">
+            <PageHeader
+              title={getActiveViewTitle()}
+              description="Weekly MRP, BOM supply risk, vendor schedules, and line capacity."
+            />
             {activeSubView === 'supply_chain_one_pager' && (
               <SupplyChainCriticalMaterialOnePager
                 selectedMonth={selectedMonth}

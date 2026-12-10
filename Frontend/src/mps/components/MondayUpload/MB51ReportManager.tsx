@@ -883,7 +883,7 @@ export const MB51ReportManager: React.FC<MB51ReportManagerProps> = ({
                           <span className="text-xs text-slate-400 font-mono italic">Read-only</span>
                         ) : isReadOnly ? (
                           <span
-                            className="inline-flex items-center gap-1 px-2 py-1 bg-slate-100 border border-slate-200 rounded text-[11px] text-slate-400 font-medium"
+                            className="inline-flex items-center gap-1 px-2 py-1 bg-slate-100 border border-slate-200 rounded text-xs text-slate-400 font-medium"
                             title={`Read-Only: Posting date (${tx.postingDate}) is before MB52 baseline. Cannot delete.`}
                           >
                             <Lock className="w-3 h-3 text-slate-400" />
@@ -1149,7 +1149,7 @@ export const MB51ReportManager: React.FC<MB51ReportManagerProps> = ({
                       'Click to browse or drag & drop SAP MB51 file (.csv, .xlsx)'
                     )}
                   </div>
-                  <div className="text-[11px] text-slate-500">
+                  <div className="text-xs text-slate-500">
                     {selectedFile
                       ? `${(selectedFile.size / 1024).toFixed(1)} KB — Ready to upload`
                       : 'Supports Excel spreadsheets and standard CSV / TSV exports'}
@@ -1159,7 +1159,7 @@ export const MB51ReportManager: React.FC<MB51ReportManagerProps> = ({
                   <button
                     type="button"
                     onClick={() => setSelectedFile(null)}
-                    className="mt-2.5 inline-flex items-center gap-1 text-[11px] font-semibold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 px-2 py-0.5 rounded transition-colors"
+                    className="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 px-2 py-0.5 rounded transition-colors"
                   >
                     <X className="w-3 h-3" />
                     Remove file
@@ -1193,7 +1193,7 @@ export const MB51ReportManager: React.FC<MB51ReportManagerProps> = ({
                   <Info className="w-3.5 h-3.5 text-blue-600" />
                   SAP Movement Classification Rules:
                 </div>
-                <ul className="list-disc list-inside text-[11px] text-slate-600 space-y-0.5">
+                <ul className="list-disc list-inside text-xs text-slate-600 space-y-0.5">
                   <li><strong>101 Movement + Prefix '7'</strong>: Finished Goods Production Receipt</li>
                   <li><strong>101 Movement + Non-'7'</strong>: RM / PM Inward Vendor Receipt</li>
                   <li><strong>601 Movement</strong>: Finished Goods Customer Dispatch / Issue</li>

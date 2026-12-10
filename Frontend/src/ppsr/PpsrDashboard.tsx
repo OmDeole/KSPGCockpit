@@ -42,7 +42,7 @@ import {
 } from 'lucide-react';
 import { formatIndianRupees, formatIndianRupeesCompact } from '../utils';
 import { PowerBiVisualCard, DrillBreadcrumbItem, SFC_PALETTE } from '../dashboard/common/SfcPowerBiShared';
-import { authFetch } from '../shared/utils/auth';
+import { authFetch } from '../lib/auth';
 import { ANALYTICS_INVALIDATE_EVENT } from '../api/analytics';
 
 interface PpsrDashboardProps {
@@ -1405,24 +1405,24 @@ export default function PpsrDashboard({
               </div>
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-[10px] font-mono font-black uppercase px-2.5 py-0.5 rounded-xs bg-[#051C2C] text-white tracking-wider">
+                  <span className="text-xs font-mono font-black uppercase px-2.5 py-0.5 rounded-xs bg-[#051C2C] text-white tracking-wider">
                     EXECUTIVE PPSR 8D ANALYTICS &amp; INSIGHTS
                   </span>
-                  <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-xs border bg-[#EFF6FF] text-[#005EB8] border-[#BFDBFE] flex items-center gap-1">
+                  <span className="text-xs font-mono font-bold px-2 py-0.5 rounded-xs border bg-[#EFF6FF] text-[#005EB8] border-[#BFDBFE] flex items-center gap-1">
                     <Database className="w-3 h-3" />
                     <span>Pre-2026: Static Baseline ({pre2026Data.length} Yrs)</span>
                   </span>
-                  <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-xs border bg-[#F0FDFA] text-[#0F766E] border-[#99F6E4] flex items-center gap-1">
+                  <span className="text-xs font-mono font-bold px-2 py-0.5 rounded-xs border bg-[#F0FDFA] text-[#0F766E] border-[#99F6E4] flex items-center gap-1">
                     <Radio className="w-3 h-3 animate-pulse text-[#0D9488]" />
                     <span>2026+: Live DB ({liveReports.length} 8D Reports)</span>
                   </span>
                   {lastSynced && (
-                    <span className="text-[10px] font-mono font-medium text-slate-500 hidden sm:inline">
+                    <span className="text-xs font-mono font-medium text-slate-500 hidden sm:inline">
                       Synced {lastSynced.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
                     </span>
                   )}
                   {syncError && (
-                    <span className="text-[10px] font-mono font-bold text-rose-600">
+                    <span className="text-xs font-mono font-bold text-rose-600">
                       ({syncError})
                     </span>
                   )}
@@ -1504,10 +1504,10 @@ export default function PpsrDashboard({
           </div>
 
           {/* Interactive Global Filter Bar */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center text-[11px] font-mono">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center text-xs font-mono">
             {/* Year Slicer (Pre-2026 Static vs 2026+ Live) */}
             <div className="md:col-span-4 flex items-center gap-1 flex-wrap">
-              <span className={`text-[10px] font-black uppercase mr-1 ${darkTheme ? 'text-slate-400' : 'text-[#475569]'}`}>
+              <span className={`text-xs font-black uppercase mr-1 ${darkTheme ? 'text-slate-400' : 'text-[#475569]'}`}>
                 Year:
               </span>
               <button
@@ -1547,7 +1547,7 @@ export default function PpsrDashboard({
 
             {/* Plant Zone Slicer */}
             <div className="md:col-span-4 flex items-center gap-1 flex-wrap">
-              <span className={`text-[10px] font-black uppercase mr-1 ${darkTheme ? 'text-slate-400' : 'text-[#475569]'}`}>
+              <span className={`text-xs font-black uppercase mr-1 ${darkTheme ? 'text-slate-400' : 'text-[#475569]'}`}>
                 Plant:
               </span>
               {plantOptions.map(p => (
@@ -1570,7 +1570,7 @@ export default function PpsrDashboard({
 
             {/* 6M Ishikawa Pillar Slicer */}
             <div className="md:col-span-4 flex items-center gap-1 flex-wrap md:justify-end">
-              <span className={`text-[10px] font-black uppercase mr-1 ${darkTheme ? 'text-slate-400' : 'text-[#475569]'}`}>
+              <span className={`text-xs font-black uppercase mr-1 ${darkTheme ? 'text-slate-400' : 'text-[#475569]'}`}>
                 6M Cause:
               </span>
               {['ALL', 'Man', 'Machine', 'Material', 'Method', 'Milieu', 'Measure'].map(pil => (
@@ -1600,7 +1600,7 @@ export default function PpsrDashboard({
               <button
                 type="button"
                 onClick={() => setSelectedYear('ALL')}
-                className="px-3 py-1 rounded-lg bg-[#051C2C] text-white text-[10px] font-black uppercase cursor-pointer self-start sm:self-auto"
+                className="px-3 py-1 rounded-lg bg-[#051C2C] text-white text-xs font-black uppercase cursor-pointer self-start sm:self-auto"
               >
                 Switch to All / 2026 Live DB
               </button>
@@ -1628,7 +1628,7 @@ export default function PpsrDashboard({
                 <button
                   type="button"
                   onClick={() => setSelectedLeader('ALL')}
-                  className="text-[10px] font-mono font-black px-2.5 py-1 rounded bg-[#005EB8] text-white cursor-pointer"
+                  className="text-xs font-mono font-black px-2.5 py-1 rounded bg-[#005EB8] text-white cursor-pointer"
                 >
                   Filtering by Topper: {selectedLeader} ✕
                 </button>
@@ -1637,12 +1637,12 @@ export default function PpsrDashboard({
                 <button
                   type="button"
                   onClick={() => setSelectedStatus('ALL')}
-                  className="text-[10px] font-mono font-black px-2.5 py-1 rounded bg-[#0D9488] text-white cursor-pointer"
+                  className="text-xs font-mono font-black px-2.5 py-1 rounded bg-[#0D9488] text-white cursor-pointer"
                 >
                   Status: {selectedStatus} ✕
                 </button>
               )}
-              <span className={`text-[10px] font-mono font-bold ${darkTheme ? 'text-slate-400' : 'text-[#475569]'}`}>
+              <span className={`text-xs font-mono font-bold ${darkTheme ? 'text-slate-400' : 'text-[#475569]'}`}>
                 Ranked by Closed 8Ds, Active Leads &amp; Verified Annual Savings (₹)
               </span>
             </div>
@@ -1682,7 +1682,7 @@ export default function PpsrDashboard({
                 >
                   <div>
                     <div className="flex items-center justify-between gap-1">
-                      <span className={`text-[9px] font-mono font-black uppercase px-2 py-0.5 rounded-xs ${
+                      <span className={`text-xs font-mono font-black uppercase px-2 py-0.5 rounded-xs ${
                         idx === 0
                           ? 'bg-[#051C2C] text-[#FBBF24]'
                           : idx === 1
@@ -1691,7 +1691,7 @@ export default function PpsrDashboard({
                       }`}>
                         {rankTitle}
                       </span>
-                      <span className="text-[10px] font-mono font-bold text-[#005EB8] truncate max-w-[90px]" title={ldr.cft}>
+                      <span className="text-xs font-mono font-bold text-[#005EB8] truncate max-w-[90px]" title={ldr.cft}>
                         {ldr.cft}
                       </span>
                     </div>
@@ -1710,7 +1710,7 @@ export default function PpsrDashboard({
                         <h3 className={`text-sm font-black truncate ${darkTheme ? 'text-white' : 'text-[#051C2C]'}`}>
                           {ldr.name}
                         </h3>
-                        <p className={`text-[10px] font-mono truncate ${darkTheme ? 'text-slate-400' : 'text-[#475569]'}`}>
+                        <p className={`text-xs font-mono truncate ${darkTheme ? 'text-slate-400' : 'text-[#475569]'}`}>
                           {ldr.plant} · {rejSummary}
                         </p>
                       </div>
@@ -1720,13 +1720,13 @@ export default function PpsrDashboard({
                   <div className="mt-3 pt-2.5 border-t border-slate-200/80 space-y-2">
                     <div className="flex items-end justify-between font-mono">
                       <div>
-                        <span className="text-[9px] uppercase text-slate-400 block font-bold">8D Reports</span>
+                        <span className="text-xs uppercase text-slate-400 block font-bold">8D Reports</span>
                         <span className={`text-base font-black tabular-nums ${darkTheme ? 'text-sky-400' : 'text-[#005EB8]'}`}>
                           {ldr.total} ({ldr.closed} Closed)
                         </span>
                       </div>
                       <div className="text-right">
-                        <span className="text-[9px] uppercase text-slate-400 block font-bold">Annual Saved</span>
+                        <span className="text-xs uppercase text-slate-400 block font-bold">Annual Saved</span>
                         <span className={`text-xs font-black tabular-nums ${darkTheme ? 'text-emerald-400' : 'text-[#0D9488]'}`}>
                           {formatIndianRupeesCompact(ldr.savings)}
                         </span>
@@ -1737,7 +1737,7 @@ export default function PpsrDashboard({
                       <button
                         type="button"
                         onClick={() => setSelectedLeader(prev => (prev === ldr.name ? 'ALL' : ldr.name))}
-                        className={`flex-1 py-1 rounded text-[10px] font-mono font-bold border transition cursor-pointer ${
+                        className={`flex-1 py-1 rounded text-xs font-mono font-bold border transition cursor-pointer ${
                           isSelected
                             ? 'bg-[#005EB8] text-white border-[#005EB8]'
                             : 'bg-white text-[#051C2C] border-[#CBD5E1] hover:bg-slate-100'
@@ -1748,7 +1748,7 @@ export default function PpsrDashboard({
                       <button
                         type="button"
                         onClick={() => setInspectLeaderModal(ldr.name)}
-                        className="px-2.5 py-1 rounded text-[10px] font-mono font-bold bg-[#051C2C] hover:bg-slate-800 text-white transition cursor-pointer"
+                        className="px-2.5 py-1 rounded text-xs font-mono font-bold bg-[#051C2C] hover:bg-slate-800 text-white transition cursor-pointer"
                         title="Open Full-Screen Problem Solver Dossier"
                       >
                         Full Dossier
@@ -1781,7 +1781,7 @@ export default function PpsrDashboard({
               >
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="text-[9px] font-mono font-black uppercase px-2 py-0.5 rounded-xs bg-[#051C2C] text-white">
+                    <span className="text-xs font-mono font-black uppercase px-2 py-0.5 rounded-xs bg-[#051C2C] text-white">
                       🏆 #1 PLANT TOPPER
                     </span>
                     <Crown className="w-4 h-4 text-[#D97706]" />
@@ -1789,19 +1789,19 @@ export default function PpsrDashboard({
                   <h3 className={`text-base font-black font-mono mt-2 truncate ${darkTheme ? 'text-white' : 'text-[#051C2C]'}`} title={plantZoneToppers[0].plant}>
                     {plantZoneToppers[0].plant}
                   </h3>
-                  <p className={`text-[10px] font-medium ${darkTheme ? 'text-slate-400' : 'text-[#475569]'}`}>
+                  <p className={`text-xs font-medium ${darkTheme ? 'text-slate-400' : 'text-[#475569]'}`}>
                     Highest 8D resolution volume ({plantZoneToppers[0].closed} closed) &amp; cost avoidance
                   </p>
                 </div>
                 <div className="mt-3 pt-2 border-t border-slate-200/80 flex items-end justify-between font-mono">
                   <div>
-                    <span className="text-[9px] uppercase text-slate-400 block font-bold">Zone 8Ds</span>
+                    <span className="text-xs uppercase text-slate-400 block font-bold">Zone 8Ds</span>
                     <span className="text-base font-black text-[#005EB8] tabular-nums">
                       {plantZoneToppers[0].total} Reports
                     </span>
                   </div>
                   <div className="text-right">
-                    <span className="text-[9px] uppercase text-slate-400 block font-bold">Annual Savings</span>
+                    <span className="text-xs uppercase text-slate-400 block font-bold">Annual Savings</span>
                     <span className="text-xs font-black text-[#0D9488] tabular-nums">
                       {formatIndianRupeesCompact(plantZoneToppers[0].savings)}
                     </span>
@@ -1822,10 +1822,10 @@ export default function PpsrDashboard({
             }`}>
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-[9px] font-mono font-black uppercase px-2 py-0.5 rounded-xs bg-[#EFF6FF] text-[#005EB8] border border-[#BFDBFE]">
+                  <span className="text-xs font-mono font-black uppercase px-2 py-0.5 rounded-xs bg-[#EFF6FF] text-[#005EB8] border border-[#BFDBFE]">
                     💎 TOP 3 ROI 8D REPORTS
                   </span>
-                  <span className="text-[9px] font-mono text-slate-400">Audited Savings</span>
+                  <span className="text-xs font-mono text-slate-400">Audited Savings</span>
                 </div>
                 {top3RoiReports.length > 0 ? (
                   <div className="space-y-1.5">
@@ -1837,7 +1837,7 @@ export default function PpsrDashboard({
                           onSelectReport(r);
                           if (onInspectReport) onInspectReport(r);
                         }}
-                        className={`w-full text-left px-2 py-1 rounded border text-[10px] font-mono flex items-center justify-between gap-2 transition cursor-pointer ${
+                        className={`w-full text-left px-2 py-1 rounded border text-xs font-mono flex items-center justify-between gap-2 transition cursor-pointer ${
                           darkTheme
                             ? 'bg-[#081221] hover:bg-slate-800 border-slate-800 text-slate-200'
                             : 'bg-white hover:bg-slate-100 border-[#E2E8F0] text-[#051C2C]'
@@ -1853,7 +1853,7 @@ export default function PpsrDashboard({
                     ))}
                   </div>
                 ) : (
-                  <p className="text-[10px] font-mono text-slate-400 py-3 leading-relaxed">
+                  <p className="text-xs font-mono text-slate-400 py-3 leading-relaxed">
                     No audited cost savings logged in active scope yet.
                   </p>
                 )}
@@ -1871,18 +1871,18 @@ export default function PpsrDashboard({
             darkTheme ? 'bg-[#0B192C] border-slate-800' : 'bg-white border-[#CBD5E1] shadow-2xs'
           }`}>
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-mono font-black uppercase text-[#005EB8]">
+              <span className="text-xs font-mono font-black uppercase text-[#005EB8]">
                 {selectedStaticRow ? `${selectedStaticRow.year} 8D PPSRs` : 'Live 8D PPSRs'}
               </span>
               <FileSpreadsheet className="w-4 h-4 text-[#051C2C] dark:text-sky-400" />
             </div>
             <div className="flex items-baseline justify-between mt-1.5">
               <span className="text-2xl font-black font-mono tabular-nums">{totalCount}</span>
-              <span className="text-[10px] font-mono font-bold text-[#0D9488] bg-[#F0FDFA] border border-[#99F6E4] px-1.5 py-0.5 rounded-xs">
+              <span className="text-xs font-mono font-bold text-[#0D9488] bg-[#F0FDFA] border border-[#99F6E4] px-1.5 py-0.5 rounded-xs">
                 {selectedStaticRow ? 'Static Yoy' : (selectedYear === 'ALL' ? 'Live DB' : selectedYear)}
               </span>
             </div>
-            <div className="mt-2 text-[10px] font-mono text-[#475569] flex justify-between">
+            <div className="mt-2 text-xs font-mono text-[#475569] flex justify-between">
               <span>Pre-2026 Static:</span>
               <span className="font-bold text-[#051C2C] dark:text-slate-200">
                 {pre2026Data.reduce((s, r) => s + r.totalClosed, 0)}
@@ -1895,12 +1895,12 @@ export default function PpsrDashboard({
             darkTheme ? 'bg-[#0B192C] border-slate-800' : 'bg-white border-[#CBD5E1] shadow-2xs'
           }`}>
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-mono font-black uppercase text-[#005EB8]">Closed &amp; Proven</span>
+              <span className="text-xs font-mono font-black uppercase text-[#005EB8]">Closed &amp; Proven</span>
               <CheckCircle2 className="w-4 h-4 text-[#005EB8]" />
             </div>
             <div className="flex items-baseline justify-between mt-1.5">
               <span className="text-2xl font-black font-mono text-[#005EB8] tabular-nums">{closedCount}</span>
-              <span className="text-[10px] font-mono font-bold text-[#051C2C] dark:text-slate-200">{closureRatePct}% Rate</span>
+              <span className="text-xs font-mono font-bold text-[#051C2C] dark:text-slate-200">{closureRatePct}% Rate</span>
             </div>
             <div className="mt-2 h-1.5 w-full bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
               <div className="h-full bg-[#005EB8] rounded-full transition-all" style={{ width: `${closureRatePct}%` }} />
@@ -1912,18 +1912,18 @@ export default function PpsrDashboard({
             darkTheme ? 'bg-[#0B192C] border-slate-800' : 'bg-white border-[#CBD5E1] shadow-2xs'
           }`}>
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-mono font-black uppercase text-[#0D9488]">Annualized Savings</span>
+              <span className="text-xs font-mono font-black uppercase text-[#0D9488]">Annualized Savings</span>
               <IndianRupee className="w-4 h-4 text-[#0D9488]" />
             </div>
             <div className="flex items-baseline justify-between mt-1.5">
               <span className="text-xl font-black font-mono text-[#0D9488] tabular-nums">
                 {formatIndianRupeesCompact(totalSavings)}
               </span>
-              <span className="text-[10px] font-mono font-bold text-[#475569]">
+              <span className="text-xs font-mono font-bold text-[#475569]">
                 {selectedStaticRow ? 'Per Annum' : `${costedReports.length} Costed`}
               </span>
             </div>
-            <div className="mt-2 text-[10px] font-mono text-[#475569] flex justify-between">
+            <div className="mt-2 text-xs font-mono text-[#475569] flex justify-between">
               <span>Avg / Saved 8D:</span>
               <span className="font-bold text-[#051C2C] dark:text-slate-200">{formatIndianRupeesCompact(avgSavingsPerReport)}</span>
             </div>
@@ -1934,7 +1934,7 @@ export default function PpsrDashboard({
             darkTheme ? 'bg-[#0B192C] border-slate-800' : 'bg-white border-[#CBD5E1] shadow-2xs'
           }`}>
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-mono font-black uppercase text-[#0284C7]">Defect Reduction</span>
+              <span className="text-xs font-mono font-black uppercase text-[#0284C7]">Defect Reduction</span>
               <TrendingDown className="w-4 h-4 text-[#0284C7]" />
             </div>
             <div className="flex items-baseline justify-between mt-1.5">
@@ -1945,7 +1945,7 @@ export default function PpsrDashboard({
                     ? `${avgAfterDefectPct}% Rej`
                     : 'Awaiting Audit'}
               </span>
-              <span className="text-[10px] font-mono font-bold text-[#0D9488]">
+              <span className="text-xs font-mono font-bold text-[#0D9488]">
                 {defectReductionPct > 0 ? `-${defectReductionPct}%` : 'Target ≤0.5%'}
               </span>
             </div>
@@ -1959,16 +1959,16 @@ export default function PpsrDashboard({
             darkTheme ? 'bg-[#0B192C] border-slate-800' : 'bg-white border-[#CBD5E1] shadow-2xs'
           }`}>
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-mono font-black uppercase text-[#D97706]">Active Investigations</span>
+              <span className="text-xs font-mono font-black uppercase text-[#D97706]">Active Investigations</span>
               <Clock className="w-4 h-4 text-[#D97706]" />
             </div>
             <div className="flex items-baseline justify-between mt-1.5">
               <span className="text-2xl font-black font-mono text-[#D97706] tabular-nums">{activeCount}</span>
-              <span className="text-[10px] font-mono font-bold text-[#475569]">
+              <span className="text-xs font-mono font-bold text-[#475569]">
                 {openCount} Open · {inProgressCount} In-Prog
               </span>
             </div>
-            <div className="mt-2 text-[10px] font-mono text-[#475569] flex justify-between">
+            <div className="mt-2 text-xs font-mono text-[#475569] flex justify-between">
               <span>Active Share:</span>
               <span className="font-bold text-[#051C2C] dark:text-slate-200">{totalCount > 0 ? 100 - closureRatePct : 0}%</span>
             </div>
@@ -1979,16 +1979,16 @@ export default function PpsrDashboard({
             darkTheme ? 'bg-[#0B192C] border-slate-800' : 'bg-white border-[#CBD5E1] shadow-2xs'
           }`}>
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-mono font-black uppercase text-[#1E40AF]">MF Std &amp; Read-Across</span>
+              <span className="text-xs font-mono font-black uppercase text-[#1E40AF]">MF Std &amp; Read-Across</span>
               <Award className="w-4 h-4 text-[#1E40AF]" />
             </div>
             <div className="flex items-baseline justify-between mt-1.5">
               <span className="text-2xl font-black font-mono text-[#1E40AF] tabular-nums">{stdCompliancePct}%</span>
-              <span className="text-[10px] font-mono font-bold text-[#475569]">
+              <span className="text-xs font-mono font-bold text-[#475569]">
                 Std {stdVerifiedCount}/{totalCount}
               </span>
             </div>
-            <div className="mt-2 text-[10px] font-mono text-[#475569] flex justify-between">
+            <div className="mt-2 text-xs font-mono text-[#475569] flex justify-between">
               <span>Logged {stdLoggedCount} · Yokoten:</span>
               <span className="font-bold text-[#051C2C] dark:text-slate-200">{readAcrossCount}</span>
             </div>
@@ -2011,7 +2011,7 @@ export default function PpsrDashboard({
               <button
                 type="button"
                 onClick={() => setShowTemplateModal(true)}
-                className="px-2 py-1 rounded text-[10px] font-mono font-bold bg-[#EFF6FF] text-[#005EB8] border border-[#BFDBFE] hover:bg-blue-100 cursor-pointer"
+                className="px-2 py-1 rounded text-xs font-mono font-bold bg-[#EFF6FF] text-[#005EB8] border border-[#BFDBFE] hover:bg-blue-100 cursor-pointer"
               >
                 Edit Pre-2026 Data
               </button>
@@ -2068,7 +2068,7 @@ export default function PpsrDashboard({
                           <div className="bg-[#051C2C] text-white p-3.5 rounded-xl border border-slate-700 shadow-xl text-xs font-mono space-y-1">
                             <div className="font-black text-sky-300 border-b border-slate-700 pb-1 flex items-center justify-between gap-3">
                               <span>Year {d.year}</span>
-                              <span className={`text-[9px] px-1.5 py-0.5 rounded ${d.isLive ? 'bg-teal-500 text-slate-950' : 'bg-slate-700 text-slate-200'}`}>
+                              <span className={`text-xs px-1.5 py-0.5 rounded ${d.isLive ? 'bg-teal-500 text-slate-950' : 'bg-slate-700 text-slate-200'}`}>
                                 {d.isLive ? 'LIVE DB' : 'STATIC PRE-2026'}
                               </span>
                             </div>
@@ -2260,7 +2260,7 @@ export default function PpsrDashboard({
             accentColor="emerald"
             headerRight={
               <div className="flex flex-wrap items-center gap-2">
-                <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[10px] font-mono font-bold ${
+                <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-mono font-bold ${
                   darkTheme
                     ? 'bg-slate-900 border-slate-700 text-slate-200'
                     : 'bg-[#F8FAFC] border-[#CBD5E1] text-[#051C2C]'
@@ -2279,7 +2279,7 @@ export default function PpsrDashboard({
                     aria-label="Select year for Monthly Opened vs Closed chart"
                     value={monthlyOpenCloseStats.activeYear}
                     onChange={(e) => setSelectedVelocityYear(Number(e.target.value))}
-                    className={`px-2 py-1 rounded text-[10px] font-mono font-bold border outline-none cursor-pointer ${
+                    className={`px-2 py-1 rounded text-xs font-mono font-bold border outline-none cursor-pointer ${
                       darkTheme
                         ? 'bg-slate-900 border-slate-700 text-white'
                         : 'bg-white border-[#CBD5E1] text-[#051C2C]'
@@ -2314,7 +2314,7 @@ export default function PpsrDashboard({
               <div className="space-y-2.5">
                 {/* Inline Legend + Quick Counts */}
                 <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-                  <div className="flex flex-wrap items-center gap-4 text-[11px] font-mono font-bold">
+                  <div className="flex flex-wrap items-center gap-4 text-xs font-mono font-bold">
                     <span className="inline-flex items-center gap-1.5">
                       <span className="w-3 h-3 rounded-xs bg-[#005EB8] inline-block" />
                       <span>PPSR Opened (Final Submit Date): {monthlyOpenCloseStats.yearTotalOpened}</span>
@@ -2325,7 +2325,7 @@ export default function PpsrDashboard({
                     </span>
                   </div>
                   {monthlyOpenCloseStats.currentMonthAxisLabel && (
-                    <span className="text-[10px] font-mono font-black uppercase px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">
+                    <span className="text-xs font-mono font-black uppercase px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">
                       ★ Current Month Spotlight: {monthlyOpenCloseStats.thisMonthLabel}
                     </span>
                   )}
@@ -2369,7 +2369,7 @@ export default function PpsrDashboard({
                               <div className="font-black text-sky-300 border-b border-slate-700 pb-1 flex items-center justify-between gap-3">
                                 <span>{d.monthFull}</span>
                                 {d.isCurrentMonth && (
-                                  <span className="text-[9px] px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-black">
+                                  <span className="text-xs px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-black">
                                     THIS MONTH
                                   </span>
                                 )}
@@ -2637,7 +2637,7 @@ export default function PpsrDashboard({
                     }`}
                   >
                     <div className="w-full flex items-center justify-between px-1">
-                      <span className={`${isExpanded ? 'text-sm' : 'text-[10px]'} font-mono font-black uppercase text-[#051C2C] dark:text-slate-200 mx-auto`}>
+                      <span className={`${isExpanded ? 'text-sm' : 'text-xs'} font-mono font-black uppercase text-[#051C2C] dark:text-slate-200 mx-auto`}>
                         1. By Plant
                       </span>
                     </div>
@@ -2709,7 +2709,7 @@ export default function PpsrDashboard({
                     }`}
                   >
                     <div className="w-full flex items-center justify-between px-1">
-                      <span className={`${isExpanded ? 'text-sm' : 'text-[10px]'} font-mono font-black uppercase text-[#005EB8] dark:text-sky-300 mx-auto`}>
+                      <span className={`${isExpanded ? 'text-sm' : 'text-xs'} font-mono font-black uppercase text-[#005EB8] dark:text-sky-300 mx-auto`}>
                         2. By 6M Cause
                       </span>
                     </div>
@@ -2781,7 +2781,7 @@ export default function PpsrDashboard({
                     }`}
                   >
                     <div className="w-full flex items-center justify-between px-1">
-                      <span className={`${isExpanded ? 'text-sm' : 'text-[10px]'} font-mono font-black uppercase text-[#0D9488] dark:text-emerald-300 mx-auto`}>
+                      <span className={`${isExpanded ? 'text-sm' : 'text-xs'} font-mono font-black uppercase text-[#0D9488] dark:text-emerald-300 mx-auto`}>
                         3. By 8D Status
                       </span>
                     </div>
@@ -2848,7 +2848,7 @@ export default function PpsrDashboard({
                 </div>
 
                 {/* Bottom Interactive Legend Matrix */}
-                <div className={`grid grid-cols-2 sm:grid-cols-3 ${isExpanded ? 'gap-2.5 pt-3 text-xs' : 'gap-1.5 pt-2 text-[10px]'} border-t border-slate-200 font-mono shrink-0`}>
+                <div className={`grid grid-cols-2 sm:grid-cols-3 ${isExpanded ? 'gap-2.5 pt-3 text-xs' : 'gap-1.5 pt-2 text-xs'} border-t border-slate-200 font-mono shrink-0`}>
                   {plantDonutData.map(d => (
                     <button
                       key={d.name}
@@ -3031,9 +3031,9 @@ export default function PpsrDashboard({
           >
             {(isExpanded) => (
               <div className={isExpanded ? 'flex-1 min-h-0 overflow-auto h-full' : 'overflow-x-auto max-h-72'}>
-                <table className={`w-full text-left border-collapse font-mono ${isExpanded ? 'text-sm' : 'text-[11px]'}`}>
+                <table className={`w-full text-left border-collapse font-mono ${isExpanded ? 'text-sm' : 'text-xs'}`}>
                   <thead>
-                    <tr className={`border-b ${isExpanded ? 'text-xs' : 'text-[9px]'} uppercase ${darkTheme ? 'border-slate-800 text-slate-400' : 'border-[#CBD5E1] text-[#475569] bg-[#F8FAFC]'}`}>
+                    <tr className={`border-b ${isExpanded ? 'text-xs' : 'text-xs'} uppercase ${darkTheme ? 'border-slate-800 text-slate-400' : 'border-[#CBD5E1] text-[#475569] bg-[#F8FAFC]'}`}>
                       <th className={isExpanded ? 'py-3.5 px-4' : 'py-2 px-2'}>Rank</th>
                       <th className={isExpanded ? 'py-3.5 px-4' : 'py-2 px-2'}>Project Leader</th>
                       <th className={isExpanded ? 'py-3.5 px-4' : 'py-2 px-2'}>CFT / Zone</th>
@@ -3066,12 +3066,12 @@ export default function PpsrDashboard({
                             {ldr.name}
                           </td>
                           <td className={isExpanded ? 'py-3.5 px-4' : 'py-2 px-2'}>
-                            <span className={`${isExpanded ? 'px-2.5 py-1 text-xs' : 'px-1.5 py-0.5 text-[9px]'} rounded-xs font-bold bg-[#F1F5F9] text-[#334155] border border-[#CBD5E1]`}>
+                            <span className={`${isExpanded ? 'px-2.5 py-1 text-xs' : 'px-1.5 py-0.5 text-xs'} rounded-xs font-bold bg-[#F1F5F9] text-[#334155] border border-[#CBD5E1]`}>
                               {ldr.cft}
                             </span>
                           </td>
                           <td className={`${isExpanded ? 'py-3.5 px-4' : 'py-2 px-2'} text-right font-black text-[#005EB8] tabular-nums`}>
-                            {ldr.total} <span className={`${isExpanded ? 'text-xs' : 'text-[9px]'} text-slate-400`}>({ldr.closed}✓)</span>
+                            {ldr.total} <span className={`${isExpanded ? 'text-xs' : 'text-xs'} text-slate-400`}>({ldr.closed}✓)</span>
                           </td>
                           <td className={`${isExpanded ? 'py-3.5 px-4' : 'py-2 px-2'} text-right font-black text-[#0D9488] tabular-nums`}>
                             {formatIndianRupeesCompact(ldr.savings)}
@@ -3080,7 +3080,7 @@ export default function PpsrDashboard({
                             <button
                               type="button"
                               onClick={() => setInspectLeaderModal(ldr.name)}
-                              className={`${isExpanded ? 'px-3.5 py-1.5 text-xs' : 'px-2 py-0.5 text-[9px]'} rounded bg-[#051C2C] hover:bg-[#005EB8] text-white font-bold cursor-pointer transition`}
+                              className={`${isExpanded ? 'px-3.5 py-1.5 text-xs' : 'px-2 py-0.5 text-xs'} rounded bg-[#051C2C] hover:bg-[#005EB8] text-white font-bold cursor-pointer transition`}
                             >
                               Dossier
                             </button>
@@ -3122,10 +3122,10 @@ export default function PpsrDashboard({
             insightHighlight={formatIndianRupeesCompact(totalSavings)}
           >
             {(isExpanded) => (
-              <div className={`grid grid-cols-1 sm:grid-cols-3 ${isExpanded ? 'gap-6 text-sm flex-1 min-h-0 h-full' : 'gap-3 text-[11px]'} font-mono`}>
+              <div className={`grid grid-cols-1 sm:grid-cols-3 ${isExpanded ? 'gap-6 text-sm flex-1 min-h-0 h-full' : 'gap-3 text-xs'} font-mono`}>
                 {/* Column 1: Plants */}
                 <div className="space-y-2 flex flex-col min-h-0">
-                  <div className={`${isExpanded ? 'text-xs py-1.5' : 'text-[9px] pb-1'} font-black uppercase text-[#005EB8] border-b border-slate-200`}>
+                  <div className={`${isExpanded ? 'text-xs py-1.5' : 'text-xs pb-1'} font-black uppercase text-[#005EB8] border-b border-slate-200`}>
                     1. Manufacturing Plant
                   </div>
                   <div className="space-y-2 flex-1 overflow-y-auto pr-1">
@@ -3151,7 +3151,7 @@ export default function PpsrDashboard({
                             <span className="truncate">{p.name}</span>
                             <span className={active ? 'text-sky-300 shrink-0' : 'text-[#005EB8] shrink-0'}>{p.value}</span>
                           </div>
-                          <div className={`${isExpanded ? 'text-xs mt-1' : 'text-[9px] mt-0.5'} opacity-80`}>
+                          <div className={`${isExpanded ? 'text-xs mt-1' : 'text-xs mt-0.5'} opacity-80`}>
                             {formatIndianRupeesCompact(p.savings)}
                           </div>
                         </button>
@@ -3162,7 +3162,7 @@ export default function PpsrDashboard({
 
                 {/* Column 2: Stations inside Selected Plant */}
                 <div className="space-y-2 flex flex-col min-h-0">
-                  <div className={`${isExpanded ? 'text-xs py-1.5' : 'text-[9px] pb-1'} font-black uppercase text-[#0284C7] border-b border-slate-200 truncate`}>
+                  <div className={`${isExpanded ? 'text-xs py-1.5' : 'text-xs pb-1'} font-black uppercase text-[#0284C7] border-b border-slate-200 truncate`}>
                     2. Line / Station ({activeDecompPlant || '—'})
                   </div>
                   <div className="space-y-2 flex-1 overflow-y-auto pr-1">
@@ -3185,7 +3185,7 @@ export default function PpsrDashboard({
                             <span className="truncate">{st.name}</span>
                             <span className="shrink-0">{st.count}</span>
                           </div>
-                          <div className={`${isExpanded ? 'text-xs mt-1' : 'text-[9px] mt-0.5'} opacity-80`}>
+                          <div className={`${isExpanded ? 'text-xs mt-1' : 'text-xs mt-0.5'} opacity-80`}>
                             {formatIndianRupeesCompact(st.savings)}
                           </div>
                         </button>
@@ -3196,7 +3196,7 @@ export default function PpsrDashboard({
 
                 {/* Column 3: Component 8D Sheets */}
                 <div className="space-y-2 flex flex-col min-h-0">
-                  <div className={`${isExpanded ? 'text-xs py-1.5' : 'text-[9px] pb-1'} font-black uppercase text-[#0D9488] border-b border-slate-200`}>
+                  <div className={`${isExpanded ? 'text-xs py-1.5' : 'text-xs pb-1'} font-black uppercase text-[#0D9488] border-b border-slate-200`}>
                     3. 8D Reports (Click to Open)
                   </div>
                   <div className={`space-y-2 ${isExpanded ? 'flex-1 overflow-y-auto' : 'max-h-56 overflow-y-auto'} pr-1`}>
@@ -3214,12 +3214,12 @@ export default function PpsrDashboard({
                             : 'bg-white hover:bg-[#EFF6FF] border-[#CBD5E1] text-[#051C2C]'
                         }`}
                       >
-                        <div className={`flex items-center justify-between ${isExpanded ? 'text-xs' : 'text-[10px]'} font-black`}>
+                        <div className={`flex items-center justify-between ${isExpanded ? 'text-xs' : 'text-xs'} font-black`}>
                           <span className="text-[#005EB8] truncate">{r.ppsrNo}</span>
                           <span className="text-[#0D9488] shrink-0">{formatIndianRupeesCompact(getReportSavings(r))}</span>
                         </div>
-                        <div className={`${isExpanded ? 'text-sm mt-1' : 'text-[10px] mt-0.5'} font-bold truncate`}>{r.productComponent || r.title}</div>
-                        <div className={`${isExpanded ? 'text-xs' : 'text-[9px]'} text-slate-500 truncate`}>
+                        <div className={`${isExpanded ? 'text-sm mt-1' : 'text-xs mt-0.5'} font-bold truncate`}>{r.productComponent || r.title}</div>
+                        <div className={`${isExpanded ? 'text-xs' : 'text-xs'} text-slate-500 truncate`}>
                           Lead: {cleanLeaderName(r.projectLeader || r.leadOwner)}
                         </div>
                       </button>
@@ -3243,9 +3243,9 @@ export default function PpsrDashboard({
           >
             {(isExpanded) => (
               <div className={isExpanded ? 'flex-1 min-h-0 overflow-auto h-full' : 'overflow-x-auto'}>
-                <table className={`w-full text-left border-collapse font-mono ${isExpanded ? 'text-sm' : 'text-[11px]'}`}>
+                <table className={`w-full text-left border-collapse font-mono ${isExpanded ? 'text-sm' : 'text-xs'}`}>
                   <thead>
-                    <tr className={`border-b ${isExpanded ? 'text-xs' : 'text-[9px]'} uppercase ${darkTheme ? 'border-slate-800 text-slate-400' : 'border-[#CBD5E1] text-[#475569] bg-[#F8FAFC]'}`}>
+                    <tr className={`border-b ${isExpanded ? 'text-xs' : 'text-xs'} uppercase ${darkTheme ? 'border-slate-800 text-slate-400' : 'border-[#CBD5E1] text-[#475569] bg-[#F8FAFC]'}`}>
                       <th className={isExpanded ? 'py-3.5 px-4' : 'py-2 px-2'}>Plant</th>
                       <th className={`${isExpanded ? 'py-3.5 px-4' : 'py-2 px-2'} text-right`}>8Ds</th>
                       <th className={`${isExpanded ? 'py-3.5 px-2.5' : 'py-2 px-1'} text-center`}>Man</th>
@@ -3277,7 +3277,7 @@ export default function PpsrDashboard({
                           <td className={`${isExpanded ? 'py-4 px-4' : 'py-2 px-2'} text-right font-black text-[#005EB8]`}>{row.total}</td>
                           {(['Man', 'Machine', 'Material', 'Method', 'Milieu', 'Measure'] as const).map(k => (
                             <td key={k} className={`${isExpanded ? 'py-4 px-2.5' : 'py-2 px-1'} text-center`}>
-                              <span className={`inline-block ${isExpanded ? 'w-9 py-1.5 text-xs' : 'w-6 py-0.5 text-[10px]'} rounded-xs font-bold ${
+                              <span className={`inline-block ${isExpanded ? 'w-9 py-1.5 text-xs' : 'w-6 py-0.5 text-xs'} rounded-xs font-bold ${
                                 row[k] >= 2
                                   ? 'bg-[#051C2C] text-white'
                                   : row[k] >= 1
@@ -3330,7 +3330,7 @@ export default function PpsrDashboard({
                 <button
                   type="button"
                   onClick={() => onNavigateToTab('initiate')}
-                  className="px-2.5 py-1 rounded text-[10px] font-mono font-bold bg-[#0D9488] hover:bg-[#0F766E] text-white cursor-pointer transition"
+                  className="px-2.5 py-1 rounded text-xs font-mono font-bold bg-[#0D9488] hover:bg-[#0F766E] text-white cursor-pointer transition"
                 >
                   + Initiate 8D
                 </button>
@@ -3342,7 +3342,7 @@ export default function PpsrDashboard({
             <div className={isExpanded ? 'flex-1 min-h-0 overflow-auto h-full' : 'overflow-x-auto max-h-72'}>
               <table className={`w-full text-left border-collapse font-mono ${isExpanded ? 'text-sm' : 'text-xs'}`}>
                 <thead>
-                  <tr className={`border-b ${isExpanded ? 'text-xs' : 'text-[10px]'} uppercase ${darkTheme ? 'border-slate-800 text-slate-400' : 'border-[#CBD5E1] text-[#475569] bg-[#F8FAFC]'}`}>
+                  <tr className={`border-b ${isExpanded ? 'text-xs' : 'text-xs'} uppercase ${darkTheme ? 'border-slate-800 text-slate-400' : 'border-[#CBD5E1] text-[#475569] bg-[#F8FAFC]'}`}>
                     <th className={isExpanded ? 'py-3.5 px-4' : 'py-2.5 px-3'}>PPSR ID</th>
                     <th className={isExpanded ? 'py-3.5 px-4' : 'py-2.5 px-3'}>Problem Title &amp; Component</th>
                     <th className={isExpanded ? 'py-3.5 px-4' : 'py-2.5 px-3'}>Project Leader</th>
@@ -3396,7 +3396,7 @@ export default function PpsrDashboard({
                               </span>
                             </>
                           ) : (
-                            <span className="text-[10px] text-slate-400 font-medium">Pending Audit</span>
+                            <span className="text-xs text-slate-400 font-medium">Pending Audit</span>
                           )}
                         </td>
                         <td className={`${isExpanded ? 'py-3.5 px-4' : 'py-2.5 px-3'} text-right font-black tabular-nums whitespace-nowrap ${
@@ -3405,7 +3405,7 @@ export default function PpsrDashboard({
                           {rowSavings > 0 ? formatIndianRupees(rowSavings) : '₹0'}
                         </td>
                         <td className={`${isExpanded ? 'py-3.5 px-4' : 'py-2.5 px-3'} text-center whitespace-nowrap`}>
-                          <span className={`px-2 py-0.5 rounded-xs ${isExpanded ? 'text-xs' : 'text-[10px]'} font-black uppercase ${
+                          <span className={`px-2 py-0.5 rounded-xs ${isExpanded ? 'text-xs' : 'text-xs'} font-black uppercase ${
                             r.status === 'Closed'
                               ? 'bg-[#F0FDFA] text-[#0F766E] border border-[#99F6E4]'
                               : r.status === 'In-Progress'
@@ -3415,7 +3415,7 @@ export default function PpsrDashboard({
                             {r.status}
                           </span>
                         </td>
-                        <td className={`${isExpanded ? 'py-3.5 px-4' : 'py-2.5 px-3'} text-center whitespace-nowrap text-[10px] font-mono`}>
+                        <td className={`${isExpanded ? 'py-3.5 px-4' : 'py-2.5 px-3'} text-center whitespace-nowrap text-xs font-mono`}>
                           <div className="font-bold text-[#005EB8]">
                             O: {formatShortDateLabel(getEffectiveOpeningDateStr(r))}
                           </div>
@@ -3434,7 +3434,7 @@ export default function PpsrDashboard({
                                   e.stopPropagation();
                                   onInspectReport(r);
                                 }}
-                                className={`${isExpanded ? 'px-3 py-1.5 text-xs' : 'px-2 py-1 text-[10px]'} rounded bg-[#051C2C] hover:bg-[#005EB8] text-white font-bold inline-flex items-center gap-1 cursor-pointer`}
+                                className={`${isExpanded ? 'px-3 py-1.5 text-xs' : 'px-2 py-1 text-xs'} rounded bg-[#051C2C] hover:bg-[#005EB8] text-white font-bold inline-flex items-center gap-1 cursor-pointer`}
                               >
                                 <Eye className="w-3 h-3" />
                                 <span>8D Sheet</span>
@@ -3447,7 +3447,7 @@ export default function PpsrDashboard({
                                   e.stopPropagation();
                                   onPresentReport(r);
                                 }}
-                                className={`${isExpanded ? 'px-3 py-1.5 text-xs' : 'px-2 py-1 text-[10px]'} rounded bg-[#005EB8] hover:bg-[#004C97] text-white font-bold inline-flex items-center gap-1 cursor-pointer`}
+                                className={`${isExpanded ? 'px-3 py-1.5 text-xs' : 'px-2 py-1 text-xs'} rounded bg-[#005EB8] hover:bg-[#004C97] text-white font-bold inline-flex items-center gap-1 cursor-pointer`}
                               >
                                 <Compass className="w-3 h-3" />
                                 <span>Present</span>
@@ -3491,7 +3491,7 @@ export default function PpsrDashboard({
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-mono font-black uppercase px-2 py-0.5 rounded bg-[#0D9488] text-white">
+                    <span className="text-xs font-mono font-black uppercase px-2 py-0.5 rounded bg-[#0D9488] text-white">
                       2026 GO-LIVE DATA ARCHITECTURE
                     </span>
                     <span className="text-xs font-mono text-sky-300">
@@ -3519,7 +3519,7 @@ export default function PpsrDashboard({
                 {/* Step 1: Download Template */}
                 <div className="bg-white p-5 rounded-xl border border-[#CBD5E1] border-t-4 border-t-[#051C2C] flex flex-col justify-between space-y-3">
                   <div>
-                    <span className="text-[10px] font-mono font-black uppercase px-2 py-0.5 rounded bg-[#EFF6FF] text-[#005EB8]">
+                    <span className="text-xs font-mono font-black uppercase px-2 py-0.5 rounded bg-[#EFF6FF] text-[#005EB8]">
                       STEP 1 · OFFICIAL CSV TEMPLATE
                     </span>
                     <h3 className="text-sm font-black mt-2 text-[#051C2C]">
@@ -3542,7 +3542,7 @@ export default function PpsrDashboard({
                 {/* Step 2: Upload Filled Template */}
                 <div className="bg-white p-5 rounded-xl border border-[#CBD5E1] border-t-4 border-t-[#005EB8] flex flex-col justify-between space-y-3">
                   <div>
-                    <span className="text-[10px] font-mono font-black uppercase px-2 py-0.5 rounded bg-[#EFF6FF] text-[#005EB8]">
+                    <span className="text-xs font-mono font-black uppercase px-2 py-0.5 rounded bg-[#EFF6FF] text-[#005EB8]">
                       STEP 2 · UPLOAD STATIC PRE-2026 DATA
                     </span>
                     <h3 className="text-sm font-black mt-2 text-[#051C2C]">
@@ -3574,7 +3574,7 @@ export default function PpsrDashboard({
                 {/* Step 3: 2026+ Live Stream Status */}
                 <div className="bg-white p-5 rounded-xl border border-[#CBD5E1] border-t-4 border-t-[#0D9488] flex flex-col justify-between space-y-3">
                   <div>
-                    <span className="text-[10px] font-mono font-black uppercase px-2 py-0.5 rounded bg-[#F0FDFA] text-[#0F766E] border border-[#99F6E4]">
+                    <span className="text-xs font-mono font-black uppercase px-2 py-0.5 rounded bg-[#F0FDFA] text-[#0F766E] border border-[#99F6E4]">
                       STEP 3 · 2026 ONWARDS LIVE STREAM
                     </span>
                     <h3 className="text-sm font-black mt-2 text-[#051C2C]">
@@ -3586,13 +3586,13 @@ export default function PpsrDashboard({
                   </div>
                   <div className="p-3 rounded-xl bg-[#F0FDFA] border border-[#99F6E4] font-mono text-xs flex items-center justify-between">
                     <div>
-                      <span className="text-[10px] text-[#0F766E] font-bold block uppercase">2026 Live 8Ds</span>
+                      <span className="text-xs text-[#0F766E] font-bold block uppercase">2026 Live 8Ds</span>
                       <span className="text-base font-black text-[#051C2C]">
                         {live2026Stats.totalLogged} Logged ({live2026Stats.closedCount} Closed)
                       </span>
                     </div>
                     <div className="text-right">
-                      <span className="text-[10px] text-[#0F766E] font-bold block uppercase">2026 Live Savings</span>
+                      <span className="text-xs text-[#0F766E] font-bold block uppercase">2026 Live Savings</span>
                       <span className="text-base font-black text-[#0D9488]">{formatIndianRupeesCompact(live2026Stats.costSavedINR)}</span>
                     </div>
                   </div>
@@ -3606,7 +3606,7 @@ export default function PpsrDashboard({
                     <h3 className="text-xs font-black uppercase font-mono text-[#051C2C]">
                       Interactive Pre-2026 PPSR Baseline Editor (Edit Cells Directly or Upload CSV Above)
                     </h3>
-                    <p className="text-[11px] text-[#475569]">
+                    <p className="text-xs text-[#475569]">
                       Modify any pre-2026 historical year below and click &ldquo;Save &amp; Apply Baseline&rdquo; to update the dashboard immediately.
                     </p>
                   </div>
@@ -3650,7 +3650,7 @@ export default function PpsrDashboard({
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse font-mono text-xs">
                     <thead>
-                      <tr className="bg-[#051C2C] text-white text-[10px] uppercase">
+                      <tr className="bg-[#051C2C] text-white text-xs uppercase">
                         <th className="py-2.5 px-3">Year</th>
                         <th className="py-2.5 px-3">Data Mode</th>
                         <th className="py-2.5 px-3">Closed 8Ds</th>
@@ -3679,7 +3679,7 @@ export default function PpsrDashboard({
                             />
                           </td>
                           <td className="py-2 px-3">
-                            <span className="px-2 py-0.5 rounded-xs text-[9px] font-bold bg-[#EFF6FF] text-[#005EB8] border border-[#BFDBFE]">
+                            <span className="px-2 py-0.5 rounded-xs text-xs font-bold bg-[#EFF6FF] text-[#005EB8] border border-[#BFDBFE]">
                               STATIC TEMPLATE
                             </span>
                           </td>
@@ -3788,7 +3788,7 @@ export default function PpsrDashboard({
                       <tr className="bg-[#F0FDFA] border-t-2 border-[#0D9488] font-bold">
                         <td className="py-2.5 px-3 font-black text-[#0F766E]">2026 YTD</td>
                         <td className="py-2.5 px-3">
-                          <span className="px-2 py-0.5 rounded-xs text-[9px] font-black bg-[#0D9488] text-white">
+                          <span className="px-2 py-0.5 rounded-xs text-xs font-black bg-[#0D9488] text-white">
                             LIVE DATA (AUTO)
                           </span>
                         </td>
@@ -3804,7 +3804,7 @@ export default function PpsrDashboard({
                         <td className="py-2.5 px-3">{live2026Stats.weldingCount}</td>
                         <td className="py-2.5 px-3">{live2026Stats.paintAssemblyCount}</td>
                         <td className="py-2.5 px-3">{live2026Stats.topProblemSolver}</td>
-                        <td className="py-2.5 px-3 text-center text-[10px] text-[#0F766E]">Live Stream</td>
+                        <td className="py-2.5 px-3 text-center text-xs text-[#0F766E]">Live Stream</td>
                       </tr>
                     </tbody>
                   </table>
@@ -3858,7 +3858,7 @@ export default function PpsrDashboard({
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-mono font-black uppercase px-2 py-0.5 rounded bg-amber-400 text-slate-950">
+                    <span className="text-xs font-mono font-black uppercase px-2 py-0.5 rounded bg-amber-400 text-slate-950">
                       PLANT RANK #{inspectedLeaderObj.rank} 8D TOPPER
                     </span>
                     <span className="text-xs font-mono text-sky-300">
@@ -3884,17 +3884,17 @@ export default function PpsrDashboard({
             <div className="flex-1 overflow-y-auto p-6 space-y-6 bg-[#F4F6F9]">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div className="bg-white p-4 rounded-xl border border-[#CBD5E1] border-t-4 border-t-[#051C2C]">
-                  <span className="text-[10px] font-mono font-bold uppercase text-[#475569] block">Plant Rank</span>
+                  <span className="text-xs font-mono font-bold uppercase text-[#475569] block">Plant Rank</span>
                   <span className="text-3xl font-black font-mono text-[#051C2C] mt-1 block">#{inspectedLeaderObj.rank}</span>
                 </div>
                 <div className="bg-white p-4 rounded-xl border border-[#CBD5E1] border-t-4 border-t-[#005EB8]">
-                  <span className="text-[10px] font-mono font-bold uppercase text-[#475569] block">Total 8D Reports Led</span>
+                  <span className="text-xs font-mono font-bold uppercase text-[#475569] block">Total 8D Reports Led</span>
                   <span className="text-3xl font-black font-mono text-[#005EB8] mt-1 block">
                     {inspectedLeaderObj.total} <span className="text-sm text-slate-400">({inspectedLeaderObj.closed} Closed)</span>
                   </span>
                 </div>
                 <div className="bg-white p-4 rounded-xl border border-[#CBD5E1] border-t-4 border-t-[#0D9488]">
-                  <span className="text-[10px] font-mono font-bold uppercase text-[#475569] block">Avg Defect Reduction</span>
+                  <span className="text-xs font-mono font-bold uppercase text-[#475569] block">Avg Defect Reduction</span>
                   <span className="text-2xl font-black font-mono text-[#0D9488] mt-1 block">
                     {inspectedLeaderObj.beforePct !== null && inspectedLeaderObj.afterPct !== null
                       ? `${inspectedLeaderObj.beforePct}% → ${inspectedLeaderObj.afterPct}%`
@@ -3902,7 +3902,7 @@ export default function PpsrDashboard({
                   </span>
                 </div>
                 <div className="bg-white p-4 rounded-xl border border-[#CBD5E1] border-t-4 border-t-[#D97706]">
-                  <span className="text-[10px] font-mono font-bold uppercase text-[#475569] block">Total Annualized Savings</span>
+                  <span className="text-xs font-mono font-bold uppercase text-[#475569] block">Total Annualized Savings</span>
                   <span className="text-2xl font-black font-mono text-[#0D9488] mt-1 block">
                     {formatIndianRupees(inspectedLeaderObj.savings)}
                   </span>
@@ -3935,7 +3935,7 @@ export default function PpsrDashboard({
                         <h4 className="text-sm font-black text-[#051C2C] mt-1">{r.title}</h4>
                         <p className="text-xs text-[#475569] mt-1 line-clamp-2">{r.problemStatement}</p>
                       </div>
-                      <div className="pt-2 border-t border-slate-200 flex items-center justify-between text-[11px] font-mono">
+                      <div className="pt-2 border-t border-slate-200 flex items-center justify-between text-xs font-mono">
                         <span>{shortPlantName(r.plant)}{r.lineStation ? ` · ${r.lineStation}` : ''}</span>
                         <span className="font-bold text-[#051C2C] underline">Inspect 8D Sheet →</span>
                       </div>

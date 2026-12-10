@@ -64,21 +64,21 @@ export default function AccidentReportPrintView({ report, onClose }: AccidentRep
               <div className="text-center font-bold text-base tracking-widest uppercase">
                 ACCIDENT REPORT
               </div>
-              <div className="text-right text-[11px] italic font-mono">
+              <div className="text-right text-xs italic font-mono">
                 Page 01 of 02
               </div>
             </div>
 
-            <div className="text-[10px] text-center font-semibold uppercase tracking-wider text-slate-700 border-b border-black pb-1">
+            <div className="text-xs text-center font-semibold uppercase tracking-wider text-slate-700 border-b border-black pb-1">
               (TO BE FILLED IN BY PROCESS OWNER/H.O.D. ON DUTY WITHIN 08 HRS OF ACCIDENT AND SUBMIT)
             </div>
 
-            <div className="text-[9px] uppercase tracking-wider font-semibold border-b border-black pb-1">
+            <div className="text-xs uppercase tracking-wider font-semibold border-b border-black pb-1">
               <strong>DISTRIBUTION:</strong> ORIGINAL - EHS Dept., <strong>1st COPY</strong> - HR Dept. &amp; <strong>2nd COPY</strong> - Your Own Dept.
             </div>
 
             {/* Division, Dates, Dept */}
-            <div className="grid grid-cols-2 border border-black divide-x divide-black text-[11px]">
+            <div className="grid grid-cols-2 border border-black divide-x divide-black text-xs">
               <div className="p-1.5 space-y-1">
                 <div><strong>Division:</strong> <span className="font-semibold">{report.division}</span></div>
                 <div><strong>Department where accident occurred:</strong> <span className="font-semibold">{report.department}</span></div>
@@ -93,7 +93,7 @@ export default function AccidentReportPrintView({ report, onClose }: AccidentRep
             </div>
 
             {/* Leading Activity Checkboxes */}
-            <div className="border border-black p-2 text-[11px]">
+            <div className="border border-black p-2 text-xs">
               <div className="font-bold mb-1.5">Leading Activity :</div>
               <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
                 <div className="flex items-center space-x-1.5">
@@ -137,7 +137,7 @@ export default function AccidentReportPrintView({ report, onClose }: AccidentRep
 
             {/* Brief Description */}
             <div className="border border-black">
-              <div className="bg-slate-200 px-2 py-1 font-bold text-[10px] uppercase border-b border-black">
+              <div className="bg-slate-200 px-2 py-1 font-bold text-xs uppercase border-b border-black">
                 Brief Description of Accident (Explain What happened, When &amp; How it happened?)
               </div>
               <div className="p-2.5 font-bold text-xs uppercase min-h-[44px]">
@@ -147,7 +147,7 @@ export default function AccidentReportPrintView({ report, onClose }: AccidentRep
 
             {/* Immediate Corrective Actions */}
             <div className="border border-black">
-              <div className="bg-slate-200 px-2 py-1 font-bold text-[10px] uppercase border-b border-black">
+              <div className="bg-slate-200 px-2 py-1 font-bold text-xs uppercase border-b border-black">
                 Immediate Corrective Actions Initiated / Taken
               </div>
               <div className="p-2 font-medium text-xs min-h-[36px]">
@@ -156,7 +156,7 @@ export default function AccidentReportPrintView({ report, onClose }: AccidentRep
             </div>
 
             {/* Injured Person Info Table */}
-            <div className="border border-black text-[11px] divide-y divide-black">
+            <div className="border border-black text-xs divide-y divide-black">
               <div className="grid grid-cols-3 divide-x divide-black">
                 <div className="p-1.5"><strong>Name of Injured:</strong> <span className="font-bold uppercase">{report.nameOfInjured}</span></div>
                 <div className="p-1.5"><strong>Ticket No.:</strong> <span className="font-mono font-bold">{report.ticketNo}</span></div>
@@ -179,7 +179,7 @@ export default function AccidentReportPrintView({ report, onClose }: AccidentRep
             </div>
 
             {/* Witnesses */}
-            <div className="border border-black text-[11px] divide-y divide-black">
+            <div className="border border-black text-xs divide-y divide-black">
               <div className="grid grid-cols-2 divide-x divide-black">
                 <div className="p-1.5">
                   <strong>Names of Witness (1):</strong> {report.witnesses?.[0]?.name || '—'}
@@ -205,7 +205,7 @@ export default function AccidentReportPrintView({ report, onClose }: AccidentRep
             </div>
 
             {/* Manager Sign-off */}
-            <div className="grid grid-cols-3 border border-black divide-x divide-black text-[11px]">
+            <div className="grid grid-cols-3 border border-black divide-x divide-black text-xs">
               <div className="p-2 space-y-2">
                 <div><strong>Signature:</strong> <span className="italic">Signed</span></div>
                 <div><strong>Name of Manager:</strong> {report.managerName || 'Sunil More'}</div>
@@ -224,7 +224,7 @@ export default function AccidentReportPrintView({ report, onClose }: AccidentRep
               <div className="bg-slate-300 px-3 py-1.5 font-black text-center text-xs uppercase tracking-wider border-b border-black">
                 This Section TO BE FILLED BY MEDICAL OFFICER (Doctor)
               </div>
-              <div className="p-2.5 text-[11px] divide-y divide-black/50 space-y-2">
+              <div className="p-2.5 text-xs divide-y divide-black/50 space-y-2">
                 <div className="grid grid-cols-2 gap-2 pb-1.5">
                   <div><strong>Body Part Injured:</strong> <span className="font-bold uppercase text-rose-950">{report.bodyPartInjured}</span></div>
                   <div><strong>Nature of Injury:</strong> <span className="font-bold uppercase text-rose-950">{report.natureOfInjury}</span></div>
@@ -247,7 +247,7 @@ export default function AccidentReportPrintView({ report, onClose }: AccidentRep
               </div>
             </div>
 
-            <div className="flex justify-between items-center text-[10px] text-slate-500 font-mono pt-1">
+            <div className="flex justify-between items-center text-xs text-slate-500 font-mono pt-1">
               <span>Standard EHS Incident Form (First-Aid / LTI)</span>
               <span>Record No.: <strong>{report.recordNo}</strong></span>
             </div>
@@ -265,7 +265,7 @@ export default function AccidentReportPrintView({ report, onClose }: AccidentRep
               <div className="text-center font-bold text-base tracking-widest uppercase">
                 ACCIDENT REPORT
               </div>
-              <div className="text-right text-[11px] italic font-mono">
+              <div className="text-right text-xs italic font-mono">
                 Page 02 of 02
               </div>
             </div>
@@ -286,7 +286,7 @@ export default function AccidentReportPrintView({ report, onClose }: AccidentRep
               <div className="bg-slate-300 px-3 py-1 font-bold text-center text-xs uppercase tracking-wider border-b border-black">
                 Describe the Causes (What went wrong?) · 5-Why Analysis
               </div>
-              <div className="p-3 text-[11px] space-y-2">
+              <div className="p-3 text-xs space-y-2">
                 <div className="grid grid-cols-1 divide-y divide-black/30 border border-black">
                   <div className="p-1.5 flex items-start space-x-2">
                     <span className="font-bold w-16 text-slate-800 shrink-0 font-mono">Why 1:</span>
@@ -322,7 +322,7 @@ export default function AccidentReportPrintView({ report, onClose }: AccidentRep
               <div className="bg-slate-300 px-3 py-1 font-bold text-center text-xs uppercase tracking-wider border-b border-black">
                 CORRECTIVE ACTION(S)
               </div>
-              <table className="w-full text-left text-[11px] border-collapse">
+              <table className="w-full text-left text-xs border-collapse">
                 <thead>
                   <tr className="bg-slate-100 border-b border-black divide-x divide-black font-bold">
                     <th className="px-2 py-1 w-12 text-center">Sr. No.</th>
@@ -355,7 +355,7 @@ export default function AccidentReportPrintView({ report, onClose }: AccidentRep
               <div className="bg-slate-300 px-3 py-1 font-bold text-center text-xs uppercase tracking-wider border-b border-black">
                 INVESTIGATION DONE BY
               </div>
-              <table className="w-full text-left text-[11px] border-collapse">
+              <table className="w-full text-left text-xs border-collapse">
                 <thead>
                   <tr className="bg-slate-100 border-b border-black divide-x divide-black font-bold">
                     <th className="px-2 py-1 w-12 text-center">Sr. No.</th>
@@ -383,7 +383,7 @@ export default function AccidentReportPrintView({ report, onClose }: AccidentRep
               </table>
             </div>
 
-            <div className="flex justify-between items-center text-[10px] text-slate-500 font-mono pt-1">
+            <div className="flex justify-between items-center text-xs text-slate-500 font-mono pt-1">
               <span>Investigation Closed &amp; Archived in Shopfloor MS</span>
               <span>Record No: <strong>{report.recordNo}</strong></span>
             </div>

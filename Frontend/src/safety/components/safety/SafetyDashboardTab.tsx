@@ -43,7 +43,7 @@ export default function SafetyDashboardTab({
         <div className="flex items-center space-x-3">
           <ShieldCheck className="w-6 h-6 text-emerald-400 shrink-0" />
           <div>
-            <span className="text-[10px] font-bold text-emerald-400 font-mono tracking-widest uppercase block">
+            <span className="text-xs font-bold text-emerald-400 font-mono tracking-widest uppercase block">
               Zero Harm Metrics
             </span>
             <h2 className="text-xl font-bold tracking-tight text-white">
@@ -57,7 +57,7 @@ export default function SafetyDashboardTab({
             <div className="text-3xl font-black font-mono text-emerald-400 tracking-tight">
               {daysWithoutLTI}
             </div>
-            <div className="text-[10px] uppercase font-bold text-slate-300 tracking-wider">
+            <div className="text-xs uppercase font-bold text-slate-300 tracking-wider">
               Safe Days Without LTI
             </div>
           </div>
@@ -137,7 +137,7 @@ export default function SafetyDashboardTab({
           <div className="flex flex-col items-center justify-center py-4 space-y-2">
             <div className="w-44 bg-rose-700 text-white text-center py-2 rounded-t-xl shadow-xs">
               <div className="text-xs uppercase font-bold tracking-wider">Accidents</div>
-              <div className="text-lg font-black font-mono">{totalAccidents} <span className="text-[10px] font-normal">({lostTimeAccidents} LTI / {firstAidAccidents} First-Aid)</span></div>
+              <div className="text-lg font-black font-mono">{totalAccidents} <span className="text-xs font-normal">({lostTimeAccidents} LTI / {firstAidAccidents} First-Aid)</span></div>
             </div>
 
             <div className="w-72 bg-amber-500 text-white text-center py-2.5 shadow-xs">
@@ -215,11 +215,11 @@ export default function SafetyDashboardTab({
 
           <div className="pt-3 border-t border-slate-100 grid grid-cols-2 gap-3 text-center">
             <div className="bg-slate-50 p-3 rounded-xl border border-slate-200">
-              <div className="text-[10px] text-slate-500 font-bold uppercase">Unsafe Conditions</div>
+              <div className="text-xs text-slate-500 font-bold uppercase">Unsafe Conditions</div>
               <div className="text-xl font-bold font-mono text-amber-700 mt-0.5">{unsafeConditionCount}</div>
             </div>
             <div className="bg-slate-50 p-3 rounded-xl border border-slate-200">
-              <div className="text-[10px] text-slate-500 font-bold uppercase">Unsafe Acts</div>
+              <div className="text-xs text-slate-500 font-bold uppercase">Unsafe Acts</div>
               <div className="text-xl font-bold font-mono text-rose-700 mt-0.5">{unsafeActCount}</div>
             </div>
           </div>
@@ -234,7 +234,7 @@ export default function SafetyDashboardTab({
               <Target className="w-5 h-5" />
             </div>
             <div>
-              <div className="text-[10px] text-rose-300 font-mono uppercase">5×5 Priority Grid</div>
+              <div className="text-xs text-rose-300 font-mono uppercase">5×5 Priority Grid</div>
               <h3 className="text-sm font-bold text-white">Risk Assessment Matrix</h3>
             </div>
           </div>
@@ -253,7 +253,7 @@ export default function SafetyDashboardTab({
               <Clock className="w-5 h-5" />
             </div>
             <div>
-              <div className="text-[10px] text-amber-300 font-mono uppercase">5-Stage Stepper</div>
+              <div className="text-xs text-amber-300 font-mono uppercase">5-Stage Stepper</div>
               <h3 className="text-sm font-bold text-white">Incident Timeline</h3>
             </div>
           </div>

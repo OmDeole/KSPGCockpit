@@ -191,7 +191,7 @@ export default function ExecutiveAnalyticsBoard({ kaizens = [], onSelectKaizen }
               <BarChart3 className="w-6 h-6" />
             </div>
             <div>
-              <span className="text-[10px] font-mono font-black uppercase text-sky-400 tracking-wider block">
+              <span className="text-xs font-mono font-black uppercase text-sky-400 tracking-wider block">
                 EXECUTIVE YoY GROWTH
               </span>
               <h2 className="text-xl font-black font-display text-white">
@@ -222,7 +222,7 @@ export default function ExecutiveAnalyticsBoard({ kaizens = [], onSelectKaizen }
                 <h3 className="text-center font-bold text-sm tracking-wide text-white uppercase font-sans">
                   No. of Kaizens - Implemented YoY
                 </h3>
-                <span className="text-[10px] font-mono text-sky-400">Scale: 0–{yoyCountMax}</span>
+                <span className="text-xs font-mono text-sky-400">Scale: 0–{yoyCountMax}</span>
               </div>
 
               {/* Dynamic SVG Bar + Trend Line */}
@@ -301,7 +301,7 @@ export default function ExecutiveAnalyticsBoard({ kaizens = [], onSelectKaizen }
                 <h3 className="text-center font-bold text-sm tracking-wide text-white uppercase font-sans">
                   NO. OF KAIZENS PER EMPLOYEE
                 </h3>
-                <span className="text-[10px] font-mono text-emerald-400">Ratio (Max {yoyPerEmpMax})</span>
+                <span className="text-xs font-mono text-emerald-400">Ratio (Max {yoyPerEmpMax})</span>
               </div>
 
               {/* Dynamic SVG Line Chart */}
@@ -392,7 +392,7 @@ export default function ExecutiveAnalyticsBoard({ kaizens = [], onSelectKaizen }
             <h3 className="text-center font-extrabold text-base tracking-wider text-white font-sans uppercase">
               YoY: Cost Saved/Avoided (INR)
             </h3>
-            <span className="text-[10px] font-mono text-lime-300">Scale: 0–{formatIndianRupees(maxSavingsVal)}</span>
+            <span className="text-xs font-mono text-lime-300">Scale: 0–{formatIndianRupees(maxSavingsVal)}</span>
           </div>
 
           <div className="relative w-full h-72">
@@ -505,7 +505,7 @@ export default function ExecutiveAnalyticsBoard({ kaizens = [], onSelectKaizen }
 
             {/* Year Slicer */}
             <div className="space-y-1">
-              <span className="text-[10px] text-slate-400 font-bold uppercase flex items-center space-x-1">
+              <span className="text-xs text-slate-400 font-bold uppercase flex items-center space-x-1">
                 <Calendar className="w-3 h-3 text-sky-400" />
                 <span>Year Slicer</span>
               </span>
@@ -522,7 +522,7 @@ export default function ExecutiveAnalyticsBoard({ kaizens = [], onSelectKaizen }
 
             {/* Timeline Slicer */}
             <div className="space-y-1">
-              <span className="text-[10px] text-slate-400 font-bold uppercase flex items-center space-x-1">
+              <span className="text-xs text-slate-400 font-bold uppercase flex items-center space-x-1">
                 <Calendar className="w-3 h-3 text-sky-400" />
                 <span>Month Timeline</span>
               </span>
@@ -540,7 +540,7 @@ export default function ExecutiveAnalyticsBoard({ kaizens = [], onSelectKaizen }
 
             {/* Type Slicer */}
             <div className="space-y-1">
-              <span className="text-[10px] text-slate-400 font-bold uppercase flex items-center space-x-1">
+              <span className="text-xs text-slate-400 font-bold uppercase flex items-center space-x-1">
                 <Layers className="w-3 h-3 text-amber-400" />
                 <span>Type Slicer</span>
               </span>
@@ -550,7 +550,7 @@ export default function ExecutiveAnalyticsBoard({ kaizens = [], onSelectKaizen }
                     key={t}
                     type="button"
                     onClick={() => setSelectedType(t as any)}
-                    className={`flex-1 py-1.5 text-[11px] font-bold transition cursor-pointer ${selectedType === t ? 'bg-amber-500 text-slate-950 font-black' : 'text-slate-300 hover:bg-slate-800'
+                    className={`flex-1 py-1.5 text-xs font-bold transition cursor-pointer ${selectedType === t ? 'bg-amber-500 text-slate-950 font-black' : 'text-slate-300 hover:bg-slate-800'
                       }`}
                   >
                     {t}
@@ -561,7 +561,7 @@ export default function ExecutiveAnalyticsBoard({ kaizens = [], onSelectKaizen }
 
             {/* Status Slicer */}
             <div className="space-y-1">
-              <span className="text-[10px] text-slate-400 font-bold uppercase flex items-center space-x-1">
+              <span className="text-xs text-slate-400 font-bold uppercase flex items-center space-x-1">
                 <Filter className="w-3 h-3 text-emerald-400" />
                 <span>Status Slicer</span>
               </span>
@@ -571,7 +571,7 @@ export default function ExecutiveAnalyticsBoard({ kaizens = [], onSelectKaizen }
                     key={s}
                     type="button"
                     onClick={() => setSelectedStatus(s as any)}
-                    className={`flex-1 py-1.5 text-[10px] font-bold transition cursor-pointer ${selectedStatus === s ? 'bg-emerald-500 text-slate-950 font-black' : 'text-slate-300 hover:bg-slate-800'
+                    className={`flex-1 py-1.5 text-xs font-bold transition cursor-pointer ${selectedStatus === s ? 'bg-emerald-500 text-slate-950 font-black' : 'text-slate-300 hover:bg-slate-800'
                       }`}
                   >
                     {s}
@@ -582,7 +582,7 @@ export default function ExecutiveAnalyticsBoard({ kaizens = [], onSelectKaizen }
 
             {/* Minifactory Slicer */}
             <div className="space-y-1">
-              <span className="text-[10px] text-slate-400 font-bold uppercase flex items-center space-x-1">
+              <span className="text-xs text-slate-400 font-bold uppercase flex items-center space-x-1">
                 <Building2 className="w-3 h-3 text-indigo-400" />
                 <span>Minifactory / Dept</span>
               </span>
@@ -643,7 +643,7 @@ export default function ExecutiveAnalyticsBoard({ kaizens = [], onSelectKaizen }
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
                   <span className="text-xl font-black font-mono text-white">{total} Total</span>
-                  <span className="text-[10px] text-slate-300 font-mono">100% Submissions</span>
+                  <span className="text-xs text-slate-300 font-mono">100% Submissions</span>
                 </div>
               </div>
 
@@ -765,7 +765,7 @@ export default function ExecutiveAnalyticsBoard({ kaizens = [], onSelectKaizen }
                 </svg>
               </div>
 
-              <div className="grid grid-cols-2 gap-2 text-[11px] font-mono flex-1">
+              <div className="grid grid-cols-2 gap-2 text-xs font-mono flex-1">
                 {deptVolume.map(d => (
                   <div key={d.code} className="flex items-center space-x-1.5">
                     <div className="w-2.5 h-2.5 rounded-xs shrink-0" style={{ backgroundColor: d.color }} />
@@ -810,7 +810,7 @@ export default function ExecutiveAnalyticsBoard({ kaizens = [], onSelectKaizen }
                 </svg>
               </div>
 
-              <div className="space-y-1.5 text-[11px] font-mono flex-1">
+              <div className="space-y-1.5 text-xs font-mono flex-1">
                 {deptSavings.slice(0, 4).map(d => (
                   <div key={d.code} className="flex items-center justify-between text-slate-200 font-bold border-b border-slate-700/60 pb-1">
                     <span className="flex items-center space-x-1.5">

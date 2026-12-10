@@ -5,7 +5,7 @@ import KaizenPresentationMode from './KaizenPresentationMode';
 import KaizenImpactModal from './KaizenImpactModal';
 import PhotoZoomModal from '../shared/components/PhotoZoomModal';
 import { formatIndianRupees } from '../utils';
-import { downloadElementAsPdf, triggerA4Print, triggerA3Print } from '../shared/utils/pdfExporter';
+import { downloadElementAsPdf, triggerA4Print, triggerA3Print } from '../lib/pdfExporter';
 
 interface KaizenReviewBoardProps {
   kaizens: Kaizen[];
@@ -203,7 +203,7 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
       <div className="bg-slate-900 text-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center space-x-2">
-            <span className="bg-amber-500/20 text-amber-400 border border-amber-500/30 font-mono text-[10px] font-black uppercase px-2 py-0.5 rounded-md">
+            <span className="bg-amber-500/20 text-amber-400 border border-amber-500/30 font-mono text-xs font-black uppercase px-2 py-0.5 rounded-md">
               CFT Committee Board
             </span>
             <span className="text-xs text-slate-400 font-mono">
@@ -297,7 +297,7 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
             
             {/* Status Filter */}
             <div className="space-y-1">
-              <label className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider block">
+              <label className="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider block">
                 Status
               </label>
               <select
@@ -315,7 +315,7 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
 
             {/* Month & Year Filter */}
             <div className="space-y-1">
-              <label className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider block">
+              <label className="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider block">
                 Month / Date
               </label>
               <select
@@ -332,7 +332,7 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
 
             {/* Minifactory Filter */}
             <div className="space-y-1">
-              <label className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider block">
+              <label className="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider block">
                 Minifactory
               </label>
               <select
@@ -349,7 +349,7 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
 
             {/* Classification Filter */}
             <div className="space-y-1">
-              <label className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider block">
+              <label className="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider block">
                 Classification
               </label>
               <select
@@ -370,7 +370,7 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
         </div>
 
         {/* Filter Indicator */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 text-[11px] font-mono text-slate-500">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 text-xs font-mono text-slate-500">
           <div>
             Showing <strong className="text-slate-900">{filteredKaizens.length}</strong> of <strong className="text-slate-900">{kaizens.length}</strong> Kaizens in committee queue
           </div>
@@ -398,7 +398,7 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left border-collapse min-w-[1700px]">
               <thead>
-                <tr className="bg-slate-900 text-white font-mono text-[11px] uppercase tracking-wider">
+                <tr className="bg-slate-900 text-white font-mono text-xs uppercase tracking-wider">
                   <th className="p-3 border-r border-slate-800 w-[230px] bg-amber-500 text-slate-950 font-black text-center sticky left-0 z-10 shadow-xs">
                     ⚡ Committee Review Actions
                   </th>
@@ -439,7 +439,7 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
                             <button
                               type="button"
                               disabled
-                              className="px-2.5 py-1.5 bg-slate-100 text-slate-500 rounded-lg text-[10px] font-bold uppercase border border-slate-300 flex items-center space-x-1 cursor-not-allowed opacity-80"
+                              className="px-2.5 py-1.5 bg-slate-100 text-slate-500 rounded-lg text-xs font-bold uppercase border border-slate-300 flex items-center space-x-1 cursor-not-allowed opacity-80"
                               title="Committee Review is completed and decision is locked"
                             >
                               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
@@ -449,7 +449,7 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
                             <button
                               type="button"
                               onClick={() => openReviewModal(k)}
-                              className="px-2.5 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-lg text-[10px] font-black uppercase transition flex items-center space-x-1 cursor-pointer border border-amber-300 shadow-2xs"
+                              className="px-2.5 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-lg text-xs font-black uppercase transition flex items-center space-x-1 cursor-pointer border border-amber-300 shadow-2xs"
                               title="Audit PQCDSM, Cost Savings & Decision"
                             >
                               <UserCheck className="w-3.5 h-3.5" />
@@ -464,7 +464,7 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
                               setImpactModalKaizen(k);
                               setImpactModalMode('review');
                             }}
-                            className="px-2 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-[10px] font-bold transition flex items-center space-x-1 cursor-pointer border border-slate-800"
+                            className="px-2 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-bold transition flex items-center space-x-1 cursor-pointer border border-slate-800"
                             title="Evaluate 5M, Safety, PFD & PFMEA Impacts"
                           >
                             <Settings className="w-3 h-3 text-amber-400" />
@@ -478,7 +478,7 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
                               setSelectedId(k.id);
                               setViewMode('a3');
                             }}
-                            className="p-1.5 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-lg text-[10px] font-bold transition cursor-pointer border border-indigo-200"
+                            className="p-1.5 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-lg text-xs font-bold transition cursor-pointer border border-indigo-200"
                             title="Open A3 Sheet Replica View"
                           >
                             <FileText className="w-3.5 h-3.5" />
@@ -488,7 +488,7 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
                           <button
                             type="button"
                             onClick={() => setPresentingKaizen(k)}
-                            className="p-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg text-[10px] font-bold transition cursor-pointer border border-emerald-200"
+                            className="p-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg text-xs font-bold transition cursor-pointer border border-emerald-200"
                             title="Launch Fullscreen Slides"
                           >
                             <Compass className="w-3.5 h-3.5" />
@@ -500,30 +500,30 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
                       {/* SR No & Month */}
                       <td className="p-3 border-r border-slate-200 font-mono">
                         <span className="font-bold text-slate-900 block">{k.srNo}</span>
-                        <span className="text-[10px] text-slate-400 block">{k.month || k.suggestionDate}</span>
+                        <span className="text-xs text-slate-400 block">{k.month || k.suggestionDate}</span>
                       </td>
 
                       {/* Title & Initiator */}
                       <td className="p-3 border-r border-slate-200">
                         <span className="font-bold text-slate-900 block line-clamp-2 leading-snug">{k.title}</span>
-                        <span className="text-[11px] text-slate-500 block mt-0.5 font-medium">Logged by: {k.ideaBy}</span>
+                        <span className="text-xs text-slate-500 block mt-0.5 font-medium">Logged by: {k.ideaBy}</span>
                       </td>
 
                       {/* Location */}
-                      <td className="p-3 border-r border-slate-200 text-[11px]">
+                      <td className="p-3 border-r border-slate-200 text-xs">
                         <span className="font-bold text-slate-800 block">{k.minifactory}</span>
                         <span className="text-slate-500 block">{k.location}</span>
-                        <span className="text-slate-400 block text-[10px] font-mono">{k.machine}</span>
+                        <span className="text-slate-400 block text-xs font-mono">{k.machine}</span>
                       </td>
 
                       {/* Before Status */}
                       <td className="p-3 border-r border-slate-200">
-                        <p className="line-clamp-2 text-slate-700 text-[11px] leading-snug">{k.problemBefore}</p>
+                        <p className="line-clamp-2 text-slate-700 text-xs leading-snug">{k.problemBefore}</p>
                       </td>
 
                       {/* Countermeasure / After */}
                       <td className="p-3 border-r border-slate-200">
-                        <p className="line-clamp-2 text-slate-700 text-[11px] leading-snug">{k.counterMeasureAfter}</p>
+                        <p className="line-clamp-2 text-slate-700 text-xs leading-snug">{k.counterMeasureAfter}</p>
                       </td>
 
                       {/* PQCDSM Benefits */}
@@ -534,7 +534,7 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
                             return (
                               <div
                                 key={key}
-                                className={`text-[9px] font-black rounded py-0.5 uppercase ${
+                                className={`text-xs font-black rounded py-0.5 uppercase ${
                                   active ? 'bg-slate-900 text-emerald-400' : 'bg-slate-100 text-slate-300'
                                 }`}
                               >
@@ -552,7 +552,7 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
 
                       {/* Classification */}
                       <td className="p-3 border-r border-slate-200 text-center">
-                        <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-extrabold font-mono uppercase ${
+                        <span className={`inline-block px-2 py-0.5 rounded text-xs font-extrabold font-mono uppercase ${
                           k.classification === 'Kaizen'
                             ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
                             : k.classification === 'Good Point'
@@ -565,7 +565,7 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
 
                       {/* Status */}
                       <td className="p-3 border-r border-slate-200 text-center">
-                        <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-extrabold font-mono uppercase ${
+                        <span className={`inline-block px-2 py-0.5 rounded text-xs font-extrabold font-mono uppercase ${
                           k.status === 'Approved'
                             ? 'bg-emerald-600 text-white'
                             : k.status === 'Pending'
@@ -586,7 +586,7 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
                             setImpactModalKaizen(k);
                             setImpactModalMode('review');
                           }}
-                          className={`w-full px-2 py-1 rounded-lg text-[9px] font-mono font-extrabold uppercase transition border flex items-center justify-center space-x-1 cursor-pointer ${
+                          className={`w-full px-2 py-1 rounded-lg text-xs font-mono font-extrabold uppercase transition border flex items-center justify-center space-x-1 cursor-pointer ${
                             k.impactAssessment?.overallClosureStatus === 'Fully Closed'
                               ? 'bg-emerald-100 text-emerald-800 border-emerald-300 hover:bg-emerald-200'
                               : k.impactAssessment?.overallClosureStatus === 'Actions Allocated'
@@ -633,7 +633,7 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
                 <span>Return to Audit Table</span>
               </button>
               <div>
-                <span className="text-[10px] font-mono uppercase font-black text-amber-400 tracking-wider block">
+                <span className="text-xs font-mono uppercase font-black text-amber-400 tracking-wider block">
                   📄 Pure A3 Paper Output View
                 </span>
                 <span className="text-xs sm:text-sm font-bold font-mono text-white">
@@ -645,7 +645,7 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
             {/* Quick Kaizen Selector & Print Button */}
             <div className="flex flex-wrap items-center gap-2">
               <div className="flex items-center space-x-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
-                <span className="text-[10px] font-mono text-slate-400 uppercase font-bold px-2">Select:</span>
+                <span className="text-xs font-mono text-slate-400 uppercase font-bold px-2">Select:</span>
                 <select
                   value={selectedId}
                   onChange={(e) => setSelectedId(e.target.value)}
@@ -722,7 +722,7 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
               <h1 className="text-2xl font-black tracking-widest text-slate-950 border-b border-slate-200 pb-1 uppercase font-mono">
                 KAIZEN SHEET
               </h1>
-              <p className="text-[11px] font-black text-slate-600 uppercase tracking-widest font-mono mt-1">
+              <p className="text-xs font-black text-slate-600 uppercase tracking-widest font-mono mt-1">
                 (CONTINUOUS IMPROVEMENT FORM)
               </p>
             </div>
@@ -730,19 +730,19 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
             {/* SHEET META TABLE GRID */}
             <div className="grid grid-cols-2 md:grid-cols-4 border-b-2 border-slate-900 text-xs font-mono">
               <div className="border-r border-b md:border-b-0 border-slate-900 p-3">
-                <span className="text-slate-500 block uppercase font-bold text-[9px]">Created by:</span>
+                <span className="text-slate-500 block uppercase font-bold text-xs">Created by:</span>
                 <span className="font-black text-slate-900 truncate block text-xs">{selectedKaizen.ideaBy}</span>
               </div>
               <div className="border-r border-b md:border-b-0 border-slate-900 p-3">
-                <span className="text-slate-500 block uppercase font-bold text-[9px]">Approved by:</span>
+                <span className="text-slate-500 block uppercase font-bold text-xs">Approved by:</span>
                 <span className="font-bold text-slate-800 truncate block text-xs">{selectedKaizen.approvedBy || "NOT DECIDED YET"}</span>
               </div>
               <div className="border-r border-slate-900 p-3">
-                <span className="text-slate-500 block uppercase font-bold text-[9px]">Document ID:</span>
+                <span className="text-slate-500 block uppercase font-bold text-xs">Document ID:</span>
                 <span className="font-black text-slate-950 block text-xs">{selectedKaizen.srNo}</span>
               </div>
               <div className="p-3 bg-slate-50">
-                <span className="text-slate-500 block uppercase font-bold text-[9px]">Version - Status:</span>
+                <span className="text-slate-500 block uppercase font-bold text-xs">Version - Status:</span>
                 <span className={`font-black block uppercase text-xs ${selectedKaizen.status === 'Pending' ? 'text-amber-600' : 'text-emerald-700'}`}>
                   V1.0 - {selectedKaizen.status}
                 </span>
@@ -751,7 +751,7 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
 
             {/* TITLE BAR */}
             <div className="p-4 bg-slate-100 border-b-2 border-slate-900">
-              <span className="text-[10px] font-mono font-bold text-slate-500 uppercase tracking-widest block">Kaizen Theme Title:</span>
+              <span className="text-xs font-mono font-bold text-slate-500 uppercase tracking-widest block">Kaizen Theme Title:</span>
               <h2 className="text-base font-black text-slate-900 font-mono mt-0.5">{selectedKaizen.title}</h2>
             </div>
 
@@ -775,20 +775,20 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
                 </p>
               </div>
 
-              <div className="md:col-span-3 p-3 bg-slate-50 text-[10px] space-y-2.5 font-mono">
-                <h4 className="font-bold border-b border-slate-300 pb-1 text-[11px] text-slate-700 uppercase">
+              <div className="md:col-span-3 p-3 bg-slate-50 text-xs space-y-2.5 font-mono">
+                <h4 className="font-bold border-b border-slate-300 pb-1 text-xs text-slate-700 uppercase">
                   Area of Implementation:
                 </h4>
                 <div>
-                  <span className="text-slate-400 uppercase font-bold block text-[9px]">Minifactory:</span>
+                  <span className="text-slate-400 uppercase font-bold block text-xs">Minifactory:</span>
                   <span className="text-slate-900 font-bold text-xs">{selectedKaizen.minifactory}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 uppercase font-bold block text-[9px]">Location:</span>
+                  <span className="text-slate-400 uppercase font-bold block text-xs">Location:</span>
                   <span className="text-slate-800 font-bold">{selectedKaizen.location}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 uppercase font-bold block text-[9px]">Machine / Station:</span>
+                  <span className="text-slate-400 uppercase font-bold block text-xs">Machine / Station:</span>
                   <span className="text-slate-800 font-bold">{selectedKaizen.machine}</span>
                 </div>
               </div>
@@ -800,8 +800,8 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
               {/* Photo Before */}
               <div className="md:col-span-5 border-r-2 border-slate-900 p-4">
                 <div className="flex items-center justify-between mb-2">
-                  <h4 className="text-[10px] font-black text-red-800 uppercase font-mono">📷 PHOTO : BEFORE IMPROVEMENT</h4>
-                  <span className="text-[9px] text-indigo-600 font-mono font-bold">🔍 Click photo to Zoom</span>
+                  <h4 className="text-xs font-black text-red-800 uppercase font-mono">📷 PHOTO : BEFORE IMPROVEMENT</h4>
+                  <span className="text-xs text-indigo-600 font-mono font-bold">🔍 Click photo to Zoom</span>
                 </div>
                 <div
                   onClick={() => setFullViewPhoto({
@@ -833,8 +833,8 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
               {/* Photo After */}
               <div className="md:col-span-4 border-r-2 border-slate-900 p-4">
                 <div className="flex items-center justify-between mb-2">
-                  <h4 className="text-[10px] font-black text-emerald-800 uppercase font-mono">📷 PHOTO : AFTER IMPROVEMENT</h4>
-                  <span className="text-[9px] text-indigo-600 font-mono font-bold">🔍 Click photo to Zoom</span>
+                  <h4 className="text-xs font-black text-emerald-800 uppercase font-mono">📷 PHOTO : AFTER IMPROVEMENT</h4>
+                  <span className="text-xs text-indigo-600 font-mono font-bold">🔍 Click photo to Zoom</span>
                 </div>
                 <div
                   onClick={() => setFullViewPhoto({
@@ -866,7 +866,7 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
               {/* Benefits Metric */}
               <div className="md:col-span-3 p-4 bg-slate-50 font-mono flex flex-col justify-between">
                 <div>
-                  <h4 className="text-[11px] font-black text-slate-800 uppercase border-b border-slate-300 pb-1 mb-3">
+                  <h4 className="text-xs font-black text-slate-800 uppercase border-b border-slate-300 pb-1 mb-3">
                     PQCDSM Benefits Metric:
                   </h4>
                   <div className="grid grid-cols-6 gap-1 text-center font-bold">
@@ -874,7 +874,7 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
                       const active = selectedKaizen.benefits?.[key];
                       return (
                         <div key={key}>
-                          <div className="text-[9px] uppercase text-slate-500">{key}</div>
+                          <div className="text-xs uppercase text-slate-500">{key}</div>
                           <div className={`mt-1 border text-xs py-1 rounded font-black ${
                             active ? 'bg-slate-900 border-slate-900 text-emerald-400' : 'border-slate-300 text-slate-300 bg-white'
                           }`}>
@@ -887,7 +887,7 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
                 </div>
 
                 <div className="mt-4 pt-3 border-t border-slate-200">
-                  <span className="text-[9px] uppercase font-bold text-slate-500 block">Audited Annual Savings:</span>
+                  <span className="text-xs uppercase font-bold text-slate-500 block">Audited Annual Savings:</span>
                   <span className="text-sm font-black text-emerald-700 font-mono">
                     {selectedKaizen.costSave ? formatIndianRupees(selectedKaizen.costSave) : '₹ 0 / year'}
                   </span>
@@ -905,7 +905,7 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
                 </p>
               </div>
 
-              <div className="md:col-span-4 border-l border-slate-200 pl-4 space-y-2 font-mono text-[11px]">
+              <div className="md:col-span-4 border-l border-slate-200 pl-4 space-y-2 font-mono text-xs">
                 <span className="font-bold text-slate-700 uppercase block border-b border-slate-200 pb-1">Sign-Offs:</span>
                 <div className="flex justify-between">
                   <span className="text-slate-500">Prepared By:</span>
@@ -966,7 +966,7 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
                 <UserCheck className="w-5 h-5" />
               </div>
               <div>
-                <span className="text-[10px] font-mono font-bold text-amber-400 uppercase tracking-widest">
+                <span className="text-xs font-mono font-bold text-amber-400 uppercase tracking-widest">
                   Committee Review & Audit ({reviewModalKaizen.srNo})
                 </span>
                 <h3 className="text-base font-bold text-slate-100 leading-snug">
@@ -980,7 +980,7 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
               {/* Classification & Status */}
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="text-[11px] font-mono text-slate-400 uppercase font-bold">
+                  <label className="text-xs font-mono text-slate-400 uppercase font-bold">
                     Kaizen Classification
                   </label>
                   <select
@@ -996,7 +996,7 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-[11px] font-mono text-slate-400 uppercase font-bold">
+                  <label className="text-xs font-mono text-slate-400 uppercase font-bold">
                     Approval Status
                   </label>
                   <select
@@ -1014,7 +1014,7 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
 
               {/* Cost Savings */}
               <div className="space-y-1">
-                <label className="text-[11px] font-mono text-slate-400 uppercase font-bold">
+                <label className="text-xs font-mono text-slate-400 uppercase font-bold">
                   Audited Annual Cost Savings (₹)
                 </label>
                 <input
@@ -1028,7 +1028,7 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
 
               {/* PQCDSM Benefits checkmarks */}
               <div className="space-y-1.5">
-                <label className="text-[11px] font-mono text-slate-400 uppercase font-bold">
+                <label className="text-xs font-mono text-slate-400 uppercase font-bold">
                   PQCDSM Benefit Areas
                 </label>
                 <div className="grid grid-cols-6 gap-1.5 font-mono">
@@ -1052,7 +1052,7 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
               {/* Sign-offs */}
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="text-[10px] font-mono text-slate-400 uppercase font-bold">Verified Sign-off</label>
+                  <label className="text-xs font-mono text-slate-400 uppercase font-bold">Verified Sign-off</label>
                   <input
                     type="text"
                     value={verifiedBy}
@@ -1061,7 +1061,7 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[10px] font-mono text-slate-400 uppercase font-bold">Approved Sign-off</label>
+                  <label className="text-xs font-mono text-slate-400 uppercase font-bold">Approved Sign-off</label>
                   <input
                     type="text"
                     value={approvedBy}
@@ -1073,7 +1073,7 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
 
               {/* Committee Remark */}
               <div className="space-y-1">
-                <label className="text-[11px] font-mono text-slate-400 uppercase font-bold">
+                <label className="text-xs font-mono text-slate-400 uppercase font-bold">
                   Committee Remark & Guidance
                 </label>
                 <textarea
@@ -1089,14 +1089,14 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
               <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 flex items-center justify-between">
                 <div>
                   <span className="text-slate-300 font-bold block">5M & Safety Impact Assessment</span>
-                  <p className="text-[10px] text-slate-400">Manage 5M changes, Safety, PFD/PFMEA updates & assign helpers.</p>
+                  <p className="text-xs text-slate-400">Manage 5M changes, Safety, PFD/PFMEA updates & assign helpers.</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => {
                     setImpactModalKaizen(reviewModalKaizen);
                   }}
-                  className="px-3 py-1.5 bg-amber-500 text-slate-950 rounded-lg text-[10px] font-black uppercase hover:bg-amber-400 transition"
+                  className="px-3 py-1.5 bg-amber-500 text-slate-950 rounded-lg text-xs font-black uppercase hover:bg-amber-400 transition"
                 >
                   Configure
                 </button>

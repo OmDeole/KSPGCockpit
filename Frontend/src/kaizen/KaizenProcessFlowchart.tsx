@@ -23,7 +23,7 @@ import {
   Copy,
   Check
 } from 'lucide-react';
-import { downloadElementAsPdf, triggerA4Print, triggerA3Print } from '../shared/utils/pdfExporter';
+import { downloadElementAsPdf, triggerA4Print, triggerA3Print } from '../lib/pdfExporter';
 
 export interface FlowchartNode {
   id: string;
@@ -287,10 +287,10 @@ export default function KaizenProcessFlowchart() {
           </div>
           <div>
             <div className="flex items-center space-x-2">
-              <span className="text-[10px] font-mono font-black uppercase text-amber-400 bg-amber-500/10 px-2.5 py-0.5 rounded border border-amber-500/20">
+              <span className="text-xs font-mono font-black uppercase text-amber-400 bg-amber-500/10 px-2.5 py-0.5 rounded border border-amber-500/20">
                 MERMAID DIAGRAM ARCHITECTURE
               </span>
-              <span className="text-[10px] font-mono font-black uppercase text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">
+              <span className="text-xs font-mono font-black uppercase text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">
                 INCLUDES 5M IMPACT POINT
               </span>
             </div>
@@ -360,10 +360,10 @@ export default function KaizenProcessFlowchart() {
           <span>Mermaid Diagram Shape Key:</span>
         </span>
         
-        <div className="flex flex-wrap items-center gap-4 text-[11px]">
+        <div className="flex flex-wrap items-center gap-4 text-xs">
           {/* Terminal / Oval */}
           <div className="flex items-center space-x-1.5">
-            <div className="px-2 py-0.5 rounded-full bg-emerald-100 border-2 border-emerald-500 text-[9px] font-black text-emerald-800">
+            <div className="px-2 py-0.5 rounded-full bg-emerald-100 border-2 border-emerald-500 text-xs font-black text-emerald-800">
               Start / End
             </div>
             <span className="text-slate-600 font-semibold">Terminal</span>
@@ -371,7 +371,7 @@ export default function KaizenProcessFlowchart() {
 
           {/* Process Rectangle */}
           <div className="flex items-center space-x-1.5">
-            <div className="px-2 py-0.5 bg-sky-100 border-2 border-sky-500 rounded text-[9px] font-black text-sky-800">
+            <div className="px-2 py-0.5 bg-sky-100 border-2 border-sky-500 rounded text-xs font-black text-sky-800">
               Process
             </div>
             <span className="text-slate-600 font-semibold">Action Step</span>
@@ -379,7 +379,7 @@ export default function KaizenProcessFlowchart() {
 
           {/* Decision Diamond */}
           <div className="flex items-center space-x-1.5">
-            <div className="px-2 py-0.5 bg-purple-100 border-2 border-purple-500 rounded text-[9px] font-black text-purple-800">
+            <div className="px-2 py-0.5 bg-purple-100 border-2 border-purple-500 rounded text-xs font-black text-purple-800">
               &#123; Decision &#125;
             </div>
             <span className="text-slate-600 font-semibold">Gate Check</span>
@@ -387,7 +387,7 @@ export default function KaizenProcessFlowchart() {
 
           {/* Impact Point */}
           <div className="flex items-center space-x-1.5">
-            <div className="px-2 py-0.5 bg-rose-100 border-2 border-rose-500 rounded text-[9px] font-black text-rose-800 flex items-center space-x-0.5">
+            <div className="px-2 py-0.5 bg-rose-100 border-2 border-rose-500 rounded text-xs font-black text-rose-800 flex items-center space-x-0.5">
               <Flame className="w-2.5 h-2.5 text-rose-600" />
               <span>5M Impact</span>
             </div>
@@ -396,7 +396,7 @@ export default function KaizenProcessFlowchart() {
 
           {/* Document */}
           <div className="flex items-center space-x-1.5">
-            <div className="px-2 py-0.5 bg-amber-100 border-2 border-amber-500 rounded-tr-md text-[9px] font-black text-amber-800">
+            <div className="px-2 py-0.5 bg-amber-100 border-2 border-amber-500 rounded-tr-md text-xs font-black text-amber-800">
               Document
             </div>
             <span className="text-slate-600 font-semibold">Sheet Output</span>
@@ -404,7 +404,7 @@ export default function KaizenProcessFlowchart() {
 
           {/* Database */}
           <div className="flex items-center space-x-1.5">
-            <div className="px-2 py-0.5 bg-slate-100 border-2 border-slate-600 rounded text-[9px] font-black text-slate-800">
+            <div className="px-2 py-0.5 bg-slate-100 border-2 border-slate-600 rounded text-xs font-black text-slate-800">
               [( Database )]
             </div>
             <span className="text-slate-600 font-semibold">Master DB</span>
@@ -464,13 +464,13 @@ export default function KaizenProcessFlowchart() {
                   <Play className="w-5 h-5 fill-current" />
                 </div>
                 <div>
-                  <span className="text-[10px] font-mono font-black uppercase tracking-wider block opacity-80">
+                  <span className="text-xs font-mono font-black uppercase tracking-wider block opacity-80">
                     ([ TERMINAL SYMBOL ])
                   </span>
                   <h3 className="text-sm font-black font-display">START: Idea Identification & Gemba Walk</h3>
                 </div>
               </div>
-              <span className="text-[10px] font-mono font-bold bg-emerald-950/60 px-2.5 py-1 rounded-xl text-emerald-200 border border-emerald-500/30">
+              <span className="text-xs font-mono font-bold bg-emerald-950/60 px-2.5 py-1 rounded-xl text-emerald-200 border border-emerald-500/30">
                 Operator
               </span>
             </div>
@@ -497,10 +497,10 @@ export default function KaizenProcessFlowchart() {
                   </span>
                   <div>
                     <h3 className="text-sm font-black font-display">1. Log Kaizen Idea & Draft Sheet</h3>
-                    <p className="text-[11px] font-mono text-slate-300">Shopfloor Portal Input</p>
+                    <p className="text-xs font-mono text-slate-300">Shopfloor Portal Input</p>
                   </div>
                 </div>
-                <span className="text-[10px] font-mono font-bold text-sky-300">Initiator</span>
+                <span className="text-xs font-mono font-bold text-sky-300">Initiator</span>
               </div>
 
               {/* Side Document Branch */}
@@ -541,10 +541,10 @@ export default function KaizenProcessFlowchart() {
                 </span>
                 <div>
                   <h3 className="text-sm font-black font-display">2. Execute Physical Countermeasure</h3>
-                  <p className="text-[11px] font-mono text-slate-300">Fabricate Jig / 5S / Poka-Yoke</p>
+                  <p className="text-xs font-mono text-slate-300">Fabricate Jig / 5S / Poka-Yoke</p>
                 </div>
               </div>
-              <span className="text-[10px] font-mono font-bold text-blue-300">Maintenance</span>
+              <span className="text-xs font-mono font-bold text-blue-300">Maintenance</span>
             </div>
 
             {/* Directional Connector Arrow */}
@@ -565,18 +565,18 @@ export default function KaizenProcessFlowchart() {
               >
                 <div className="flex items-center justify-center space-x-1.5">
                   <HelpCircle className="w-4 h-4 text-purple-300" />
-                  <span className="text-[10px] font-mono font-black uppercase tracking-widest text-purple-300">
+                  <span className="text-xs font-mono font-black uppercase tracking-widest text-purple-300">
                     &#123; DECISION GATEWAY &#125;
                   </span>
                 </div>
                 <h3 className="text-sm font-black font-display">Is Improvement Physically Verified & Safe?</h3>
-                <p className="text-[11px] font-mono text-purple-200">Line Leader / Supervisor Sign-off</p>
+                <p className="text-xs font-mono text-purple-200">Line Leader / Supervisor Sign-off</p>
               </div>
 
               {/* REJECT BRANCH SIDEWAYS */}
               <div className="absolute left-full ml-3 top-1/2 -translate-y-1/2 flex items-center space-x-1.5">
                 <div className="w-6 h-0.5 bg-rose-500" />
-                <div className="bg-rose-950 border border-rose-600 text-rose-300 font-mono font-black text-[10px] px-2.5 py-1 rounded-lg flex items-center space-x-1 shadow-md shrink-0">
+                <div className="bg-rose-950 border border-rose-600 text-rose-300 font-mono font-black text-xs px-2.5 py-1 rounded-lg flex items-center space-x-1 shadow-md shrink-0">
                   <XCircle className="w-3.5 h-3.5 text-rose-400" />
                   <span>NO: Refine Action</span>
                 </div>
@@ -585,7 +585,7 @@ export default function KaizenProcessFlowchart() {
 
             {/* YES BRANCH DOWN */}
             <div className="flex flex-col items-center space-y-1">
-              <div className="bg-emerald-950 border border-emerald-500 text-emerald-300 font-mono font-black text-[10px] px-3 py-0.5 rounded-md flex items-center space-x-1 shadow-xs">
+              <div className="bg-emerald-950 border border-emerald-500 text-emerald-300 font-mono font-black text-xs px-3 py-0.5 rounded-md flex items-center space-x-1 shadow-xs">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
                 <span>YES: Verified & Safe</span>
               </div>
@@ -607,13 +607,13 @@ export default function KaizenProcessFlowchart() {
                   <Database className="w-5 h-5" />
                 </div>
                 <div>
-                  <span className="text-[10px] font-mono font-black uppercase text-amber-400 tracking-wider block">
+                  <span className="text-xs font-mono font-black uppercase text-amber-400 tracking-wider block">
                     [( DATABASE CYLINDER )]
                   </span>
                   <h3 className="text-sm font-black font-display">Kaizen Master Register Database</h3>
                 </div>
               </div>
-              <span className="text-[10px] font-mono font-bold text-slate-400">CFT Board</span>
+              <span className="text-xs font-mono font-bold text-slate-400">CFT Board</span>
             </div>
 
             {/* Directional Connector Arrow */}
@@ -637,10 +637,10 @@ export default function KaizenProcessFlowchart() {
                 </span>
                 <div>
                   <h3 className="text-sm font-black font-display">3. CFT Committee Review & Star Scoring</h3>
-                  <p className="text-[11px] font-mono text-slate-300">1-5 Star Member Rating & Cost Audit</p>
+                  <p className="text-xs font-mono text-slate-300">1-5 Star Member Rating & Cost Audit</p>
                 </div>
               </div>
-              <span className="text-[10px] font-mono font-bold text-amber-300">CFT Board</span>
+              <span className="text-xs font-mono font-bold text-amber-300">CFT Board</span>
             </div>
 
             {/* Directional Connector Arrow */}
@@ -661,12 +661,12 @@ export default function KaizenProcessFlowchart() {
               >
                 <div className="flex items-center justify-center space-x-1.5">
                   <HelpCircle className="w-4 h-4 text-indigo-300" />
-                  <span className="text-[10px] font-mono font-black uppercase tracking-widest text-indigo-300">
+                  <span className="text-xs font-mono font-black uppercase tracking-widest text-indigo-300">
                     &#123; DECISION GATEWAY &#125;
                   </span>
                 </div>
                 <h3 className="text-sm font-black font-display">CFT Score Approved & Savings Audited?</h3>
-                <p className="text-[11px] font-mono text-indigo-200">Threshold &gt; 15 Stars</p>
+                <p className="text-xs font-mono text-indigo-200">Threshold &gt; 15 Stars</p>
               </div>
 
               {/* REJECT BRANCH SIDEWAYS */}
@@ -674,7 +674,7 @@ export default function KaizenProcessFlowchart() {
                 <div className="w-6 h-0.5 bg-rose-500" />
                 <div 
                   onClick={() => setSelectedNodeId('end-reject')}
-                  className="bg-rose-950 border border-rose-600 text-rose-300 font-mono font-black text-[10px] px-2.5 py-1 rounded-lg flex items-center space-x-1 shadow-md cursor-pointer hover:bg-rose-900 shrink-0"
+                  className="bg-rose-950 border border-rose-600 text-rose-300 font-mono font-black text-xs px-2.5 py-1 rounded-lg flex items-center space-x-1 shadow-md cursor-pointer hover:bg-rose-900 shrink-0"
                 >
                   <XCircle className="w-3.5 h-3.5 text-rose-400" />
                   <span>NO: Reject & Log Reason</span>
@@ -684,7 +684,7 @@ export default function KaizenProcessFlowchart() {
 
             {/* YES BRANCH DOWN */}
             <div className="flex flex-col items-center space-y-1">
-              <div className="bg-emerald-950 border border-emerald-500 text-emerald-300 font-mono font-black text-[10px] px-3 py-0.5 rounded-md flex items-center space-x-1 shadow-xs">
+              <div className="bg-emerald-950 border border-emerald-500 text-emerald-300 font-mono font-black text-xs px-3 py-0.5 rounded-md flex items-center space-x-1 shadow-xs">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
                 <span>YES: Approved</span>
               </div>
@@ -703,11 +703,11 @@ export default function KaizenProcessFlowchart() {
                 }`}
               >
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-[10px] font-mono font-black bg-slate-950 text-rose-300 px-2.5 py-0.5 rounded-md border border-rose-500/40 flex items-center space-x-1">
+                  <span className="text-xs font-mono font-black bg-slate-950 text-rose-300 px-2.5 py-0.5 rounded-md border border-rose-500/40 flex items-center space-x-1">
                     <Flame className="w-3 h-3 text-rose-400" />
                     <span>💥 PROCESS IMPACT POINT • STEP 4</span>
                   </span>
-                  <span className="text-[10px] font-mono font-black text-amber-300 bg-amber-950/60 px-2 py-0.5 rounded border border-amber-500/30">
+                  <span className="text-xs font-mono font-black text-amber-300 bg-amber-950/60 px-2 py-0.5 rounded border border-amber-500/30">
                     CRITICAL AUDIT
                   </span>
                 </div>
@@ -758,10 +758,10 @@ export default function KaizenProcessFlowchart() {
                 </span>
                 <div>
                   <h3 className="text-sm font-black font-display">5. Horizontal Deployment & SOP Update</h3>
-                  <p className="text-[11px] font-mono text-slate-300">Replicate on Sister Lines & Update WI/PM</p>
+                  <p className="text-xs font-mono text-slate-300">Replicate on Sister Lines & Update WI/PM</p>
                 </div>
               </div>
-              <span className="text-[10px] font-mono font-bold text-indigo-300">Quality Eng</span>
+              <span className="text-xs font-mono font-bold text-indigo-300">Quality Eng</span>
             </div>
 
             {/* Directional Connector Arrow */}
@@ -785,10 +785,10 @@ export default function KaizenProcessFlowchart() {
                 </span>
                 <div>
                   <h3 className="text-sm font-black font-display">6. Monthly Best Kaizen Award Recognition</h3>
-                  <p className="text-[11px] font-mono text-slate-300">Certificate of Excellence & Rewards</p>
+                  <p className="text-xs font-mono text-slate-300">Certificate of Excellence & Rewards</p>
                 </div>
               </div>
-              <span className="text-[10px] font-mono font-bold text-amber-300">Plant Head</span>
+              <span className="text-xs font-mono font-bold text-amber-300">Plant Head</span>
             </div>
 
             {/* Directional Connector Arrow */}
@@ -811,13 +811,13 @@ export default function KaizenProcessFlowchart() {
                   <ShieldCheck className="w-5 h-5" />
                 </div>
                 <div>
-                  <span className="text-[10px] font-mono font-black uppercase tracking-wider block opacity-80">
+                  <span className="text-xs font-mono font-black uppercase tracking-wider block opacity-80">
                     ([ TERMINAL SYMBOL ])
                   </span>
                   <h3 className="text-sm font-black font-display">END: Standardized Lean Culture Sustained</h3>
                 </div>
               </div>
-              <span className="text-[10px] font-mono font-bold bg-emerald-950/60 px-2.5 py-1 rounded-xl text-emerald-200 border border-emerald-500/30">
+              <span className="text-xs font-mono font-bold bg-emerald-950/60 px-2.5 py-1 rounded-xl text-emerald-200 border border-emerald-500/30">
                 Plant Culture
               </span>
             </div>
@@ -829,11 +829,11 @@ export default function KaizenProcessFlowchart() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
               <div>
                 <div className="flex items-center space-x-2">
-                  <span className="text-[10px] font-mono font-black uppercase text-amber-400 tracking-wider">
+                  <span className="text-xs font-mono font-black uppercase text-amber-400 tracking-wider">
                     SPECIFICATION INSPECTOR
                   </span>
                   {selectedNode.isImpactPoint && (
-                    <span className="text-[10px] font-mono font-black bg-rose-500 text-slate-950 px-2 py-0.5 rounded uppercase">
+                    <span className="text-xs font-mono font-black bg-rose-500 text-slate-950 px-2 py-0.5 rounded uppercase">
                       💥 PROCESS IMPACT POINT
                     </span>
                   )}
@@ -853,7 +853,7 @@ export default function KaizenProcessFlowchart() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-sans pt-1">
               <div className="bg-slate-900 p-3.5 rounded-xl border border-slate-800">
-                <span className="text-[10px] font-mono font-bold text-amber-400 uppercase block mb-1">
+                <span className="text-xs font-mono font-bold text-amber-400 uppercase block mb-1">
                   📥 Inputs / Prerequisites
                 </span>
                 <ul className="list-disc list-inside text-slate-300 space-y-1">
@@ -864,7 +864,7 @@ export default function KaizenProcessFlowchart() {
               </div>
 
               <div className="bg-slate-900 p-3.5 rounded-xl border border-slate-800">
-                <span className="text-[10px] font-mono font-bold text-emerald-400 uppercase block mb-1">
+                <span className="text-xs font-mono font-bold text-emerald-400 uppercase block mb-1">
                   📤 Outputs / Deliverables
                 </span>
                 <ul className="list-disc list-inside text-slate-300 space-y-1">

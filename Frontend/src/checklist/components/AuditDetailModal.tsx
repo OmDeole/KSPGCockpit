@@ -66,7 +66,7 @@ export const AuditDetailModal: React.FC<AuditDetailModalProps> = ({ isOpen, onCl
             <div className="flex items-center gap-2 text-slate-700">
               <Clock className="w-4 h-4 text-amber-600 shrink-0" />
               <div>
-                <div className="text-slate-500 text-[10px]">Submitted At</div>
+                <div className="text-slate-500 text-xs">Submitted At</div>
                 <div className="font-mono text-slate-900 font-semibold">{station.lastSubmittedAt || 'Just Now'}</div>
               </div>
             </div>
@@ -74,7 +74,7 @@ export const AuditDetailModal: React.FC<AuditDetailModalProps> = ({ isOpen, onCl
             <div className="flex items-center gap-2 text-slate-700">
               <User className="w-4 h-4 text-sky-600 shrink-0" />
               <div>
-                <div className="text-slate-500 text-[10px]">Shift & Operator</div>
+                <div className="text-slate-500 text-xs">Shift & Operator</div>
                 <div className="font-semibold text-slate-900">{station.shift.split(' ')[0]} - {station.operatorName || 'Prakash Rao'}</div>
               </div>
             </div>
@@ -82,7 +82,7 @@ export const AuditDetailModal: React.FC<AuditDetailModalProps> = ({ isOpen, onCl
             <div className="flex items-center gap-2 text-slate-700">
               <MapPin className="w-4 h-4 text-emerald-600 shrink-0" />
               <div>
-                <div className="text-slate-500 text-[10px]">GPS Verification</div>
+                <div className="text-slate-500 text-xs">GPS Verification</div>
                 <div className="font-mono text-emerald-700 font-bold">18.5204° N, 73.8567° E (Locked)</div>
               </div>
             </div>
@@ -103,13 +103,13 @@ export const AuditDetailModal: React.FC<AuditDetailModalProps> = ({ isOpen, onCl
                   <div key={photo.id} className="bg-white rounded-xl overflow-hidden border border-slate-200 shadow-sm">
                     <div className="relative aspect-video bg-slate-900 flex items-center justify-center">
                       <img src={photo.dataUrl} alt={photo.title} className="w-full h-full object-cover" />
-                      <div className="absolute top-2 left-2 bg-emerald-900/90 border border-emerald-400/50 text-emerald-200 text-[10px] px-2 py-0.5 rounded font-mono flex items-center gap-1">
+                      <div className="absolute top-2 left-2 bg-emerald-900/90 border border-emerald-400/50 text-emerald-200 text-xs px-2 py-0.5 rounded font-mono flex items-center gap-1">
                         <ShieldCheck className="w-3 h-3 text-emerald-400" /> Hardware Verified
                       </div>
                     </div>
                     <div className="p-3 text-xs space-y-1">
                       <div className="font-bold text-slate-900 line-clamp-1">{photo.title}</div>
-                      <div className="text-[10px] text-slate-500 font-mono">{photo.timestamp}</div>
+                      <div className="text-xs text-slate-500 font-mono">{photo.timestamp}</div>
                     </div>
                   </div>
                 ))}
@@ -129,10 +129,10 @@ export const AuditDetailModal: React.FC<AuditDetailModalProps> = ({ isOpen, onCl
                       <div className="font-medium text-slate-900">
                         {m.sn}. {m.checkPoint}
                       </div>
-                      <div className="text-[10px] text-slate-500">Standard: {m.standard}</div>
+                      <div className="text-xs text-slate-500">Standard: {m.standard}</div>
                     </div>
                     <span
-                      className={`px-2 py-0.5 rounded font-bold text-[10px] ${
+                      className={`px-2 py-0.5 rounded font-bold text-xs ${
                         m.status === 'OK'
                           ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                           : m.status === 'NOT_OK'
@@ -157,10 +157,10 @@ export const AuditDetailModal: React.FC<AuditDetailModalProps> = ({ isOpen, onCl
                       <div className="font-medium text-slate-900">
                         {p.sn}. {p.pokayoke}
                       </div>
-                      <div className="text-[10px] text-slate-500">Method: {p.verifyMethod}</div>
+                      <div className="text-xs text-slate-500">Method: {p.verifyMethod}</div>
                     </div>
                     <span
-                      className={`px-2 py-0.5 rounded font-bold text-[10px] ${
+                      className={`px-2 py-0.5 rounded font-bold text-xs ${
                         p.status === 'OK'
                           ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                           : p.status === 'NOT_OK'
@@ -186,12 +186,12 @@ export const AuditDetailModal: React.FC<AuditDetailModalProps> = ({ isOpen, onCl
                 {station.deviations.map((dev) => (
                   <div key={dev.id} className="border-b border-rose-200 last:border-0 pb-2 last:pb-0">
                     <div className="font-bold text-slate-900">{dev.problemDescription}</div>
-                    <div className="text-slate-600 mt-1 grid grid-cols-1 sm:grid-cols-3 gap-1 text-[11px]">
+                    <div className="text-slate-600 mt-1 grid grid-cols-1 sm:grid-cols-3 gap-1 text-xs">
                       <div>Owner: <span className="text-amber-800 font-semibold">{dev.owner}</span></div>
                       <div>Target Date: {dev.targetDate}</div>
                       <div>Status: <span className="text-rose-700 font-bold">{dev.status}</span></div>
                     </div>
-                    <div className="text-slate-800 text-[11px] mt-1 bg-white p-2 rounded border border-rose-200 shadow-sm">
+                    <div className="text-slate-800 text-xs mt-1 bg-white p-2 rounded border border-rose-200 shadow-sm">
                       <strong className="text-emerald-700">Countermeasure:</strong> {dev.countermeasure}
                     </div>
                   </div>

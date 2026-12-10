@@ -1,7 +1,7 @@
 import React from 'react';
 import PpsrSystem from './PpsrSystem';
 import { PpsrReport, Kaizen, PpsrMeetingLog } from '../types';
-import type { RoleCategory, PpsrSubTab } from '../shared/utils/rbac';
+import type { RoleCategory, PpsrSubTab } from '../lib/rbac';
 
 interface PpsrModuleProps {
   reports: PpsrReport[];

@@ -684,7 +684,7 @@ export const OperatorChecklist: React.FC<OperatorChecklistProps> = ({
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           {/* Line Selector */}
           <div className="flex items-center gap-1.5 bg-slate-100/90 px-2.5 py-1 rounded-xl border border-slate-200">
-            <label htmlFor="operator-line-select" className="text-[11px] font-bold text-slate-500 uppercase tracking-wider shrink-0">
+            <label htmlFor="operator-line-select" className="text-xs font-bold text-slate-500 uppercase tracking-wider shrink-0">
               Line:
             </label>
             <select
@@ -704,7 +704,7 @@ export const OperatorChecklist: React.FC<OperatorChecklistProps> = ({
 
           {/* Station Selector */}
           <div className="flex items-center gap-1.5 bg-slate-100/90 px-2.5 py-1 rounded-xl border border-slate-200">
-            <label htmlFor="operator-station-select" className="text-[11px] font-bold text-slate-500 uppercase tracking-wider shrink-0">
+            <label htmlFor="operator-station-select" className="text-xs font-bold text-slate-500 uppercase tracking-wider shrink-0">
               Station:
             </label>
             <select
@@ -786,7 +786,7 @@ export const OperatorChecklist: React.FC<OperatorChecklistProps> = ({
                   {isSummaryStep ? 'SUMMARY' : `CHECKPOINT ${activeStepIndex + 1} OF ${totalStepsCount}`}
                 </span>
                 {!isSummaryStep && currentStepItem && (
-                  <span className="text-[11px] font-semibold text-slate-500">
+                  <span className="text-xs font-semibold text-slate-500">
                     {currentStepItem.kind === 'machine' ? 'Machine Standard' : 'Pokayoke Sensor'}
                   </span>
                 )}
@@ -797,7 +797,7 @@ export const OperatorChecklist: React.FC<OperatorChecklistProps> = ({
                   {completedCount}/{totalStepsCount} done
                 </span>
                 {failCount > 0 && (
-                  <span className="text-[11px] font-bold bg-rose-50 text-rose-700 px-2 py-0.5 rounded-md border border-rose-200">
+                  <span className="text-xs font-bold bg-rose-50 text-rose-700 px-2 py-0.5 rounded-md border border-rose-200">
                     {failCount} NOT OK
                   </span>
                 )}
@@ -830,7 +830,7 @@ export const OperatorChecklist: React.FC<OperatorChecklistProps> = ({
 
               {/* Requirement / Specification Box */}
               <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-1">
-                <div className="text-[10px] font-extrabold uppercase text-slate-500 tracking-wider">
+                <div className="text-xs font-extrabold uppercase text-slate-500 tracking-wider">
                   {currentStepItem.specLabel}
                 </div>
                 <div className="font-mono font-bold text-slate-900 text-base sm:text-lg">
@@ -849,7 +849,7 @@ export const OperatorChecklist: React.FC<OperatorChecklistProps> = ({
                       className="w-12 h-12 rounded-xl object-cover border border-indigo-300 shadow-xs shrink-0 cursor-pointer hover:opacity-90 transition-opacity"
                     />
                     <div className="min-w-0">
-                      <div className="text-[10px] font-extrabold uppercase text-indigo-700 tracking-wider flex items-center gap-1">
+                      <div className="text-xs font-extrabold uppercase text-indigo-700 tracking-wider flex items-center gap-1">
                         <Sparkles className="w-3 h-3 text-indigo-600 shrink-0" />
                         <span>Visual Standard SOP</span>
                       </div>
@@ -881,7 +881,7 @@ export const OperatorChecklist: React.FC<OperatorChecklistProps> = ({
                           alt={`Evidence ${idx + 1}`}
                           className="w-12 h-12 object-cover rounded-xl border border-emerald-500 shadow-2xs"
                         />
-                        <span className="absolute -top-1 -right-1 bg-emerald-600 text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+                        <span className="absolute -top-1 -right-1 bg-emerald-600 text-white text-xs font-bold w-4 h-4 rounded-full flex items-center justify-center">
                           ✓
                         </span>
                       </div>
@@ -962,14 +962,14 @@ export const OperatorChecklist: React.FC<OperatorChecklistProps> = ({
 
               <div className="grid grid-cols-2 gap-3 text-left">
                 <div className="bg-slate-50 p-3 rounded-2xl border border-slate-200">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase block">Machine Checks</span>
+                  <span className="text-xs font-bold text-slate-400 uppercase block">Machine Checks</span>
                   <span className="text-base font-bold font-mono text-slate-900">
                     {machineCheckpoints.filter((c) => c.status === 'OK').length} / {machineCheckpoints.length} OK
                   </span>
                 </div>
 
                 <div className="bg-slate-50 p-3 rounded-2xl border border-slate-200">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase block">Pokayoke Checks</span>
+                  <span className="text-xs font-bold text-slate-400 uppercase block">Pokayoke Checks</span>
                   <span className="text-base font-bold font-mono text-slate-900">
                     {pokayokeCheckpoints.filter((c) => c.status === 'OK').length} / {pokayokeCheckpoints.length} OK
                   </span>
@@ -1018,7 +1018,7 @@ export const OperatorChecklist: React.FC<OperatorChecklistProps> = ({
                     key={step.id}
                     type="button"
                     onClick={() => setActiveStepIndex(idx)}
-                    className={`w-6 h-6 rounded-lg text-[10px] font-bold shrink-0 transition-all flex items-center justify-center ${bgClass} ${isCurrent ? 'ring-2 ring-slate-900 font-black scale-110' : 'opacity-80 hover:opacity-100'
+                    className={`w-6 h-6 rounded-lg text-xs font-bold shrink-0 transition-all flex items-center justify-center ${bgClass} ${isCurrent ? 'ring-2 ring-slate-900 font-black scale-110' : 'opacity-80 hover:opacity-100'
                       }`}
                   >
                     {idx + 1}
@@ -1068,9 +1068,9 @@ export const OperatorChecklist: React.FC<OperatorChecklistProps> = ({
                   <div>
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span className="text-xs font-black text-slate-900">{step.title}</span>
-                      <span className="text-[10px] text-slate-500 font-mono">({step.freq})</span>
+                      <span className="text-xs text-slate-500 font-mono">({step.freq})</span>
                     </div>
-                    <p className="text-[11px] font-mono text-amber-900 font-bold mt-0.5">
+                    <p className="text-xs font-mono text-amber-900 font-bold mt-0.5">
                       {step.specLabel}: {step.specValue}
                     </p>
                   </div>
@@ -1086,7 +1086,7 @@ export const OperatorChecklist: React.FC<OperatorChecklistProps> = ({
                       title="View Coordinator Standard Photo"
                     >
                       <Eye className="w-3.5 h-3.5 text-indigo-600" />
-                      <span className="text-[10px] hidden sm:inline">SOP</span>
+                      <span className="text-xs hidden sm:inline">SOP</span>
                     </button>
                   )}
 
@@ -1107,7 +1107,7 @@ export const OperatorChecklist: React.FC<OperatorChecklistProps> = ({
                     title="Attach live photo"
                   >
                     <Camera className="w-3.5 h-3.5 text-amber-600" />
-                    {step.photos.length > 0 && <span className="text-[10px] font-mono">({step.photos.length})</span>}
+                    {step.photos.length > 0 && <span className="text-xs font-mono">({step.photos.length})</span>}
                   </button>
 
                   <button

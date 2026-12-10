@@ -60,7 +60,7 @@ export class ErrorBoundary extends Component<Props, State> {
               {this.state.error?.name}: {this.state.error?.message}
             </div>
             {this.state.errorInfo?.componentStack && (
-              <pre className="text-[10px] text-slate-500 whitespace-pre-wrap leading-tight mt-2">
+              <pre className="text-xs text-slate-500 whitespace-pre-wrap leading-tight mt-2">
                 {this.state.errorInfo.componentStack.trim()}
               </pre>
             )}

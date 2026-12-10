@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { ArrowLeft, LogOut, CheckCircle2, AlertTriangle, X } from 'lucide-react';
-import { AuthUser } from '../shared/utils/auth';
-import { getUserChecklistRole, getChecklistRoleBadge, hasModuleAccess } from '../shared/utils/rbac';
+import { AuthUser } from '../lib/auth';
+import { getUserChecklistRole, getChecklistRoleBadge, hasModuleAccess } from '../lib/rbac';
 import AccessDeniedModal from '../shared/components/AccessDeniedModal';
+import { PageHeader } from '../ui';
 import { Minifactory, Station } from './types';
 import { INITIAL_MINIFACTORIES } from './data/initialData';
 import { Navbar } from './components/Navbar';
@@ -270,7 +271,7 @@ export default function ChecklistModule({
 
           {/* Superadmin Indicator / Shortcut */}
           {currentUser?.is_superadmin && (
-            <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-950/70 text-rose-300 border border-rose-500/40">
+            <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-950/70 text-rose-300 border border-rose-500/40">
               SuperAdmin Master
             </span>
           )}
@@ -315,6 +316,12 @@ export default function ChecklistModule({
 
         {/* Main Content Area */}
         <main className="flex-1 py-4 sm:py-6">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-4">
+            <PageHeader
+              title="Machine Checklists"
+              description="Daily operator machine checks, deviation logging, and plant readiness."
+            />
+          </div>
           {currentView === 'dashboard' ? (
             <Dashboard
               minifactories={minifactories}

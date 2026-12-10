@@ -227,17 +227,17 @@ export default function IshikawaFishbone({ ishikawa, problemTitle, rootCauses = 
       {/* Header Panel */}
       <div className="relative flex flex-col md:flex-row md:items-center md:justify-between border-b border-slate-200 pb-4 mb-4 gap-3">
         <div>
-          <span className="text-[10px] font-black tracking-widest text-indigo-700 uppercase font-mono bg-indigo-50 px-2 py-1 rounded-md border border-indigo-100">
+          <span className="text-xs font-black tracking-widest text-indigo-700 uppercase font-mono bg-indigo-50 px-2 py-1 rounded-md border border-indigo-100">
             Interactive Fishbone Engine
           </span>
           <h3 className="text-sm font-black text-slate-800 uppercase tracking-tight mt-1">
             Ishikawa 6M Cause-and-Effect Skeleton
           </h3>
         </div>
-        <div className="flex flex-wrap items-center gap-2 text-[10px] font-mono text-slate-500">
+        <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-slate-500">
           {normalizedRootCauses.length > 0 && (
             <span className="inline-flex items-center gap-1.5 bg-rose-50 border border-red-300 text-red-800 px-2.5 py-1 rounded-md font-black">
-              <span className="px-1 py-0.2 rounded bg-red-600 text-white text-[9px]">★ P#</span>
+              <span className="px-1 py-0.2 rounded bg-red-600 text-white text-xs">★ P#</span>
               <span className="text-red-600">◆</span>
               <span>Highlighted Problem Point ({normalizedRootCauses.length})</span>
             </span>
@@ -652,10 +652,10 @@ export default function IshikawaFishbone({ ishikawa, problemTitle, rootCauses = 
             <Info className="w-4 h-4" />
           </div>
           <div className="space-y-1">
-            <h4 className="text-[11px] font-bold text-slate-700 uppercase tracking-wider font-mono">
+            <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider font-mono">
               Active Category Lens: {activeObj ? activeObj.title : 'All Categories'}
             </h4>
-            <p className="text-[10px] text-slate-600 leading-normal">
+            <p className="text-xs text-slate-600 leading-normal">
               {activeObj
                 ? activeObj.desc
                 : 'Select or hover over any primary bone above to see industrial guidelines and zoom into underlying systemic components.'}
@@ -665,7 +665,7 @@ export default function IshikawaFishbone({ ishikawa, problemTitle, rootCauses = 
 
         {/* Legend Panel */}
         <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col justify-between">
-          <span className="text-[9px] text-slate-500 uppercase font-mono tracking-wider block">Legend Indicators</span>
+          <span className="text-xs text-slate-500 uppercase font-mono tracking-wider block">Legend Indicators</span>
           <div className="grid grid-cols-2 gap-2 text-[8.5px] mt-1 font-mono text-slate-600 font-semibold">
             <span className="flex items-center space-x-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-indigo-500" />
@@ -702,7 +702,7 @@ export default function IshikawaFishbone({ ishikawa, problemTitle, rootCauses = 
 
       {/* Interactive Cause Matrix Cards */}
       <div className="mt-4 border-t border-slate-200 pt-4">
-        <h4 className="text-[10px] font-black text-slate-500 uppercase tracking-widest font-mono mb-2.5">
+        <h4 className="text-xs font-black text-slate-500 uppercase tracking-widest font-mono mb-2.5">
           Detailed Cause Matrix
         </h4>
         <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
@@ -724,7 +724,7 @@ export default function IshikawaFishbone({ ishikawa, problemTitle, rootCauses = 
                 style={{ borderLeftWidth: '3px', borderLeftColor: catProblemCount > 0 ? '#dc2626' : cat.color }}
               >
                 <div className="flex items-center justify-between mb-1 gap-1">
-                  <span className="text-[9px] font-black tracking-tight text-slate-800 uppercase font-mono">
+                  <span className="text-xs font-black tracking-tight text-slate-800 uppercase font-mono">
                     {cat.shortTitle}
                   </span>
                   <div className="flex items-center gap-1">

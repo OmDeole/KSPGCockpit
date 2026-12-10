@@ -162,7 +162,7 @@ export const CommonComponentsDashboard: React.FC = () => {
             <div className="text-2xl font-bold font-mono text-slate-900 mt-0.5">
               {loading ? '...' : totalCommonParts}
             </div>
-            <div className="text-[11px] text-slate-400">Shared in multiple BOMs</div>
+            <div className="text-xs text-slate-400">Shared in multiple BOMs</div>
           </div>
         </div>
 
@@ -175,7 +175,7 @@ export const CommonComponentsDashboard: React.FC = () => {
             <div className="text-2xl font-bold font-mono text-rose-600 mt-0.5">
               {loading ? '...' : criticalCommonCount}
             </div>
-            <div className="text-[11px] text-slate-400">Can halt multiple assembly lines</div>
+            <div className="text-xs text-slate-400">Can halt multiple assembly lines</div>
           </div>
         </div>
 
@@ -188,7 +188,7 @@ export const CommonComponentsDashboard: React.FC = () => {
             <div className="text-2xl font-bold font-mono text-blue-600 mt-0.5">
               {loading ? '...' : `${maxShared} FGs`}
             </div>
-            <div className="text-[11px] text-slate-400">Single part consumed by {maxShared} FGs</div>
+            <div className="text-xs text-slate-400">Single part consumed by {maxShared} FGs</div>
           </div>
         </div>
       </div>
@@ -291,7 +291,7 @@ export const CommonComponentsDashboard: React.FC = () => {
                           {comp.category}
                         </span>
                         {comp.is_critical && (
-                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 font-bold uppercase">
+                          <span className="text-xs px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 font-bold uppercase">
                             Critical
                           </span>
                         )}
@@ -330,13 +330,13 @@ export const CommonComponentsDashboard: React.FC = () => {
                           <div>
                             <div className="flex items-center justify-between font-mono font-bold text-slate-900">
                               <span>{fg.fg_code}</span>
-                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-normal">
+                              <span className="text-xs px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-normal">
                                 {fg.bom_version}
                               </span>
                             </div>
                             <div className="text-slate-600 mt-1 line-clamp-1">{fg.fg_description}</div>
                           </div>
-                          <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+                          <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
                             <span>Per Unit Usage:</span>
                             <span className="font-mono font-bold text-indigo-700">
                               {fg.qty} {fg.uom}

@@ -52,7 +52,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <h1 className="font-bold text-slate-900 text-sm sm:text-lg tracking-tight leading-tight">
                 TPM Smart Verify
               </h1>
-              <p className="text-[11px] sm:text-xs text-slate-500 hidden sm:block">
+              <p className="text-xs sm:text-xs text-slate-500 hidden sm:block">
                 Digital Shopfloor Verification
               </p>
             </div>
@@ -86,10 +86,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               <Clock className="w-3.5 h-3.5 text-amber-600" />
               <span>{currentShift.split(' ')[0]} ({currentShift.split('(')[1].replace(')', '')})</span>
             </div>
-            <div className="text-slate-700 font-mono text-[11px] hidden xl:block">
+            <div className="text-slate-700 font-mono text-xs hidden xl:block">
               {timeStr.slice(11)}
             </div>
-            <div className={`flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-md border ${
+            <div className={`flex items-center gap-1 text-xs px-2 py-0.5 rounded-md border ${
               gpsStatus.isWithinGeofence
                 ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
                 : 'bg-amber-50 border-amber-200 text-amber-700'
@@ -98,7 +98,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span className="font-mono">GPS Locked</span>
             </div>
             {/* MinIO / Backend connection indicator */}
-            <div className={`flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-md border ${
+            <div className={`flex items-center gap-1 text-xs px-2 py-0.5 rounded-md border ${
               backendStatus === 'connected'
                 ? 'bg-violet-50 border-violet-200 text-violet-700'
                 : backendStatus === 'checking'

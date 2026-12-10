@@ -1,6 +1,17 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { authFetch } from '../../shared/utils/auth';
-import { SafetyIncident, SafetyObservation, NearMissReport, AccidentReport, UserPersona } from '../types';
+import { authFetch } from '../../lib/auth';
+import {
+  AccidentReport,
+  NearMissReport,
+  SafetyAuditLog,
+  SafetyCommitteePolicy,
+  SafetyIncident,
+  SafetyNotification,
+  SafetyObservation,
+  SafetyReviewDecision,
+  SafetyRole,
+  UserPersona,
+} from '../types';
 import { 
   ShieldAlert, 
   Plus, 
@@ -32,6 +43,7 @@ import {
   Lock
 } from 'lucide-react';
 import PresentationModeView, { SlideItem } from './common/PresentationModeView';
+import { Badge, Banner, Button, PageHeader } from '../../ui';
 import SafetyObservationSubmodule from './safety/SafetyObservationSubmodule';
 import SafetyObservationForm from './safety/SafetyObservationForm';
 import NearMissSubmodule from './safety/NearMissSubmodule';
@@ -41,15 +53,17 @@ import AccidentDoctorForm from './safety/AccidentDoctorForm';
 import SafetyDashboardTab from './safety/SafetyDashboardTab';
 import IncidentTimeline from './safety/IncidentTimeline';
 import RiskAssessmentMatrix from './safety/RiskAssessmentMatrix';
+import SafetyGovernanceCenter from './safety/SafetyGovernanceCenter';
 
-export type SafetyViewType = 
-  | 'dashboard' 
-  | 'observations' 
-  | 'raise-observation' 
-  | 'nearmiss' 
-  | 'raise-nearmiss' 
-  | 'accidents' 
-  | 'raise-accident' 
+export type SafetyViewType =
+  | 'dashboard'
+  | 'governance'
+  | 'observations'
+  | 'raise-observation'
+  | 'nearmiss'
+  | 'raise-nearmiss'
+  | 'accidents'
+  | 'raise-accident'
   | 'presentation'
   | 'timeline'
   | 'risk-matrix';
@@ -64,6 +78,9 @@ interface SafetyIncidentsProps {
   onToggleSidebar?: () => void;
   persona?: UserPersona;
   setPersona?: (p: UserPersona) => void;
+  safetyRole?: SafetyRole;
+  isSuperadmin?: boolean;
+  currentUsername?: string;
   isModuleCoordinator?: boolean;
   activeView?: SafetyViewType;
   setActiveView?: (view: SafetyViewType) => void;
@@ -79,6 +96,9 @@ export default function SafetyIncidents({
   onToggleSidebar,
   persona = 'coordinator',
   setPersona,
+  safetyRole = 'coordinator',
+  isSuperadmin = false,
+  currentUsername = '',
   isModuleCoordinator = false,
   activeView: propActiveView,
   setActiveView: propSetActiveView
@@ -89,52 +109,64 @@ export default function SafetyIncidents({
   const [observations, setObservations] = useState<SafetyObservation[]>([]);
   const [nearMisses, setNearMisses] = useState<NearMissReport[]>([]);
   const [accidents, setAccidents] = useState<AccidentReport[]>([]);
+  const [policy, setPolicy] = useState<SafetyCommitteePolicy>({
+    quorumCount: 2,
+    approvalRule: 'majority',
+    decisionVisibility: 'after_vote',
+    eligibleReviewers: [],
+  });
+  const [notifications, setNotifications] = useState<SafetyNotification[]>([]);
+  const [auditLogs, setAuditLogs] = useState<SafetyAuditLog[]>([]);
   const [isLoadingSubmodules, setIsLoadingSubmodules] = useState(true);
 
-  const deriveRoleFromPersona = (p?: UserPersona): 'anyone' | 'coordinator' | 'doctor' => {
-    if (p === 'operator') return 'anyone';
-    if (p === 'doctor') return 'doctor';
+  const normalizeToSafetyRole = (val?: string): SafetyRole => {
+    if (val === 'initiator' || val === 'operator') return 'initiator';
+    if (val === 'committee') return 'committee';
+    if (val === 'medical_officer' || val === 'doctor') return 'medical_officer';
     return 'coordinator';
   };
 
-  const [activeRole, setActiveRole] = useState<'anyone' | 'coordinator' | 'doctor'>(() =>
-    isModuleCoordinator ? 'coordinator' : deriveRoleFromPersona(persona)
+  const [activeRole, setActiveRole] = useState<SafetyRole>(() =>
+    normalizeToSafetyRole(safetyRole || persona)
   );
 
   useEffect(() => {
-    const mapped = isModuleCoordinator ? 'coordinator' : deriveRoleFromPersona(persona);
+    const mapped = normalizeToSafetyRole(safetyRole || persona);
     setActiveRole(mapped);
-    if (mapped !== 'doctor' && mapped !== 'coordinator' && activeView === 'raise-accident') {
-      setActiveView('accidents');
-    }
-  }, [persona, isModuleCoordinator]);
+  }, [safetyRole, persona, isModuleCoordinator]);
 
-  const handleSelectRole = (role: 'anyone' | 'coordinator' | 'doctor') => {
+  const handleSelectRole = (role: SafetyRole) => {
+    if (!isSuperadmin) return;
     setActiveRole(role);
     if (setPersona) {
-      if (role === 'anyone') setPersona('operator');
-      else if (role === 'doctor') setPersona('doctor');
-      else setPersona('coordinator');
+      setPersona(role);
     }
-    if (role !== 'doctor' && role !== 'coordinator' && activeView === 'raise-accident') {
+    if (role !== 'medical_officer' && activeView === 'raise-accident') {
       setActiveView('accidents');
+    }
+    if (role === 'initiator' && activeView === 'accidents') {
+      setActiveView('dashboard');
     }
   };
 
-  // Fetch Submodules Data
+  const safetyHeaders = (extra?: Record<string, string>) => ({
+    'X-Persona-Role': activeRole,
+    ...(currentUsername ? { 'X-Actor-Username': currentUsername } : {}),
+    ...(extra || {}),
+  });
+
+  // Fetch Submodules Data & Governance Metadata
   const fetchSafetySubmodules = async () => {
     try {
       setIsLoadingSubmodules(true);
-      const [resObs, resNm, resAcc] = await Promise.all([
-        authFetch('/api/safety/observations', {
-          headers: { 'X-Persona-Role': activeRole }
-        }),
-        authFetch('/api/safety/nearmiss', {
-          headers: { 'X-Persona-Role': activeRole }
-        }),
-        authFetch('/api/safety/accidents', {
-          headers: { 'X-Persona-Role': activeRole }
-        })
+      const [resObs, resNm, resAcc, resPol, resNotif] = await Promise.all([
+        authFetch('/api/safety/observations', { headers: safetyHeaders() }),
+        authFetch('/api/safety/nearmiss', { headers: safetyHeaders() }),
+        activeRole === 'initiator'
+          ? Promise.resolve(null)
+          : authFetch('/api/safety/accidents', { headers: safetyHeaders() }),
+        authFetch('/api/safety/committee-policy', { headers: safetyHeaders() }),
+        authFetch('/api/safety/notifications', { headers: safetyHeaders() }),
       ]);
 
       if (resObs.ok) {
@@ -147,9 +179,21 @@ export default function SafetyIncidents({
         if (dataNm.success) setNearMisses(dataNm.data || []);
       }
 
-      if (resAcc.ok) {
+      if (resAcc && resAcc.ok) {
         const dataAcc = await resAcc.json();
         if (dataAcc.success) setAccidents(dataAcc.data || []);
+      } else {
+        setAccidents([]);
+      }
+
+      if (resPol.ok) {
+        const dataPol = await resPol.json();
+        if (dataPol.success && dataPol.data) setPolicy(dataPol.data);
+      }
+
+      if (resNotif.ok) {
+        const dataNotif = await resNotif.json();
+        if (dataNotif.success) setNotifications(dataNotif.data || []);
       }
     } catch (err) {
       console.error('Error fetching safety submodules:', err);
@@ -160,7 +204,7 @@ export default function SafetyIncidents({
 
   useEffect(() => {
     fetchSafetySubmodules();
-  }, []);
+  }, [activeRole]);
 
   // Handle Initial Quick Actions from Left Sidebar Submenu
   useEffect(() => {
@@ -168,6 +212,8 @@ export default function SafetyIncidents({
 
     if (initialAction === 'dashboard') {
       setActiveView('dashboard');
+    } else if (initialAction === 'governance') {
+      setActiveView('governance');
     } else if (initialAction === 'observations' || initialAction === 'report-hazard') {
       setActiveView('observations');
     } else if (initialAction === 'raise-observation') {
@@ -177,12 +223,12 @@ export default function SafetyIncidents({
     } else if (initialAction === 'raise-nearmiss') {
       setActiveView('raise-nearmiss');
     } else if (initialAction === 'accidents' || initialAction === 'investigation') {
-      setActiveView('accidents');
+      setActiveView(activeRole === 'initiator' ? 'dashboard' : 'accidents');
     } else if (initialAction === 'raise-accident') {
-      if (activeRole === 'doctor' || activeRole === 'coordinator') {
+      if (activeRole === 'medical_officer') {
         setActiveView('raise-accident');
       } else {
-        setActiveView('accidents');
+        setActiveView(activeRole === 'initiator' ? 'dashboard' : 'accidents');
       }
     } else if (initialAction === 'presentation') {
       setActiveView('presentation');
@@ -197,151 +243,191 @@ export default function SafetyIncidents({
 
   // Submodule 1 Handlers (Safety Observations)
   const handleAddObservation = async (data: Partial<SafetyObservation>) => {
-    try {
-      const res = await authFetch('/api/safety/observations', {
-        method: 'POST',
-        headers: { 
-          'Content-Type': 'application/json',
-          'X-Persona-Role': activeRole
-        },
-        body: JSON.stringify(data)
-      });
-      if (!res.ok) {
-        const errData = await res.json().catch(() => ({}));
-        throw new Error(errData.error || `Failed to create safety observation (status: ${res.status})`);
-      }
-      const result = await res.json();
-      if (result.success) {
-        setObservations(prev => [result.data, ...prev]);
-        setActiveView('observations');
-      }
-    } catch (err) {
-      console.error('Error adding observation:', err);
-      throw err;
+    const res = await authFetch('/api/safety/observations', {
+      method: 'POST',
+      headers: safetyHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(data)
+    });
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData.error || `Failed to create safety observation (status: ${res.status})`);
+    }
+    const result = await res.json();
+    if (result.success) {
+      setObservations(prev => [result.data, ...prev]);
+      setActiveView(data.reviewStatus === 'Draft' ? 'governance' : 'observations');
     }
   };
 
   const handleUpdateObservation = async (id: string, data: Partial<SafetyObservation>) => {
-    try {
-      const res = await authFetch(`/api/safety/observations/${id}`, {
-        method: 'PUT',
-        headers: { 
-          'Content-Type': 'application/json',
-          'X-Persona-Role': activeRole
-        },
-        body: JSON.stringify(data)
-      });
-      if (!res.ok) {
-        const errData = await res.json().catch(() => ({}));
-        throw new Error(errData.error || `Failed to update safety observation (status: ${res.status})`);
-      }
-      const result = await res.json();
-      if (result.success) {
-        setObservations(prev => prev.map(o => o.id === id ? result.data : o));
-      }
-    } catch (err) {
-      console.error('Error updating observation:', err);
-      throw err;
+    const res = await authFetch(`/api/safety/observations/${id}`, {
+      method: 'PUT',
+      headers: safetyHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(data)
+    });
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData.error || `Failed to update safety observation (status: ${res.status})`);
+    }
+    const result = await res.json();
+    if (result.success) {
+      setObservations(prev => prev.map(o => o.id === id ? result.data : o));
     }
   };
 
   // Submodule 2 Handlers (Near Miss)
   const handleAddNearMiss = async (data: Partial<NearMissReport>) => {
-    try {
-      const res = await authFetch('/api/safety/nearmiss', {
-        method: 'POST',
-        headers: { 
-          'Content-Type': 'application/json',
-          'X-Persona-Role': activeRole
-        },
-        body: JSON.stringify(data)
-      });
-      if (!res.ok) {
-        const errData = await res.json().catch(() => ({}));
-        throw new Error(errData.error || `Failed to log near-miss incident (status: ${res.status})`);
-      }
-      const result = await res.json();
-      if (result.success) {
-        setNearMisses(prev => [result.data, ...prev]);
-        setActiveView('nearmiss');
-      }
-    } catch (err) {
-      console.error('Error adding near miss:', err);
-      throw err;
+    const res = await authFetch('/api/safety/nearmiss', {
+      method: 'POST',
+      headers: safetyHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(data)
+    });
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData.error || `Failed to log near-miss incident (status: ${res.status})`);
+    }
+    const result = await res.json();
+    if (result.success) {
+      setNearMisses(prev => [result.data, ...prev]);
+      setActiveView(data.reviewStatus === 'Draft' ? 'governance' : 'nearmiss');
     }
   };
 
   const handleUpdateNearMiss = async (id: string, data: Partial<NearMissReport>) => {
-    try {
-      const res = await authFetch(`/api/safety/nearmiss/${id}`, {
-        method: 'PUT',
-        headers: { 
-          'Content-Type': 'application/json',
-          'X-Persona-Role': activeRole
-        },
-        body: JSON.stringify(data)
-      });
-      if (!res.ok) {
-        const errData = await res.json().catch(() => ({}));
-        throw new Error(errData.error || `Failed to update near-miss incident (status: ${res.status})`);
-      }
-      const result = await res.json();
-      if (result.success) {
-        setNearMisses(prev => prev.map(nm => nm.id === id ? result.data : nm));
-      }
-    } catch (err) {
-      console.error('Error updating near miss:', err);
-      throw err;
+    const res = await authFetch(`/api/safety/nearmiss/${id}`, {
+      method: 'PUT',
+      headers: safetyHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(data)
+    });
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData.error || `Failed to update near-miss incident (status: ${res.status})`);
+    }
+    const result = await res.json();
+    if (result.success) {
+      setNearMisses(prev => prev.map(nm => nm.id === id ? result.data : nm));
     }
   };
 
   // Submodule 3 Handlers (Accident Reports)
   const handleAddAccident = async (data: Partial<AccidentReport>) => {
-    try {
-      const res = await authFetch('/api/safety/accidents', {
-        method: 'POST',
-        headers: { 
-          'Content-Type': 'application/json',
-          'X-Persona-Role': activeRole
-        },
-        body: JSON.stringify(data)
-      });
-      if (!res.ok) {
-        const errData = await res.json().catch(() => ({}));
-        throw new Error(errData.error || `Failed to record accident report (status: ${res.status})`);
-      }
-      const result = await res.json();
-      if (result.success) {
-        setAccidents(prev => [result.data, ...prev]);
-        setActiveView('accidents');
-      }
-    } catch (err) {
-      console.error('Error adding accident report:', err);
-      throw err;
+    const res = await authFetch('/api/safety/accidents', {
+      method: 'POST',
+      headers: safetyHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(data)
+    });
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData.error || `Failed to record accident report (status: ${res.status})`);
+    }
+    const result = await res.json();
+    if (result.success) {
+      setAccidents(prev => [result.data, ...prev]);
+      setActiveView('accidents');
     }
   };
 
   const handleUpdateAccident = async (id: string, data: Partial<AccidentReport>) => {
-    try {
-      const res = await authFetch(`/api/safety/accidents/${id}`, {
-        method: 'PUT',
-        headers: { 
-          'Content-Type': 'application/json',
-          'X-Persona-Role': activeRole
-        },
-        body: JSON.stringify(data)
-      });
-      if (!res.ok) {
-        const errData = await res.json().catch(() => ({}));
-        throw new Error(errData.error || `Failed to update accident report (status: ${res.status})`);
-      }
-      const result = await res.json();
-      if (result.success) {
-        setAccidents(prev => prev.map(a => a.id === id ? result.data : a));
-      }
-    } catch (err) {
-      console.error('Error updating accident report:', err);
-      throw err;
+    const res = await authFetch(`/api/safety/accidents/${id}`, {
+      method: 'PUT',
+      headers: safetyHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(data)
+    });
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData.error || `Failed to update accident report (status: ${res.status})`);
+    }
+    const result = await res.json();
+    if (result.success) {
+      setAccidents(prev => prev.map(a => a.id === id ? result.data : a));
+    }
+  };
+
+  // Governance, Committee & Workflow Handlers
+  const postGovernanceJson = async (url: string, method: 'POST' | 'PUT', body: Record<string, any>) => {
+    const res = await authFetch(url, {
+      method,
+      headers: safetyHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(body),
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok || !json.success) {
+      throw new Error(json.error || `Request failed (${res.status})`);
+    }
+    return json;
+  };
+
+  const handleSubmitDraft = async (kind: 'observation' | 'nearmiss', id: string) => {
+    const url = kind === 'observation' ? `/api/safety/observations/${id}` : `/api/safety/nearmiss/${id}`;
+    await postGovernanceJson(url, 'PUT', { submit: true });
+    await fetchSafetySubmodules();
+  };
+
+  const handleDeleteDraft = async (kind: 'observation' | 'nearmiss', id: string) => {
+    const url = kind === 'observation' ? `/api/safety/observations/${id}` : `/api/safety/nearmiss/${id}`;
+    const res = await authFetch(url, { method: 'DELETE', headers: safetyHeaders() });
+    if (!res.ok) {
+      const json = await res.json().catch(() => ({}));
+      throw new Error(json.error || 'Could not delete draft');
+    }
+    await fetchSafetySubmodules();
+  };
+
+  const handleCastCommitteeDecision = async (payload: {
+    recordType: 'observation' | 'nearmiss' | 'accident';
+    recordId: string;
+    decision: SafetyReviewDecision;
+    remarks: string;
+  }) => {
+    await postGovernanceJson('/api/safety/reviews', 'POST', payload);
+    await fetchSafetySubmodules();
+  };
+
+  const handleUpdatePolicy = async (payload: Partial<SafetyCommitteePolicy>) => {
+    const res = await postGovernanceJson('/api/safety/committee-policy', 'PUT', payload);
+    if (res.data) setPolicy(res.data);
+    await fetchSafetySubmodules();
+  };
+
+  const handleAssignReviewers = async (
+    kind: 'observation' | 'nearmiss' | 'accident',
+    id: string,
+    reviewers: { username: string; name?: string }[]
+  ) => {
+    await postGovernanceJson(`/api/safety/${kind}/${id}/assign-reviewers`, 'POST', { reviewers });
+    await fetchSafetySubmodules();
+  };
+
+  const handleRequestClarification = async (kind: 'observation' | 'nearmiss' | 'accident', id: string, note: string) => {
+    await postGovernanceJson(`/api/safety/${kind}/${id}/clarification`, 'POST', { action: 'request', note });
+    await fetchSafetySubmodules();
+  };
+
+  const handleRespondClarification = async (kind: 'observation' | 'nearmiss' | 'accident', id: string, response: string) => {
+    await postGovernanceJson(`/api/safety/${kind}/${id}/clarification`, 'POST', { action: 'respond', response });
+    await fetchSafetySubmodules();
+  };
+
+  const handleReopenRecord = async (kind: 'observation' | 'nearmiss' | 'accident', id: string, reason: string) => {
+    await postGovernanceJson(`/api/safety/${kind}/${id}/reopen`, 'POST', { reason });
+    await fetchSafetySubmodules();
+  };
+
+  const handleCloseRecord = async (kind: 'observation' | 'nearmiss' | 'accident', id: string, overrideReason?: string) => {
+    await postGovernanceJson(`/api/safety/${kind}/${id}/close`, 'POST', { overrideReason: overrideReason || '' });
+    await fetchSafetySubmodules();
+  };
+
+  const handleMarkNotificationsRead = async (id?: string) => {
+    await postGovernanceJson('/api/safety/notifications', 'POST', id ? { id } : { markAll: true });
+    setNotifications((prev) => prev.map((n) => (!id || n.id === id ? { ...n, isRead: true } : n)));
+  };
+
+  const handleLoadAuditLogs = async () => {
+    const res = await authFetch('/api/safety/audit-logs', { headers: safetyHeaders() });
+    if (res.ok) {
+      const json = await res.json();
+      if (json.success) setAuditLogs(json.data || []);
     }
   };
 
@@ -407,7 +493,7 @@ export default function SafetyIncidents({
               <div key={obs.id} className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-2">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-mono text-amber-400 font-bold">#{obs.srNo} · {obs.date} · Shift {obs.shift}</span>
-                  <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                  <span className={`px-2 py-0.5 rounded text-xs font-bold uppercase ${
                     obs.category === 'A' ? 'bg-red-500/20 text-red-400' :
                     obs.category === 'B' ? 'bg-amber-500/20 text-amber-400' :
                     obs.category === 'C' ? 'bg-blue-500/20 text-blue-400' : 'bg-slate-700 text-slate-300'
@@ -416,9 +502,9 @@ export default function SafetyIncidents({
                   </span>
                 </div>
                 <div className="text-xs text-white font-medium">{obs.beforeCondition}</div>
-                <div className="text-[11px] text-slate-400 font-mono">Station: {obs.station} | Minifactory: {obs.minifactory}</div>
+                <div className="text-xs text-slate-400 font-mono">Station: {obs.station} | Minifactory: {obs.minifactory}</div>
                 {obs.pca && (
-                  <div className="text-[11px] text-emerald-400 bg-emerald-950/40 p-2 rounded border border-emerald-900/50">
+                  <div className="text-xs text-emerald-400 bg-emerald-950/40 p-2 rounded border border-emerald-900/50">
                     <strong>PCA:</strong> {obs.pca}
                   </div>
                 )}
@@ -440,14 +526,14 @@ export default function SafetyIncidents({
               <div key={nm.id} className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-2">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-mono text-orange-400 font-bold">#{nm.srNo} · {nm.incidentDate} {nm.incidentTime}</span>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-orange-500/20 text-orange-400 uppercase">
+                  <span className="px-2 py-0.5 rounded text-xs font-bold bg-orange-500/20 text-orange-400 uppercase">
                     Type: {nm.incidentType}
                   </span>
                 </div>
                 <div className="text-xs text-white font-medium">{nm.briefDescription}</div>
-                <div className="text-[11px] text-slate-400 font-mono">Location: {nm.exactLocation} | Dept: {nm.deptPlant}</div>
+                <div className="text-xs text-slate-400 font-mono">Location: {nm.exactLocation} | Dept: {nm.deptPlant}</div>
                 {nm.correctiveActionRecommended && (
-                  <div className="text-[11px] text-emerald-400 bg-emerald-950/40 p-2 rounded border border-emerald-900/50">
+                  <div className="text-xs text-emerald-400 bg-emerald-950/40 p-2 rounded border border-emerald-900/50">
                     <strong>Action:</strong> {nm.correctiveActionRecommended}
                   </div>
                 )}
@@ -469,16 +555,16 @@ export default function SafetyIncidents({
               <div key={acc.id} className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-2">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-mono text-rose-400 font-bold">{acc.recordNo} · {acc.department}</span>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-400">
+                  <span className="px-2 py-0.5 rounded text-xs font-bold bg-rose-500/20 text-rose-400">
                     {acc.mandaysLost} Mandays Lost
                   </span>
                 </div>
                 <div className="text-xs text-white font-medium">{acc.briefDescription}</div>
-                <div className="text-[11px] text-slate-400 font-mono">
+                <div className="text-xs text-slate-400 font-mono">
                   Injured: {acc.nameOfInjured} ({acc.ticketNo}) | Doctor: {acc.medicalOfficerName}
                 </div>
                 {acc.rootCauseDescription && (
-                  <div className="text-[11px] text-amber-300 bg-amber-950/40 p-2 rounded border border-amber-900/50">
+                  <div className="text-xs text-amber-300 bg-amber-950/40 p-2 rounded border border-amber-900/50">
                     <strong>5-Why Cause:</strong> {acc.rootCauseDescription}
                   </div>
                 )}
@@ -495,6 +581,8 @@ export default function SafetyIncidents({
     switch (activeView) {
       case 'dashboard':
         return { title: 'Safety Dashboard', badge: 'Safety Desk' };
+      case 'governance':
+        return { title: 'Committee Review Queue & Drafts', badge: 'Workflow Governance' };
       case 'observations':
         return { title: 'Safety Observation Register', badge: 'Submodule 01' };
       case 'raise-observation':
@@ -506,7 +594,7 @@ export default function SafetyIncidents({
       case 'accidents':
         return { title: 'Accident Reports Register', badge: 'Submodule 03' };
       case 'raise-accident':
-        return { title: 'Raise Accident Report (Doctor Only)', badge: 'Submodule 03' };
+        return { title: 'Raise Accident Report (Medical Officer)', badge: 'Submodule 03' };
       case 'presentation':
         return { title: 'Presentation & Print', badge: 'Safety Desk' };
       case 'timeline':
@@ -518,8 +606,20 @@ export default function SafetyIncidents({
     }
   }, [activeView]);
 
+  const unreadNotifCount = notifications.filter((n) => !n.isRead).length;
+  const roleLabelMap: Record<SafetyRole, string> = {
+    initiator: 'Safety Initiator',
+    committee: 'Review Committee',
+    coordinator: 'Safety Coordinator',
+    medical_officer: 'Medical Officer',
+  };
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 px-4 sm:px-6 lg:px-8 pt-4">
+      <PageHeader
+        title={currentViewTitle.title}
+        description="Safety observations, near-miss reports, accident records, and 5x5 risk matrix."
+      />
       {/* Top Bar */}
       <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div className="flex items-center space-x-3">
@@ -527,7 +627,7 @@ export default function SafetyIncidents({
             <ShieldAlert className="w-5 h-5" />
           </div>
           <div>
-            <span className="text-[10px] font-bold text-slate-500 font-mono uppercase tracking-wider">
+            <span className="text-xs font-bold text-slate-500 font-mono uppercase tracking-wider">
               {currentViewTitle.badge}
             </span>
             <h1 className="text-lg font-bold text-slate-900 tracking-tight">
@@ -536,73 +636,73 @@ export default function SafetyIncidents({
           </div>
         </div>
 
-        {/* Action Controls / Role Switcher */}
+        {/* Action Controls & Role Context */}
         <div className="flex flex-wrap items-center gap-2">
           {(activeView === 'raise-observation' || activeView === 'raise-nearmiss' || activeView === 'raise-accident') && (
-            <button
+            <Button
+              size="sm"
+              variant="secondary"
+              icon={ChevronLeft}
               onClick={() => {
                 if (activeView === 'raise-observation') setActiveView('observations');
                 else if (activeView === 'raise-nearmiss') setActiveView('nearmiss');
                 else if (activeView === 'raise-accident') setActiveView('accidents');
               }}
-              className="flex items-center space-x-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold transition cursor-pointer"
             >
-              <ChevronLeft className="w-4 h-4" />
-              <span>Back to Register</span>
-            </button>
+              Back to register
+            </Button>
           )}
 
-          <button
+          <Button
+            size="sm"
+            variant={activeView === 'governance' ? 'primary' : 'secondary'}
+            onClick={() => setActiveView(activeView === 'governance' ? 'dashboard' : 'governance')}
+          >
+            <span>Review queue &amp; drafts</span>
+            {unreadNotifCount > 0 && <Badge tone="warn">{unreadNotifCount}</Badge>}
+          </Button>
+
+          <Button
+            size="sm"
+            variant={activeView === 'risk-matrix' ? 'primary' : 'secondary'}
             onClick={() => setActiveView(activeView === 'risk-matrix' ? 'dashboard' : 'risk-matrix')}
-            className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer border ${
-              activeView === 'risk-matrix'
-                ? 'bg-rose-600 text-white border-rose-500 shadow-xs'
-                : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200'
-            }`}
           >
-            <Target className={`w-3.5 h-3.5 ${activeView === 'risk-matrix' ? 'text-white' : 'text-rose-600'}`} />
-            <span>Risk Matrix</span>
-          </button>
+            Risk matrix
+          </Button>
 
-          <button
+          <Button
+            size="sm"
+            variant={activeView === 'timeline' ? 'primary' : 'secondary'}
             onClick={() => setActiveView(activeView === 'timeline' ? 'dashboard' : 'timeline')}
-            className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer border ${
-              activeView === 'timeline'
-                ? 'bg-amber-600 text-white border-amber-500 shadow-xs'
-                : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200'
-            }`}
           >
-            <Clock className={`w-3.5 h-3.5 ${activeView === 'timeline' ? 'text-white' : 'text-amber-600'}`} />
-            <span>Timeline</span>
-          </button>
+            Timeline
+          </Button>
 
-          {/* Role Switcher */}
-          <div className="flex items-center bg-slate-100 p-1 rounded-xl text-xs border border-slate-200">
-            <button
-              onClick={() => handleSelectRole('anyone')}
-              className={`px-3 py-1 rounded-lg font-semibold transition cursor-pointer ${
-                activeRole === 'anyone' ? 'bg-blue-600 text-white font-bold shadow-xs' : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              👷 Operator
-            </button>
-            <button
-              onClick={() => handleSelectRole('coordinator')}
-              className={`px-3 py-1 rounded-lg font-semibold transition cursor-pointer ${
-                activeRole === 'coordinator' ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              🛡️ Coordinator
-            </button>
-            <button
-              onClick={() => handleSelectRole('doctor')}
-              className={`px-3 py-1 rounded-lg font-semibold transition cursor-pointer ${
-                activeRole === 'doctor' ? 'bg-rose-600 text-white font-bold shadow-xs' : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              🩺 Doctor
-            </button>
-          </div>
+          {isSuperadmin ? (
+            <div className="flex items-center gap-1 rounded-md bg-sunken p-1 border border-line text-xs">
+              {(
+                [
+                  { id: 'initiator', label: 'Initiator' },
+                  { id: 'committee', label: 'Committee' },
+                  { id: 'coordinator', label: 'Coordinator' },
+                  { id: 'medical_officer', label: 'Medical officer' },
+                ] as { id: SafetyRole; label: string }[]
+              ).map((r) => (
+                <button
+                  key={r.id}
+                  type="button"
+                  onClick={() => handleSelectRole(r.id)}
+                  className={`px-2.5 py-1 rounded text-xs font-medium transition cursor-pointer ${
+                    activeRole === r.id ? 'bg-surface text-ink border border-line' : 'text-ink-muted hover:text-ink'
+                  }`}
+                >
+                  {r.label}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <Badge tone="brand">{roleLabelMap[activeRole]}</Badge>
+          )}
         </div>
       </div>
 
@@ -611,15 +711,42 @@ export default function SafetyIncidents({
         <SafetyDashboardTab
           observations={observations}
           nearMisses={nearMisses}
-          accidents={accidents}
+          accidents={activeRole === 'initiator' ? [] : accidents}
           onNavigateSubmodule={(tab) => {
             if (tab === 'observations') setActiveView('observations');
             else if (tab === 'nearmiss') setActiveView('nearmiss');
-            else if (tab === 'accidents') setActiveView('accidents');
+            else if (tab === 'accidents' && activeRole !== 'initiator') setActiveView('accidents');
             else if (tab === 'timeline') setActiveView('timeline');
             else if (tab === 'risk-matrix') setActiveView('risk-matrix');
             else if (tab === 'dashboard') setActiveView('dashboard');
           }}
+        />
+      )}
+
+      {/* VIEW 1B: GOVERNANCE, REVIEW QUEUE, DRAFTS & AUDIT TRAIL */}
+      {activeView === 'governance' && (
+        <SafetyGovernanceCenter
+          safetyRole={activeRole}
+          currentUsername={currentUsername}
+          observations={observations}
+          nearMisses={nearMisses}
+          accidents={accidents}
+          policy={policy}
+          notifications={notifications}
+          auditLogs={auditLogs}
+          onRefreshAll={fetchSafetySubmodules}
+          onSubmitDraft={handleSubmitDraft}
+          onDeleteDraft={handleDeleteDraft}
+          onCastCommitteeDecision={handleCastCommitteeDecision}
+          onUpdatePolicy={handleUpdatePolicy}
+          onAssignReviewers={handleAssignReviewers}
+          onRequestClarification={handleRequestClarification}
+          onRespondClarification={handleRespondClarification}
+          onReopenRecord={handleReopenRecord}
+          onCloseRecord={handleCloseRecord}
+          onMarkNotificationsRead={handleMarkNotificationsRead}
+          onLoadAuditLogs={handleLoadAuditLogs}
+          onRaiseAccident={activeRole === 'medical_officer' ? () => setActiveView('raise-accident') : undefined}
         />
       )}
 
@@ -630,17 +757,25 @@ export default function SafetyIncidents({
           onAddObservation={handleAddObservation}
           onUpdateObservation={handleUpdateObservation}
           isCoordinatorRole={activeRole === 'coordinator'}
+          canRaise={activeRole === 'initiator' || activeRole === 'coordinator'}
           onNavigateRaise={() => setActiveView('raise-observation')}
         />
       )}
 
       {/* VIEW 3: SUBMODULE 1 - RAISE SAFETY OBSERVATION FORM */}
       {activeView === 'raise-observation' && (
-        <SafetyObservationForm
-          onAddObservation={handleAddObservation}
-          onCancel={() => setActiveView('observations')}
-          onSuccess={() => setActiveView('observations')}
-        />
+        activeRole === 'initiator' || activeRole === 'coordinator' ? (
+          <SafetyObservationForm
+            onAddObservation={handleAddObservation}
+            onCancel={() => setActiveView('observations')}
+            onSuccess={() => setActiveView('observations')}
+            isCoordinatorRole={activeRole === 'coordinator'}
+          />
+        ) : (
+          <Banner tone="warn" title="Restricted action">
+            Only Safety Initiators and the Safety Coordinator can raise new Safety Observations.
+          </Banner>
+        )
       )}
 
       {/* VIEW 4: SUBMODULE 2 - NEAR MISS REGISTER */}
@@ -650,66 +785,66 @@ export default function SafetyIncidents({
           onAddNearMiss={handleAddNearMiss}
           onUpdateNearMiss={handleUpdateNearMiss}
           isCoordinatorRole={activeRole === 'coordinator'}
+          canRaise={activeRole === 'initiator' || activeRole === 'coordinator'}
           onNavigateRaise={() => setActiveView('raise-nearmiss')}
         />
       )}
 
       {/* VIEW 5: SUBMODULE 2 - RAISE NEAR MISS FORM */}
       {activeView === 'raise-nearmiss' && (
-        <NearMissForm
-          onAddNearMiss={handleAddNearMiss}
-          onCancel={() => setActiveView('nearmiss')}
-          onSuccess={() => setActiveView('nearmiss')}
-        />
+        activeRole === 'initiator' || activeRole === 'coordinator' ? (
+          <NearMissForm
+            onAddNearMiss={handleAddNearMiss}
+            onCancel={() => setActiveView('nearmiss')}
+            onSuccess={() => setActiveView('nearmiss')}
+            isCoordinatorRole={activeRole === 'coordinator'}
+          />
+        ) : (
+          <Banner tone="warn" title="Restricted action">
+            Only Safety Initiators and the Safety Coordinator can log new Near Miss reports.
+          </Banner>
+        )
       )}
 
       {/* VIEW 6: SUBMODULE 3 - ACCIDENT REPORTS REGISTER */}
       {activeView === 'accidents' && (
-        <AccidentSubmodule
-          accidents={accidents}
-          onAddAccident={handleAddAccident}
-          onUpdateAccident={handleUpdateAccident}
-          isCoordinatorRole={activeRole === 'coordinator'}
-          isDoctorRole={activeRole === 'doctor' || activeRole === 'coordinator'}
-          onNavigateRaise={() => {
-            if (activeRole === 'doctor' || activeRole === 'coordinator') {
-              setActiveView('raise-accident');
-            }
-          }}
-        />
+        activeRole === 'initiator' ? (
+          <Banner tone="warn" title="Confidential medical records restricted">
+            Accident &amp; medical records have restricted visibility and are accessible only to the Medical Officer, Review Committee (safety-review fields only), and Safety Coordinator.
+          </Banner>
+        ) : (
+          <AccidentSubmodule
+            accidents={accidents}
+            onAddAccident={handleAddAccident}
+            onUpdateAccident={handleUpdateAccident}
+            isCoordinatorRole={activeRole === 'coordinator'}
+            isDoctorRole={activeRole === 'medical_officer'}
+            onNavigateRaise={() => {
+              if (activeRole === 'medical_officer') {
+                setActiveView('raise-accident');
+              }
+            }}
+          />
+        )
       )}
 
-      {/* VIEW 7: SUBMODULE 3 - RAISE DOCTOR / COORDINATOR ACCIDENT REPORT FORM */}
+      {/* VIEW 7: SUBMODULE 3 - RAISE DOCTOR-ONLY ACCIDENT REPORT FORM */}
       {activeView === 'raise-accident' && (
-        (activeRole === 'doctor' || activeRole === 'coordinator') ? (
+        activeRole === 'medical_officer' ? (
           <AccidentDoctorForm
             onAddAccident={handleAddAccident}
             onCancel={() => setActiveView('accidents')}
             onSuccess={() => setActiveView('accidents')}
           />
         ) : (
-          <div className="bg-white border border-rose-200 rounded-2xl p-8 text-center max-w-lg mx-auto my-8 space-y-4 shadow-xs">
-            <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
-              <Lock className="w-6 h-6" />
+          <Banner tone="warn" title="Restricted to Medical Officer">
+            <div className="space-y-3">
+              <p>Only the Medical Officer (OHC) can create and submit Accident &amp; Medical reports.</p>
+              <Button size="sm" variant="secondary" onClick={() => setActiveView(activeRole === 'initiator' ? 'dashboard' : 'accidents')}>
+                Return to register
+              </Button>
             </div>
-            <h3 className="text-base font-bold text-slate-900">
-              Restricted to Medical Officer (Doctor)
-            </h3>
-            <div className="flex items-center justify-center gap-3 pt-2">
-              <button
-                onClick={() => setActiveView('accidents')}
-                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition cursor-pointer"
-              >
-                Back to Register
-              </button>
-              <button
-                onClick={() => handleSelectRole('doctor')}
-                className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition cursor-pointer"
-              >
-                Switch to Doctor Role
-              </button>
-            </div>
-          </div>
+          </Banner>
         )
       )}
 
@@ -728,7 +863,7 @@ export default function SafetyIncidents({
         <IncidentTimeline
           observations={observations}
           nearMisses={nearMisses}
-          accidents={accidents}
+          accidents={activeRole === 'initiator' ? [] : accidents}
           incidents={incidents}
           isCoordinatorRole={activeRole === 'coordinator'}
         />
@@ -739,7 +874,7 @@ export default function SafetyIncidents({
         <RiskAssessmentMatrix
           observations={observations}
           nearMisses={nearMisses}
-          accidents={accidents}
+          accidents={activeRole === 'initiator' ? [] : accidents}
           incidents={incidents}
           onUpdateObservation={handleUpdateObservation}
           onUpdateNearMiss={handleUpdateNearMiss}

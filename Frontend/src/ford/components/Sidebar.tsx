@@ -182,11 +182,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <span className="font-extrabold text-sm tracking-tight text-white uppercase truncate">
                     {t.appTitle}
                   </span>
-                  <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30">
+                  <span className="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30">
                     VDA / IATF
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-400 truncate">
+                <p className="text-xs text-slate-400 truncate">
                   {isGerman ? 'Automobil Rückverfolgung' : 'FG Traceability System'}
                 </p>
               </div>
@@ -220,10 +220,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <div className="space-y-1.5">
             {isExpanded && (
               <div className="px-3 pb-1 flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
                   {isGerman ? 'Arbeitsstationen / Akteure' : 'Traceability Actors'}
                 </span>
-                <span className="text-[10px] font-mono text-slate-500">
+                <span className="text-xs font-mono text-slate-500">
                   4 Stages
                 </span>
               </div>
@@ -261,12 +261,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     {isExpanded ? (
                       <div className="min-w-0 flex-1 leading-tight">
                         <div className="flex items-center justify-between gap-1">
-                          <span className="text-[10px] uppercase font-bold tracking-wider opacity-80">
+                          <span className="text-xs uppercase font-bold tracking-wider opacity-80">
                             {isGerman ? `Station ${item.actorNum}` : `Actor ${item.actorNum}`}
                           </span>
                           {typeof item.badge === 'number' && (
                             <span
-                              className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                              className={`px-1.5 py-0.5 rounded-full text-xs font-bold ${
                                 isActive
                                   ? 'bg-white text-blue-700'
                                   : 'bg-slate-800 text-blue-400 border border-slate-700'
@@ -277,12 +277,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           )}
                         </div>
                         <p className="text-xs font-bold truncate mt-0.5">{item.label}</p>
-                        <p className="text-[10px] opacity-70 truncate">{item.description}</p>
+                        <p className="text-xs opacity-70 truncate">{item.description}</p>
                       </div>
                     ) : (
                       /* Badge overlay when collapsed */
                       typeof item.badge === 'number' && (
-                        <span className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-blue-500 text-white flex items-center justify-center text-[9px] font-bold shadow-xs">
+                        <span className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-blue-500 text-white flex items-center justify-center text-xs font-bold shadow-xs">
                           {item.badge}
                         </span>
                       )
@@ -314,11 +314,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       <p className="text-xs font-bold text-emerald-200 group-hover:text-white">
                         {isGerman ? '📱 Mobil-Terminal' : '📱 Mobile / Tab Mode'}
                       </p>
-                      <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-emerald-500/30 text-emerald-300 border border-emerald-400/40">
+                      <span className="px-1.5 py-0.2 rounded text-xs font-bold bg-emerald-500/30 text-emerald-300 border border-emerald-400/40">
                         SCAN
                       </span>
                     </div>
-                    <p className="text-[10px] text-emerald-300/80 truncate">
+                    <p className="text-xs text-emerald-300/80 truncate">
                       {isGerman ? 'Direkter Barcode-Scan vor Ort' : 'Touchscreen direct scanning'}
                     </p>
                   </div>
@@ -331,7 +331,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <div className="space-y-1.5 pt-2 border-t border-slate-800/80">
             {isExpanded && (
               <div className="px-3 pb-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
                   {isGerman ? 'Stammdaten & Konfiguration' : 'Master Data & Specs'}
                 </span>
               </div>
@@ -354,7 +354,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <p className="text-xs font-bold text-slate-200 group-hover:text-white">
                     {t.masterDataBtn}
                   </p>
-                  <p className="text-[10px] text-slate-400 truncate">
+                  <p className="text-xs text-slate-400 truncate">
                     {isGerman ? 'Kistenkapazität & Kundenstamm' : 'Box Capacities & OEM Master'}
                   </p>
                 </div>
@@ -380,17 +380,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     <p className="text-xs font-bold text-slate-200 group-hover:text-white">
                       {isGerman ? 'System-Protokolle' : 'System Logs & Audit'}
                     </p>
-                    <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                    <span className="px-1.5 py-0.5 rounded text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
                       {auditLogs.length}
                     </span>
                   </div>
-                  <p className="text-[10px] text-slate-400 truncate">
+                  <p className="text-xs text-slate-400 truncate">
                     {isGerman ? 'Audit-Trail nach VDA/IATF' : 'Chronological Action Trail'}
                   </p>
                 </div>
               ) : (
                 auditLogs.length > 0 && (
-                  <span className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[9px] font-bold shadow-xs">
+                  <span className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold shadow-xs">
                     {auditLogs.length > 99 ? '99+' : auditLogs.length}
                   </span>
                 )
@@ -402,7 +402,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <div className="space-y-2 pt-2 border-t border-slate-800/80">
             {isExpanded && (
               <div className="px-3 flex items-center justify-between text-slate-400">
-                <span className="text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5">
+                <span className="text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
                   <Globe className="w-3.5 h-3.5 text-slate-400" />
                   <span>{isGerman ? 'Sprache / Language' : 'System Language'}</span>
                 </span>
@@ -451,16 +451,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {/* Tabular Live Inventory Summary Strip in Sidebar */}
           {isExpanded && (
             <div className="pt-2 border-t border-slate-800/80 px-2 space-y-2">
-              <div className="flex items-center justify-between text-[10px] uppercase font-bold text-slate-400 px-1">
+              <div className="flex items-center justify-between text-xs uppercase font-bold text-slate-400 px-1">
                 <span>{isGerman ? 'Status-Übersicht (Bestand)' : 'Inventory by Status'}</span>
-                <span className="text-emerald-400 flex items-center gap-1 font-mono text-[10px]">
+                <span className="text-emerald-400 flex items-center gap-1 font-mono text-xs">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                   Live
                 </span>
               </div>
 
               <div className="bg-slate-950/70 border border-slate-800 rounded-lg p-2.5 text-xs font-mono">
-                <table className="w-full text-[11px]">
+                <table className="w-full text-xs">
                   <tbody>
                     <tr className="border-b border-slate-800/60">
                       <td className="text-slate-400 py-1 flex items-center gap-1.5">
@@ -488,12 +488,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </div>
 
               {/* Plant Location Pill */}
-              <div className="bg-slate-950/40 border border-slate-800/80 rounded-lg p-2 text-[10px] text-slate-400 space-y-0.5">
+              <div className="bg-slate-950/40 border border-slate-800/80 rounded-lg p-2 text-xs text-slate-400 space-y-0.5">
                 <div className="flex items-center gap-1 text-slate-300 font-semibold truncate">
                   <MapPin className="w-3 h-3 text-blue-400 shrink-0" />
                   <span className="truncate">{COMPANY_INFO.name}</span>
                 </div>
-                <p className="text-slate-500 truncate text-[9px]">
+                <p className="text-slate-500 truncate text-xs">
                   Takwe, Pune • {COMPANY_INFO.countryCode}
                 </p>
               </div>
@@ -505,7 +505,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <div className="p-3 border-t border-slate-800 bg-slate-950/80 flex items-center justify-between text-xs text-slate-400 shrink-0">
           {isExpanded ? (
             <>
-              <div className="flex items-center gap-2 min-w-0 text-[11px]">
+              <div className="flex items-center gap-2 min-w-0 text-xs">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
                 <span className="truncate">IATF 16949 / VDA</span>
               </div>
@@ -518,14 +518,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     ? (isGerman ? 'Auto-Einklappen: Aktiviert (Erweitert bei Maus-Hover)' : 'Auto-collapse on hover: ON')
                     : (isGerman ? 'Auto-Einklappen: Deaktiviert' : 'Auto-collapse on hover: OFF')
                 }
-                className={`p-1.5 rounded-lg border text-[10px] flex items-center gap-1 transition-colors ${
+                className={`p-1.5 rounded-lg border text-xs flex items-center gap-1 transition-colors ${
                   autoCollapseOnHover
                     ? 'bg-blue-950/80 border-blue-500/50 text-blue-300'
                     : 'bg-slate-800 border-slate-700 text-slate-400'
                 }`}
               >
                 {autoCollapseOnHover ? <Pin className="w-3 h-3" /> : <PinOff className="w-3 h-3" />}
-                <span className="text-[10px] hidden sm:inline">
+                <span className="text-xs hidden sm:inline">
                   {autoCollapseOnHover ? (isGerman ? 'Auto-Klapp' : 'Auto') : (isGerman ? 'Fixiert' : 'Pinned')}
                 </span>
               </button>

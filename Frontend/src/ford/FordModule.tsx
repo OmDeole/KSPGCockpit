@@ -1,6 +1,6 @@
 import React from 'react';
 import { ArrowLeft, LogOut, QrCode } from 'lucide-react';
-import { AuthUser } from '../shared/utils/auth';
+import { AuthUser } from '../lib/auth';
 import FordTraceabilityModule from './FordTraceabilityModule';
 
 export interface FordModuleProps {
@@ -46,7 +46,7 @@ export default function FordModule({
 
         <div className="flex items-center gap-3">
           {currentUser?.is_superadmin && (
-            <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-950/70 text-rose-300 border border-rose-500/40 hidden sm:inline">
+            <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-950/70 text-rose-300 border border-rose-500/40 hidden sm:inline">
               SuperAdmin Master
             </span>
           )}

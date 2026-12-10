@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { AuthUser } from '../shared/utils/auth';
+import { AuthUser } from '../lib/auth';
 import {
   getMpsRoleBadge,
   MPS_ROLE_DEFINITIONS,
@@ -11,10 +11,11 @@ import {
   getSafetyDeskRoleBadge,
   getRedFlagRoleBadge,
   getModuleFriendlyName,
-} from '../shared/utils/rbac';
+} from '../lib/rbac';
 import type { UserRow, ModuleRoleItem, SummaryData, AuditLogRow, RbacMetadata } from './types';
 import { superAdminApi, SuperAdminApiError } from './api';
 import { useDebouncedValue, useToast, ToastContainer } from './hooks';
+import { PageHeader } from '../ui';
 
 interface SuperAdminDashboardProps {
   currentUser: AuthUser | null;
@@ -243,7 +244,7 @@ export default function SuperAdminDashboard({
       }
       if (moduleCode === 'mps') return ['demand_planner', 'supply_planner', 'production', 'management', 'none'];
       if (moduleCode === 'checklist') return ['coordinator', 'operator', 'none'];
-      if (moduleCode === 'safety_desk') return ['coordinator', 'none'];
+      if (moduleCode === 'safety_desk') return ['initiator', 'committee', 'coordinator', 'medical_officer', 'none'];
       if (moduleCode === 'redflag') return ['initiator', 'action_owner', 'quality_reviewer', 'coordinator', 'none'];
       return ['initiator', 'committee', 'coordinator', 'admin', 'none'];
     },
@@ -282,7 +283,8 @@ export default function SuperAdminDashboard({
       if (def) return `${def.icon} ${def.label}`;
     }
     if (moduleCode === 'safety_desk') {
-      if (roleName === 'coordinator') return '🛡️ Safety Desk Coordinator (Full Access)';
+      const def = getSafetyDeskRoleBadge(roleName);
+      return `${def.icon} ${def.label}`;
     }
     if (moduleCode === 'redflag') {
       const def = getRedFlagRoleBadge(roleName);
@@ -1162,6 +1164,12 @@ export default function SuperAdminDashboard({
 
       {/* ── Main Container ─────────────────────────────────────────────────── */}
       <main style={{ flex: 1, padding: '2rem', maxWidth: '1600px', width: '100%', margin: '0 auto', boxSizing: 'border-box' }}>
+        <div data-theme="control-room" className="mb-6">
+          <PageHeader
+            title="SuperAdmin Governance"
+            description="User accounts, module role assignments, and session audit logs."
+          />
+        </div>
         {/* Summary Error Banner with Retry */}
         {summaryError && (
           <div
@@ -1319,7 +1327,7 @@ export default function SuperAdminDashboard({
               </span>
             </div>
             <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
-              Kaizen: {modRolesSummary?.kaizen?.coordinator ?? 0} Coords • MPS: {(modRolesSummary?.mps?.demand_planner ?? 0) + (modRolesSummary?.mps?.supply_planner ?? 0) + (modRolesSummary?.mps?.production ?? 0) + (modRolesSummary?.mps?.management ?? 0)} Planners • Safety: {modRolesSummary?.safety_desk?.coordinator ?? 0} • RF: {(modRolesSummary?.redflag?.coordinator ?? 0) + (modRolesSummary?.redflag?.quality_reviewer ?? 0) + (modRolesSummary?.redflag?.action_owner ?? 0) + (modRolesSummary?.redflag?.initiator ?? 0)}
+              Kaizen: {modRolesSummary?.kaizen?.coordinator ?? 0} Coords • MPS: {(modRolesSummary?.mps?.demand_planner ?? 0) + (modRolesSummary?.mps?.supply_planner ?? 0) + (modRolesSummary?.mps?.production ?? 0) + (modRolesSummary?.mps?.management ?? 0)} Planners • Safety: {(modRolesSummary?.safety_desk?.coordinator ?? 0) + (modRolesSummary?.safety_desk?.committee ?? 0) + (modRolesSummary?.safety_desk?.initiator ?? 0) + (modRolesSummary?.safety_desk?.medical_officer ?? 0)} • RF: {(modRolesSummary?.redflag?.coordinator ?? 0) + (modRolesSummary?.redflag?.quality_reviewer ?? 0) + (modRolesSummary?.redflag?.action_owner ?? 0) + (modRolesSummary?.redflag?.initiator ?? 0)}
             </div>
           </div>
 
@@ -4124,7 +4132,10 @@ export default function SuperAdminDashboard({
                     style={{ width: '100%', padding: '0.65rem', borderRadius: '0.5rem', background: '#0a0f1d', border: '1px solid rgba(245, 158, 11, 0.4)', color: '#ffffff', outline: 'none' }}
                   >
                     <option value="none">🚫 No Access / Not set</option>
-                    <option value="coordinator">🛡️ Coordinator (Full Access)</option>
+                    <option value="initiator">👷 Safety Initiator (Raise Observations & Near Miss)</option>
+                    <option value="committee">👥 Safety Review Committee (Collective Review)</option>
+                    <option value="coordinator">🛡️ Safety Coordinator (Full Safety Operations)</option>
+                    <option value="medical_officer">🩺 Medical Officer (OHC Accident & Medical Reports)</option>
                   </select>
                 </div>
                 <div>
@@ -4413,10 +4424,12 @@ export default function SuperAdminDashboard({
                     style={{ width: '100%', padding: '0.65rem', borderRadius: '0.5rem', background: '#0a0f1d', border: '1px solid rgba(245, 158, 11, 0.4)', color: '#ffffff', outline: 'none' }}
                   >
                     <option value="none">🚫 No Access / Not set</option>
-                    <option value="coordinator">🛡️ Coordinator (Full Access)</option>
+                    <option value="initiator">👷 Safety Initiator (Raise Observations & Near Miss)</option>
+                    <option value="committee">👥 Safety Review Committee (Collective Review)</option>
+                    <option value="coordinator">🛡️ Safety Coordinator (Full Safety Operations)</option>
+                    <option value="medical_officer">🩺 Medical Officer (OHC Accident & Medical Reports)</option>
                     {editForm.safety_desk_role &&
-                      editForm.safety_desk_role !== 'none' &&
-                      editForm.safety_desk_role !== 'coordinator' && (
+                      !['none', 'initiator', 'committee', 'coordinator', 'medical_officer'].includes(editForm.safety_desk_role) && (
                         <option value={editForm.safety_desk_role}>
                           {getRoleDisplayName('safety_desk', editForm.safety_desk_role)} (Legacy)
                         </option>

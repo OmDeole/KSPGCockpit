@@ -2,7 +2,7 @@ import React from 'react';
 import CftMonthlyAwards from './CftMonthlyAwards';
 import AccessDenied from '../shared/components/AccessDenied';
 import { Kaizen, PpsrReport } from '../types';
-import { RoleCategory, canAccessTab } from '../shared/utils/rbac';
+import { RoleCategory, canAccessTab } from '../lib/rbac';
 
 interface CftAwardsModuleProps {
   kaizens: Kaizen[];

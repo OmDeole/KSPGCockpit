@@ -7,6 +7,7 @@ interface SafetyObservationFormProps {
   onAddObservation: (obs: Partial<SafetyObservation>) => Promise<void>;
   onCancel: () => void;
   onSuccess?: () => void;
+  isCoordinatorRole?: boolean;
 }
 
 // Preset SVGs for mock safety observation images
@@ -19,7 +20,7 @@ const safetyPresets = {
   genericAfter: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="250" viewBox="0 0 400 250"><rect width="100%" height="100%" fill="%23f0fdf4"/><rect x="50" y="50" width="300" height="150" rx="8" fill="none" stroke="%234ade80" stroke-width="2" stroke-dasharray="6,6"/><circle cx="200" cy="120" r="30" fill="%23bbf7d0"/><path d="M190,120 L197,127 L210,114" stroke="%2316a34a" stroke-width="4" fill="none"/><text x="200" y="175" font-family="sans-serif" font-size="12" font-weight="bold" fill="%2315803d" text-anchor="middle">AFTER: COUNTERMEASURE PHOTO</text></svg>`
 };
 
-export default function SafetyObservationForm({ onAddObservation, onCancel, onSuccess }: SafetyObservationFormProps) {
+export default function SafetyObservationForm({ onAddObservation, onCancel, onSuccess, isCoordinatorRole = false }: SafetyObservationFormProps) {
   // Initiator Fields (Attachment 1: till Before Condition)
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
   const [shift, setShift] = useState<'A' | 'B' | 'C' | 'General'>('A');
@@ -30,6 +31,7 @@ export default function SafetyObservationForm({ onAddObservation, onCancel, onSu
   const [legend, setLegend] = useState<'Unsafe condition' | 'Unsafe act'>('Unsafe condition');
   const [beforeCondition, setBeforeCondition] = useState('');
   const [suggestedControl, setSuggestedControl] = useState('');
+  const [isRestricted, setIsRestricted] = useState(false);
 
   // Compulsory Before & After Photo Proofs (Replicating Kaizen standard)
   const [photoBefore, setPhotoBefore] = useState(safetyPresets.genericBefore);
@@ -83,8 +85,7 @@ export default function SafetyObservationForm({ onAddObservation, onCancel, onSu
     setError(null);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const submitObservationPayload = async (saveAsDraft: boolean) => {
     if (!raisedBy.trim()) {
       setError('Please enter your Name (Raised By).');
       return;
@@ -98,26 +99,33 @@ export default function SafetyObservationForm({ onAddObservation, onCancel, onSu
       return;
     }
 
-    const isBeforePhotoMissing = !photoBefore || photoBefore === safetyPresets.genericBefore;
-    const isAfterPhotoMissing = !photoAfter || photoAfter === safetyPresets.genericAfter;
+    if (!saveAsDraft) {
+      const isBeforePhotoMissing = !photoBefore || photoBefore === safetyPresets.genericBefore;
+      const isAfterPhotoMissing = !photoAfter || photoAfter === safetyPresets.genericAfter;
 
-    if (isBeforePhotoMissing && isAfterPhotoMissing) {
-      setError('Both BEFORE and AFTER visual photos are required (Kaizen standard). Please upload or take photos, or use a quick demo preset.');
-      return;
-    }
-    if (isBeforePhotoMissing) {
-      setError('The BEFORE status photo is required to document the hazard. Please upload or capture photo.');
-      return;
-    }
-    if (isAfterPhotoMissing) {
-      setError('The AFTER / containment photo is required. Please upload or capture photo.');
-      return;
+      if (isBeforePhotoMissing && isAfterPhotoMissing) {
+        setError('Both BEFORE and AFTER visual photos are required (Kaizen standard). Please upload or take photos, or use a quick demo preset.');
+        return;
+      }
+      if (isBeforePhotoMissing) {
+        setError('The BEFORE status photo is required to document the hazard. Please upload or capture photo.');
+        return;
+      }
+      if (isAfterPhotoMissing) {
+        setError('The AFTER / containment photo is required. Please upload or capture photo.');
+        return;
+      }
     }
 
     setIsSubmitting(true);
     setError(null);
 
     try {
+      const descriptionWithControl =
+        !isCoordinatorRole && suggestedControl.trim()
+          ? `${beforeCondition.trim()} (Suggested control: ${suggestedControl.trim()})`
+          : beforeCondition;
+
       await onAddObservation({
         date,
         shift,
@@ -126,15 +134,18 @@ export default function SafetyObservationForm({ onAddObservation, onCancel, onSu
         line,
         station,
         legend,
-        beforeCondition,
+        beforeCondition: descriptionWithControl,
         photoBefore,
-        photoAfter,
-        category: undefined, // Filled later by Safety Coordinator
-        ica: suggestedControl ? `Immediate control suggested: ${suggestedControl}` : undefined,
-        icaStatus: 'Open',
-        status: 'Open',
-        responsibility: '',
-        dueDate: ''
+        photoAfter: isCoordinatorRole ? photoAfter : undefined,
+        isRestricted,
+        reviewStatus: saveAsDraft ? 'Draft' : 'Pending Committee Review',
+        ...(isCoordinatorRole
+          ? {
+              ica: suggestedControl ? `Immediate control suggested: ${suggestedControl}` : undefined,
+              icaStatus: 'Open',
+              status: 'Open',
+            }
+          : {}),
       });
 
       if (onSuccess) onSuccess();
@@ -145,13 +156,18 @@ export default function SafetyObservationForm({ onAddObservation, onCancel, onSu
     }
   };
 
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await submitObservationPayload(false);
+  };
+
   return (
     <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden max-w-5xl mx-auto my-6">
       
       {/* Title Header */}
       <div className="bg-slate-900 px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-800 gap-3">
         <div>
-          <span className="text-[10px] font-bold text-amber-400 font-mono uppercase tracking-wider">
+          <span className="text-xs font-bold text-amber-400 font-mono uppercase tracking-wider">
             Submodule 01
           </span>
           <h2 className="text-lg font-bold text-white tracking-wide">
@@ -161,18 +177,18 @@ export default function SafetyObservationForm({ onAddObservation, onCancel, onSu
         
         {/* Preset Buttons */}
         <div className="flex items-center space-x-2">
-          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider font-mono">Presets:</span>
+          <span className="text-xs font-bold text-slate-400 uppercase tracking-wider font-mono">Presets:</span>
           <button
             type="button"
             onClick={() => loadPreset('water')}
-            className="px-2.5 py-1 text-[10px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 rounded border border-slate-700 transition cursor-pointer"
+            className="px-2.5 py-1 text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 rounded border border-slate-700 transition cursor-pointer"
           >
             💧 Water Near Electrical
           </button>
           <button
             type="button"
             onClick={() => loadPreset('fumes')}
-            className="px-2.5 py-1 text-[10px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 rounded border border-slate-700 transition cursor-pointer"
+            className="px-2.5 py-1 text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 rounded border border-slate-700 transition cursor-pointer"
           >
             💨 Air Fumes in Shop
           </button>
@@ -194,7 +210,7 @@ export default function SafetyObservationForm({ onAddObservation, onCancel, onSu
         {/* Metadata Grid (Kaizen Style 4-Column Layout) */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 p-4 bg-slate-50 border border-slate-200 rounded-xl">
           <div>
-            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1 font-mono">
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 font-mono">
               Date <span className="text-red-500">*</span>
             </label>
             <input
@@ -206,7 +222,7 @@ export default function SafetyObservationForm({ onAddObservation, onCancel, onSu
             />
           </div>
           <div>
-            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1 font-mono">
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 font-mono">
               Shift <span className="text-red-500">*</span>
             </label>
             <select
@@ -221,7 +237,7 @@ export default function SafetyObservationForm({ onAddObservation, onCancel, onSu
             </select>
           </div>
           <div>
-            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1 font-mono">
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 font-mono">
               Raised By (Initiator) <span className="text-red-500">*</span>
             </label>
             <input
@@ -234,7 +250,7 @@ export default function SafetyObservationForm({ onAddObservation, onCancel, onSu
             />
           </div>
           <div>
-            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1 font-mono">
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 font-mono">
               Legend / Type <span className="text-red-500">*</span>
             </label>
             <select
@@ -253,7 +269,7 @@ export default function SafetyObservationForm({ onAddObservation, onCancel, onSu
         {/* Location Info (3 Columns) */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 bg-slate-50 border border-slate-200 rounded-xl">
           <div>
-            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1 font-mono">
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 font-mono">
               Minifactory / Department <span className="text-red-500">*</span>
             </label>
             <select
@@ -270,7 +286,7 @@ export default function SafetyObservationForm({ onAddObservation, onCancel, onSu
             </select>
           </div>
           <div>
-            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1 font-mono">
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 font-mono">
               Line / Area
             </label>
             <input
@@ -282,7 +298,7 @@ export default function SafetyObservationForm({ onAddObservation, onCancel, onSu
             />
           </div>
           <div>
-            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1 font-mono">
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 font-mono">
               Station / Specific Location <span className="text-red-500">*</span>
             </label>
             <input
@@ -352,11 +368,11 @@ export default function SafetyObservationForm({ onAddObservation, onCancel, onSu
                 <div className="flex items-center space-x-2">
                   <span className="text-xs font-semibold text-slate-700 uppercase font-mono">Photo: BEFORE Condition</span>
                   {photoBefore && photoBefore !== safetyPresets.genericBefore ? (
-                    <span className="text-[9px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 px-1.5 py-0.5 rounded font-mono">
+                    <span className="text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 px-1.5 py-0.5 rounded font-mono">
                       ✓ Attached
                     </span>
                   ) : (
-                    <span className="text-[9px] font-bold bg-red-100 text-red-800 border border-red-300 px-1.5 py-0.5 rounded font-mono animate-pulse">
+                    <span className="text-xs font-bold bg-red-100 text-red-800 border border-red-300 px-1.5 py-0.5 rounded font-mono animate-pulse">
                       ⚠️ Required *
                     </span>
                   )}
@@ -419,11 +435,11 @@ export default function SafetyObservationForm({ onAddObservation, onCancel, onSu
                 <div className="flex items-center space-x-2">
                   <span className="text-xs font-semibold text-slate-700 uppercase font-mono">Photo: AFTER / Contained</span>
                   {photoAfter && photoAfter !== safetyPresets.genericAfter ? (
-                    <span className="text-[9px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 px-1.5 py-0.5 rounded font-mono">
+                    <span className="text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 px-1.5 py-0.5 rounded font-mono">
                       ✓ Attached
                     </span>
                   ) : (
-                    <span className="text-[9px] font-bold bg-red-100 text-red-800 border border-red-300 px-1.5 py-0.5 rounded font-mono animate-pulse">
+                    <span className="text-xs font-bold bg-red-100 text-red-800 border border-red-300 px-1.5 py-0.5 rounded font-mono animate-pulse">
                       ⚠️ Required *
                     </span>
                   )}
@@ -485,22 +501,41 @@ export default function SafetyObservationForm({ onAddObservation, onCancel, onSu
 
         {/* Footer Actions */}
         <div className="flex flex-col sm:flex-row items-center justify-between pt-4 border-t border-slate-200 gap-3">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="w-full sm:w-auto px-5 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-100 rounded-xl transition cursor-pointer"
-          >
-            Cancel &amp; Return to Register
-          </button>
+          <div className="flex items-center gap-4 w-full sm:w-auto">
+            <button
+              type="button"
+              onClick={onCancel}
+              className="px-5 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-100 rounded-xl transition cursor-pointer"
+            >
+              Cancel &amp; Return to Register
+            </button>
+            <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={isRestricted}
+                onChange={(e) => setIsRestricted(e.target.checked)}
+                className="rounded border-slate-300"
+              />
+              <span>Restrict visibility (confidential)</span>
+            </label>
+          </div>
           
-          <div className="flex items-center space-x-3 w-full sm:w-auto">
+          <div className="flex items-center space-x-3 w-full sm:w-auto justify-end">
+            <button
+              type="button"
+              disabled={isSubmitting}
+              onClick={() => submitObservationPayload(true)}
+              className="w-full sm:w-auto px-5 py-2.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer disabled:opacity-50"
+            >
+              Save Draft
+            </button>
             <button
               type="submit"
               disabled={isSubmitting}
               className="w-full sm:w-auto px-6 py-2.5 text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 active:bg-amber-800 rounded-xl shadow-md transition flex items-center justify-center space-x-2 cursor-pointer disabled:opacity-50"
             >
               <Check className="w-4 h-4" />
-              <span>{isSubmitting ? 'Routing to Coordinator...' : 'Submit Safety Observation'}</span>
+              <span>{isSubmitting ? 'Submitting...' : 'Submit Safety Observation'}</span>
             </button>
           </div>
         </div>

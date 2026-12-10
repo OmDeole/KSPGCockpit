@@ -179,7 +179,7 @@ export const Actor4QA: React.FC = () => {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-red-100 text-red-800">
+              <span className="px-2 py-0.5 rounded text-xs font-bold bg-red-100 text-red-800">
                 {t.actor4Badge}
               </span>
               <h2 className="text-lg font-bold text-slate-900">
@@ -263,14 +263,14 @@ export const Actor4QA: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setIsScannerOpen(true)}
-                      className="px-2 py-1 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded text-[11px] font-medium flex items-center gap-1"
+                      className="px-2 py-1 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded text-xs font-medium flex items-center gap-1"
                     >
                       <Scan className="w-3 h-3" />
                       <span>Scan</span>
                     </button>
                   </div>
                 </div>
-                <p className="text-[11px] text-slate-400 mt-1">
+                <p className="text-xs text-slate-400 mt-1">
                   Customer shares defective QR code from part stamping or vehicle warranty return.
                 </p>
               </div>
@@ -368,12 +368,12 @@ export const Actor4QA: React.FC = () => {
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs pt-1">
                 {/* 1. Production */}
                 <div className="p-3 bg-slate-50 rounded-lg border border-slate-200 space-y-1">
-                  <div className="flex items-center gap-1.5 text-blue-700 font-bold text-[11px] uppercase">
+                  <div className="flex items-center gap-1.5 text-blue-700 font-bold text-xs uppercase">
                     <Box className="w-3.5 h-3.5" /> 1. Production Line
                   </div>
                   <p className="font-bold text-slate-900">{item.productName}</p>
-                  <p className="font-mono text-[11px] text-slate-600">{item.partNumber}</p>
-                  <div className="pt-1 border-t border-slate-200 text-[10px] text-slate-500">
+                  <p className="font-mono text-xs text-slate-600">{item.partNumber}</p>
+                  <div className="pt-1 border-t border-slate-200 text-xs text-slate-500">
                     <span>Prod Date: <strong>{item.productionDate}</strong></span>
                     <span className="block">Shift: {item.productionShift}</span>
                   </div>
@@ -381,14 +381,14 @@ export const Actor4QA: React.FC = () => {
 
                 {/* 2. Box Packaging */}
                 <div className="p-3 bg-slate-50 rounded-lg border border-slate-200 space-y-1">
-                  <div className="flex items-center gap-1.5 text-indigo-700 font-bold text-[11px] uppercase">
+                  <div className="flex items-center gap-1.5 text-indigo-700 font-bold text-xs uppercase">
                     <Box className="w-3.5 h-3.5" /> 2. Mother Box
                   </div>
                   <p className="font-mono font-bold text-indigo-900">{item.boxId || 'Not Boxed'}</p>
-                  <p className="text-[11px] text-slate-600">
+                  <p className="text-xs text-slate-600">
                     Capacity: {parentBox?.boxCapacity || 0} pcs ({parentBox?.itemSerials.length || 0} packed)
                   </p>
-                  <div className="pt-1 border-t border-slate-200 text-[10px] text-slate-500">
+                  <div className="pt-1 border-t border-slate-200 text-xs text-slate-500">
                     <span>Packed on: {parentBox?.packedAt || 'N/A'}</span>
                     <span className="block">By: {parentBox?.packedBy || 'N/A'}</span>
                   </div>
@@ -396,16 +396,16 @@ export const Actor4QA: React.FC = () => {
 
                 {/* 3. Factory Dispatch */}
                 <div className="p-3 bg-slate-50 rounded-lg border border-slate-200 space-y-1">
-                  <div className="flex items-center gap-1.5 text-purple-700 font-bold text-[11px] uppercase">
+                  <div className="flex items-center gap-1.5 text-purple-700 font-bold text-xs uppercase">
                     <Truck className="w-3.5 h-3.5" /> 3. Factory Dispatch
                   </div>
                   <p className="font-mono font-bold text-slate-900">
                     {parentBox?.factoryInvoiceNumber || 'Not Dispatched Yet'}
                   </p>
-                  <p className="text-[11px] font-semibold text-slate-700 truncate">
+                  <p className="text-xs font-semibold text-slate-700 truncate">
                     To: {parentBox?.initialRecipientName || 'In Stock'}
                   </p>
-                  <div className="pt-1 border-t border-slate-200 text-[10px] text-slate-500">
+                  <div className="pt-1 border-t border-slate-200 text-xs text-slate-500">
                     <span>Nature: {parentBox?.dispatchType === 'SISTER_CONCERN' ? 'Sister Concern Hub' : 'Direct OEM'}</span>
                     <span className="block">Dispatch Date: {parentBox?.factoryDispatchDate || 'N/A'}</span>
                   </div>
@@ -413,16 +413,16 @@ export const Actor4QA: React.FC = () => {
 
                 {/* 4. Final Customer / Sister Concern */}
                 <div className="p-3 bg-red-50/60 rounded-lg border border-red-200 space-y-1">
-                  <div className="flex items-center gap-1.5 text-red-700 font-bold text-[11px] uppercase">
+                  <div className="flex items-center gap-1.5 text-red-700 font-bold text-xs uppercase">
                     <Building className="w-3.5 h-3.5" /> 4. Customer Marriage
                   </div>
                   <p className="font-bold text-red-950 truncate">{finalCustomer}</p>
                   {isIntercompany && parentBox?.sisterConcernInvoiceNumber && (
-                    <p className="font-mono text-[11px] text-purple-800">
+                    <p className="font-mono text-xs text-purple-800">
                       SC Inv: {parentBox.sisterConcernInvoiceNumber}
                     </p>
                   )}
-                  <div className="pt-1 border-t border-red-200 text-[10px] text-slate-600">
+                  <div className="pt-1 border-t border-red-200 text-xs text-slate-600">
                     <span>Current Status: <strong>{item.status.replace(/_/g, ' ')}</strong></span>
                     {parentBox?.finalCustomerEmail && (
                       <span className="block font-mono truncate">Email: {parentBox.finalCustomerEmail}</span>
@@ -548,18 +548,18 @@ export const Actor4QA: React.FC = () => {
                       <td className="py-2.5 px-3 font-mono font-bold text-slate-900 whitespace-nowrap">
                         {item.serialNumber}
                         {item.isSuspected && (
-                          <span className="ml-1.5 px-1.5 py-0.5 bg-red-100 text-red-800 text-[10px] rounded font-semibold">
+                          <span className="ml-1.5 px-1.5 py-0.5 bg-red-100 text-red-800 text-xs rounded font-semibold">
                             Suspected
                           </span>
                         )}
                       </td>
                       <td className="py-2.5 px-3">
                         <div className="font-semibold text-slate-800">{item.productName}</div>
-                        <div className="text-[11px] font-mono text-slate-500">{item.partNumber}</div>
+                        <div className="text-xs font-mono text-slate-500">{item.partNumber}</div>
                       </td>
                       <td className="py-2.5 px-3 text-slate-700 whitespace-nowrap">
                         {item.productionDate}
-                        <div className="text-[10px] text-slate-400">{item.productionShift}</div>
+                        <div className="text-xs text-slate-400">{item.productionShift}</div>
                       </td>
                       <td className="py-2.5 px-3 font-mono text-blue-800 font-semibold whitespace-nowrap">
                         {item.boxId || 'Unboxed'}
@@ -569,7 +569,7 @@ export const Actor4QA: React.FC = () => {
                           <div>
                             <span className="font-semibold text-slate-900">{parentBox.factoryInvoiceNumber}</span>
                             {isSisterConcernDispatch && parentBox?.sisterConcernInvoiceNumber && (
-                              <div className="text-[10px] text-purple-700 font-semibold">
+                              <div className="text-xs text-purple-700 font-semibold">
                                 SC: {parentBox.sisterConcernInvoiceNumber}
                               </div>
                             )}
@@ -581,14 +581,14 @@ export const Actor4QA: React.FC = () => {
                       <td className="py-2.5 px-3">
                         <div className="font-semibold text-slate-800">{finalCustomer}</div>
                         {isSisterConcernDispatch && (
-                          <span className="text-[10px] text-purple-700 font-medium">
+                          <span className="text-xs text-purple-700 font-medium">
                             Via Sister Hub ({parentBox?.initialRecipientName})
                           </span>
                         )}
                       </td>
                       <td className="py-2.5 px-3 text-center">
                         <span
-                          className={`px-2 py-0.5 rounded text-[10px] font-semibold ${
+                          className={`px-2 py-0.5 rounded text-xs font-semibold ${
                             item.status === 'PACKED'
                               ? 'bg-amber-100 text-amber-800'
                               : item.status === 'DISPATCHED_DIRECT'
@@ -605,7 +605,7 @@ export const Actor4QA: React.FC = () => {
                         {item.boxId && (
                           <button
                             onClick={() => handleSelectEntireBox(item.boxId)}
-                            className="text-[11px] text-red-600 hover:text-red-800 font-medium hover:underline whitespace-nowrap"
+                            className="text-xs text-red-600 hover:text-red-800 font-medium hover:underline whitespace-nowrap"
                             title="Select all products packed in this same box"
                           >
                             Select Box
@@ -628,7 +628,7 @@ export const Actor4QA: React.FC = () => {
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600">
               Customer Containment Notices Sent ({containmentNotices.length})
             </h3>
-            <span className="text-[11px] text-slate-500 font-mono">QMS Audit Trail</span>
+            <span className="text-xs text-slate-500 font-mono">QMS Audit Trail</span>
           </div>
 
           <div className="border border-red-200 rounded-lg overflow-x-auto bg-white">
@@ -654,7 +654,7 @@ export const Actor4QA: React.FC = () => {
                       {n.targetCustomerName}
                     </td>
                     <td className="py-2.5 px-3 text-center whitespace-nowrap">
-                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                      <span className={`px-2 py-0.5 rounded text-xs font-bold ${
                         n.severity === 'CRITICAL'
                           ? 'bg-red-200 text-red-900 border border-red-300'
                           : 'bg-amber-100 text-amber-800 border border-amber-200'

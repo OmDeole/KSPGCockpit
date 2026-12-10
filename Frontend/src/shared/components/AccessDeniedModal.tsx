@@ -41,7 +41,7 @@ export default function AccessDeniedModal({
           </div>
 
           {/* Badge */}
-          <span className="font-mono text-[10px] font-bold text-rose-400 bg-rose-950/60 px-3 py-1 rounded-full border border-rose-500/40 uppercase tracking-widest mb-2 flex items-center gap-1.5">
+          <span className="font-mono text-xs font-bold text-rose-400 bg-rose-950/60 px-3 py-1 rounded-full border border-rose-500/40 uppercase tracking-widest mb-2 flex items-center gap-1.5">
             <Lock className="w-3 h-3" />
             <span>ROLE-BASED RESTRICTION</span>
           </span>
@@ -63,13 +63,13 @@ export default function AccessDeniedModal({
                 </>
               )}
             </p>
-            <div className="mt-3 pt-3 border-t border-[#F2F2F2]/10 flex items-center justify-between text-[11px] font-mono text-[#F2F2F2]/60">
+            <div className="mt-3 pt-3 border-t border-[#F2F2F2]/10 flex items-center justify-between text-xs font-mono text-[#F2F2F2]/60">
               <span>Security Status:</span>
               <span className="text-rose-400 font-bold uppercase">Restricted</span>
             </div>
           </div>
 
-          <p className="text-[11px] text-[#F2F2F2]/60 mb-5 leading-normal">
+          <p className="text-xs text-[#F2F2F2]/60 mb-5 leading-normal">
             If you require authorization for this module, please contact your Plant Administrator or SuperAdmin.
           </p>
 

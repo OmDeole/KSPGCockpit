@@ -54,7 +54,7 @@ export const DatalogicGreenSpotIndicator: React.FC = () => {
           <span className="font-mono font-bold text-white px-2 py-0.5 rounded bg-slate-800 border border-slate-700">
             {activeEvent.cleanCode}
           </span>
-          <span className="text-[10px] text-emerald-300 bg-emerald-950/80 px-2 py-0.5 rounded-full border border-emerald-800 font-medium">
+          <span className="text-xs text-emerald-300 bg-emerald-950/80 px-2 py-0.5 rounded-full border border-emerald-800 font-medium">
             {symbologyLabel}
           </span>
         </div>

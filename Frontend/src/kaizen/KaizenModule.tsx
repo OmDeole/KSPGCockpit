@@ -8,8 +8,9 @@ import OpenImpactTracker from './OpenImpactTracker';
 import KaizenProcessFlowchart from './KaizenProcessFlowchart';
 import MyDrafts from './MyDrafts';
 import AccessDenied from '../shared/components/AccessDenied';
+import { Button, PageHeader } from '../ui';
 import { Kaizen, PpsrReport, OpenImpactAction, UserPersona } from '../types';
-import { RoleCategory, KaizenSubTab, canAccessTab } from '../shared/utils/rbac';
+import { RoleCategory, KaizenSubTab, canAccessTab } from '../lib/rbac';
 
 interface KaizenModuleProps {
   activeTab: KaizenSubTab;
@@ -77,6 +78,19 @@ export default function KaizenModule({
 
   return (
     <div className="space-y-1">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+        <PageHeader
+          title="Kaizen Tracker"
+          description="Continuous improvement suggestions, committee review, and verified savings."
+          actions={
+            canAccessTab(userRole, 'kaizen', 'form') && activeTab !== 'form' ? (
+              <Button variant="primary" size="sm" onClick={() => setActiveTab('form')}>
+                Raise Kaizen form
+              </Button>
+            ) : undefined
+          }
+        />
+      </div>
       {activeTab === 'dashboard' && (
         <Dashboard
           kaizens={kaizens}

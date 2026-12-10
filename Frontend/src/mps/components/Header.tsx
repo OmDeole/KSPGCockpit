@@ -98,7 +98,7 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Month Selector */}
           <div className="flex items-center gap-1.5 bg-slate-900 border border-slate-700 px-2.5 py-1 rounded-lg text-xs">
             <Calendar className="w-3.5 h-3.5 text-slate-400" />
-            <span className="text-slate-400 hidden sm:inline text-[11px]">Month:</span>
+            <span className="text-slate-400 hidden sm:inline text-xs">Month:</span>
             <input
               type="month"
               value={selectedMonth}

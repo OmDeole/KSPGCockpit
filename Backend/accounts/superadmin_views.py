@@ -196,7 +196,7 @@ MODULE_ROLES_MAP = {
     'kaizen': ['initiator', 'committee', 'coordinator', 'admin', 'none'],
     'ppsr': ['initiator', 'committee', 'coordinator', 'admin', 'none'],
     'fives': ['initiator', 'committee', 'coordinator', 'admin', 'none'],
-    'safety_desk': ['coordinator', 'none'],
+    'safety_desk': ['initiator', 'committee', 'coordinator', 'medical_officer', 'none'],
     'redflag': ['initiator', 'action_owner', 'quality_reviewer', 'coordinator', 'none'],
     'tpm': ['initiator', 'committee', 'coordinator', 'admin', 'none'],
     'mps': ['demand_planner', 'supply_planner', 'production', 'management', 'none'],
@@ -285,7 +285,10 @@ class SuperAdminSummaryView(APIView):
                 'admin': UserModuleRole.objects.filter(module_code='ppsr', role_name='admin').count(),
             },
             'safety_desk': {
+                'initiator': UserModuleRole.objects.filter(module_code='safety_desk', role_name='initiator').count(),
+                'committee': UserModuleRole.objects.filter(module_code='safety_desk', role_name='committee').count(),
                 'coordinator': UserModuleRole.objects.filter(module_code='safety_desk', role_name='coordinator').count(),
+                'medical_officer': UserModuleRole.objects.filter(module_code='safety_desk', role_name='medical_officer').count(),
             },
             'redflag': {
                 'initiator': UserModuleRole.objects.filter(module_code='redflag', role_name='initiator').count(),
@@ -632,7 +635,7 @@ class SuperAdminUserViewSet(viewsets.ModelViewSet):
                     'kaizen': 'Kaizen',
                     'ppsr': 'PPSR',
                     'fives': '5S',
-                    'safety_desk': 'Safety & Red Flag Desk',
+                    'safety_desk': 'Safety Desk',
                     'redflag': 'Red Flag Quality Portal',
                     'tpm': 'TPM',
                     'mps': 'MPS',

@@ -21,6 +21,7 @@ interface NearMissSubmoduleProps {
   onAddNearMiss: (data: Partial<NearMissReport>) => Promise<void>;
   onUpdateNearMiss: (id: string, data: Partial<NearMissReport>) => Promise<void>;
   isCoordinatorRole?: boolean;
+  canRaise?: boolean;
   onNavigateRaise?: () => void;
 }
 
@@ -29,6 +30,7 @@ export default function NearMissSubmodule({
   onAddNearMiss,
   onUpdateNearMiss,
   isCoordinatorRole = true,
+  canRaise = true,
   onNavigateRaise
 }: NearMissSubmoduleProps) {
   // Filters & Search
@@ -232,13 +234,15 @@ export default function NearMissSubmodule({
               <Printer className="w-4 h-4 text-slate-600" />
               <span>Print</span>
             </button>
-            <button
-              onClick={() => onNavigateRaise ? onNavigateRaise() : setIsRaiseModalOpen(true)}
-              className="flex items-center space-x-2 px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-xl text-xs font-bold transition shadow-sm cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Raise Near Miss Report</span>
-            </button>
+            {canRaise && (
+              <button
+                onClick={() => onNavigateRaise ? onNavigateRaise() : setIsRaiseModalOpen(true)}
+                className="flex items-center space-x-2 px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-xl text-xs font-bold transition shadow-sm cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Raise Near Miss Report</span>
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -298,7 +302,7 @@ export default function NearMissSubmodule({
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               {/* Top Colored Category Headers (from Attachment 2) */}
-              <tr className="font-bold text-[11px] uppercase tracking-wider text-center border-b border-slate-300">
+              <tr className="font-bold text-xs uppercase tracking-wider text-center border-b border-slate-300">
                 <th colSpan={10} className="px-3 py-2 bg-[#fbd4b4] text-red-900 border-r border-slate-300">
                   Near-miss Incident Report
                 </th>
@@ -316,13 +320,13 @@ export default function NearMissSubmodule({
                 </th>
               </tr>
               {/* Detailed Columns */}
-              <tr className="bg-slate-100 text-slate-800 font-semibold text-[11px] border-b border-slate-300 divide-x divide-slate-300/70">
+              <tr className="bg-slate-100 text-slate-800 font-semibold text-xs border-b border-slate-300 divide-x divide-slate-300/70">
                 <th className="px-3 py-2 whitespace-nowrap">Sr. No.</th>
-                <th className="px-3 py-2 whitespace-nowrap">Incident Date<br/><span className="text-[9px] font-normal text-slate-500">(dd-mmm-yy)</span></th>
-                <th className="px-3 py-2 whitespace-nowrap">Incident Time<br/><span className="text-[9px] font-normal text-slate-500">(hrs:mm)</span></th>
-                <th className="px-3 py-2 whitespace-nowrap">Incident type<br/><span className="text-[9px] font-normal text-slate-500">F/PD/E/Other</span></th>
+                <th className="px-3 py-2 whitespace-nowrap">Incident Date<br/><span className="text-xs font-normal text-slate-500">(dd-mmm-yy)</span></th>
+                <th className="px-3 py-2 whitespace-nowrap">Incident Time<br/><span className="text-xs font-normal text-slate-500">(hrs:mm)</span></th>
+                <th className="px-3 py-2 whitespace-nowrap">Incident type<br/><span className="text-xs font-normal text-slate-500">F/PD/E/Other</span></th>
                 <th className="px-3 py-2 min-w-[140px]">Dept./ Plant where incident occurred.</th>
-                <th className="px-3 py-2 whitespace-nowrap">Incident Reported by<br/><span className="text-[9px] font-normal text-slate-500">(Name of Manager)</span></th>
+                <th className="px-3 py-2 whitespace-nowrap">Incident Reported by<br/><span className="text-xs font-normal text-slate-500">(Name of Manager)</span></th>
                 <th className="px-3 py-2 min-w-[140px]">Name of Person involved in Near-Miss incident, if any &amp; his Dept.</th>
                 <th className="px-3 py-2 whitespace-nowrap">Ticket No. of the person involved</th>
                 <th className="px-3 py-2 min-w-[140px]">Exact Location where incident happened</th>
@@ -333,7 +337,7 @@ export default function NearMissSubmodule({
 
                 {/* Corrective Action (Green) */}
                 <th className="px-3 py-2 min-w-[200px] bg-[#e2f0d9]">Corrective Action Recommended</th>
-                <th className="px-3 py-2 whitespace-nowrap bg-[#e2f0d9]">Action Target Date<br/><span className="text-[9px] font-normal text-slate-500">(dd-mmm-yy)</span></th>
+                <th className="px-3 py-2 whitespace-nowrap bg-[#e2f0d9]">Action Target Date<br/><span className="text-xs font-normal text-slate-500">(dd-mmm-yy)</span></th>
                 <th className="px-3 py-2 min-w-[130px] bg-[#e2f0d9]">Resp. for Action</th>
                 <th className="px-3 py-2 min-w-[180px] bg-[#e2f0d9]">Corrective Action Taken</th>
 
@@ -371,7 +375,7 @@ export default function NearMissSubmodule({
                         {nm.incidentTime}
                       </td>
                       <td className="px-3 py-2.5 whitespace-nowrap text-center">
-                        <span className={`px-2 py-0.5 rounded font-mono font-bold text-[10px] ${
+                        <span className={`px-2 py-0.5 rounded font-mono font-bold text-xs ${
                           nm.incidentType === 'F' ? 'bg-rose-100 text-rose-800' :
                           nm.incidentType === 'PD' ? 'bg-amber-100 text-amber-800' :
                           nm.incidentType === 'E' ? 'bg-emerald-100 text-emerald-800' :
@@ -401,7 +405,7 @@ export default function NearMissSubmodule({
 
                       {/* Coordinator Sections */}
                       <td className="px-3 py-2.5 text-slate-700 whitespace-pre-line bg-amber-50/20">
-                        {nm.causeOfIncident || <span className="text-amber-700 italic text-[11px]">Pending Investigation</span>}
+                        {nm.causeOfIncident || <span className="text-amber-700 italic text-xs">Pending Investigation</span>}
                       </td>
                       <td className="px-3 py-2.5 text-slate-700 whitespace-pre-line bg-emerald-50/20">
                         {nm.correctiveActionRecommended || <span className="text-slate-400 italic">—</span>}
@@ -434,7 +438,7 @@ export default function NearMissSubmodule({
                           {isCoordinatorRole && (
                             <button
                               onClick={() => handleOpenCoordinatorModal(nm)}
-                              className="flex items-center space-x-1 px-2 py-1 bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200 rounded font-semibold text-[11px]"
+                              className="flex items-center space-x-1 px-2 py-1 bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200 rounded font-semibold text-xs"
                               title="Fill Investigation & Actions"
                             >
                               <Edit3 className="w-3 h-3 text-orange-700" />
@@ -458,7 +462,7 @@ export default function NearMissSubmodule({
           <div className="bg-white rounded-2xl max-w-xl w-full border border-slate-200 shadow-xl overflow-hidden my-8 animate-fade-in">
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-orange-50">
               <div>
-                <span className="text-[10px] font-bold text-orange-800 uppercase tracking-widest font-mono">
+                <span className="text-xs font-bold text-orange-800 uppercase tracking-widest font-mono">
                   Near-miss Incident Report
                 </span>
                 <h3 className="text-base font-bold text-slate-900 mt-0.5">
@@ -619,7 +623,7 @@ export default function NearMissSubmodule({
           <div className="bg-white rounded-2xl max-w-2xl w-full border border-slate-200 shadow-2xl overflow-hidden my-8 animate-fade-in">
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-amber-100/50">
               <div>
-                <span className="text-[10px] font-bold text-amber-900 uppercase tracking-widest font-mono">
+                <span className="text-xs font-bold text-amber-900 uppercase tracking-widest font-mono">
                   Safety Coordinator Action
                 </span>
                 <h3 className="text-base font-bold text-slate-900 mt-0.5">
@@ -816,13 +820,13 @@ export default function NearMissSubmodule({
               {/* Before and After Photos */}
               {(viewDetailItem.photoBefore || viewDetailItem.photoAfter) && (
                 <div className="pt-3 border-t border-slate-200">
-                  <span className="font-bold text-slate-800 block mb-2 font-mono uppercase tracking-wider text-[11px]">
+                  <span className="font-bold text-slate-800 block mb-2 font-mono uppercase tracking-wider text-xs">
                     📸 Visual Proof Documentation (Before &amp; After):
                   </span>
                   <div className="grid grid-cols-2 gap-3">
                     {viewDetailItem.photoBefore && (
                       <div className="space-y-1">
-                        <span className="text-[10px] font-bold text-orange-700 font-mono uppercase block">Before Status (Near Miss Scene)</span>
+                        <span className="text-xs font-bold text-orange-700 font-mono uppercase block">Before Status (Near Miss Scene)</span>
                         <div className="border border-orange-200 rounded-lg overflow-hidden aspect-video bg-orange-50/30 flex items-center justify-center p-1">
                           <img src={viewDetailItem.photoBefore} alt="Before Near Miss" className="max-h-full max-w-full object-contain rounded" />
                         </div>
@@ -830,7 +834,7 @@ export default function NearMissSubmodule({
                     )}
                     {viewDetailItem.photoAfter && (
                       <div className="space-y-1">
-                        <span className="text-[10px] font-bold text-emerald-700 font-mono uppercase block">After Containment (Workplace Safe)</span>
+                        <span className="text-xs font-bold text-emerald-700 font-mono uppercase block">After Containment (Workplace Safe)</span>
                         <div className="border border-emerald-200 rounded-lg overflow-hidden aspect-video bg-emerald-50/30 flex items-center justify-center p-1">
                           <img src={viewDetailItem.photoAfter} alt="After Containment" className="max-h-full max-w-full object-contain rounded" />
                         </div>

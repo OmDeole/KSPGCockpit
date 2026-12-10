@@ -222,7 +222,7 @@ export default function KaizenSpreadsheet({ kaizens, onSelectKaizen, onUpdateKai
         
         {/* DESKTOP EXCEL TABLE VIEW */}
         <div className="hidden md:block overflow-x-auto">
-          <table className="w-full text-[11px] text-left border-collapse font-sans min-w-[1950px]">
+          <table className="w-full text-xs text-left border-collapse font-sans min-w-[1950px]">
             <thead>
               <tr className="bg-[#3b82f6] text-white border-b border-slate-300 font-semibold tracking-wider">
                 <th className="px-3 py-2.5 border-r border-slate-300 w-[240px] bg-amber-400 text-slate-950 font-black text-center sticky left-0 z-10 shadow-xs">
@@ -276,7 +276,7 @@ export default function KaizenSpreadsheet({ kaizens, onSelectKaizen, onUpdateKai
                           type="button"
                           onClick={() => onSelectKaizen(k)}
                           title="Open Blowup Inspection Form"
-                          className="px-2 py-1 bg-slate-900 hover:bg-slate-800 text-white rounded-md text-[10px] font-bold transition flex items-center space-x-1 border border-slate-800 cursor-pointer"
+                          className="px-2 py-1 bg-slate-900 hover:bg-slate-800 text-white rounded-md text-xs font-bold transition flex items-center space-x-1 border border-slate-800 cursor-pointer"
                         >
                           <Eye className="w-3 h-3 text-amber-400" />
                           <span>Blowup</span>
@@ -287,7 +287,7 @@ export default function KaizenSpreadsheet({ kaizens, onSelectKaizen, onUpdateKai
                           type="button"
                           onClick={() => setPresentationKaizen(k)}
                           title="Launch Fullscreen Presentation Mode"
-                          className="px-2 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded-md text-[10px] font-bold transition flex items-center space-x-1 cursor-pointer"
+                          className="px-2 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded-md text-xs font-bold transition flex items-center space-x-1 cursor-pointer"
                         >
                           <Maximize2 className="w-3 h-3" />
                           <span>Slides</span>
@@ -298,7 +298,7 @@ export default function KaizenSpreadsheet({ kaizens, onSelectKaizen, onUpdateKai
                           type="button"
                           onClick={() => openCommitteeReviewModal(k)}
                           title="Conduct Committee Review & Decision"
-                          className="px-2 py-1 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-md text-[10px] font-black transition flex items-center space-x-1 cursor-pointer"
+                          className="px-2 py-1 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-md text-xs font-black transition flex items-center space-x-1 cursor-pointer"
                         >
                           <UserCheck className="w-3 h-3" />
                           <span>Review</span>
@@ -309,7 +309,7 @@ export default function KaizenSpreadsheet({ kaizens, onSelectKaizen, onUpdateKai
                           type="button"
                           onClick={() => setCftVoteKaizen(k)}
                           title="Cast CFT Monthly Best Award Vote"
-                          className="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-md text-[10px] font-extrabold transition flex items-center space-x-1 cursor-pointer"
+                          className="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-md text-xs font-extrabold transition flex items-center space-x-1 cursor-pointer"
                         >
                           <Trophy className="w-3 h-3 text-amber-300" />
                           <span>Vote</span>
@@ -357,7 +357,7 @@ export default function KaizenSpreadsheet({ kaizens, onSelectKaizen, onUpdateKai
                       {k.costSave > 0 ? formatIndianRupees(k.costSave) : '-'}
                     </td>
                     <td className="px-3 py-2 border-r border-slate-200">
-                      <span className="bg-slate-100 text-slate-800 px-1.5 py-0.5 rounded text-[10px] font-black font-mono">
+                      <span className="bg-slate-100 text-slate-800 px-1.5 py-0.5 rounded text-xs font-black font-mono">
                         {getPQCDSMString(k.benefits)}
                       </span>
                     </td>
@@ -368,7 +368,7 @@ export default function KaizenSpreadsheet({ kaizens, onSelectKaizen, onUpdateKai
                       {k.implementedBy}
                     </td>
                     <td className="px-3 py-2 border-r border-slate-200 text-center">
-                      <span className={`inline-block px-2 py-0.5 rounded-xs text-[9px] font-extrabold uppercase font-mono ${
+                      <span className={`inline-block px-2 py-0.5 rounded-xs text-xs font-extrabold uppercase font-mono ${
                         k.status === 'Approved'
                           ? 'bg-emerald-100 text-emerald-800'
                           : k.status === 'Good Point'
@@ -382,7 +382,7 @@ export default function KaizenSpreadsheet({ kaizens, onSelectKaizen, onUpdateKai
                     </td>
                     {/* Yellow Highlighted Decision Body Column */}
                     <td className="px-3 py-2 border-r border-slate-200 bg-[#fef9c3] font-bold text-center">
-                      <span className={`inline-block px-2 py-0.5 rounded text-[9px] font-black uppercase font-mono tracking-wide ${
+                      <span className={`inline-block px-2 py-0.5 rounded text-xs font-black uppercase font-mono tracking-wide ${
                         k.classification === 'Kaizen'
                           ? 'bg-emerald-600 text-white'
                           : k.classification === 'Good Point'
@@ -402,7 +402,7 @@ export default function KaizenSpreadsheet({ kaizens, onSelectKaizen, onUpdateKai
                       <button
                         type="button"
                         onClick={() => setImpactModalKaizen(k)}
-                        className={`w-full px-2 py-1 rounded-lg text-[9px] font-mono font-extrabold uppercase transition border flex items-center justify-center space-x-1 cursor-pointer ${
+                        className={`w-full px-2 py-1 rounded-lg text-xs font-mono font-extrabold uppercase transition border flex items-center justify-center space-x-1 cursor-pointer ${
                           k.impactAssessment?.overallClosureStatus === 'Fully Closed'
                             ? 'bg-emerald-100 text-emerald-800 border-emerald-300 hover:bg-emerald-200'
                             : k.impactAssessment?.overallClosureStatus === 'Actions Allocated'
@@ -444,7 +444,7 @@ export default function KaizenSpreadsheet({ kaizens, onSelectKaizen, onUpdateKai
                   <div className="flex items-center justify-between">
                     <span className="font-mono font-bold text-xs text-slate-900">{k.srNo}</span>
                     <div className="flex space-x-1.5">
-                      <span className={`px-2 py-0.5 text-[9px] font-bold rounded-sm uppercase font-mono ${
+                      <span className={`px-2 py-0.5 text-xs font-bold rounded-sm uppercase font-mono ${
                         k.status === 'Approved' || k.status === 'Good Point'
                           ? 'bg-emerald-100 text-emerald-800'
                           : k.status === 'Rejected'
@@ -454,7 +454,7 @@ export default function KaizenSpreadsheet({ kaizens, onSelectKaizen, onUpdateKai
                         {k.status}
                       </span>
                       {k.classification !== 'Pending' && k.classification !== 'None' && (
-                        <span className="px-2 py-0.5 text-[9px] font-black rounded-sm bg-yellow-200 text-yellow-900 uppercase font-mono">
+                        <span className="px-2 py-0.5 text-xs font-black rounded-sm bg-yellow-200 text-yellow-900 uppercase font-mono">
                           {k.classification}
                         </span>
                       )}
@@ -472,7 +472,7 @@ export default function KaizenSpreadsheet({ kaizens, onSelectKaizen, onUpdateKai
                     <button
                       type="button"
                       onClick={() => onSelectKaizen(k)}
-                      className="px-2.5 py-1 bg-slate-900 text-white rounded text-[10px] font-bold flex items-center space-x-1 cursor-pointer"
+                      className="px-2.5 py-1 bg-slate-900 text-white rounded text-xs font-bold flex items-center space-x-1 cursor-pointer"
                     >
                       <Eye className="w-3 h-3 text-amber-400" />
                       <span>Blowup Form</span>
@@ -480,7 +480,7 @@ export default function KaizenSpreadsheet({ kaizens, onSelectKaizen, onUpdateKai
                     <button
                       type="button"
                       onClick={() => setPresentationKaizen(k)}
-                      className="px-2.5 py-1 bg-indigo-600 text-white rounded text-[10px] font-bold flex items-center space-x-1 cursor-pointer"
+                      className="px-2.5 py-1 bg-indigo-600 text-white rounded text-xs font-bold flex items-center space-x-1 cursor-pointer"
                     >
                       <Maximize2 className="w-3 h-3" />
                       <span>Slides</span>
@@ -488,7 +488,7 @@ export default function KaizenSpreadsheet({ kaizens, onSelectKaizen, onUpdateKai
                     <button
                       type="button"
                       onClick={() => openCommitteeReviewModal(k)}
-                      className="px-2.5 py-1 bg-amber-500 text-slate-950 rounded text-[10px] font-black flex items-center space-x-1 cursor-pointer"
+                      className="px-2.5 py-1 bg-amber-500 text-slate-950 rounded text-xs font-black flex items-center space-x-1 cursor-pointer"
                     >
                       <UserCheck className="w-3 h-3" />
                       <span>Review</span>
@@ -496,7 +496,7 @@ export default function KaizenSpreadsheet({ kaizens, onSelectKaizen, onUpdateKai
                     <button
                       type="button"
                       onClick={() => setCftVoteKaizen(k)}
-                      className="px-2.5 py-1 bg-emerald-600 text-white rounded text-[10px] font-extrabold flex items-center space-x-1 cursor-pointer"
+                      className="px-2.5 py-1 bg-emerald-600 text-white rounded text-xs font-extrabold flex items-center space-x-1 cursor-pointer"
                     >
                       <Trophy className="w-3 h-3 text-amber-300" />
                       <span>Vote</span>
@@ -507,7 +507,7 @@ export default function KaizenSpreadsheet({ kaizens, onSelectKaizen, onUpdateKai
                   <button
                     type="button"
                     onClick={() => setExpandedRowId(isExpanded ? null : k.id)}
-                    className="w-full py-1 bg-slate-50 border border-slate-100 rounded-lg flex items-center justify-center space-x-1.5 text-[10px] font-bold text-slate-600 cursor-pointer"
+                    className="w-full py-1 bg-slate-50 border border-slate-100 rounded-lg flex items-center justify-center space-x-1.5 text-xs font-bold text-slate-600 cursor-pointer"
                   >
                     <span>{isExpanded ? 'Hide Details' : 'View Details'}</span>
                     {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
@@ -516,14 +516,14 @@ export default function KaizenSpreadsheet({ kaizens, onSelectKaizen, onUpdateKai
                   {isExpanded && (
                     <div className="bg-slate-50 p-3 rounded-lg text-xs space-y-2 border border-slate-100 divide-y divide-slate-200/60 font-medium">
                       <div className="pt-1.5 first:pt-0">
-                        <span className="text-slate-400 block font-bold text-[9px] font-mono uppercase">Problem:</span>
+                        <span className="text-slate-400 block font-bold text-xs font-mono uppercase">Problem:</span>
                         <p className="text-slate-700 whitespace-pre-wrap leading-normal">{k.problemBefore}</p>
                       </div>
                       <div className="pt-2">
-                        <span className="text-slate-400 block font-bold text-[9px] font-mono uppercase">Countermeasure:</span>
+                        <span className="text-slate-400 block font-bold text-xs font-mono uppercase">Countermeasure:</span>
                         <p className="text-slate-700 whitespace-pre-wrap leading-normal">{k.counterMeasureAfter}</p>
                       </div>
-                      <div className="pt-2 grid grid-cols-2 gap-2 text-[10px] font-mono">
+                      <div className="pt-2 grid grid-cols-2 gap-2 text-xs font-mono">
                         <div>
                           <span className="text-slate-400 font-bold uppercase block">Station:</span>
                           <span className="text-slate-800">{k.machine || '-'}</span>
@@ -543,7 +543,7 @@ export default function KaizenSpreadsheet({ kaizens, onSelectKaizen, onUpdateKai
                       </div>
                       {k.remark && (
                         <div className="pt-2">
-                          <span className="text-amber-800 block font-bold text-[9px] font-mono uppercase">Committee Remark:</span>
+                          <span className="text-amber-800 block font-bold text-xs font-mono uppercase">Committee Remark:</span>
                           <p className="text-amber-900 italic">{k.remark}</p>
                         </div>
                       )}
@@ -590,7 +590,7 @@ export default function KaizenSpreadsheet({ kaizens, onSelectKaizen, onUpdateKai
                 <UserCheck className="w-5 h-5" />
               </div>
               <div>
-                <span className="text-[10px] font-mono font-bold text-amber-400 uppercase tracking-widest">
+                <span className="text-xs font-mono font-bold text-amber-400 uppercase tracking-widest">
                   Committee Review & Audit ({committeeReviewKaizen.srNo})
                 </span>
                 <h3 className="text-base font-bold text-slate-100 leading-snug">
@@ -603,7 +603,7 @@ export default function KaizenSpreadsheet({ kaizens, onSelectKaizen, onUpdateKai
               {/* Classification & Status */}
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="text-[11px] font-mono text-slate-400 uppercase font-bold">
+                  <label className="text-xs font-mono text-slate-400 uppercase font-bold">
                     Kaizen Classification
                   </label>
                   <select
@@ -619,7 +619,7 @@ export default function KaizenSpreadsheet({ kaizens, onSelectKaizen, onUpdateKai
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-[11px] font-mono text-slate-400 uppercase font-bold">
+                  <label className="text-xs font-mono text-slate-400 uppercase font-bold">
                     Approval Status
                   </label>
                   <select
@@ -637,7 +637,7 @@ export default function KaizenSpreadsheet({ kaizens, onSelectKaizen, onUpdateKai
 
               {/* Cost Savings */}
               <div className="space-y-1">
-                <label className="text-[11px] font-mono text-slate-400 uppercase font-bold">
+                <label className="text-xs font-mono text-slate-400 uppercase font-bold">
                   Audited Annual Cost Savings (₹)
                 </label>
                 <input
@@ -651,7 +651,7 @@ export default function KaizenSpreadsheet({ kaizens, onSelectKaizen, onUpdateKai
 
               {/* PQCDSM Benefits checkmarks */}
               <div className="space-y-1.5">
-                <label className="text-[11px] font-mono text-slate-400 uppercase font-bold">
+                <label className="text-xs font-mono text-slate-400 uppercase font-bold">
                   PQCDSM Benefit Areas
                 </label>
                 <div className="grid grid-cols-6 gap-1.5 font-mono">
@@ -674,7 +674,7 @@ export default function KaizenSpreadsheet({ kaizens, onSelectKaizen, onUpdateKai
 
               {/* Committee Remark */}
               <div className="space-y-1">
-                <label className="text-[11px] font-mono text-slate-400 uppercase font-bold">
+                <label className="text-xs font-mono text-slate-400 uppercase font-bold">
                   Committee Remark & Guidance
                 </label>
                 <textarea
@@ -690,14 +690,14 @@ export default function KaizenSpreadsheet({ kaizens, onSelectKaizen, onUpdateKai
               <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 flex items-center justify-between">
                 <div>
                   <span className="text-slate-300 font-bold block">5M & Safety Impact Assessment</span>
-                  <p className="text-[10px] text-slate-400">Manage 5M changes, Safety, PFD/PFMEA updates & assign helpers.</p>
+                  <p className="text-xs text-slate-400">Manage 5M changes, Safety, PFD/PFMEA updates & assign helpers.</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => {
                     setImpactModalKaizen(committeeReviewKaizen);
                   }}
-                  className="px-3 py-1.5 bg-amber-500 text-slate-950 rounded-lg text-[10px] font-black uppercase hover:bg-amber-400 transition"
+                  className="px-3 py-1.5 bg-amber-500 text-slate-950 rounded-lg text-xs font-black uppercase hover:bg-amber-400 transition"
                 >
                   Configure
                 </button>
@@ -742,7 +742,7 @@ export default function KaizenSpreadsheet({ kaizens, onSelectKaizen, onUpdateKai
                 <Trophy className="w-5 h-5" />
               </div>
               <div>
-                <span className="text-[10px] font-mono font-bold text-amber-400 uppercase tracking-widest">
+                <span className="text-xs font-mono font-bold text-amber-400 uppercase tracking-widest">
                   CFT Monthly Best Kaizen Award Vote
                 </span>
                 <h3 className="text-base font-bold text-slate-100 leading-snug">
@@ -768,7 +768,7 @@ export default function KaizenSpreadsheet({ kaizens, onSelectKaizen, onUpdateKai
 
             <div className="space-y-4 text-xs font-sans">
               <div className="space-y-1">
-                <label className="text-[11px] font-mono text-slate-400 uppercase font-bold">
+                <label className="text-xs font-mono text-slate-400 uppercase font-bold">
                   Select CFT Voting Member
                 </label>
                 <select
@@ -786,7 +786,7 @@ export default function KaizenSpreadsheet({ kaizens, onSelectKaizen, onUpdateKai
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[11px] font-mono text-slate-400 uppercase font-bold">
+                <label className="text-xs font-mono text-slate-400 uppercase font-bold">
                   Assign Rank / Points for this Kaizen
                 </label>
                 <div className="grid grid-cols-3 gap-2">
@@ -801,7 +801,7 @@ export default function KaizenSpreadsheet({ kaizens, onSelectKaizen, onUpdateKai
                   >
                     <span className="text-lg">🥇</span>
                     <span className="text-xs font-extrabold">1st Rank</span>
-                    <span className="text-[10px] font-mono text-amber-400">3 Points</span>
+                    <span className="text-xs font-mono text-amber-400">3 Points</span>
                   </button>
 
                   <button
@@ -815,7 +815,7 @@ export default function KaizenSpreadsheet({ kaizens, onSelectKaizen, onUpdateKai
                   >
                     <span className="text-lg">🥈</span>
                     <span className="text-xs font-extrabold">2nd Rank</span>
-                    <span className="text-[10px] font-mono text-slate-300">2 Points</span>
+                    <span className="text-xs font-mono text-slate-300">2 Points</span>
                   </button>
 
                   <button
@@ -829,7 +829,7 @@ export default function KaizenSpreadsheet({ kaizens, onSelectKaizen, onUpdateKai
                   >
                     <span className="text-lg">🥉</span>
                     <span className="text-xs font-extrabold">3rd Rank</span>
-                    <span className="text-[10px] font-mono text-amber-600">1 Point</span>
+                    <span className="text-xs font-mono text-amber-600">1 Point</span>
                   </button>
                 </div>
               </div>

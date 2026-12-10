@@ -30,8 +30,8 @@ import { RedFlag, RedFlagComment, RedFlagAuditLogEntry, MonthSustenanceCheck, Re
 import CameraModal from './CameraModal';
 import { useRedFlag, useRedFlagLookups } from '../context/RedFlagContext';
 import * as api from '../api/redflags';
-import { getUser } from '../../shared/utils/auth';
-import { getUserRedFlagRole } from '../../shared/utils/rbac';
+import { getUser } from '../../lib/auth';
+import { getUserRedFlagRole } from '../../lib/rbac';
 
 interface RedFlagActionModalProps {
   redFlag: RedFlag;
@@ -636,7 +636,7 @@ export default function RedFlagActionModal({
           <div className="flex items-center gap-2">
             {/* Dev Role Switcher */}
             {showDevRoleSwitch && onRoleChange && (
-              <div className="flex items-center gap-1.5 text-[11px] font-mono mr-2">
+              <div className="flex items-center gap-1.5 text-xs font-mono mr-2">
                 <span className="text-slate-500 font-sans text-xs">Dev Role:</span>
                 <select
                   value={currentRole}
@@ -675,7 +675,7 @@ export default function RedFlagActionModal({
                 <span>Save / Submit Stage</span>
               </button>
             ) : (
-              <span className="flex items-center gap-1 px-2.5 py-1 bg-slate-200 text-slate-600 text-[11px] font-bold rounded">
+              <span className="flex items-center gap-1 px-2.5 py-1 bg-slate-200 text-slate-600 text-xs font-bold rounded">
                 <Lock className="w-3 h-3" /> Read-Only
               </span>
             )}
@@ -711,7 +711,7 @@ export default function RedFlagActionModal({
                     Originator (Raised By)
                   </h4>
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">Originator Name</label>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">Originator Name</label>
                     <input
                       type="text"
                       value={formData.raisedBy}
@@ -720,7 +720,7 @@ export default function RedFlagActionModal({
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">Originating Department</label>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">Originating Department</label>
                     <select
                       value={formData.raisedByDepartment}
                       onChange={(e) => setFormData({ ...formData, raisedByDepartment: e.target.value })}
@@ -743,7 +743,7 @@ export default function RedFlagActionModal({
                     Target (Raised Against)
                   </h4>
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">Target Department</label>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">Target Department</label>
                     <select
                       value={formData.targetDepartment}
                       onChange={(e) => setFormData({ ...formData, targetDepartment: e.target.value })}
@@ -758,7 +758,7 @@ export default function RedFlagActionModal({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">Responsible Person / Supervisor</label>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">Responsible Person / Supervisor</label>
                     <input
                       type="text"
                       value={formData.targetPerson}
@@ -774,7 +774,7 @@ export default function RedFlagActionModal({
               {/* QA Custodian Assignment */}
               <div className="p-3 bg-rose-50/50 border border-rose-200 rounded-lg grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[11px] font-bold text-rose-900 uppercase mb-1">
+                  <label className="block text-xs font-bold text-rose-900 uppercase mb-1">
                     QA Custodian of Red Flag
                   </label>
                   <input
@@ -783,10 +783,10 @@ export default function RedFlagActionModal({
                     onChange={(e) => setFormData({ ...formData, qaCustodian: e.target.value })}
                     className="w-full text-xs px-2.5 py-1.5 border border-rose-300 rounded focus:border-rose-900 outline-none bg-white font-semibold"
                   />
-                  <p className="text-[10px] text-rose-700 mt-1">QA Custodian monitors sustenance checks and signs final closure.</p>
+                  <p className="text-xs text-rose-700 mt-1">QA Custodian monitors sustenance checks and signs final closure.</p>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-rose-900 uppercase mb-1">
+                  <label className="block text-xs font-bold text-rose-900 uppercase mb-1">
                     Custodian Status &amp; Notes
                   </label>
                   <input
@@ -803,7 +803,7 @@ export default function RedFlagActionModal({
               <div className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">Defect Type</label>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">Defect Type</label>
                     <select
                       value={formData.redFlagType}
                       onChange={(e) => setFormData({ ...formData, redFlagType: e.target.value as any })}
@@ -818,7 +818,7 @@ export default function RedFlagActionModal({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">5M+1E Category</label>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">5M+1E Category</label>
                     <select
                       value={formData.category5M}
                       onChange={(e) => setFormData({ ...formData, category5M: e.target.value as any })}
@@ -833,7 +833,7 @@ export default function RedFlagActionModal({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">Severity Tier</label>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">Severity Tier</label>
                     <select
                       value={formData.severity}
                       onChange={(e) => setFormData({ ...formData, severity: e.target.value as any })}
@@ -847,7 +847,7 @@ export default function RedFlagActionModal({
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">Problem / Anomaly Description</label>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">Problem / Anomaly Description</label>
                   <textarea
                     rows={3}
                     value={formData.redFlagDescription}
@@ -858,7 +858,7 @@ export default function RedFlagActionModal({
 
                 {/* Photo Evidence */}
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">Point-of-Defect Evidence Photo</label>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">Point-of-Defect Evidence Photo</label>
                   <div className="flex items-center gap-4">
                     {formData.evidencePhoto ? (
                       <div className="relative group">
@@ -869,7 +869,7 @@ export default function RedFlagActionModal({
                         <button
                           type="button"
                           onClick={() => setFormData({ ...formData, evidencePhoto: '' })}
-                          className="absolute -top-1 -right-1 bg-rose-600 text-white rounded-full p-1 text-[10px]"
+                          className="absolute -top-1 -right-1 bg-rose-600 text-white rounded-full p-1 text-xs"
                         >
                           ✕
                         </button>
@@ -908,11 +908,11 @@ export default function RedFlagActionModal({
                   </span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <div className="bg-slate-900 text-amber-400 px-3 py-1.5 rounded font-mono text-[11px] font-bold">
+                  <div className="bg-slate-900 text-amber-400 px-3 py-1.5 rounded font-mono text-xs font-bold">
                     Time Gap: {formData.containmentTimeGap || '—'}
                   </div>
                   <div className="text-right">
-                    <span className="text-[10px] text-amber-700 block uppercase font-bold">Status</span>
+                    <span className="text-xs text-amber-700 block uppercase font-bold">Status</span>
                     <span className="font-bold text-amber-900">{formData.containmentStatus}</span>
                   </div>
                 </div>
@@ -923,7 +923,7 @@ export default function RedFlagActionModal({
                 <div className="bg-white p-3 rounded-lg border border-rose-200 space-y-2">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-bold text-rose-700 uppercase">1. Point of Defect Photo (By Initiator)</span>
-                    <span className="font-mono text-[10px] text-slate-500">{formData.raisedTimestamp}</span>
+                    <span className="font-mono text-xs text-slate-500">{formData.raisedTimestamp}</span>
                   </div>
                   <div className="aspect-video bg-rose-50/30 rounded border border-rose-100 flex items-center justify-center overflow-hidden">
                     {formData.evidencePhoto ? (
@@ -937,7 +937,7 @@ export default function RedFlagActionModal({
                 <div className="bg-white p-3 rounded-lg border-2 border-emerald-300 space-y-2">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-bold text-emerald-700 uppercase">2. Containment Photo (By Target Person)</span>
-                    <span className="font-mono text-[10px] text-slate-500">{formData.containmentTimestamp}</span>
+                    <span className="font-mono text-xs text-slate-500">{formData.containmentTimestamp}</span>
                   </div>
                   <div className="aspect-video bg-emerald-50/30 rounded border border-emerald-100 flex items-center justify-center overflow-hidden">
                     {formData.countermeasurePhoto ? (
@@ -962,7 +962,7 @@ export default function RedFlagActionModal({
               {/* Target Person & Quarantine Controls */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">
                     Target Person Executing Containment
                   </label>
                   <input
@@ -974,7 +974,7 @@ export default function RedFlagActionModal({
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">
                     Quarantine Hold Tag No.
                   </label>
                   <input
@@ -985,7 +985,7 @@ export default function RedFlagActionModal({
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">
                     Quarantine Location / Red Hold Bay
                   </label>
                   <input
@@ -999,7 +999,7 @@ export default function RedFlagActionModal({
 
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div>
-                  <label className="block text-[11px] font-semibold text-rose-700 mb-1">
+                  <label className="block text-xs font-semibold text-rose-700 mb-1">
                     Suspect Qty Quarantined (Pcs)
                   </label>
                   <input
@@ -1011,7 +1011,7 @@ export default function RedFlagActionModal({
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">
                     100% Sorting Inspected (Pcs)
                   </label>
                   <input
@@ -1023,7 +1023,7 @@ export default function RedFlagActionModal({
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-emerald-700 mb-1">
+                  <label className="block text-xs font-semibold text-emerald-700 mb-1">
                     Sorting OK Released (Pcs)
                   </label>
                   <input
@@ -1035,7 +1035,7 @@ export default function RedFlagActionModal({
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">
                     Quality Verification Sign-Off
                   </label>
                   <input
@@ -1049,7 +1049,7 @@ export default function RedFlagActionModal({
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                <label className="block text-xs font-semibold text-slate-600 mb-1">
                   Immediate Containment &amp; Quarantine Action Description (By Target Person)
                 </label>
                 <textarea
@@ -1140,20 +1140,20 @@ export default function RedFlagActionModal({
                       8D
                     </div>
                     <h4 className="text-xs font-bold text-slate-900">PPSR (8D Problem Solving)</h4>
-                    <p className="text-[11px] text-slate-600 mt-1">
+                    <p className="text-xs text-slate-600 mt-1">
                       For chronic, high-cost, or critical defects requiring full 8D team facilitation and root cause analysis.
                     </p>
                   </div>
                   <div>
                     {redFlag.linkedPpsrId ? (
                       <div className="p-2 bg-blue-50 border border-blue-200 rounded text-xs space-y-1">
-                        <span className="text-[10px] text-blue-700 font-bold block uppercase">Linked PPSR Active</span>
+                        <span className="text-xs text-blue-700 font-bold block uppercase">Linked PPSR Active</span>
                         <div className="font-mono font-bold text-blue-900">{redFlag.linkedPpsrNo || redFlag.linkedPpsrId}</div>
                         {onNavigateToModule && (
                           <button
                             type="button"
                             onClick={() => onNavigateToModule('ppsr')}
-                            className="text-[11px] text-blue-700 hover:underline flex items-center gap-1 font-semibold cursor-pointer"
+                            className="text-xs text-blue-700 hover:underline flex items-center gap-1 font-semibold cursor-pointer"
                           >
                             <span>Open in PPSR Module</span>
                             <ExternalLink className="w-3 h-3" />
@@ -1180,20 +1180,20 @@ export default function RedFlagActionModal({
                       KZ
                     </div>
                     <h4 className="text-xs font-bold text-slate-900">Kaizen Improvement Sheet</h4>
-                    <p className="text-[11px] text-slate-600 mt-1">
+                    <p className="text-xs text-slate-600 mt-1">
                       To design out the defect through shopfloor Poka-Yoke, jig modification, or error-proofing countermeasure.
                     </p>
                   </div>
                   <div>
                     {redFlag.linkedKaizenId ? (
                       <div className="p-2 bg-indigo-50 border border-indigo-200 rounded text-xs space-y-1">
-                        <span className="text-[10px] text-indigo-700 font-bold block uppercase">Linked Kaizen Active</span>
+                        <span className="text-xs text-indigo-700 font-bold block uppercase">Linked Kaizen Active</span>
                         <div className="font-mono font-bold text-indigo-900">{redFlag.linkedKaizenNo || redFlag.linkedKaizenId}</div>
                         {onNavigateToModule && (
                           <button
                             type="button"
                             onClick={() => onNavigateToModule('kaizen')}
-                            className="text-[11px] text-indigo-700 hover:underline flex items-center gap-1 font-semibold cursor-pointer"
+                            className="text-xs text-indigo-700 hover:underline flex items-center gap-1 font-semibold cursor-pointer"
                           >
                             <span>Open in Kaizen Module</span>
                             <ExternalLink className="w-3 h-3" />
@@ -1220,20 +1220,20 @@ export default function RedFlagActionModal({
                       5S
                     </div>
                     <h4 className="text-xs font-bold text-slate-900">5S Red Tag / SOC Log</h4>
-                    <p className="text-[11px] text-slate-600 mt-1">
+                    <p className="text-xs text-slate-600 mt-1">
                       If caused by workplace clutter, machine oil/coolant mist leakages, or source of contamination.
                     </p>
                   </div>
                   <div>
                     {redFlag.linkedFiveSRedTagId ? (
                       <div className="p-2 bg-purple-50 border border-purple-200 rounded text-xs space-y-1">
-                        <span className="text-[10px] text-purple-700 font-bold block uppercase">Linked 5S Item Active</span>
+                        <span className="text-xs text-purple-700 font-bold block uppercase">Linked 5S Item Active</span>
                         <div className="font-mono font-bold text-purple-900">{redFlag.linkedFiveSRedTagNo || redFlag.linkedFiveSRedTagId}</div>
                         {onNavigateToModule && (
                           <button
                             type="button"
                             onClick={() => onNavigateToModule('fives')}
-                            className="text-[11px] text-purple-700 hover:underline flex items-center gap-1 font-semibold cursor-pointer"
+                            className="text-xs text-purple-700 hover:underline flex items-center gap-1 font-semibold cursor-pointer"
                           >
                             <span>Open in 5S Module</span>
                             <ExternalLink className="w-3 h-3" />
@@ -1268,7 +1268,7 @@ export default function RedFlagActionModal({
                 </h4>
                 <div className="space-y-2">
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 mb-0.5">Why 1 (Primary Symptom):</label>
+                    <label className="block text-xs font-semibold text-slate-600 mb-0.5">Why 1 (Primary Symptom):</label>
                     <input
                       type="text"
                       value={formData.why1}
@@ -1278,7 +1278,7 @@ export default function RedFlagActionModal({
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 mb-0.5">Why 2:</label>
+                    <label className="block text-xs font-semibold text-slate-600 mb-0.5">Why 2:</label>
                     <input
                       type="text"
                       value={formData.why2}
@@ -1288,7 +1288,7 @@ export default function RedFlagActionModal({
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 mb-0.5">Why 3:</label>
+                    <label className="block text-xs font-semibold text-slate-600 mb-0.5">Why 3:</label>
                     <input
                       type="text"
                       value={formData.why3}
@@ -1298,7 +1298,7 @@ export default function RedFlagActionModal({
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 mb-0.5">Why 4:</label>
+                    <label className="block text-xs font-semibold text-slate-600 mb-0.5">Why 4:</label>
                     <input
                       type="text"
                       value={formData.why4}
@@ -1308,7 +1308,7 @@ export default function RedFlagActionModal({
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-rose-900 mb-0.5 uppercase">
+                    <label className="block text-xs font-bold text-rose-900 mb-0.5 uppercase">
                       Root Cause Statement (Why 5):
                     </label>
                     <input
@@ -1328,7 +1328,7 @@ export default function RedFlagActionModal({
                   Permanent Corrective Action (CAPA)
                 </h4>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">
                     Systematic Countermeasure Deployed
                   </label>
                   <textarea
@@ -1342,7 +1342,7 @@ export default function RedFlagActionModal({
 
                 {/* Standardization Checkboxes */}
                 <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-2">
-                  <span className="text-[11px] font-bold text-slate-700 uppercase block">
+                  <span className="text-xs font-bold text-slate-700 uppercase block">
                     Engineering Standardization Required
                   </span>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
@@ -1449,17 +1449,17 @@ export default function RedFlagActionModal({
                     }`}>
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-bold uppercase text-slate-900">Month 1 (30 Days)</span>
-                        <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                        <span className={`text-xs font-bold px-1.5 py-0.5 rounded ${
                           formData.month1Check?.status === 'Passed' ? 'bg-emerald-200 text-emerald-900' : 'bg-slate-200 text-slate-700'
                         }`}>
                           {formData.month1Check?.status || 'Pending'}
                         </span>
                       </div>
-                      <p className="text-[11px] text-slate-600 font-mono">
+                      <p className="text-xs text-slate-600 font-mono">
                         Target Date: {formData.month1Check?.scheduledDate || '30 days from start'}
                       </p>
                       {formData.month1Check?.auditDate && (
-                        <p className="text-[10px] text-slate-500">
+                        <p className="text-xs text-slate-500">
                           Audited: {formData.month1Check.auditDate} by {formData.month1Check.auditor}
                         </p>
                       )}
@@ -1476,7 +1476,7 @@ export default function RedFlagActionModal({
                           type="button"
                           disabled={!canLogAudit1}
                           onClick={() => updateMonthAudit(1, 'Recurrence Detected', 'Recurrence observed during Month 1 inspection.')}
-                          className="w-full py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-medium rounded cursor-pointer border border-rose-200 disabled:opacity-40 disabled:cursor-not-allowed"
+                          className="w-full py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-medium rounded cursor-pointer border border-rose-200 disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                           ⚠️ Flag Recurrence
                         </button>
@@ -1489,17 +1489,17 @@ export default function RedFlagActionModal({
                     }`}>
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-bold uppercase text-slate-900">Month 2 (60 Days)</span>
-                        <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                        <span className={`text-xs font-bold px-1.5 py-0.5 rounded ${
                           formData.month2Check?.status === 'Passed' ? 'bg-emerald-200 text-emerald-900' : 'bg-slate-200 text-slate-700'
                         }`}>
                           {formData.month2Check?.status || 'Pending'}
                         </span>
                       </div>
-                      <p className="text-[11px] text-slate-600 font-mono">
+                      <p className="text-xs text-slate-600 font-mono">
                         Target Date: {formData.month2Check?.scheduledDate || '60 days from start'}
                       </p>
                       {formData.month2Check?.auditDate && (
-                        <p className="text-[10px] text-slate-500">
+                        <p className="text-xs text-slate-500">
                           Audited: {formData.month2Check.auditDate} by {formData.month2Check.auditor}
                         </p>
                       )}
@@ -1516,7 +1516,7 @@ export default function RedFlagActionModal({
                           type="button"
                           disabled={!canLogAudit2 || formData.month1Check?.status !== 'Passed'}
                           onClick={() => updateMonthAudit(2, 'Recurrence Detected', 'Recurrence observed during Month 2 inspection.')}
-                          className="w-full py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-medium rounded cursor-pointer border border-rose-200 disabled:opacity-40 disabled:cursor-not-allowed"
+                          className="w-full py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-medium rounded cursor-pointer border border-rose-200 disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                           ⚠️ Flag Recurrence
                         </button>
@@ -1529,17 +1529,17 @@ export default function RedFlagActionModal({
                     }`}>
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-bold uppercase text-slate-900">Month 3 (90 Days)</span>
-                        <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                        <span className={`text-xs font-bold px-1.5 py-0.5 rounded ${
                           formData.month3Check?.status === 'Passed' ? 'bg-emerald-200 text-emerald-900' : 'bg-slate-200 text-slate-700'
                         }`}>
                           {formData.month3Check?.status || 'Pending'}
                         </span>
                       </div>
-                      <p className="text-[11px] text-slate-600 font-mono">
+                      <p className="text-xs text-slate-600 font-mono">
                         Target Date: {formData.month3Check?.scheduledDate || '90 days from start'}
                       </p>
                       {formData.month3Check?.auditDate && (
-                        <p className="text-[10px] text-slate-500">
+                        <p className="text-xs text-slate-500">
                           Audited: {formData.month3Check.auditDate} by {formData.month3Check.auditor}
                         </p>
                       )}
@@ -1556,7 +1556,7 @@ export default function RedFlagActionModal({
                           type="button"
                           disabled={!canLogAudit3 || formData.month2Check?.status !== 'Passed'}
                           onClick={() => updateMonthAudit(3, 'Recurrence Detected', 'Recurrence observed during Month 3 inspection.')}
-                          className="w-full py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-medium rounded cursor-pointer border border-rose-200 disabled:opacity-40 disabled:cursor-not-allowed"
+                          className="w-full py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-medium rounded cursor-pointer border border-rose-200 disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                           ⚠️ Flag Recurrence
                         </button>
@@ -1573,7 +1573,7 @@ export default function RedFlagActionModal({
                     
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                       <div>
-                        <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                        <label className="block text-xs font-semibold text-slate-600 mb-1">
                           QA Custodian Sign-Off
                         </label>
                         <input
@@ -1584,7 +1584,7 @@ export default function RedFlagActionModal({
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                        <label className="block text-xs font-semibold text-slate-600 mb-1">
                           Plant Operations Head Sign-Off
                         </label>
                         <input
@@ -1650,7 +1650,7 @@ export default function RedFlagActionModal({
                   <span className="text-sky-800">Initiators can reply to clarifications; Action Owners view QA return feedback; Quality Reviewers post verification observations.</span>
                 </div>
                 {redFlag.clarificationRequested && (
-                  <span className="px-2.5 py-1 bg-amber-100 border border-amber-300 text-amber-900 rounded font-bold text-[11px]">
+                  <span className="px-2.5 py-1 bg-amber-100 border border-amber-300 text-amber-900 rounded font-bold text-xs">
                     Clarification Requested
                   </span>
                 )}
@@ -1664,13 +1664,13 @@ export default function RedFlagActionModal({
                 ) : (
                   commentsList.map((c) => (
                     <div key={c.id} className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1">
-                      <div className="flex items-center justify-between text-[11px]">
+                      <div className="flex items-center justify-between text-xs">
                         <div className="flex items-center gap-2">
                           <span className="font-bold text-slate-900">{c.authorName}</span>
-                          <span className="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 font-mono text-[10px]">
+                          <span className="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 font-mono text-xs">
                             {c.authorRole}
                           </span>
-                          <span className={`px-1.5 py-0.5 rounded font-bold text-[10px] ${
+                          <span className={`px-1.5 py-0.5 rounded font-bold text-xs ${
                             c.commentType === 'RETURN_FEEDBACK' ? 'bg-rose-100 text-rose-800' :
                             c.commentType === 'CLARIFICATION_REQUEST' ? 'bg-amber-100 text-amber-800' :
                             c.commentType === 'QUALITY_OBSERVATION' ? 'bg-sky-100 text-sky-800' :
@@ -1834,12 +1834,12 @@ export default function RedFlagActionModal({
                             <span className="font-mono font-bold text-slate-900">{log.action}</span>
                             <span className="text-slate-500 ml-2">by <strong>{log.actorName}</strong></span>
                             {log.changes && Object.keys(log.changes).length > 0 && (
-                              <pre className="text-[10px] text-slate-600 bg-slate-50 p-1.5 rounded mt-1 overflow-x-auto">
+                              <pre className="text-xs text-slate-600 bg-slate-50 p-1.5 rounded mt-1 overflow-x-auto">
                                 {JSON.stringify(log.changes)}
                               </pre>
                             )}
                           </div>
-                          <span className="text-[10px] font-mono text-slate-400 shrink-0">
+                          <span className="text-xs font-mono text-slate-400 shrink-0">
                             {new Date(log.at).toLocaleString()}
                           </span>
                         </div>

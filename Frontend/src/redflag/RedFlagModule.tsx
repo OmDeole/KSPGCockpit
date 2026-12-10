@@ -1,7 +1,7 @@
 import React from 'react';
 import RedFlagSystem from './RedFlagSystem';
 import { RedFlag, UserPersona } from '../types';
-import { RoleCategory } from '../shared/utils/rbac';
+import { RoleCategory } from '../lib/rbac';
 import { RedFlagProvider } from './context/RedFlagContext';
 import ErrorBoundary from './components/common/ErrorBoundary';
 

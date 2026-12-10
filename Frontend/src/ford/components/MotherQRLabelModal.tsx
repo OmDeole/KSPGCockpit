@@ -106,7 +106,7 @@ export const MotherQRLabelModal: React.FC<MotherQRLabelModalProps> = ({
                 <h3 className="text-base font-bold text-slate-900">
                   Printable QR Labels & Serial Tags
                 </h3>
-                <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-800 flex items-center gap-1">
+                <span className="px-2 py-0.5 rounded text-xs font-bold bg-emerald-100 text-emerald-800 flex items-center gap-1">
                   <CheckCircle className="w-3 h-3" /> Box Complete ({box.itemSerials.length}/{box.boxCapacity} Pcs)
                 </span>
               </div>
@@ -188,7 +188,7 @@ export const MotherQRLabelModal: React.FC<MotherQRLabelModalProps> = ({
             </button>
           </div>
 
-          <div className="text-[11px] text-slate-400 py-2">
+          <div className="text-xs text-slate-400 py-2">
             Standard 2D Barcode (ISO/IEC 18004 • IATF 16949)
           </div>
         </div>
@@ -218,7 +218,7 @@ export const MotherQRLabelModal: React.FC<MotherQRLabelModalProps> = ({
                           <h4 className="text-sm font-extrabold text-slate-900 uppercase tracking-tight">
                             {COMPANY_INFO.name}
                           </h4>
-                          <span className="text-[10px] text-slate-500 uppercase font-semibold">
+                          <span className="text-xs text-slate-500 uppercase font-semibold">
                             {COMPANY_INFO.addressLine1}, {COMPANY_INFO.city} • Takwe Plant • IATF 16949
                           </span>
                         </div>
@@ -228,7 +228,7 @@ export const MotherQRLabelModal: React.FC<MotherQRLabelModalProps> = ({
                         <span className="text-xs font-mono font-extrabold text-slate-900 block">
                           CAPACITY: {box.itemSerials.length} / {box.boxCapacity} UNITS
                         </span>
-                        <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-300">
+                        <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-300">
                           100% SEALED & VERIFIED
                         </span>
                       </div>
@@ -245,13 +245,13 @@ export const MotherQRLabelModal: React.FC<MotherQRLabelModalProps> = ({
                         <span className="mt-2 font-mono text-xs font-extrabold text-slate-950 tracking-wider">
                           {box.id}
                         </span>
-                        <span className="text-[10px] text-slate-500">Scan at Primary Dispatch</span>
+                        <span className="text-xs text-slate-500">Scan at Primary Dispatch</span>
                       </div>
 
                       {/* Right 2 cols: Box & Product Specifications */}
                       <div className="md:col-span-2 space-y-3 text-xs">
                         <div>
-                          <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
+                          <span className="text-xs text-slate-500 font-bold uppercase tracking-wider block">
                             Finished Good Description
                           </span>
                           <div className="text-base font-extrabold text-slate-900 leading-tight">
@@ -261,7 +261,7 @@ export const MotherQRLabelModal: React.FC<MotherQRLabelModalProps> = ({
 
                         <div className="grid grid-cols-2 gap-3">
                           <div className="p-2.5 bg-slate-50 rounded-lg border border-slate-200">
-                            <span className="text-[10px] text-slate-500 uppercase font-bold block">
+                            <span className="text-xs text-slate-500 uppercase font-bold block">
                               Automotive Part Number
                             </span>
                             <div className="font-mono text-sm font-extrabold text-slate-900">
@@ -270,7 +270,7 @@ export const MotherQRLabelModal: React.FC<MotherQRLabelModalProps> = ({
                           </div>
 
                           <div className="p-2.5 bg-slate-50 rounded-lg border border-slate-200">
-                            <span className="text-[10px] text-slate-500 uppercase font-bold block">
+                            <span className="text-xs text-slate-500 uppercase font-bold block">
                               Box-Level Mother QR ID
                             </span>
                             <div className="font-mono text-sm font-extrabold text-blue-700">
@@ -279,19 +279,19 @@ export const MotherQRLabelModal: React.FC<MotherQRLabelModalProps> = ({
                           </div>
                         </div>
 
-                        <div className="grid grid-cols-3 gap-2.5 text-[11px] pt-1">
+                        <div className="grid grid-cols-3 gap-2.5 text-xs pt-1">
                           <div className="p-2 bg-slate-50/50 rounded border border-slate-200/80">
-                            <span className="text-slate-400 block text-[10px]">Production Date</span>
+                            <span className="text-slate-400 block text-xs">Production Date</span>
                             <span className="font-bold text-slate-800">{box.productionDate}</span>
                           </div>
                           <div className="p-2 bg-slate-50/50 rounded border border-slate-200/80">
-                            <span className="text-slate-400 block text-[10px]">Shift & Timestamp</span>
+                            <span className="text-slate-400 block text-xs">Shift & Timestamp</span>
                             <span className="font-semibold text-slate-800">
                               {shift} • {box.packedAt.slice(11, 16)}
                             </span>
                           </div>
                           <div className="p-2 bg-slate-50/50 rounded border border-slate-200/80">
-                            <span className="text-slate-400 block text-[10px]">Packing In-Charge</span>
+                            <span className="text-slate-400 block text-xs">Packing In-Charge</span>
                             <span className="font-semibold text-slate-800 truncate block">
                               {box.packedBy}
                             </span>
@@ -299,7 +299,7 @@ export const MotherQRLabelModal: React.FC<MotherQRLabelModalProps> = ({
                         </div>
 
                         {/* Footer certification banner */}
-                        <div className="pt-2.5 border-t border-slate-200 flex flex-wrap justify-between items-center text-[10px] text-slate-600 gap-2">
+                        <div className="pt-2.5 border-t border-slate-200 flex flex-wrap justify-between items-center text-xs text-slate-600 gap-2">
                           <div className="flex items-center gap-1.5">
                             <ShieldCheck className="w-4 h-4 text-emerald-600" />
                             <span>IATF 16949 Compliant • Affix Securely on Carton Exterior</span>
@@ -323,7 +323,7 @@ export const MotherQRLabelModal: React.FC<MotherQRLabelModalProps> = ({
                           <h4 className="text-xs font-bold text-slate-900 uppercase">
                             Interior Component Traceability Inlay
                           </h4>
-                          <span className="text-[10px] text-slate-500">
+                          <span className="text-xs text-slate-500">
                             Store directly inside carton with packed automotive components
                           </span>
                         </div>
@@ -341,10 +341,10 @@ export const MotherQRLabelModal: React.FC<MotherQRLabelModalProps> = ({
                           alt={`QR ${box.id}`}
                           className="w-28 h-28 object-contain"
                         />
-                        <span className="font-mono text-[10px] font-bold text-slate-700 mt-1">
+                        <span className="font-mono text-xs font-bold text-slate-700 mt-1">
                           {box.id}
                         </span>
-                        <span className="text-[9px] text-slate-400 text-center">
+                        <span className="text-xs text-slate-400 text-center">
                           Internal Inlay Copy
                         </span>
                       </div>
@@ -353,13 +353,13 @@ export const MotherQRLabelModal: React.FC<MotherQRLabelModalProps> = ({
                       <div className="md:col-span-3 space-y-2.5 text-xs">
                         <div className="flex justify-between items-center bg-slate-50 p-2 rounded border border-slate-200 text-xs">
                           <div>
-                            <span className="text-[10px] text-slate-400 uppercase font-semibold">
+                            <span className="text-xs text-slate-400 uppercase font-semibold">
                               Part Reference
                             </span>
                             <p className="font-bold text-slate-900">{box.productName}</p>
                           </div>
                           <div className="text-right">
-                            <span className="text-[10px] text-slate-400 uppercase font-semibold">
+                            <span className="text-xs text-slate-400 uppercase font-semibold">
                               Part Number
                             </span>
                             <p className="font-mono font-bold text-slate-800">{box.partNumber}</p>
@@ -367,16 +367,16 @@ export const MotherQRLabelModal: React.FC<MotherQRLabelModalProps> = ({
                         </div>
 
                         <div>
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-600 block mb-1">
+                          <span className="text-xs font-bold uppercase tracking-wider text-slate-600 block mb-1">
                             Individual Serial Numbers Packed in this Box:
                           </span>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             {labelPackage.unitLabels.map((unit, uIdx) => (
                               <div
                                 key={`${unit.serialNumber}-${unit.index || uIdx}`}
-                                className="flex items-center gap-2 p-1.5 bg-slate-50 rounded border border-slate-200 text-[11px] font-mono text-slate-800"
+                                className="flex items-center gap-2 p-1.5 bg-slate-50 rounded border border-slate-200 text-xs font-mono text-slate-800"
                               >
-                                <span className="w-5 h-5 rounded-full bg-blue-100 text-blue-800 flex items-center justify-center text-[10px] font-bold shrink-0">
+                                <span className="w-5 h-5 rounded-full bg-blue-100 text-blue-800 flex items-center justify-center text-xs font-bold shrink-0">
                                   {unit.index}
                                 </span>
                                 <span className="font-bold text-slate-900 truncate">
@@ -388,7 +388,7 @@ export const MotherQRLabelModal: React.FC<MotherQRLabelModalProps> = ({
                           </div>
                         </div>
 
-                        <div className="pt-2 border-t border-slate-200 flex justify-between text-[10px] text-slate-500">
+                        <div className="pt-2 border-t border-slate-200 flex justify-between text-xs text-slate-500">
                           <span>Packed on: <strong>{box.productionDate}</strong></span>
                           <span>Operator: <strong>{box.packedBy}</strong></span>
                           <span>Standard: <strong>IATF 16949 / ISO 9001</strong></span>
@@ -446,7 +446,7 @@ export const MotherQRLabelModal: React.FC<MotherQRLabelModalProps> = ({
                             alt={`QR for ${unit.serialNumber}`}
                             className="w-24 h-24 object-contain"
                           />
-                          <span className="font-mono text-[9px] font-bold text-slate-700 mt-0.5">
+                          <span className="font-mono text-xs font-bold text-slate-700 mt-0.5">
                             #{unit.index} of {box.itemSerials.length}
                           </span>
                         </div>
@@ -454,16 +454,16 @@ export const MotherQRLabelModal: React.FC<MotherQRLabelModalProps> = ({
                         {/* Unit Details */}
                         <div className="flex-1 min-w-0 space-y-1 text-xs">
                           <div className="flex items-center justify-between gap-1">
-                            <span className="px-1.5 py-0.5 bg-blue-100 text-blue-800 rounded text-[9px] font-bold font-mono">
+                            <span className="px-1.5 py-0.5 bg-blue-100 text-blue-800 rounded text-xs font-bold font-mono">
                               UNIT #{unit.index}
                             </span>
-                            <span className="text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-300 flex items-center gap-0.5">
+                            <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-300 flex items-center gap-0.5">
                               <CheckCircle className="w-2.5 h-2.5" /> QC PASS
                             </span>
                           </div>
 
                           <div>
-                            <span className="text-[9px] text-slate-400 uppercase font-semibold block">
+                            <span className="text-xs text-slate-400 uppercase font-semibold block">
                               Serial ID
                             </span>
                             <div className="font-mono text-xs font-extrabold text-slate-950 truncate">
@@ -472,18 +472,18 @@ export const MotherQRLabelModal: React.FC<MotherQRLabelModalProps> = ({
                           </div>
 
                           <div>
-                            <span className="text-[9px] text-slate-400 uppercase font-semibold block">
+                            <span className="text-xs text-slate-400 uppercase font-semibold block">
                               Part No & Name
                             </span>
-                            <div className="font-mono text-[11px] font-bold text-slate-800 truncate">
+                            <div className="font-mono text-xs font-bold text-slate-800 truncate">
                               {unit.partNumber}
                             </div>
-                            <div className="text-[10px] text-slate-600 truncate">
+                            <div className="text-xs text-slate-600 truncate">
                               {unit.productName}
                             </div>
                           </div>
 
-                          <div className="pt-1 border-t border-slate-200 flex justify-between text-[9px] text-slate-500 font-mono">
+                          <div className="pt-1 border-t border-slate-200 flex justify-between text-xs text-slate-500 font-mono">
                             <span>Date: {unit.productionDate}</span>
                             <span>Box: {unit.boxId}</span>
                           </div>

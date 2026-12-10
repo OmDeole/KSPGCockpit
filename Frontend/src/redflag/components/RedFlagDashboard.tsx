@@ -345,7 +345,7 @@ export default function RedFlagDashboard({
             <span className="text-xs font-black uppercase text-slate-900 tracking-wider font-mono">
               Red Flag Analytics &amp; Multi-Combination Intelligence Matrix
             </span>
-            <span className="text-[10px] font-mono bg-rose-50 text-rose-700 border border-rose-200 px-2 py-0.5 rounded font-bold">
+            <span className="text-xs font-mono bg-rose-50 text-rose-700 border border-rose-200 px-2 py-0.5 rounded font-bold">
               Showing {filteredFlags.length} of {redFlags.length} Incidents
             </span>
           </div>
@@ -353,14 +353,14 @@ export default function RedFlagDashboard({
           <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={resetFilters}
-              className="px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition flex items-center space-x-1 cursor-pointer border border-slate-200"
+              className="px-2.5 py-1 text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition flex items-center space-x-1 cursor-pointer border border-slate-200"
             >
               <RotateCcw className="w-3 h-3" />
               <span>Reset All</span>
             </button>
 
             {/* Analytics Lens Switcher */}
-            <div className="flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-lg text-[10px] font-bold">
+            <div className="flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-lg text-xs font-bold">
               <button
                 onClick={() => setViewMode('all')}
                 className={`px-2.5 py-1 rounded transition cursor-pointer ${viewMode === 'all' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}
@@ -398,7 +398,7 @@ export default function RedFlagDashboard({
         {/* 7-Way Filter Controls */}
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 text-xs">
           <div>
-            <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">
               Mini-Factory
             </label>
             <select
@@ -414,7 +414,7 @@ export default function RedFlagDashboard({
           </div>
 
           <div>
-            <label className="block text-[10px] font-bold text-emerald-700 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-bold text-emerald-700 uppercase tracking-wider mb-1">
               1. Initiator Dept
             </label>
             <select
@@ -433,7 +433,7 @@ export default function RedFlagDashboard({
           </div>
 
           <div>
-            <label className="block text-[10px] font-bold text-amber-700 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-bold text-amber-700 uppercase tracking-wider mb-1">
               2. Target Dept
             </label>
             <select
@@ -452,7 +452,7 @@ export default function RedFlagDashboard({
           </div>
 
           <div>
-            <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">
               Defect Type
             </label>
             <select
@@ -471,7 +471,7 @@ export default function RedFlagDashboard({
           </div>
 
           <div>
-            <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">
               5M Category
             </label>
             <select
@@ -490,7 +490,7 @@ export default function RedFlagDashboard({
           </div>
 
           <div>
-            <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">
               Severity
             </label>
             <select
@@ -506,7 +506,7 @@ export default function RedFlagDashboard({
           </div>
 
           <div>
-            <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">
               Workflow Stage
             </label>
             <select
@@ -556,86 +556,86 @@ export default function RedFlagDashboard({
         
         {/* 1. Total Raised */}
         <div className="bg-white border border-slate-200 rounded-xl p-3.5 shadow-2xs">
-          <span className="block text-[10px] font-bold text-slate-400 uppercase font-mono">Total Raised</span>
+          <span className="block text-xs font-bold text-slate-400 uppercase font-mono">Total Raised</span>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-2xl font-black font-mono text-slate-900 tabular-nums">{totalCount}</span>
-            <span className="text-[10px] font-mono text-rose-600 font-bold">{criticalCount} Crit</span>
+            <span className="text-xs font-mono text-rose-600 font-bold">{criticalCount} Crit</span>
           </div>
-          <span className="text-[10px] text-slate-500 mt-1 block">Initiator T0 Logged</span>
+          <span className="text-xs text-slate-500 mt-1 block">Initiator T0 Logged</span>
         </div>
 
         {/* 2. Pending Target Containment */}
         <div className="bg-white border border-rose-200 rounded-xl p-3.5 shadow-2xs">
-          <span className="block text-[10px] font-bold text-rose-600 uppercase font-mono">At Target Person</span>
+          <span className="block text-xs font-bold text-rose-600 uppercase font-mono">At Target Person</span>
           <div className="flex items-baseline justify-between mt-1">
             <span className={`text-2xl font-black font-mono tabular-nums ${stage1PendingTargetCount > 0 ? 'text-rose-600' : 'text-slate-900'}`}>
               {stage1PendingTargetCount}
             </span>
-            <span className="text-[10px] font-mono bg-rose-50 text-rose-700 px-1.5 py-0.5 rounded font-bold">Stage 2</span>
+            <span className="text-xs font-mono bg-rose-50 text-rose-700 px-1.5 py-0.5 rounded font-bold">Stage 2</span>
           </div>
-          <span className="text-[10px] text-slate-500 mt-1 block">Awaiting T1 Photo</span>
+          <span className="text-xs text-slate-500 mt-1 block">Awaiting T1 Photo</span>
         </div>
 
         {/* 3. Average Time Gap (T0 -> T1) */}
         <div className="bg-slate-900 text-white rounded-xl p-3.5 shadow-2xs">
-          <span className="block text-[10px] font-bold text-amber-400 uppercase font-mono">Avg T0➔T1 Gap</span>
+          <span className="block text-xs font-bold text-amber-400 uppercase font-mono">Avg T0➔T1 Gap</span>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-black font-mono text-white tabular-nums">{timeGapStats.avgLabel}</span>
-            <span className="text-[10px] font-mono text-emerald-400 font-bold">{timeGapStats.slaCompliancePct}% SLA</span>
+            <span className="text-xs font-mono text-emerald-400 font-bold">{timeGapStats.slaCompliancePct}% SLA</span>
           </div>
-          <span className="text-[10px] text-slate-400 mt-1 block">Defect ➔ Containment</span>
+          <span className="text-xs text-slate-400 mt-1 block">Defect ➔ Containment</span>
         </div>
 
         {/* 4. Quarantined WIP */}
         <div className="bg-white border border-amber-200 rounded-xl p-3.5 shadow-2xs">
-          <span className="block text-[10px] font-bold text-amber-700 uppercase font-mono">Quarantined WIP</span>
+          <span className="block text-xs font-bold text-amber-700 uppercase font-mono">Quarantined WIP</span>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-2xl font-black font-mono text-amber-700 tabular-nums">{totalQuarantinedWIP}</span>
-            <span className="text-[10px] font-mono text-slate-500">Pcs</span>
+            <span className="text-xs font-mono text-slate-500">Pcs</span>
           </div>
-          <span className="text-[10px] text-slate-500 mt-1 block">{totalSortingInspected} pcs sorted</span>
+          <span className="text-xs text-slate-500 mt-1 block">{totalSortingInspected} pcs sorted</span>
         </div>
 
         {/* 5. Pending Quality Verification */}
         <div className="bg-white border border-blue-200 rounded-xl p-3.5 shadow-2xs">
-          <span className="block text-[10px] font-bold text-blue-700 uppercase font-mono">At Quality (QA)</span>
+          <span className="block text-xs font-bold text-blue-700 uppercase font-mono">At Quality (QA)</span>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-2xl font-black font-mono text-blue-700 tabular-nums">{stage2PendingQualityCount}</span>
-            <span className="text-[10px] font-mono bg-blue-50 text-blue-700 px-1.5 py-0.5 rounded font-bold">Stage 3</span>
+            <span className="text-xs font-mono bg-blue-50 text-blue-700 px-1.5 py-0.5 rounded font-bold">Stage 3</span>
           </div>
-          <span className="text-[10px] text-slate-500 mt-1 block">Pending QA Sign-off</span>
+          <span className="text-xs text-slate-500 mt-1 block">Pending QA Sign-off</span>
         </div>
 
         {/* 6. In 3M Sustenance */}
         <div className="bg-white border border-indigo-200 rounded-xl p-3.5 shadow-2xs">
-          <span className="block text-[10px] font-bold text-indigo-700 uppercase font-mono">3M Sustenance</span>
+          <span className="block text-xs font-bold text-indigo-700 uppercase font-mono">3M Sustenance</span>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-2xl font-black font-mono text-indigo-700 tabular-nums">{inSustenanceCount}</span>
-            <span className="text-[10px] font-mono bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded font-bold">90d Open</span>
+            <span className="text-xs font-mono bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded font-bold">90d Open</span>
           </div>
-          <span className="text-[10px] text-slate-500 mt-1 block">M1 / M2 / M3 Watch</span>
+          <span className="text-xs text-slate-500 mt-1 block">M1 / M2 / M3 Watch</span>
         </div>
 
         {/* 7. Sustained & Closed */}
         <div className="bg-white border border-emerald-200 rounded-xl p-3.5 shadow-2xs">
-          <span className="block text-[10px] font-bold text-emerald-700 uppercase font-mono">Closed (90d OK)</span>
+          <span className="block text-xs font-bold text-emerald-700 uppercase font-mono">Closed (90d OK)</span>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-2xl font-black font-mono text-emerald-700 tabular-nums">{closedCount}</span>
-            <span className="text-[10px] font-mono text-emerald-700 font-bold">{sustenancePassRate}%</span>
+            <span className="text-xs font-mono text-emerald-700 font-bold">{sustenancePassRate}%</span>
           </div>
-          <span className="text-[10px] text-slate-500 mt-1 block">Zero Recurrence</span>
+          <span className="text-xs text-slate-500 mt-1 block">Zero Recurrence</span>
         </div>
 
         {/* 8. Cross-Module Escalations */}
         <div className="bg-white border border-slate-200 rounded-xl p-3.5 shadow-2xs">
-          <span className="block text-[10px] font-bold text-slate-500 uppercase font-mono">8D / Kaizen / 5S</span>
+          <span className="block text-xs font-bold text-slate-500 uppercase font-mono">8D / Kaizen / 5S</span>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-2xl font-black font-mono text-slate-900 tabular-nums">
               {linkedPpsrCount + linkedKaizenCount + linkedFiveSCount}
             </span>
-            <span className="text-[10px] font-mono text-indigo-600 font-bold">Linked</span>
+            <span className="text-xs font-mono text-indigo-600 font-bold">Linked</span>
           </div>
-          <span className="text-[10px] text-slate-500 mt-1 block">
+          <span className="text-xs text-slate-500 mt-1 block">
             {linkedPpsrCount} 8D · {linkedKaizenCount} KZ · {linkedFiveSCount} 5S
           </span>
         </div>
@@ -657,7 +657,7 @@ export default function RedFlagDashboard({
                   3-Actor Shopfloor Workflow Pipeline (Initiator ➔ Target Person ➔ Quality)
                 </h3>
               </div>
-              <span className="text-[10px] font-mono text-slate-500 font-bold">
+              <span className="text-xs font-mono text-slate-500 font-bold">
                 Containment Rate: {containmentRate}%
               </span>
             </div>
@@ -668,21 +668,21 @@ export default function RedFlagDashboard({
               <div className="p-4 rounded-xl border-2 border-rose-200 bg-rose-50/40 flex flex-col justify-between space-y-3">
                 <div className="space-y-1">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono font-black uppercase px-2 py-0.5 rounded bg-rose-600 text-white">
+                    <span className="text-xs font-mono font-black uppercase px-2 py-0.5 rounded bg-rose-600 text-white">
                       Stage 1 • Initiator
                     </span>
                     <span className="text-xs font-mono font-bold text-rose-700">T0 Photo</span>
                   </div>
                   <h4 className="text-xs font-bold text-slate-900 pt-1">Raise &amp; Defect Evidence</h4>
                   <div className="text-2xl font-black font-mono text-slate-900">{totalCount}</div>
-                  <p className="text-[11px] text-slate-600 leading-snug">
+                  <p className="text-xs text-slate-600 leading-snug">
                     Originator spots defect, uploads <strong>Point-of-Defect Photo (T0)</strong>, and assigns Target Person.
                   </p>
                 </div>
                 {onOpenWorkflowStage && (
                   <button
                     onClick={() => onOpenWorkflowStage(null, 'initiator')}
-                    className="w-full py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-[11px] font-bold transition cursor-pointer"
+                    className="w-full py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-bold transition cursor-pointer"
                   >
                     + Open Initiator Form
                   </button>
@@ -693,7 +693,7 @@ export default function RedFlagDashboard({
               <div className="p-4 rounded-xl border-2 border-amber-300 bg-amber-50/40 flex flex-col justify-between space-y-3">
                 <div className="space-y-1">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono font-black uppercase px-2 py-0.5 rounded bg-amber-500 text-slate-950">
+                    <span className="text-xs font-mono font-black uppercase px-2 py-0.5 rounded bg-amber-500 text-slate-950">
                       Stage 2 • Target Person
                     </span>
                     <span className="text-xs font-mono font-bold text-amber-800">T1 Photo</span>
@@ -703,18 +703,18 @@ export default function RedFlagDashboard({
                     <span className="text-2xl font-black font-mono text-amber-800">
                       {totalCount - stage1PendingTargetCount} / {totalCount}
                     </span>
-                    <span className="text-[11px] font-mono font-bold text-rose-600">
+                    <span className="text-xs font-mono font-bold text-rose-600">
                       ({stage1PendingTargetCount} Open)
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-600 leading-snug">
+                  <p className="text-xs text-slate-600 leading-snug">
                     Target Person quarantines WIP ({totalQuarantinedWIP} pcs), logs 5-Why, &amp; uploads <strong>Containment Photo (T1)</strong>.
                   </p>
                 </div>
                 {onOpenWorkflowStage && (
                   <button
                     onClick={() => onOpenWorkflowStage(filteredFlags.find(r => r.status === 'Open') || filteredFlags[0] || null, 'target')}
-                    className="w-full py-1.5 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-lg text-[11px] font-bold transition cursor-pointer"
+                    className="w-full py-1.5 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-lg text-xs font-bold transition cursor-pointer"
                   >
                     Open Target Person Form ➔
                   </button>
@@ -725,7 +725,7 @@ export default function RedFlagDashboard({
               <div className="p-4 rounded-xl border-2 border-emerald-300 bg-emerald-50/40 flex flex-col justify-between space-y-3">
                 <div className="space-y-1">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono font-black uppercase px-2 py-0.5 rounded bg-emerald-600 text-white">
+                    <span className="text-xs font-mono font-black uppercase px-2 py-0.5 rounded bg-emerald-600 text-white">
                       Stage 3 • Quality (QA)
                     </span>
                     <span className="text-xs font-mono font-bold text-emerald-800">90d Audit</span>
@@ -735,18 +735,18 @@ export default function RedFlagDashboard({
                     <span className="text-2xl font-black font-mono text-emerald-800">
                       {stage2VerifiedContainmentCount}
                     </span>
-                    <span className="text-[11px] font-mono font-bold text-indigo-700">
+                    <span className="text-xs font-mono font-bold text-indigo-700">
                       ({inSustenanceCount} in 3M)
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-600 leading-snug">
+                  <p className="text-xs text-slate-600 leading-snug">
                     Quality verifies T0 vs T1 photos, approves quarantine, and governs 30/60/90-day sustenance.
                   </p>
                 </div>
                 {onOpenWorkflowStage && (
                   <button
                     onClick={() => onOpenWorkflowStage(filteredFlags.find(r => r.status === 'Contained') || filteredFlags[0] || null, 'quality')}
-                    className="w-full py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-bold transition cursor-pointer"
+                    className="w-full py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition cursor-pointer"
                   >
                     Open Quality Verify Form ➔
                   </button>
@@ -758,19 +758,19 @@ export default function RedFlagDashboard({
             {/* 100% Sorting & Quarantine Summary Bar */}
             <div className="p-3.5 bg-slate-900 text-white rounded-xl grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
               <div>
-                <span className="text-[10px] text-slate-400 uppercase block">Suspect WIP Quarantined</span>
+                <span className="text-xs text-slate-400 uppercase block">Suspect WIP Quarantined</span>
                 <span className="text-base font-black text-rose-400">{totalQuarantinedWIP} Pcs</span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 uppercase block">100% Sorting Inspected</span>
+                <span className="text-xs text-slate-400 uppercase block">100% Sorting Inspected</span>
                 <span className="text-base font-black text-white">{totalSortingInspected} Pcs</span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 uppercase block">Sorting OK Released</span>
+                <span className="text-xs text-slate-400 uppercase block">Sorting OK Released</span>
                 <span className="text-base font-black text-emerald-400">{totalSortingOk} Pcs</span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 uppercase block">Rejected / Scrap</span>
+                <span className="text-xs text-slate-400 uppercase block">Rejected / Scrap</span>
                 <span className="text-base font-black text-amber-400">{totalSortingRejected} Pcs</span>
               </div>
             </div>
@@ -786,7 +786,7 @@ export default function RedFlagDashboard({
                     T0 ➔ T1 Time-Gap Analytics (Defect Photo to Containment Photo)
                   </h3>
                 </div>
-                <span className="text-[10px] font-mono bg-amber-100 text-amber-900 px-2 py-0.5 rounded font-bold">
+                <span className="text-xs font-mono bg-amber-100 text-amber-900 px-2 py-0.5 rounded font-bold">
                   Target SLA: &lt; 2 Hours
                 </span>
               </div>
@@ -845,7 +845,7 @@ export default function RedFlagDashboard({
             <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-950 flex items-center justify-between">
               <div>
                 <span className="font-bold block">Mean Time To Contain (MTTC): {timeGapStats.avgLabel}</span>
-                <span className="text-[11px] text-amber-800">
+                <span className="text-xs text-amber-800">
                   Measured from Initiator's T0 Point-of-Defect Photo to Target Person's T1 Containment Photo.
                 </span>
               </div>
@@ -873,7 +873,7 @@ export default function RedFlagDashboard({
                   Target Person Containment &amp; Response Scorecard
                 </h3>
               </div>
-              <span className="text-[10px] font-mono text-slate-500">
+              <span className="text-xs font-mono text-slate-500">
                 Responsibility of Target Person
               </span>
             </div>
@@ -881,7 +881,7 @@ export default function RedFlagDashboard({
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left border-collapse">
                 <thead>
-                  <tr className="bg-slate-100 border-b border-slate-200 text-slate-700 font-mono text-[10px] uppercase">
+                  <tr className="bg-slate-100 border-b border-slate-200 text-slate-700 font-mono text-xs uppercase">
                     <th className="p-2.5">Target Person &amp; Dept</th>
                     <th className="p-2.5 text-center">Assigned</th>
                     <th className="p-2.5 text-center">Contained (T1)</th>
@@ -895,7 +895,7 @@ export default function RedFlagDashboard({
                     <tr key={tp.name} className="hover:bg-slate-50">
                       <td className="p-2.5">
                         <span className="font-bold text-slate-900 block">{tp.name}</span>
-                        <span className="text-[10px] text-amber-700 font-mono font-semibold">{tp.dept}</span>
+                        <span className="text-xs text-amber-700 font-mono font-semibold">{tp.dept}</span>
                       </td>
                       <td className="p-2.5 text-center font-mono font-bold text-slate-900">
                         {tp.totalAssigned}
@@ -903,7 +903,7 @@ export default function RedFlagDashboard({
                       <td className="p-2.5 text-center font-mono">
                         <span className="font-bold text-emerald-700">{tp.containedCount}</span>
                         {tp.pendingContainment > 0 && (
-                          <span className="ml-1 text-[10px] bg-rose-100 text-rose-700 px-1 rounded font-bold">
+                          <span className="ml-1 text-xs bg-rose-100 text-rose-700 px-1 rounded font-bold">
                             {tp.pendingContainment} Open
                           </span>
                         )}
@@ -933,7 +933,7 @@ export default function RedFlagDashboard({
                   Initiator × Target Department Matrix (Anyone on Anyone)
                 </h3>
               </div>
-              <span className="text-[10px] font-mono text-slate-400">
+              <span className="text-xs font-mono text-slate-400">
                 Click cell to filter pair
               </span>
             </div>
@@ -941,7 +941,7 @@ export default function RedFlagDashboard({
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left border-collapse">
                 <thead>
-                  <tr className="bg-slate-100 border-b border-slate-200 text-slate-700 font-mono text-[10px] uppercase">
+                  <tr className="bg-slate-100 border-b border-slate-200 text-slate-700 font-mono text-xs uppercase">
                     <th className="p-2 font-bold border-r border-slate-200">Initiator \ Target</th>
                     {departments.map(dept => (
                       <th key={dept} className="p-2 font-bold text-center border-r border-slate-200 last:border-r-0">
@@ -956,7 +956,7 @@ export default function RedFlagDashboard({
                     const rowTotal = departments.reduce((sum, tgt) => sum + (crossMatrix[origDept]?.[tgt] || 0), 0);
                     return (
                       <tr key={origDept} className={`border-b border-slate-100 ${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/40'}`}>
-                        <td className="p-2 font-bold text-slate-800 border-r border-slate-200 font-mono text-[11px]">
+                        <td className="p-2 font-bold text-slate-800 border-r border-slate-200 font-mono text-xs">
                           {origDept.split(' ')[0]}
                         </td>
                         {departments.map(tgtDept => {
@@ -1012,7 +1012,7 @@ export default function RedFlagDashboard({
                   5M Root Cause Pareto (80/20)
                 </h3>
               </div>
-              <span className="text-[10px] font-mono text-slate-400">Ranked</span>
+              <span className="text-xs font-mono text-slate-400">Ranked</span>
             </div>
 
             <div className="space-y-3">
@@ -1020,12 +1020,12 @@ export default function RedFlagDashboard({
                 <div key={item.category} className="space-y-1">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-bold text-slate-800">
-                      #{i + 1} {item.category} <span className="text-[10px] font-mono text-slate-400">({item.quarantined} pcs WIP)</span>
+                      #{i + 1} {item.category} <span className="text-xs font-mono text-slate-400">({item.quarantined} pcs WIP)</span>
                     </span>
                     <div className="font-mono text-xs">
                       <strong className="text-slate-900">{item.count}</strong>
                       <span className="text-slate-400 ml-1">({item.pct}%)</span>
-                      <span className="ml-1.5 text-[10px] bg-indigo-50 text-indigo-700 px-1 rounded font-bold">
+                      <span className="ml-1.5 text-xs bg-indigo-50 text-indigo-700 px-1 rounded font-bold">
                         Cum: {item.cumulativePct}%
                       </span>
                     </div>
@@ -1050,7 +1050,7 @@ export default function RedFlagDashboard({
                   Defect Category &amp; WIP Impact
                 </h3>
               </div>
-              <span className="text-[10px] font-mono text-slate-400">By Type</span>
+              <span className="text-xs font-mono text-slate-400">By Type</span>
             </div>
 
             <div className="space-y-2.5">
@@ -1064,13 +1064,13 @@ export default function RedFlagDashboard({
                 >
                   <div>
                     <span className="text-xs font-bold block">{dt.type} Non-Conformance</span>
-                    <span className={`text-[10px] font-mono ${defectTypeFilter === dt.type ? 'text-slate-300' : 'text-slate-500'}`}>
+                    <span className={`text-xs font-mono ${defectTypeFilter === dt.type ? 'text-slate-300' : 'text-slate-500'}`}>
                       {dt.quarantined} pcs quarantined · {dt.open} open
                     </span>
                   </div>
                   <div className="text-right font-mono">
                     <span className="text-sm font-black block">{dt.count}</span>
-                    <span className={`text-[10px] ${defectTypeFilter === dt.type ? 'text-amber-400' : 'text-slate-500'}`}>{dt.pct}%</span>
+                    <span className={`text-xs ${defectTypeFilter === dt.type ? 'text-amber-400' : 'text-slate-500'}`}>{dt.pct}%</span>
                   </div>
                 </div>
               ))}
@@ -1086,7 +1086,7 @@ export default function RedFlagDashboard({
                   Top Shopfloor Station Hotspots
                 </h3>
               </div>
-              <span className="text-[10px] font-mono text-slate-400">Gemba Focus</span>
+              <span className="text-xs font-mono text-slate-400">Gemba Focus</span>
             </div>
 
             <div className="space-y-2.5">
@@ -1094,14 +1094,14 @@ export default function RedFlagDashboard({
                 <div key={`${st.station}-${st.line}`} className="p-2.5 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between">
                   <div>
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[10px] font-mono font-bold bg-slate-200 text-slate-800 px-1.5 py-0.5 rounded">{st.mf}</span>
+                      <span className="text-xs font-mono font-bold bg-slate-200 text-slate-800 px-1.5 py-0.5 rounded">{st.mf}</span>
                       <span className="text-xs font-bold text-slate-900">{st.station}</span>
                     </div>
-                    <span className="text-[10px] text-slate-500 block mt-0.5">{st.line} · 5M: {st.dominant5M}</span>
+                    <span className="text-xs text-slate-500 block mt-0.5">{st.line} · 5M: {st.dominant5M}</span>
                   </div>
                   <div className="text-right font-mono">
                     <span className="text-xs font-black text-rose-700 block">{st.count} Flags</span>
-                    <span className="text-[10px] text-amber-700 font-bold">{st.quarantined} pcs WIP</span>
+                    <span className="text-xs text-amber-700 font-bold">{st.quarantined} pcs WIP</span>
                   </div>
                 </div>
               ))}
@@ -1129,7 +1129,7 @@ export default function RedFlagDashboard({
               {onNavigateToTab && (
                 <button
                   onClick={() => onNavigateToTab('sustenance')}
-                  className="px-3 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-lg text-[11px] font-bold cursor-pointer"
+                  className="px-3 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-lg text-xs font-bold cursor-pointer"
                 >
                   Open Full 3M Audit Table &rarr;
                 </button>
@@ -1139,9 +1139,9 @@ export default function RedFlagDashboard({
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
                 <div>
-                  <span className="text-[10px] font-bold text-slate-500 uppercase font-mono block">Month 1 Audit (Day 30)</span>
+                  <span className="text-xs font-bold text-slate-500 uppercase font-mono block">Month 1 Audit (Day 30)</span>
                   <div className="text-2xl font-black font-mono text-slate-900 mt-1">{m1Passed} / {m1Checked || 1}</div>
-                  <span className="text-[11px] text-emerald-700 font-semibold block mt-0.5">
+                  <span className="text-xs text-emerald-700 font-semibold block mt-0.5">
                     {m1Checked > 0 ? Math.round((m1Passed / m1Checked) * 100) : 100}% Zero Recurrence Verified
                   </span>
                 </div>
@@ -1150,9 +1150,9 @@ export default function RedFlagDashboard({
 
               <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
                 <div>
-                  <span className="text-[10px] font-bold text-slate-500 uppercase font-mono block">Month 2 Audit (Day 60)</span>
+                  <span className="text-xs font-bold text-slate-500 uppercase font-mono block">Month 2 Audit (Day 60)</span>
                   <div className="text-2xl font-black font-mono text-slate-900 mt-1">{m2Passed} / {m2Checked || 1}</div>
-                  <span className="text-[11px] text-indigo-700 font-semibold block mt-0.5">
+                  <span className="text-xs text-indigo-700 font-semibold block mt-0.5">
                     {m2Checked > 0 ? Math.round((m2Passed / m2Checked) * 100) : 100}% Poka-Yoke &amp; SOP Sustained
                   </span>
                 </div>
@@ -1161,9 +1161,9 @@ export default function RedFlagDashboard({
 
               <div className="p-4 bg-emerald-50/60 rounded-xl border border-emerald-200 flex items-center justify-between">
                 <div>
-                  <span className="text-[10px] font-bold text-emerald-800 uppercase font-mono block">Month 3 Final Sign-Off (Day 90)</span>
+                  <span className="text-xs font-bold text-emerald-800 uppercase font-mono block">Month 3 Final Sign-Off (Day 90)</span>
                   <div className="text-2xl font-black font-mono text-emerald-900 mt-1">{m3Passed} / {m3Checked || 1}</div>
-                  <span className="text-[11px] text-emerald-800 font-bold block mt-0.5">
+                  <span className="text-xs text-emerald-800 font-bold block mt-0.5">
                     {closedCount} Red Flags Officially Closed by QA Custodian
                   </span>
                 </div>
@@ -1181,7 +1181,7 @@ export default function RedFlagDashboard({
                   Visual Time-Gap Evidence Board: Initiator Defect Photo (T0) vs. Target Person Containment Photo (T1)
                 </h3>
               </div>
-              <span className="text-[10px] font-mono text-slate-500">
+              <span className="text-xs font-mono text-slate-500">
                 Click any card to open Stage 2 / Stage 3 workflow
               </span>
             </div>
@@ -1198,19 +1198,19 @@ export default function RedFlagDashboard({
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
                         <span className="font-mono font-black text-xs text-rose-700">{rf.redFlagNo}</span>
-                        <span className="text-[10px] font-mono bg-slate-900 text-amber-400 px-2 py-0.5 rounded font-bold">
+                        <span className="text-xs font-mono bg-slate-900 text-amber-400 px-2 py-0.5 rounded font-bold">
                           {gapText}
                         </span>
                       </div>
 
-                      <div className="text-[11px] text-slate-700 font-medium line-clamp-1">
+                      <div className="text-xs text-slate-700 font-medium line-clamp-1">
                         {rf.stationName} ({rf.lineAreaName})
                       </div>
 
                       {/* Side by Side T0 vs T1 thumbnails */}
                       <div className="grid grid-cols-2 gap-2">
                         <div className="bg-white p-1.5 rounded-lg border border-rose-200">
-                          <span className="text-[9px] font-mono font-bold text-rose-700 uppercase block mb-1">
+                          <span className="text-xs font-mono font-bold text-rose-700 uppercase block mb-1">
                             1. Initiator (T0)
                           </span>
                           <div className="aspect-video bg-rose-50/40 rounded overflow-hidden flex items-center justify-center">
@@ -1224,20 +1224,20 @@ export default function RedFlagDashboard({
                                   const parent = (e.target as HTMLElement).parentElement;
                                   if (parent && !parent.querySelector('.offline-fallback')) {
                                     const fallback = document.createElement('span');
-                                    fallback.className = 'offline-fallback text-[10px] text-slate-400 font-mono text-center px-1';
+                                    fallback.className = 'offline-fallback text-xs text-slate-400 font-mono text-center px-1';
                                     fallback.textContent = '📷 Photo (Offline)';
                                     parent.appendChild(fallback);
                                   }
                                 }}
                               />
                             ) : (
-                              <span className="text-[10px] text-slate-400">No T0</span>
+                              <span className="text-xs text-slate-400">No T0</span>
                             )}
                           </div>
                         </div>
 
                         <div className="bg-white p-1.5 rounded-lg border border-emerald-200">
-                          <span className="text-[9px] font-mono font-bold text-emerald-700 uppercase block mb-1">
+                          <span className="text-xs font-mono font-bold text-emerald-700 uppercase block mb-1">
                             2. Target (T1)
                           </span>
                           <div className="aspect-video bg-emerald-50/40 rounded overflow-hidden flex items-center justify-center">
@@ -1251,20 +1251,20 @@ export default function RedFlagDashboard({
                                   const parent = (e.target as HTMLElement).parentElement;
                                   if (parent && !parent.querySelector('.offline-fallback')) {
                                     const fallback = document.createElement('span');
-                                    fallback.className = 'offline-fallback text-[10px] text-slate-400 font-mono text-center px-1';
+                                    fallback.className = 'offline-fallback text-xs text-slate-400 font-mono text-center px-1';
                                     fallback.textContent = '📷 Photo (Offline)';
                                     parent.appendChild(fallback);
                                   }
                                 }}
                               />
                             ) : (
-                              <span className="text-[10px] text-amber-700 font-bold text-center px-1">Pending Target T1</span>
+                              <span className="text-xs text-amber-700 font-bold text-center px-1">Pending Target T1</span>
                             )}
                           </div>
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-1 text-[10px] font-mono bg-white p-2 rounded border border-slate-200">
+                      <div className="grid grid-cols-2 gap-1 text-xs font-mono bg-white p-2 rounded border border-slate-200">
                         <div>
                           <span className="text-slate-400 block">Initiator:</span>
                           <span className="font-bold text-slate-800 truncate block">{rf.raisedBy}</span>
@@ -1277,14 +1277,14 @@ export default function RedFlagDashboard({
                     </div>
 
                     <div className="flex items-center justify-between pt-2 border-t border-slate-200 gap-2">
-                      <span className="text-[10px] font-mono font-bold text-rose-700">
+                      <span className="text-xs font-mono font-bold text-rose-700">
                         WIP Held: {rf.suspectQtyQuarantined || 0} pcs
                       </span>
                       <div className="flex items-center gap-1.5">
                         {onOpenWorkflowStage && (
                           <button
                             onClick={() => onOpenWorkflowStage(rf, rf.status === 'Open' ? 'target' : 'quality')}
-                            className={`px-2 py-1 rounded text-[10px] font-bold cursor-pointer ${
+                            className={`px-2 py-1 rounded text-xs font-bold cursor-pointer ${
                               rf.status === 'Open'
                                 ? 'bg-amber-500 text-slate-950 hover:bg-amber-600'
                                 : 'bg-emerald-600 text-white hover:bg-emerald-700'
@@ -1296,7 +1296,7 @@ export default function RedFlagDashboard({
                         {onSelectRedFlag && (
                           <button
                             onClick={() => onSelectRedFlag(rf)}
-                            className="px-2 py-1 bg-slate-900 text-white rounded text-[10px] font-bold hover:bg-slate-800 cursor-pointer"
+                            className="px-2 py-1 bg-slate-900 text-white rounded text-xs font-bold hover:bg-slate-800 cursor-pointer"
                           >
                             Inspect
                           </button>

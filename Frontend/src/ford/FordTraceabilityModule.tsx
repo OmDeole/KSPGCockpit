@@ -13,6 +13,7 @@ import { DatalogicScannerProvider, useDatalogicScanner } from './context/Datalog
 import { DatalogicGreenSpotIndicator } from './components/DatalogicGreenSpotIndicator';
 import { DatalogicScannerDiagnosticsModal } from './components/DatalogicScannerDiagnosticsModal';
 import { ActiveActor } from './types';
+import { Button, PageHeader } from '../ui';
 import {
   ArrowRight,
   Info,
@@ -145,7 +146,7 @@ const MainContent: React.FC<MainContentProps> = ({
                 </span>
                 <ChevronRight className="w-3.5 h-3.5 text-slate-300 hidden sm:inline" />
                 <div className="flex items-center gap-2">
-                  <span className="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center text-[10px] font-bold">
+                  <span className="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold">
                     {currentStation.step}
                   </span>
                   <span className="font-bold text-slate-900 text-sm truncate">
@@ -171,10 +172,10 @@ const MainContent: React.FC<MainContentProps> = ({
                   <span className="w-2 h-2 rounded-full bg-emerald-400 group-hover:animate-ping absolute" />
                   <span className="w-2 h-2 rounded-full bg-emerald-400 relative" />
                 </div>
-                <span className="font-mono text-[11px] text-emerald-400 font-bold hidden sm:inline">
+                <span className="font-mono text-xs text-emerald-400 font-bold hidden sm:inline">
                   GD4500
                 </span>
-                <span className="text-[11px] text-slate-300 hidden md:inline">
+                <span className="text-xs text-slate-300 hidden md:inline">
                   {isWebSerialConnected ? 'Serial' : 'Wedge'}
                 </span>
                 <Scan className="w-3.5 h-3.5 text-emerald-400" />
@@ -237,12 +238,12 @@ const MainContent: React.FC<MainContentProps> = ({
           {/* Workflow Pipeline Guidance & Navigation Strip */}
           <div className="bg-slate-50/80 border-t border-slate-200/80 px-4 sm:px-6 lg:px-8 py-2">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-              <div className="flex items-center gap-2 text-slate-600 text-[11px]">
+              <div className="flex items-center gap-2 text-slate-600 text-xs">
                 <Info className="w-3.5 h-3.5 text-blue-600 shrink-0" />
                 <span className="font-semibold text-slate-800">{t.workflowTitle}</span>
               </div>
 
-              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[11px]">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs">
                 {!showSidebar && (
                   <>
                     <button
@@ -270,7 +271,7 @@ const MainContent: React.FC<MainContentProps> = ({
                       : 'text-slate-600 hover:bg-slate-200/70'
                   }`}
                 >
-                  <span className="w-3.5 h-3.5 rounded-full bg-white/20 flex items-center justify-center text-[9px] font-bold">
+                  <span className="w-3.5 h-3.5 rounded-full bg-white/20 flex items-center justify-center text-xs font-bold">
                     1
                   </span>
                   <span>{t.step1Short}</span>
@@ -287,7 +288,7 @@ const MainContent: React.FC<MainContentProps> = ({
                       : 'text-slate-600 hover:bg-slate-200/70'
                   }`}
                 >
-                  <span className="w-3.5 h-3.5 rounded-full bg-white/20 flex items-center justify-center text-[9px] font-bold">
+                  <span className="w-3.5 h-3.5 rounded-full bg-white/20 flex items-center justify-center text-xs font-bold">
                     2
                   </span>
                   <span>{t.step2Short}</span>
@@ -304,7 +305,7 @@ const MainContent: React.FC<MainContentProps> = ({
                       : 'text-slate-600 hover:bg-slate-200/70'
                   }`}
                 >
-                  <span className="w-3.5 h-3.5 rounded-full bg-white/20 flex items-center justify-center text-[9px] font-bold">
+                  <span className="w-3.5 h-3.5 rounded-full bg-white/20 flex items-center justify-center text-xs font-bold">
                     3
                   </span>
                   <span>{t.step3Short}</span>
@@ -321,7 +322,7 @@ const MainContent: React.FC<MainContentProps> = ({
                       : 'text-slate-600 hover:bg-slate-200/70'
                   }`}
                 >
-                  <span className="w-3.5 h-3.5 rounded-full bg-white/20 flex items-center justify-center text-[9px] font-bold">
+                  <span className="w-3.5 h-3.5 rounded-full bg-white/20 flex items-center justify-center text-xs font-bold">
                     4
                   </span>
                   <span>{t.step4Short}</span>
@@ -332,7 +333,16 @@ const MainContent: React.FC<MainContentProps> = ({
         </header>
 
         {/* Main Workspace Body */}
-        <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
+          <PageHeader
+            title={currentStation.name}
+            description="Finished-goods packaging, dispatch, sister concern marriage, and QA containment."
+            actions={
+              <Button variant="secondary" size="sm" icon={Smartphone} onClick={() => setIsGlobalMobileScannerOpen(true)}>
+                Open scanner terminal
+              </Button>
+            }
+          />
           {activeActor === 'actor1' && <Actor1Packaging />}
           {activeActor === 'actor2' && <Actor2Dispatch />}
           {activeActor === 'actor3' && <Actor3SisterConcern />}
@@ -347,7 +357,7 @@ const MainContent: React.FC<MainContentProps> = ({
               <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
               <span>{t.footerStandard}</span>
             </div>
-            <div className="flex items-center gap-4 text-[11px]">
+            <div className="flex items-center gap-4 text-xs">
               <button
                 type="button"
                 onClick={() => setIsMasterDataOpen(true)}

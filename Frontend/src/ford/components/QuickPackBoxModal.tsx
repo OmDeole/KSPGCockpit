@@ -284,7 +284,7 @@ export const QuickPackBoxModal: React.FC<QuickPackBoxModalProps> = ({
                 <span className="font-bold text-slate-800 block">
                   {isGerman ? 'Teile-Seriennummern' : 'Finished Goods Serials'}
                 </span>
-                <span className="text-[11px] text-slate-500">
+                <span className="text-xs text-slate-500">
                   {isGerman ? 'Gescannte Teile:' : 'Scanned items:'} {serials.length} / {capacity}
                 </span>
               </div>
@@ -361,7 +361,7 @@ export const QuickPackBoxModal: React.FC<QuickPackBoxModalProps> = ({
                 {serials.map((s, idx) => (
                   <span
                     key={`${s}-${idx}`}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 bg-slate-100 border border-slate-200 rounded-md font-mono text-[10px] text-slate-700"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 bg-slate-100 border border-slate-200 rounded-md font-mono text-xs text-slate-700"
                   >
                     <span>{idx + 1}. {s}</span>
                     <button

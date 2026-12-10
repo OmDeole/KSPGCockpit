@@ -80,7 +80,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenMasterData }) => {
                 <span className="font-extrabold text-base tracking-tight text-white">
                   {t.appTitle}
                 </span>
-                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30">
+                <span className="px-2 py-0.5 rounded text-xs font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30">
                   {t.appBadge}
                 </span>
               </div>
@@ -94,7 +94,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenMasterData }) => {
           <div className="flex items-center gap-3">
             {/* Dual Language Selector Toggle */}
             <div className="flex items-center bg-slate-800/90 p-1 rounded-lg border border-slate-700">
-              <span className="text-slate-400 pl-2 pr-1.5 flex items-center gap-1 text-[11px] font-semibold hidden sm:flex">
+              <span className="text-slate-400 pl-2 pr-1.5 flex items-center gap-1 text-xs font-semibold hidden sm:flex">
                 <Globe className="w-3.5 h-3.5 text-slate-400" />
                 <span>{t.languageSelect}:</span>
               </span>
@@ -159,14 +159,14 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenMasterData }) => {
                     {item.icon}
                   </span>
                   <div className="text-left leading-tight">
-                    <span className="text-[10px] uppercase font-bold tracking-wider block opacity-75">
+                    <span className="text-xs uppercase font-bold tracking-wider block opacity-75">
                       {item.actorNum}
                     </span>
                     <span>{item.label}</span>
                   </div>
 
                   {typeof item.badge === 'number' && (
-                    <span className={`ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                    <span className={`ml-1 px-1.5 py-0.5 rounded-full text-xs font-bold ${
                       isActive ? 'bg-white text-blue-700' : 'bg-slate-800 text-blue-400 border border-slate-700'
                     }`}>
                       {item.badge}

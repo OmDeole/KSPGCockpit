@@ -87,11 +87,11 @@ export default function PresentationModeView({
           {moduleIcon || <Tv className="w-5 h-5 text-indigo-400" />}
           <div>
             <div className="flex items-center space-x-2">
-              <span className="text-[10px] font-mono font-bold uppercase text-slate-400 tracking-widest">
+              <span className="text-xs font-mono font-bold uppercase text-slate-400 tracking-widest">
                 {moduleName} • Gemba Presentation Mode
               </span>
               {currentSlide?.badge && (
-                <span className="text-[9px] font-mono font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 px-2 py-0.5 rounded">
+                <span className="text-xs font-mono font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 px-2 py-0.5 rounded">
                   {currentSlide.badge}
                 </span>
               )}
@@ -141,7 +141,7 @@ export default function PresentationModeView({
             title="Auto-play slides (10s cycle)"
           >
             {isAutoPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-            <span className="text-[10px] hidden sm:inline">{isAutoPlaying ? 'Playing' : 'Auto-Cycle'}</span>
+            <span className="text-xs hidden sm:inline">{isAutoPlaying ? 'Playing' : 'Auto-Cycle'}</span>
           </button>
 
           {/* Slide Navigation */}
@@ -209,7 +209,7 @@ export default function PresentationModeView({
             />
           ))}
         </div>
-        <div className="flex items-center space-x-4 text-[11px] font-mono text-slate-500">
+        <div className="flex items-center space-x-4 text-xs font-mono text-slate-500">
           <span>TV Gemba Mode</span>
           {isSidebarHidden && (
             <span className="text-emerald-400 font-bold bg-emerald-500/10 px-2 py-0.5 rounded">

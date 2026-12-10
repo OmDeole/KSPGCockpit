@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Kaizen, PpsrReport } from '../types';
-import { authFetch } from '../shared/utils/auth';
+import { authFetch } from '../lib/auth';
 import { 
   Trophy, 
   Award, 
@@ -26,7 +26,8 @@ import {
   Loader2
 } from 'lucide-react';
 import { formatIndianRupees } from '../utils';
-import { downloadElementAsPdf } from '../shared/utils/pdfExporter';
+import { downloadElementAsPdf } from '../lib/pdfExporter';
+import { Button, PageHeader } from '../ui';
 
 interface CftMonthlyAwardsProps {
   kaizens: Kaizen[];
@@ -651,6 +652,15 @@ export default function CftMonthlyAwards({
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 font-sans">
+      <PageHeader
+        title="CFT Monthly Awards"
+        description="Evaluate approved Kaizens and calculate monthly plant winners."
+        actions={
+          <Button variant="secondary" size="sm" icon={Printer} onClick={() => window.print()}>
+            Print minutes
+          </Button>
+        }
+      />
       
       {/* Toast Alert */}
       {toastMsg && (
@@ -670,7 +680,7 @@ export default function CftMonthlyAwards({
             </div>
             <div>
               <div className="flex items-center space-x-2">
-                <span className="text-[10px] font-mono uppercase font-black tracking-widest text-amber-400 bg-amber-500/10 px-2.5 py-0.5 rounded border border-amber-500/20">
+                <span className="text-xs font-mono uppercase font-black tracking-widest text-amber-400 bg-amber-500/10 px-2.5 py-0.5 rounded border border-amber-500/20">
                   SINGLE-SCREEN EVALUATION DESK • POSTGRESQL CONNECTED
                 </span>
               </div>
@@ -725,19 +735,19 @@ export default function CftMonthlyAwards({
         {/* Real-time Stats Badges */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-slate-800/80 font-mono text-xs">
           <div className="bg-slate-900/80 p-3 rounded-2xl border border-slate-800">
-            <span className="text-[10px] text-slate-400 uppercase font-bold block">Evaluated Kaizens</span>
+            <span className="text-xs text-slate-400 uppercase font-bold block">Evaluated Kaizens</span>
             <span className="text-lg font-black text-emerald-400 mt-0.5 block">{closedKaizensForMonth.length} items</span>
           </div>
           <div className="bg-slate-900/80 p-3 rounded-2xl border border-slate-800">
-            <span className="text-[10px] text-slate-400 uppercase font-bold block">Active CFT Voters</span>
+            <span className="text-xs text-slate-400 uppercase font-bold block">Active CFT Voters</span>
             <span className="text-lg font-black text-amber-400 mt-0.5 block">{presentMemberIds.length} / {cftMembers.length} present</span>
           </div>
           <div className="bg-slate-900/80 p-3 rounded-2xl border border-slate-800">
-            <span className="text-[10px] text-slate-400 uppercase font-bold block">Winner Podiums</span>
+            <span className="text-xs text-slate-400 uppercase font-bold block">Winner Podiums</span>
             <span className="text-lg font-black text-blue-400 mt-0.5 block">6 Department Podiums</span>
           </div>
           <div className="bg-slate-900/80 p-3 rounded-2xl border border-slate-800">
-            <span className="text-[10px] text-slate-400 uppercase font-bold block">Evaluation Mode</span>
+            <span className="text-xs text-slate-400 uppercase font-bold block">Evaluation Mode</span>
             <span className="text-lg font-black text-purple-400 mt-0.5 block">1-5 Stars Scoring</span>
           </div>
         </div>
@@ -777,12 +787,12 @@ export default function CftMonthlyAwards({
         {/* INLINE ADD NEW TEAM MEMBER FORM RIGHT ON THE SCREEN */}
         {showInlineAddForm && (
           <form onSubmit={handleAddMemberInline} className="bg-slate-900 text-white p-4 rounded-2xl border border-slate-800 space-y-3 animate-fade-in font-mono">
-            <span className="text-[10px] font-black uppercase text-amber-400 tracking-wider block">
+            <span className="text-xs font-black uppercase text-amber-400 tracking-wider block">
               ⚡ QUICK ADD NEW COMMITTEE MEMBER TO DATABASE
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div>
-                <label className="block text-[10px] text-slate-400 uppercase mb-1">Full Name: *</label>
+                <label className="block text-xs text-slate-400 uppercase mb-1">Full Name: *</label>
                 <input
                   required
                   type="text"
@@ -794,7 +804,7 @@ export default function CftMonthlyAwards({
               </div>
 
               <div>
-                <label className="block text-[10px] text-slate-400 uppercase mb-1">Designation / Role:</label>
+                <label className="block text-xs text-slate-400 uppercase mb-1">Designation / Role:</label>
                 <input
                   type="text"
                   value={newMemberRole}
@@ -805,7 +815,7 @@ export default function CftMonthlyAwards({
               </div>
 
               <div>
-                <label className="block text-[10px] text-slate-400 uppercase mb-1">Department:</label>
+                <label className="block text-xs text-slate-400 uppercase mb-1">Department:</label>
                 <select
                   value={newMemberDept}
                   onChange={(e) => setNewMemberDept(e.target.value)}
@@ -862,7 +872,7 @@ export default function CftMonthlyAwards({
                     >
                       <div className="flex items-center justify-between">
                         <span className={`w-2 h-2 rounded-full ${isPresent ? 'bg-emerald-500' : 'bg-slate-300'}`} />
-                        <span className={`text-[10px] font-mono font-bold ${isPresent ? 'text-emerald-700' : 'text-slate-400'}`}>
+                        <span className={`text-xs font-mono font-bold ${isPresent ? 'text-emerald-700' : 'text-slate-400'}`}>
                           {isPresent ? 'PRESENT' : 'ABSENT'}
                         </span>
                       </div>
@@ -870,7 +880,7 @@ export default function CftMonthlyAwards({
                       <h4 className={`text-xs font-bold truncate ${isPresent ? 'text-slate-900' : 'text-slate-500 line-through'}`}>
                         {m.name}
                       </h4>
-                      <p className="text-[10px] font-mono text-slate-500 truncate">{m.role}</p>
+                      <p className="text-xs font-mono text-slate-500 truncate">{m.role}</p>
                     </div>
                   );
                 })}
@@ -944,12 +954,12 @@ export default function CftMonthlyAwards({
               Kaizen Review & Present CFT Member Scoring Matrix ({displayTableKaizens.length} Items)
             </h3>
             {isKaizensLoading && (
-              <span className="text-[10px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded font-mono animate-pulse">
+              <span className="text-xs bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded font-mono animate-pulse">
                 Syncing with Django...
               </span>
             )}
           </div>
-          <span className="text-[11px] font-mono text-slate-400">
+          <span className="text-xs font-mono text-slate-400">
             Ratings: 1 (Minimal) to 5 (Outstanding) • Saved in PostgreSQL
           </span>
         </div>
@@ -957,7 +967,7 @@ export default function CftMonthlyAwards({
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left border-collapse min-w-[1000px]">
             <thead>
-              <tr className="bg-slate-950 text-slate-300 font-mono text-[11px] uppercase border-b border-slate-800">
+              <tr className="bg-slate-950 text-slate-300 font-mono text-xs uppercase border-b border-slate-800">
                 <th className="p-3 border-r border-slate-800 w-[100px] min-w-[100px]">SR No & Date</th>
                 <th className="p-3 border-r border-slate-800 w-[190px] min-w-[170px]">Kaizen Title & Initiator</th>
                 <th className="p-3 border-r border-slate-800 w-[140px] min-w-[130px]">Department Category</th>
@@ -989,11 +999,11 @@ export default function CftMonthlyAwards({
                       {/* SR No */}
                       <td className="p-2.5 border-r border-slate-200 font-mono">
                         <span className="font-bold text-slate-900 block">{k.srNo}</span>
-                        <span className="text-[10px] text-slate-400 block mt-0.5">{(k as any).implementationDate || k.implementedDate || k.closingTargetDate}</span>
+                        <span className="text-xs text-slate-400 block mt-0.5">{(k as any).implementationDate || k.implementedDate || k.closingTargetDate}</span>
                         <button
                           type="button"
                           onClick={() => setInspectKaizen(k)}
-                          className="mt-1.5 px-2 py-0.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded text-[10px] font-bold transition flex items-center space-x-1 cursor-pointer"
+                          className="mt-1.5 px-2 py-0.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded text-xs font-bold transition flex items-center space-x-1 cursor-pointer"
                         >
                           <Eye className="w-3 h-3 text-indigo-600" />
                           <span>Inspect Sheet</span>
@@ -1005,10 +1015,10 @@ export default function CftMonthlyAwards({
                         <h4 className="font-bold text-slate-900 leading-snug group-hover:text-indigo-600 transition">
                           {k.title}
                         </h4>
-                        <div className="text-[11px] text-slate-500 mt-0.5 font-mono">
+                        <div className="text-xs text-slate-500 mt-0.5 font-mono">
                           By: <strong className="text-slate-800">{k.ideaBy}</strong>
                         </div>
-                        <span className="text-[10px] text-slate-400 font-mono block">
+                        <span className="text-xs text-slate-400 font-mono block">
                           Loc: {(k as any).miniFactory || k.minifactory} • {k.location}
                         </span>
                       </td>
@@ -1018,7 +1028,7 @@ export default function CftMonthlyAwards({
                         <select
                           value={currentCategory}
                           onChange={(e) => handleCategoryOverrideChange(k.id, e.target.value as CategoryKey)}
-                          className="bg-slate-50 border border-slate-300 text-slate-900 text-[11px] font-mono font-bold py-1 px-1.5 rounded-lg focus:outline-none focus:ring-1 focus:ring-amber-500 cursor-pointer w-full"
+                          className="bg-slate-50 border border-slate-300 text-slate-900 text-xs font-mono font-bold py-1 px-1.5 rounded-lg focus:outline-none focus:ring-1 focus:ring-amber-500 cursor-pointer w-full"
                         >
                           {categories.map((c) => (
                             <option key={c.key} value={c.key}>
@@ -1030,7 +1040,7 @@ export default function CftMonthlyAwards({
 
 
                       {/* Problem & Countermeasure */}
-                      <td className="p-2.5 border-r border-slate-200 text-[11px] space-y-1">
+                      <td className="p-2.5 border-r border-slate-200 text-xs space-y-1">
                         <div className="text-slate-600 line-clamp-2">
                           <span className="font-bold text-red-700 font-mono">Before: </span>
                           {k.problemBefore}
@@ -1054,7 +1064,7 @@ export default function CftMonthlyAwards({
 
                             return (
                               <div key={m.id} className="bg-white border border-slate-300 p-1 rounded-lg text-center space-y-0.5 shadow-2xs">
-                                <span className="text-[9px] font-mono font-bold text-slate-600 block truncate max-w-[55px]">
+                                <span className="text-xs font-mono font-bold text-slate-600 block truncate max-w-[55px]">
                                   {m.name.split(' ')[0]}
                                 </span>
                                 <div className="flex items-center justify-center space-x-[2px]">
@@ -1063,7 +1073,7 @@ export default function CftMonthlyAwards({
                                       key={val}
                                       type="button"
                                       onClick={() => handleRateKaizen(m.id, k.id, val)}
-                                      className={`w-4.5 h-4.5 text-[9px] font-bold font-mono rounded transition flex items-center justify-center cursor-pointer ${
+                                      className={`w-4.5 h-4.5 text-xs font-bold font-mono rounded transition flex items-center justify-center cursor-pointer ${
                                         currentRating === val
                                           ? 'bg-amber-500 text-slate-950 font-black ring-1 ring-amber-400 scale-105'
                                           : 'bg-slate-100 hover:bg-amber-100 text-slate-600'
@@ -1082,7 +1092,7 @@ export default function CftMonthlyAwards({
                       {/* Live Cumulative Score - Sticky Right Column */}
                       <td className="p-2.5 text-center bg-slate-900 text-white font-mono sticky right-0 z-10 shadow-md border-l-2 border-amber-500/40 group-hover:bg-slate-850">
                         <div className="text-sm sm:text-base font-black text-amber-400">{totalScore} pts</div>
-                        <div className="text-[9px] text-slate-400 font-bold">{votesCount} / {presentMemberIds.length} votes</div>
+                        <div className="text-xs text-slate-400 font-bold">{votesCount} / {presentMemberIds.length} votes</div>
                       </td>
 
                     </tr>
@@ -1124,10 +1134,10 @@ export default function CftMonthlyAwards({
               >
                 <div>
                   <div className="border-b border-slate-800 pb-3 mb-3">
-                    <span className={`px-3 py-1 rounded-xl text-[10px] font-black font-mono uppercase tracking-wider bg-gradient-to-r ${config.badgeBg} shadow-sm inline-block`}>
+                    <span className={`px-3 py-1 rounded-xl text-xs font-black font-mono uppercase tracking-wider bg-gradient-to-r ${config.badgeBg} shadow-sm inline-block`}>
                       {config.title}
                     </span>
-                    <p className="text-[11px] text-slate-400 font-mono mt-1">{config.subtitle}</p>
+                    <p className="text-xs text-slate-400 font-mono mt-1">{config.subtitle}</p>
                   </div>
 
                   {winners.length === 0 ? (
@@ -1150,7 +1160,7 @@ export default function CftMonthlyAwards({
                             className="bg-slate-950 rounded-xl p-4 border border-slate-800 space-y-2 relative"
                           >
                             <div className="flex items-center justify-between">
-                              <span className="text-[10px] font-black font-mono uppercase text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
+                              <span className="text-xs font-black font-mono uppercase text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
                                 {rankLabel}
                               </span>
                               <span className="text-xs font-mono font-black text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded border border-emerald-500/20">
@@ -1162,7 +1172,7 @@ export default function CftMonthlyAwards({
                               [{k.srNo}] {k.title}
                             </h4>
 
-                            <div className="text-[11px] space-y-1 font-mono text-slate-300 pt-2 border-t border-slate-800/80">
+                            <div className="text-xs space-y-1 font-mono text-slate-300 pt-2 border-t border-slate-800/80">
                               <div className="flex justify-between">
                                 <span className="text-slate-400">Winner Initiator:</span>
                                 <span className="font-bold text-amber-300">{k.ideaBy}</span>
@@ -1187,7 +1197,7 @@ export default function CftMonthlyAwards({
                                 month: selectedMonth,
                                 year: selectedYear
                               })}
-                              className="mt-2 w-full py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black font-mono text-[10px] uppercase rounded-xl transition flex items-center justify-center space-x-1.5 cursor-pointer shadow-xs"
+                              className="mt-2 w-full py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black font-mono text-xs uppercase rounded-xl transition flex items-center justify-center space-x-1.5 cursor-pointer shadow-xs"
                             >
                               <Award className="w-3.5 h-3.5" />
                               <span>Print Winner Certificate</span>
@@ -1289,9 +1299,9 @@ export default function CftMonthlyAwards({
                 </div>
 
                 <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 text-left font-mono text-xs space-y-1">
-                  <span className="text-[10px] text-slate-400 uppercase font-bold block">Winning Improvement Title:</span>
+                  <span className="text-xs text-slate-400 uppercase font-bold block">Winning Improvement Title:</span>
                   <p className="font-bold text-slate-900">[{showCertificateModal.srNo}] {showCertificateModal.kaizenTitle}</p>
-                  <div className="flex justify-between pt-2 border-t border-slate-200 text-[11px]">
+                  <div className="flex justify-between pt-2 border-t border-slate-200 text-xs">
                     <span>Audited Savings: <strong className="text-emerald-700">{showCertificateModal.costSaveText}</strong></span>
                     <span>CFT Cumulative Score: <strong className="text-amber-600">{showCertificateModal.totalScore} Points</strong></span>
                   </div>
@@ -1302,14 +1312,14 @@ export default function CftMonthlyAwards({
                     <div className="h-10 border-b border-slate-400 flex items-end justify-center pb-1">
                       <span className="font-serif italic text-slate-700">{cftMembers[0]?.name || 'CFT Committee Lead'}</span>
                     </div>
-                    <span className="text-[10px] font-bold text-slate-500 uppercase mt-1 block">CFT Committee Lead</span>
+                    <span className="text-xs font-bold text-slate-500 uppercase mt-1 block">CFT Committee Lead</span>
                   </div>
 
                   <div>
                     <div className="h-10 border-b border-slate-400 flex items-end justify-center pb-1">
                       <span className="font-serif italic text-slate-700">{cftMembers[1]?.name || 'Plant Operations Head'}</span>
                     </div>
-                    <span className="text-[10px] font-bold text-slate-500 uppercase mt-1 block">Plant Operations Head</span>
+                    <span className="text-xs font-bold text-slate-500 uppercase mt-1 block">Plant Operations Head</span>
                   </div>
                 </div>
 
@@ -1373,19 +1383,19 @@ export default function CftMonthlyAwards({
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="bg-red-50/50 p-4 rounded-2xl border border-red-200 space-y-1">
-                  <span className="font-mono text-red-800 font-bold uppercase text-[10px]">Problem Before:</span>
+                  <span className="font-mono text-red-800 font-bold uppercase text-xs">Problem Before:</span>
                   <p className="text-slate-800 leading-relaxed font-medium">{inspectKaizen.problemBefore}</p>
                 </div>
 
                 <div className="bg-emerald-50/50 p-4 rounded-2xl border border-emerald-200 space-y-1">
-                  <span className="font-mono text-emerald-800 font-bold uppercase text-[10px]">Countermeasure After:</span>
+                  <span className="font-mono text-emerald-800 font-bold uppercase text-xs">Countermeasure After:</span>
                   <p className="text-slate-800 leading-relaxed font-medium">{inspectKaizen.counterMeasureAfter}</p>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="border border-slate-200 rounded-xl p-2 bg-slate-50 flex flex-col items-center justify-center">
-                  <span className="text-[10px] font-mono text-slate-400 block mb-1 self-start">Photo Before</span>
+                  <span className="text-xs font-mono text-slate-400 block mb-1 self-start">Photo Before</span>
                   {(inspectKaizen.photoBeforeUrl || inspectKaizen.photoBefore) ? (
                     <img src={inspectKaizen.photoBeforeUrl || inspectKaizen.photoBefore} alt="Before" className="w-full h-36 object-contain rounded" />
                   ) : (
@@ -1393,7 +1403,7 @@ export default function CftMonthlyAwards({
                   )}
                 </div>
                 <div className="border border-slate-200 rounded-xl p-2 bg-slate-50 flex flex-col items-center justify-center">
-                  <span className="text-[10px] font-mono text-slate-400 block mb-1 self-start">Photo After</span>
+                  <span className="text-xs font-mono text-slate-400 block mb-1 self-start">Photo After</span>
                   {(inspectKaizen.photoAfterUrl || inspectKaizen.photoAfter) ? (
                     <img src={inspectKaizen.photoAfterUrl || inspectKaizen.photoAfter} alt="After" className="w-full h-36 object-contain rounded" />
                   ) : (
@@ -1404,11 +1414,11 @@ export default function CftMonthlyAwards({
 
               <div className="bg-slate-900 text-white p-4 rounded-2xl flex items-center justify-between font-mono">
                 <div>
-                  <span className="text-[10px] text-slate-400 uppercase block">Audited Annual Cost Savings:</span>
+                  <span className="text-xs text-slate-400 uppercase block">Audited Annual Cost Savings:</span>
                   <span className="text-lg font-black text-emerald-400">{inspectKaizen.costSave ? formatIndianRupees(inspectKaizen.costSave) : 'N/A'}</span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-slate-400 uppercase block">Status:</span>
+                  <span className="text-xs text-slate-400 uppercase block">Status:</span>
                   <span className="text-sm font-black text-amber-400 uppercase">{inspectKaizen.status}</span>
                 </div>
               </div>

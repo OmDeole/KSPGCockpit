@@ -294,7 +294,7 @@ export const AddBoxesToDispatchModal: React.FC<AddBoxesToDispatchModalProps> = (
               <span className="font-bold text-indigo-950 block">
                 {isGerman ? 'Neu hinzuzufügende Kisten:' : 'Boxes being appended:'} {selectedBoxIds.length}
               </span>
-              <span className="text-[11px] text-indigo-700">
+              <span className="text-xs text-indigo-700">
                 {isGerman ? 'Zusätzliche Einheiten:' : 'Additional units:'} +{newUnitsCount} pcs
                 (Total nach Update: {currentBoxIds.length + selectedBoxIds.length} Kisten)
               </span>
@@ -303,7 +303,7 @@ export const AddBoxesToDispatchModal: React.FC<AddBoxesToDispatchModalProps> = (
               <button
                 type="button"
                 onClick={() => setSelectedBoxIds([])}
-                className="text-[11px] text-indigo-700 hover:text-indigo-900 font-bold underline"
+                className="text-xs text-indigo-700 hover:text-indigo-900 font-bold underline"
               >
                 {isGerman ? 'Auswahl aufheben' : 'Clear selection'}
               </button>
@@ -323,7 +323,7 @@ export const AddBoxesToDispatchModal: React.FC<AddBoxesToDispatchModalProps> = (
                     const allIds = availableBoxes.map((b) => b.id);
                     setSelectedBoxIds(allIds);
                   }}
-                  className="text-indigo-600 hover:underline font-semibold text-[11px]"
+                  className="text-indigo-600 hover:underline font-semibold text-xs"
                 >
                   {isGerman ? 'Alle verfügbaren auswählen' : 'Select All Available'}
                 </button>
@@ -375,7 +375,7 @@ export const AddBoxesToDispatchModal: React.FC<AddBoxesToDispatchModalProps> = (
                         </button>
                         <div>
                           <div className="font-mono font-bold text-slate-900">{box.id}</div>
-                          <div className="text-[11px] text-slate-500">
+                          <div className="text-xs text-slate-500">
                             {box.productName} ({box.partNumber})
                           </div>
                         </div>
@@ -384,7 +384,7 @@ export const AddBoxesToDispatchModal: React.FC<AddBoxesToDispatchModalProps> = (
                         <span className="font-bold text-slate-800">
                           {box.itemSerials.length} pcs
                         </span>
-                        <span className="block text-[10px] text-slate-400">
+                        <span className="block text-xs text-slate-400">
                           {box.productionDate}
                         </span>
                       </div>

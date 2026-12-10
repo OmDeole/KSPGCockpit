@@ -43,26 +43,26 @@ export default function RedFlagPrintSheet({ redFlag, onClose }: RedFlagPrintShee
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 bg-rose-600 text-white flex flex-col items-center justify-center font-black rounded-sm border border-rose-800">
                 <span className="text-sm leading-none">SFC</span>
-                <span className="text-[10px] leading-none">QA</span>
+                <span className="text-xs leading-none">QA</span>
               </div>
               <div>
                 <h1 className="text-base font-black tracking-wider uppercase text-slate-900">
                   SHOP FLOOR QUALITY RED FLAG ACTION FORM
                 </h1>
-                <p className="text-[11px] text-slate-600 font-medium">
+                <p className="text-xs text-slate-600 font-medium">
                   Standard Operating Form: <strong>SFC/QA/RF-01 (Rev. 03)</strong> · IATF 16949:2016 Cl. 10.2 Non-Conformity Control
                 </p>
-                <p className="text-[10px] text-slate-500">
+                <p className="text-xs text-slate-500">
                   Shop Floor Rule: <em>Anyone can raise a Red Flag on any department. QA is the custodian of Red Flag.</em>
                 </p>
               </div>
             </div>
 
             <div className="text-right border-l-2 border-slate-300 pl-4 space-y-0.5">
-              <div className="text-[10px] font-mono text-slate-500 uppercase tracking-widest">Document No.</div>
+              <div className="text-xs font-mono text-slate-500 uppercase tracking-widest">Document No.</div>
               <div className="font-mono text-base font-black text-rose-700">{redFlag.redFlagNo}</div>
-              <div className="text-[10px] text-slate-600 font-mono">Raised: {redFlag.raisedDate}</div>
-              <div className="text-[10px] font-bold">
+              <div className="text-xs text-slate-600 font-mono">Raised: {redFlag.raisedDate}</div>
+              <div className="text-xs font-bold">
                 Status: <span className="underline uppercase">{redFlag.status.replace('-', ' ')}</span>
               </div>
             </div>
@@ -76,12 +76,12 @@ export default function RedFlagPrintSheet({ redFlag, onClose }: RedFlagPrintShee
                 <td className="p-1.5 border-r border-slate-400 w-1/4">RAISED BY (ORIGINATOR):</td>
                 <td className="p-1.5 border-r border-slate-400 w-1/4 text-slate-800 font-semibold">
                   {redFlag.raisedBy}
-                  <span className="block text-[10px] text-slate-600 font-normal">Dept: {redFlag.raisedByDepartment || 'Production'}</span>
+                  <span className="block text-xs text-slate-600 font-normal">Dept: {redFlag.raisedByDepartment || 'Production'}</span>
                 </td>
                 <td className="p-1.5 border-r border-slate-400 w-1/4">RAISED ON (TARGET DEPT):</td>
                 <td className="p-1.5 w-1/4 text-slate-800 font-semibold">
                   {redFlag.targetDepartment || redFlag.responsibleDepartment}
-                  <span className="block text-[10px] text-slate-600 font-normal">Resp: {redFlag.targetPerson || redFlag.teamLeader || 'Shift In-charge'}</span>
+                  <span className="block text-xs text-slate-600 font-normal">Resp: {redFlag.targetPerson || redFlag.teamLeader || 'Shift In-charge'}</span>
                 </td>
               </tr>
               {/* Location & Machine */}
@@ -103,7 +103,7 @@ export default function RedFlagPrintSheet({ redFlag, onClose }: RedFlagPrintShee
                 <td className="p-1.5 border-r border-slate-400 font-bold bg-rose-50 text-rose-900">QA CUSTODIAN (OFFICIAL):</td>
                 <td className="p-1.5 border-r border-slate-400 font-bold text-rose-950">
                   {redFlag.qaCustodian || '—'}
-                  <span className="block text-[10px] font-normal text-rose-700">Role: Custodian of Red Flag</span>
+                  <span className="block text-xs font-normal text-rose-700">Role: Custodian of Red Flag</span>
                 </td>
                 <td className="p-1.5 border-r border-slate-400 font-bold bg-slate-50">Severity Rating:</td>
                 <td className="p-1.5 font-bold text-rose-700">{redFlag.severity || 'Major (Quarantine)'}</td>
@@ -113,7 +113,7 @@ export default function RedFlagPrintSheet({ redFlag, onClose }: RedFlagPrintShee
 
           {/* Section 1: Anomaly Description & Point of Defect */}
           <div className="border border-slate-400 p-2.5 space-y-2">
-            <div className="bg-slate-800 text-white px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider">
+            <div className="bg-slate-800 text-white px-2 py-0.5 text-xs font-bold uppercase tracking-wider">
               1. Non-Conformance / Anomaly Description
             </div>
             <div className="grid grid-cols-3 gap-3 text-xs">
@@ -121,20 +121,20 @@ export default function RedFlagPrintSheet({ redFlag, onClose }: RedFlagPrintShee
                 <p className="text-slate-800 leading-relaxed font-medium bg-slate-50 p-2 border border-slate-200 min-h-[70px]">
                   {redFlag.redFlagDescription}
                 </p>
-                <div className="flex gap-4 text-[10px] text-slate-500 font-mono">
+                <div className="flex gap-4 text-xs text-slate-500 font-mono">
                   <span>Target Date: {redFlag.targetDate || 'TBD'}</span>
                   <span>Closure Owner: {redFlag.closureResponsibility}</span>
                 </div>
               </div>
               <div className="border border-slate-300 p-1 bg-slate-50 text-center flex flex-col items-center justify-center min-h-[90px]">
-                <span className="text-[9px] font-bold text-slate-500 uppercase block mb-1">Point-of-Defect (Before)</span>
+                <span className="text-xs font-bold text-slate-500 uppercase block mb-1">Point-of-Defect (Before)</span>
                 {redFlag.evidencePhoto ? (
                   <img crossOrigin="anonymous" src={redFlag.evidencePhoto}
                     alt="Defect"
                     className="max-h-24 max-w-full rounded border border-slate-300 object-contain"
                   />
                 ) : (
-                  <div className="text-[10px] text-slate-400 font-mono">[Photo Recorded on File]</div>
+                  <div className="text-xs text-slate-400 font-mono">[Photo Recorded on File]</div>
                 )}
               </div>
             </div>
@@ -142,7 +142,7 @@ export default function RedFlagPrintSheet({ redFlag, onClose }: RedFlagPrintShee
 
           {/* Section 2: Immediate Containment (4D) */}
           <div className="border border-slate-400 p-2.5 space-y-2">
-            <div className="bg-amber-700 text-white px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider flex justify-between">
+            <div className="bg-amber-700 text-white px-2 py-0.5 text-xs font-bold uppercase tracking-wider flex justify-between">
               <span>2. Immediate Containment Action (4D Quarantine &lt;2 Hours SLA)</span>
               <span>Status: {redFlag.containmentStatus || 'Pending'}</span>
             </div>
@@ -169,14 +169,14 @@ export default function RedFlagPrintSheet({ redFlag, onClose }: RedFlagPrintShee
 
           {/* Section 3: Root Cause (5-Why) & Cross-Module Escalations */}
           <div className="border border-slate-400 p-2.5 space-y-2">
-            <div className="bg-blue-800 text-white px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider flex justify-between">
+            <div className="bg-blue-800 text-white px-2 py-0.5 text-xs font-bold uppercase tracking-wider flex justify-between">
               <span>3. Root Cause Analysis (5-Why Method) &amp; Escalations</span>
               <span>Cross-Module Links: {redFlag.linkedPpsrNo || redFlag.linkedKaizenNo || redFlag.linkedFiveSRedTagNo || 'Direct Station'}</span>
             </div>
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div className="space-y-1">
-                <span className="font-bold text-slate-700 text-[10px] uppercase">5-Why Drill-down:</span>
-                <div className="text-[11px] text-slate-800 space-y-0.5 border border-slate-200 p-1.5 bg-slate-50">
+                <span className="font-bold text-slate-700 text-xs uppercase">5-Why Drill-down:</span>
+                <div className="text-xs text-slate-800 space-y-0.5 border border-slate-200 p-1.5 bg-slate-50">
                   <p><strong>Why 1:</strong> {redFlag.why1 || 'Initial symptom: deviation observed in output'}</p>
                   <p><strong>Why 2:</strong> {redFlag.why2 || 'Process/tooling fixture or operator condition'}</p>
                   <p><strong>Why 3:</strong> {redFlag.why3 || 'Check or verification missed during shift'}</p>
@@ -187,10 +187,10 @@ export default function RedFlagPrintSheet({ redFlag, onClose }: RedFlagPrintShee
                 </div>
               </div>
               <div className="space-y-1">
-                <span className="font-bold text-slate-700 text-[10px] uppercase">Permanent CAPA &amp; Standardization:</span>
-                <div className="text-[11px] text-slate-800 border border-slate-200 p-1.5 bg-slate-50 space-y-1">
+                <span className="font-bold text-slate-700 text-xs uppercase">Permanent CAPA &amp; Standardization:</span>
+                <div className="text-xs text-slate-800 border border-slate-200 p-1.5 bg-slate-50 space-y-1">
                   <p className="font-medium">{redFlag.systematicPermanentAction || 'Engineering countermeasure deployed to eliminate root cause.'}</p>
-                  <div className="pt-1 text-[10px] border-t border-slate-200 flex flex-wrap gap-2 text-slate-600">
+                  <div className="pt-1 text-xs border-t border-slate-200 flex flex-wrap gap-2 text-slate-600">
                     <span>SOP: {redFlag.standardizationUpdates?.sopUpdated ? '☑ Revised' : '☐ Open'}</span>
                     <span>PFMEA: {redFlag.standardizationUpdates?.pfmeaUpdated ? '☑ Revised' : '☐ Open'}</span>
                     <span>Control Plan: {redFlag.standardizationUpdates?.controlPlanUpdated ? '☑ Revised' : '☐ Open'}</span>
@@ -203,18 +203,18 @@ export default function RedFlagPrintSheet({ redFlag, onClose }: RedFlagPrintShee
 
           {/* Section 4: 3-Month Sustenance Verification Record (CRITICAL REQUIREMENT) */}
           <div className="border-2 border-emerald-800 p-2.5 space-y-2 bg-emerald-50/20">
-            <div className="bg-emerald-800 text-white px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider flex justify-between items-center">
+            <div className="bg-emerald-800 text-white px-2 py-0.5 text-xs font-bold uppercase tracking-wider flex justify-between items-center">
               <span>4. 3-Month Sustenance Tracking Record (Point Kept Open for 3 Months)</span>
-              <span className="text-[10px] font-mono">IATF Rule: Final closure requires 90 days zero recurrence</span>
+              <span className="text-xs font-mono">IATF Rule: Final closure requires 90 days zero recurrence</span>
             </div>
             
-            <p className="text-[10px] text-slate-600 font-medium italic">
+            <p className="text-xs text-slate-600 font-medium italic">
               * Requirement: Point must remain OPEN during the entire 3-month sustenance period. QA Custodian audits the station at Month 1 (30d), Month 2 (60d), and Month 3 (90d).
             </p>
 
             <table className="w-full border-collapse border border-slate-300 text-xs">
               <thead>
-                <tr className="bg-slate-100 font-bold border-b border-slate-300 text-[10px] uppercase">
+                <tr className="bg-slate-100 font-bold border-b border-slate-300 text-xs uppercase">
                   <th className="p-1 border-r border-slate-300 text-left">Audit Milestone</th>
                   <th className="p-1 border-r border-slate-300 text-left">Target Days</th>
                   <th className="p-1 border-r border-slate-300 text-left">Audit Date</th>
@@ -280,7 +280,7 @@ export default function RedFlagPrintSheet({ redFlag, onClose }: RedFlagPrintShee
 
             <div className="flex items-center justify-between text-xs pt-1 font-bold">
               <span>3-Month Sustenance Achieved:</span>
-              <span className={`px-2 py-0.5 rounded text-[11px] ${redFlag.sustenanceAchieved ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
+              <span className={`px-2 py-0.5 rounded text-xs ${redFlag.sustenanceAchieved ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
                 {redFlag.sustenanceAchieved ? 'YES - 90-DAY ZERO RECURRENCE ACHIEVED' : 'NO - POINT KEPT OPEN UNDER SUSTENANCE'}
               </span>
             </div>
@@ -288,34 +288,34 @@ export default function RedFlagPrintSheet({ redFlag, onClose }: RedFlagPrintShee
 
           {/* Section 5: Custodian & Management Sign-Off Authorization */}
           <div className="border border-slate-400">
-            <div className="bg-slate-200 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-800 border-b border-slate-400">
+            <div className="bg-slate-200 px-2 py-1 text-xs font-bold uppercase tracking-wider text-slate-800 border-b border-slate-400">
               5. Custodianship &amp; Closure Approval Sign-Off Block
             </div>
             <div className="grid grid-cols-4 text-xs divide-x divide-slate-400">
               <div className="p-2 space-y-3">
-                <span className="text-[9px] uppercase font-bold text-slate-500 block">ORIGINATOR (RAISED BY):</span>
+                <span className="text-xs uppercase font-bold text-slate-500 block">ORIGINATOR (RAISED BY):</span>
                 <div className="font-bold text-slate-800">{redFlag.raisedBy}</div>
-                <div className="text-[10px] text-slate-500">Sign: Verified Digital</div>
+                <div className="text-xs text-slate-500">Sign: Verified Digital</div>
               </div>
 
               <div className="p-2 space-y-3">
-                <span className="text-[9px] uppercase font-bold text-slate-500 block">TARGET DEPT IN-CHARGE:</span>
+                <span className="text-xs uppercase font-bold text-slate-500 block">TARGET DEPT IN-CHARGE:</span>
                 <div className="font-bold text-slate-800">{redFlag.targetPerson || redFlag.teamLeader || 'Shift Lead'}</div>
-                <div className="text-[10px] text-slate-500">Sign: Verified Digital</div>
+                <div className="text-xs text-slate-500">Sign: Verified Digital</div>
               </div>
 
               <div className="p-2 space-y-3 bg-rose-50/30">
-                <span className="text-[9px] uppercase font-bold text-rose-800 block">QA CUSTODIAN (QUALITY):</span>
+                <span className="text-xs uppercase font-bold text-rose-800 block">QA CUSTODIAN (QUALITY):</span>
                 <div className="font-bold text-slate-900">{redFlag.qaCustodian || '—'}</div>
-                <div className="text-[10px] text-emerald-700 font-semibold">
+                <div className="text-xs text-emerald-700 font-semibold">
                   {redFlag.status === 'Closed' ? 'Approved (3M Passed)' : 'Custodian Oversight Active'}
                 </div>
               </div>
 
               <div className="p-2 space-y-3">
-                <span className="text-[9px] uppercase font-bold text-slate-500 block">PLANT OPERATIONS HEAD:</span>
+                <span className="text-xs uppercase font-bold text-slate-500 block">PLANT OPERATIONS HEAD:</span>
                 <div className="font-bold text-slate-800">{redFlag.approvedByProduction || '—'}</div>
-                <div className="text-[10px] text-slate-500">
+                <div className="text-xs text-slate-500">
                   {redFlag.status === 'Closed' ? 'Final Closure Authorized' : 'Pending 3M Sustenance'}
                 </div>
               </div>
@@ -323,7 +323,7 @@ export default function RedFlagPrintSheet({ redFlag, onClose }: RedFlagPrintShee
           </div>
 
           {/* Form Footer */}
-          <div className="text-[9px] font-mono text-slate-400 flex justify-between border-t border-slate-300 pt-1">
+          <div className="text-xs font-mono text-slate-400 flex justify-between border-t border-slate-300 pt-1">
             <span>SFC Quality Incident Management System · Form SFC/QA/RF-01 Rev.03</span>
             <span>Printed on: {new Date().toLocaleString()} · Official Plant Quality Record</span>
           </div>

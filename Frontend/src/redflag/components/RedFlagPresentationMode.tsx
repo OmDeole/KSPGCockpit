@@ -33,7 +33,7 @@ import {
 } from 'lucide-react';
 import PhotoZoomModal from '../../shared/components/PhotoZoomModal';
 import { useRedFlag } from '../context/RedFlagContext';
-import { downloadElementAsPdf, triggerA4Print } from '../../shared/utils/pdfExporter';
+import { downloadElementAsPdf, triggerA4Print } from '../../lib/pdfExporter';
 
 interface RedFlagPresentationModeProps {
   redFlag?: RedFlag;
@@ -264,7 +264,7 @@ export default function RedFlagPresentationMode({
                   <ShieldAlert className="w-5 h-5 text-white" />
                 </div>
                 <div>
-                  <span className="text-[11px] font-black uppercase tracking-widest text-rose-300 font-mono block">
+                  <span className="text-xs font-black uppercase tracking-widest text-rose-300 font-mono block">
                     RED FLAG 4-STAGE PRESENTATION
                   </span>
                   <span className="text-xs font-mono font-bold text-slate-300">[{redFlag.redFlagNo}]</span>
@@ -295,13 +295,13 @@ export default function RedFlagPresentationMode({
               {redFlag.redFlagDescription || 'Shopfloor Non-Conformance'}
             </h2>
 
-            <div className="mt-3 pt-3 border-t border-rose-900/60 grid grid-cols-2 gap-2 text-[11px] font-mono">
+            <div className="mt-3 pt-3 border-t border-rose-900/60 grid grid-cols-2 gap-2 text-xs font-mono">
               <div>
-                <span className="text-rose-300 block text-[9px] uppercase">Initiator (T0)</span>
+                <span className="text-rose-300 block text-xs uppercase">Initiator (T0)</span>
                 <span className="font-bold text-white truncate block">{redFlag.raisedBy}</span>
               </div>
               <div>
-                <span className="text-amber-300 block text-[9px] uppercase">Target Person (T1)</span>
+                <span className="text-amber-300 block text-xs uppercase">Target Person (T1)</span>
                 <span className="font-bold text-white truncate block">{redFlag.targetPerson || redFlag.targetDepartment}</span>
               </div>
             </div>
@@ -309,8 +309,8 @@ export default function RedFlagPresentationMode({
             {/* Status & Custodian Badge */}
             <div className="mt-3 flex items-center justify-between bg-black/40 p-2 rounded-xl border border-white/10 text-xs font-mono">
               <div>
-                <span className="text-[9px] uppercase text-slate-400 block">Status</span>
-                <span className={`px-2 py-0.5 rounded font-bold text-[10px] uppercase ${
+                <span className="text-xs uppercase text-slate-400 block">Status</span>
+                <span className={`px-2 py-0.5 rounded font-bold text-xs uppercase ${
                   redFlag.status === 'Open'
                     ? 'bg-rose-500/30 text-rose-300 border border-rose-500/40'
                     : redFlag.status === 'Contained'
@@ -323,8 +323,8 @@ export default function RedFlagPresentationMode({
                 </span>
               </div>
               <div className="text-right">
-                <span className="text-[9px] uppercase text-slate-400 block">QA Custodian</span>
-                <span className="font-bold text-rose-300 text-[10px] truncate max-w-[120px] block">
+                <span className="text-xs uppercase text-slate-400 block">QA Custodian</span>
+                <span className="font-bold text-rose-300 text-xs truncate max-w-[120px] block">
                   {redFlag.qaCustodian || '—'}
                 </span>
               </div>
@@ -361,7 +361,7 @@ export default function RedFlagPresentationMode({
           <div className="flex-1 overflow-y-auto p-3 space-y-2">
             {activeLeftTab === 'slides' && (
               <div className="space-y-2 animate-fade-in">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 font-mono block px-2 pt-1">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-400 font-mono block px-2 pt-1">
                   Select 4-Stage Presentation Slide
                 </span>
 
@@ -391,10 +391,10 @@ export default function RedFlagPresentationMode({
                           <div className="text-xs font-bold truncate leading-snug">
                             {step.title}
                           </div>
-                          <div className={`text-[10px] truncate ${isCurrent ? 'text-slate-300 font-normal' : 'text-slate-500'}`}>
+                          <div className={`text-xs truncate ${isCurrent ? 'text-slate-300 font-normal' : 'text-slate-500'}`}>
                             {step.subtitle}
                           </div>
-                          <span className={`text-[9px] font-mono block mt-0.5 ${
+                          <span className={`text-xs font-mono block mt-0.5 ${
                             isCurrent ? 'text-rose-300' : 'text-slate-400'
                           }`}>
                             Role: {step.role}
@@ -410,16 +410,16 @@ export default function RedFlagPresentationMode({
 
                 {/* Role Guidance Box */}
                 <div className="mt-4 p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5 text-xs">
-                  <div className="flex items-center justify-between text-[11px] font-bold font-mono text-slate-700">
+                  <div className="flex items-center justify-between text-xs font-bold font-mono text-slate-700">
                     <span className="flex items-center gap-1">
                       <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
                       Role-Based Access
                     </span>
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 font-black">
+                    <span className="text-xs px-1.5 py-0.5 rounded bg-slate-200 font-black">
                       {activeRole}
                     </span>
                   </div>
-                  <p className="text-[10px] text-slate-500 leading-relaxed">
+                  <p className="text-xs text-slate-500 leading-relaxed">
                     {activeRole === 'Initiator' && 'You can raise & document Stage 1. Stages 2-3 are assigned to Target Person; Stage 4 to Quality Custodian.'}
                     {activeRole === 'Target Person' && 'You are authorized to execute and submit Stage 2 (Containment & Photo) & Stage 3 (Root Cause & CAPA).'}
                     {activeRole === 'Quality Custodian' && 'You hold official custody: authorized to verify containment, sign off 3-month sustenance, and close the incident.'}
@@ -431,7 +431,7 @@ export default function RedFlagPresentationMode({
 
             {activeLeftTab === 'queue' && (
               <div className="space-y-1.5 animate-fade-in">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 font-mono block px-2 pt-1">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-400 font-mono block px-2 pt-1">
                   Red Flag Incident Queue
                 </span>
                 {flags.map((item) => {
@@ -448,8 +448,8 @@ export default function RedFlagPresentationMode({
                       }`}
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-mono font-bold text-rose-700">{item.redFlagNo}</span>
-                        <span className={`text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 rounded ${
+                        <span className="text-xs font-mono font-bold text-rose-700">{item.redFlagNo}</span>
+                        <span className={`text-xs font-mono font-bold uppercase px-1.5 py-0.5 rounded ${
                           item.status === 'Open'
                             ? 'bg-rose-100 text-rose-800'
                             : item.status === 'Contained'
@@ -462,7 +462,7 @@ export default function RedFlagPresentationMode({
                         </span>
                       </div>
                       <div className="text-xs font-bold line-clamp-1 mt-1 text-slate-900">{item.stationName} - {item.lineAreaName}</div>
-                      <div className="text-[10px] text-slate-500 truncate mt-0.5">
+                      <div className="text-xs text-slate-500 truncate mt-0.5">
                         Target: {item.targetPerson || item.targetDepartment}
                       </div>
                     </button>
@@ -488,7 +488,7 @@ export default function RedFlagPresentationMode({
                 ← Prev Incident
               </button>
 
-              <span className="text-[10px] text-slate-500">
+              <span className="text-xs text-slate-500">
                 {currentRedFlagIndex + 1} / {flags.length}
               </span>
 
@@ -539,7 +539,7 @@ export default function RedFlagPresentationMode({
               {/* Active Role Selector Dropdown (Dev Only) */}
               {showDevRoleSwitch && (
                 <div className="flex items-center space-x-1.5 ml-2 bg-slate-100 px-2 py-0.5 rounded-lg border border-slate-200">
-                  <span className="text-[10px] font-mono uppercase text-slate-500 font-bold">Role:</span>
+                  <span className="text-xs font-mono uppercase text-slate-500 font-bold">Role:</span>
                   <select
                     value={activeRole}
                     onChange={(e) => handleRoleChange(e.target.value as RedFlagRole)}
@@ -732,7 +732,7 @@ export default function RedFlagPresentationMode({
                     )}
                   </div>
 
-                  <div className="text-[11px] text-slate-500 font-mono flex justify-between items-center pt-1">
+                  <div className="text-xs text-slate-500 font-mono flex justify-between items-center pt-1">
                     <span>* Compulsory visual evidence at detection</span>
                     <span className="text-rose-700 font-bold">Uploaded by Initiator</span>
                   </div>
@@ -764,7 +764,7 @@ export default function RedFlagPresentationMode({
 
                 <div className="flex items-center gap-3 shrink-0">
                   <div className="bg-slate-900 text-white px-4 py-2 rounded-xl text-center font-mono">
-                    <span className="text-[10px] text-slate-400 block uppercase">Time Gap (T0➔T1)</span>
+                    <span className="text-xs text-slate-400 block uppercase">Time Gap (T0➔T1)</span>
                     <span className="text-base font-black text-amber-400">
                       {redFlag.containmentTimeGap || '—'}
                     </span>
@@ -782,7 +782,7 @@ export default function RedFlagPresentationMode({
                       <span className="w-2 h-2 rounded-full bg-rose-600" />
                       1. Initiator: Point of Defect (T0)
                     </span>
-                    <span className="text-[10px] font-mono text-slate-500">
+                    <span className="text-xs font-mono text-slate-500">
                       {redFlag.raisedTimestamp || redFlag.raisedDate}
                     </span>
                   </div>
@@ -858,36 +858,36 @@ export default function RedFlagPresentationMode({
 
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   <div className="bg-rose-50/60 p-3.5 rounded-xl border border-rose-200">
-                    <span className="text-[10px] font-mono uppercase text-rose-800 font-bold block">Quarantined WIP</span>
+                    <span className="text-xs font-mono uppercase text-rose-800 font-bold block">Quarantined WIP</span>
                     <span className="text-2xl font-black font-mono text-rose-700 block mt-1">{redFlag.suspectQtyQuarantined || 0} pcs</span>
-                    <span className="text-[10px] text-rose-700 mt-0.5 block">Held in Red Bay</span>
+                    <span className="text-xs text-rose-700 mt-0.5 block">Held in Red Bay</span>
                   </div>
 
                   <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-                    <span className="text-[10px] font-mono uppercase text-slate-500 font-bold block">Quarantine Tag No</span>
+                    <span className="text-xs font-mono uppercase text-slate-500 font-bold block">Quarantine Tag No</span>
                     <span className="text-base font-bold font-mono text-slate-900 block mt-1">{redFlag.quarantineTagNo || `QT-${redFlag.redFlagNo}`}</span>
-                    <span className="text-[10px] text-slate-500 mt-0.5 block">{redFlag.quarantineLocation || '—'}</span>
+                    <span className="text-xs text-slate-500 mt-0.5 block">{redFlag.quarantineLocation || '—'}</span>
                   </div>
 
                   <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-                    <span className="text-[10px] font-mono uppercase text-slate-500 font-bold block">100% Sorting Count</span>
+                    <span className="text-xs font-mono uppercase text-slate-500 font-bold block">100% Sorting Count</span>
                     <span className="text-base font-bold font-mono text-slate-900 block mt-1">
                       {redFlag.sortingQtyInspected || (redFlag.suspectQtyQuarantined ? redFlag.suspectQtyQuarantined * 3 : 0)} pcs
                     </span>
-                    <span className="text-[10px] text-emerald-700 font-mono font-bold mt-0.5 block">
+                    <span className="text-xs text-emerald-700 font-mono font-bold mt-0.5 block">
                       {redFlag.sortingQtyOk || 0} OK · {redFlag.sortingQtyRejected || 0} Scrap
                     </span>
                   </div>
 
                   <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-                    <span className="text-[10px] font-mono uppercase text-slate-500 font-bold block">Action Taken By</span>
+                    <span className="text-xs font-mono uppercase text-slate-500 font-bold block">Action Taken By</span>
                     <span className="text-base font-bold text-slate-900 block mt-1">{redFlag.actionTakenBy || redFlag.targetPerson}</span>
-                    <span className="text-[10px] text-slate-500 mt-0.5 block font-mono">Date: {redFlag.actionTakenDate || redFlag.raisedDate}</span>
+                    <span className="text-xs text-slate-500 mt-0.5 block font-mono">Date: {redFlag.actionTakenDate || redFlag.raisedDate}</span>
                   </div>
                 </div>
 
                 <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1">
-                  <span className="text-[10px] font-mono uppercase font-bold text-slate-500 block">
+                  <span className="text-xs font-mono uppercase font-bold text-slate-500 block">
                     Immediate Containment Description:
                   </span>
                   <p className="text-sm font-medium text-slate-900 leading-relaxed">
@@ -912,7 +912,7 @@ export default function RedFlagPresentationMode({
                     <Layers className="w-4 h-4 text-indigo-600" />
                     <span>5-Why Root Cause Analysis (Executed by Target Person / CFT)</span>
                   </h3>
-                  <span className="text-[10px] font-mono text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded font-bold">
+                  <span className="text-xs font-mono text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded font-bold">
                     Systemic Root Cause Elimination
                   </span>
                 </div>
@@ -933,13 +933,13 @@ export default function RedFlagPresentationMode({
                           : 'bg-slate-50 border-slate-200'
                       }`}
                     >
-                      <span className={`text-[10px] font-mono font-black uppercase px-2 py-0.5 rounded shrink-0 ${
+                      <span className={`text-xs font-mono font-black uppercase px-2 py-0.5 rounded shrink-0 ${
                         row.isRoot ? 'bg-rose-600 text-white' : 'bg-slate-200 text-slate-700'
                       }`}>
                         {row.step}
                       </span>
                       <div className="min-w-0">
-                        <span className="text-[10px] font-mono text-slate-500 block">{row.label}</span>
+                        <span className="text-xs font-mono text-slate-500 block">{row.label}</span>
                         <p className={`text-xs font-bold mt-0.5 ${row.isRoot ? 'text-rose-950 font-black' : 'text-slate-800'}`}>
                           {row.val}
                         </p>
@@ -982,7 +982,7 @@ export default function RedFlagPresentationMode({
                     ].map(item => (
                       <div key={item.label} className="p-2.5 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
                         <span className="font-medium text-slate-800">{item.label}</span>
-                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${
+                        <span className={`text-xs font-bold px-2 py-0.5 rounded ${
                           item.checked ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'
                         }`}>
                           {item.checked ? '✓ Verified' : 'Pending'}
@@ -1025,13 +1025,13 @@ export default function RedFlagPresentationMode({
                 }`}>
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-black uppercase text-slate-900 font-mono">Month 1 (30 Days)</span>
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded font-mono ${
+                    <span className={`text-xs font-bold px-2 py-0.5 rounded font-mono ${
                       redFlag.month1Check?.status === 'Passed' ? 'bg-emerald-200 text-emerald-900' : 'bg-slate-200 text-slate-700'
                     }`}>
                       {redFlag.month1Check?.status || 'Scheduled'}
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-500 font-mono">
+                  <p className="text-xs text-slate-500 font-mono">
                     Target: {redFlag.month1Check?.scheduledDate || '30 days from start'}
                   </p>
                   <p className="text-xs text-slate-700">
@@ -1056,13 +1056,13 @@ export default function RedFlagPresentationMode({
                 }`}>
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-black uppercase text-slate-900 font-mono">Month 2 (60 Days)</span>
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded font-mono ${
+                    <span className={`text-xs font-bold px-2 py-0.5 rounded font-mono ${
                       redFlag.month2Check?.status === 'Passed' ? 'bg-emerald-200 text-emerald-900' : 'bg-slate-200 text-slate-700'
                     }`}>
                       {redFlag.month2Check?.status || 'Scheduled'}
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-500 font-mono">
+                  <p className="text-xs text-slate-500 font-mono">
                     Target: {redFlag.month2Check?.scheduledDate || '60 days from start'}
                   </p>
                   <p className="text-xs text-slate-700">
@@ -1087,13 +1087,13 @@ export default function RedFlagPresentationMode({
                 }`}>
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-black uppercase text-slate-900 font-mono">Month 3 (90 Days)</span>
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded font-mono ${
+                    <span className={`text-xs font-bold px-2 py-0.5 rounded font-mono ${
                       redFlag.month3Check?.status === 'Passed' ? 'bg-emerald-500 text-white font-black' : 'bg-slate-200 text-slate-700'
                     }`}>
                       {redFlag.month3Check?.status || 'Scheduled'}
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-500 font-mono">
+                  <p className="text-xs text-slate-500 font-mono">
                     Target: {redFlag.month3Check?.scheduledDate || '90 days from start'}
                   </p>
                   <p className="text-xs text-slate-700">
@@ -1128,7 +1128,7 @@ export default function RedFlagPresentationMode({
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
                       Quality Custodian Remarks &amp; Verification Guidance
                     </label>
                     <textarea
@@ -1143,18 +1143,18 @@ export default function RedFlagPresentationMode({
 
                   <div className="grid grid-cols-2 gap-3 text-xs font-mono">
                     <div className="bg-slate-50 p-3 rounded-xl border border-slate-200">
-                      <span className="text-[10px] text-slate-400 uppercase block font-bold">QA Custodian Sign</span>
+                      <span className="text-xs text-slate-400 uppercase block font-bold">QA Custodian Sign</span>
                       <span className="font-bold text-slate-900 mt-1 block">
                         {redFlag.approvedByQA || redFlag.qaCustodian || '—'}
                       </span>
-                      <span className="text-[10px] text-emerald-700 block mt-0.5">Authorized Signatory</span>
+                      <span className="text-xs text-emerald-700 block mt-0.5">Authorized Signatory</span>
                     </div>
                     <div className="bg-slate-50 p-3 rounded-xl border border-slate-200">
-                      <span className="text-[10px] text-slate-400 uppercase block font-bold">Plant Operations Head</span>
+                      <span className="text-xs text-slate-400 uppercase block font-bold">Plant Operations Head</span>
                       <span className="font-bold text-slate-900 mt-1 block">
                         {redFlag.approvedByProduction || '—'}
                       </span>
-                      <span className="text-[10px] text-slate-500 block mt-0.5">Joint Concurrence</span>
+                      <span className="text-xs text-slate-500 block mt-0.5">Joint Concurrence</span>
                     </div>
                   </div>
                 </div>
@@ -1197,7 +1197,7 @@ export default function RedFlagPresentationMode({
                     <button
                       type="button"
                       onClick={() => handleRoleChange('Quality Custodian')}
-                      className="px-3 py-1 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-[11px] font-bold cursor-pointer transition shrink-0 ml-2"
+                      className="px-3 py-1 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-bold cursor-pointer transition shrink-0 ml-2"
                     >
                       Switch to Quality Role ➔
                     </button>

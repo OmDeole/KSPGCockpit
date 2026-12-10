@@ -507,7 +507,7 @@ export const MonthlyPlanManager: React.FC<MonthlyPlanManagerProps> = ({
                   return (
                     <th key={w.id} className="py-3.5 px-4 text-right font-bold text-slate-700">
                       <div>{w.weekLabel}</div>
-                      <div className="text-[10px] text-slate-400 font-normal lowercase">
+                      <div className="text-xs text-slate-400 font-normal lowercase">
                         {wDays}d wd ({pct}%)
                       </div>
                     </th>
@@ -683,7 +683,7 @@ export const MonthlyPlanManager: React.FC<MonthlyPlanManagerProps> = ({
                       )[w.id];
                       return (
                         <div key={w.id} className="bg-white p-2 rounded border border-slate-200">
-                          <div className="text-slate-500 text-[11px]">W{w.weekNo} ({w.daysCount}d)</div>
+                          <div className="text-slate-500 text-xs">W{w.weekNo} ({w.daysCount}d)</div>
                           <div className="font-bold text-slate-900 font-mono mt-0.5">
                             {computed?.toLocaleString()}
                           </div>
@@ -758,7 +758,7 @@ export const MonthlyPlanManager: React.FC<MonthlyPlanManagerProps> = ({
                   <span className="text-xs font-semibold text-slate-700">
                     {selectedFile ? selectedFile.name : 'Click to select CSV or Excel file (.csv, .xlsx)'}
                   </span>
-                  <span className="text-[11px] text-slate-400">
+                  <span className="text-xs text-slate-400">
                     {selectedFile ? `${(selectedFile.size / 1024).toFixed(1)} KB` : 'Or drag and drop your file here'}
                   </span>
                 </label>
@@ -766,7 +766,7 @@ export const MonthlyPlanManager: React.FC<MonthlyPlanManagerProps> = ({
                   <button
                     type="button"
                     onClick={() => setSelectedFile(null)}
-                    className="mt-2 text-[11px] text-rose-600 hover:underline"
+                    className="mt-2 text-xs text-rose-600 hover:underline"
                   >
                     Clear selected file
                   </button>
@@ -793,7 +793,7 @@ export const MonthlyPlanManager: React.FC<MonthlyPlanManagerProps> = ({
                   <Info className="w-3.5 h-3.5 text-blue-600" />
                   Ingestion Rules:
                 </div>
-                <ul className="list-disc list-inside text-[11px] text-blue-800 space-y-0.5">
+                <ul className="list-disc list-inside text-xs text-blue-800 space-y-0.5">
                   <li>FG code must start with <strong>7</strong> (SAP Finished Goods rule).</li>
                   <li>Monthly target must be greater than 0.</li>
                   <li>Original file is stored and audited with batch ID.</li>

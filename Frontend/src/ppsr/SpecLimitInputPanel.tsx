@@ -84,7 +84,7 @@ export default function SpecLimitInputPanel({
       {/* Header */}
       <div className="flex items-center space-x-2 border-b border-teal-100 pb-2">
         <span className="w-2 h-2 rounded-full bg-teal-500 animate-pulse" />
-        <span className="text-[10px] font-black uppercase text-teal-800 font-mono tracking-wider">
+        <span className="text-xs font-black uppercase text-teal-800 font-mono tracking-wider">
           {title}
         </span>
       </div>
@@ -92,7 +92,7 @@ export default function SpecLimitInputPanel({
       {/* USL / LSL Inputs */}
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1">
-          <label className="block text-[10px] font-bold text-slate-500 uppercase font-mono">
+          <label className="block text-xs font-bold text-slate-500 uppercase font-mono">
             USL (Upper Spec Limit)
           </label>
           <input
@@ -104,7 +104,7 @@ export default function SpecLimitInputPanel({
           />
         </div>
         <div className="space-y-1">
-          <label className="block text-[10px] font-bold text-slate-500 uppercase font-mono">
+          <label className="block text-xs font-bold text-slate-500 uppercase font-mono">
             LSL (Lower Spec Limit)
           </label>
           <input
@@ -119,7 +119,7 @@ export default function SpecLimitInputPanel({
 
       {/* Validation error */}
       {validationError && (
-        <div className="flex items-center space-x-1.5 text-[10px] font-bold text-rose-600 font-mono bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5">
+        <div className="flex items-center space-x-1.5 text-xs font-bold text-rose-600 font-mono bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5">
           <AlertTriangle className="w-3 h-3 flex-shrink-0" />
           <span>{validationError}</span>
         </div>
@@ -127,7 +127,7 @@ export default function SpecLimitInputPanel({
 
       {/* Center Line display */}
       {!validationError && !isNaN(usl) && !isNaN(lsl) && (
-        <div className="flex items-center space-x-2 text-[10px] font-mono font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5">
+        <div className="flex items-center space-x-2 text-xs font-mono font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
           <span>Center Line (CL) = ({usl} + {lsl}) / 2 = {((usl + lsl) / 2).toFixed(2)}</span>
         </div>
@@ -135,7 +135,7 @@ export default function SpecLimitInputPanel({
 
       {/* Measurements Input */}
       <div className="space-y-1">
-        <label className="block text-[10px] font-bold text-slate-500 uppercase font-mono">
+        <label className="block text-xs font-bold text-slate-500 uppercase font-mono">
           Measurement Values (comma-separated)
         </label>
         <textarea
@@ -146,11 +146,11 @@ export default function SpecLimitInputPanel({
           className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800 font-mono focus:outline-none focus:ring-1 focus:ring-teal-300 resize-none"
         />
         <div className="flex items-center justify-between">
-          <span className="text-[9px] text-slate-400 font-mono">
+          <span className="text-xs text-slate-400 font-mono">
             {measurements.length} measurement{measurements.length !== 1 ? 's' : ''} entered
           </span>
           {parseError && (
-            <span className="text-[9px] text-amber-600 font-mono font-bold">
+            <span className="text-xs text-amber-600 font-mono font-bold">
               ⚠ {parseError}
             </span>
           )}
@@ -161,10 +161,10 @@ export default function SpecLimitInputPanel({
       {!validationError && measurements.length > 0 && (
         <div className="pt-2 border-t border-teal-100">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[10px] font-black uppercase text-slate-700 font-mono tracking-wider">
+            <span className="text-xs font-black uppercase text-slate-700 font-mono tracking-wider">
               Specification-Limit Trend Graph
             </span>
-            <span className="text-[9px] font-mono text-teal-700 font-bold bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
+            <span className="text-xs font-mono text-teal-700 font-bold bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
               Live Preview
             </span>
           </div>

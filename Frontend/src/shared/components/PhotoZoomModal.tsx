@@ -60,7 +60,7 @@ export default function PhotoZoomModal({
       <div className="w-full max-w-5xl flex items-center justify-between bg-slate-900/90 border border-slate-800 p-3 sm:p-4 rounded-2xl shadow-xl z-10 text-white">
         <div>
           <div className="flex items-center space-x-2">
-            <span className="bg-amber-500 text-slate-950 font-black text-[10px] uppercase font-mono px-2 py-0.5 rounded">
+            <span className="bg-amber-500 text-slate-950 font-black text-xs uppercase font-mono px-2 py-0.5 rounded">
               High-Res Photo Inspector
             </span>
             {subtitle && <span className="text-xs text-slate-400 font-mono hidden sm:inline">{subtitle}</span>}
@@ -150,7 +150,7 @@ export default function PhotoZoomModal({
       </div>
 
       {/* Bottom Keyboard Guide */}
-      <div className="w-full max-w-md bg-slate-900/80 border border-slate-800 rounded-xl px-4 py-2 text-center text-[11px] font-mono text-slate-400 flex items-center justify-around">
+      <div className="w-full max-w-md bg-slate-900/80 border border-slate-800 rounded-xl px-4 py-2 text-center text-xs font-mono text-slate-400 flex items-center justify-around">
         <span><strong className="text-white">+ / -</strong> Zoom</span>
         <span><strong className="text-white">R</strong> Rotate</span>
         <span><strong className="text-white">0</strong> Reset</span>

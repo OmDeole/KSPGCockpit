@@ -520,7 +520,7 @@ export const ComponentManager: React.FC = () => {
                     </td>
                     <td className="py-3 px-4 text-center">
                       <span
-                        className={`inline-block px-2 py-0.5 rounded text-[11px] font-semibold ${
+                        className={`inline-block px-2 py-0.5 rounded text-xs font-semibold ${
                           item.is_active
                             ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                             : 'bg-rose-50 text-rose-700 border border-rose-200'
@@ -615,7 +615,7 @@ export const ComponentManager: React.FC = () => {
                     placeholder="e.g. 100201"
                     className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 font-mono disabled:bg-slate-100 disabled:cursor-not-allowed"
                   />
-                  <div className="text-[10px] text-slate-400 mt-0.5">Cannot start with '7'</div>
+                  <div className="text-xs text-slate-400 mt-0.5">Cannot start with '7'</div>
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">

@@ -542,7 +542,7 @@ export const MobileScannerTerminal: React.FC<MobileScannerTerminalProps> = ({
                 <span>{isGerman ? 'Handheld Terminal' : 'Mobile Scanner Terminal'}</span>
               </h1>
             </div>
-            <p className="text-[10px] text-slate-400">
+            <p className="text-xs text-slate-400">
               {isGerman ? 'Live-Scan & Sofort-Erfassung' : 'Live Camera & Fast Dock Entry'}
             </p>
           </div>
@@ -558,7 +558,7 @@ export const MobileScannerTerminal: React.FC<MobileScannerTerminalProps> = ({
             title="Flip Camera (Front/Rear)"
           >
             <RefreshCw className="w-4 h-4" />
-            <span className="hidden sm:inline text-[10px] font-bold">Flip</span>
+            <span className="hidden sm:inline text-xs font-bold">Flip</span>
           </button>
 
           <button
@@ -571,7 +571,7 @@ export const MobileScannerTerminal: React.FC<MobileScannerTerminalProps> = ({
             title="Toggle Live Camera"
           >
             <Camera className="w-4 h-4" />
-            <span className="text-[10px]">{isCameraActive ? 'ON' : 'PAUSED'}</span>
+            <span className="text-xs">{isCameraActive ? 'ON' : 'PAUSED'}</span>
           </button>
 
           <button
@@ -698,7 +698,7 @@ export const MobileScannerTerminal: React.FC<MobileScannerTerminalProps> = ({
 
               {/* Viewfinder Guidance Label */}
               <div className="absolute bottom-3 left-0 right-0 text-center pointer-events-none">
-                <span className="px-3 py-1 bg-black/75 rounded-full text-[11px] font-mono text-emerald-300 backdrop-blur-xs border border-emerald-500/30">
+                <span className="px-3 py-1 bg-black/75 rounded-full text-xs font-mono text-emerald-300 backdrop-blur-xs border border-emerald-500/30">
                   {isGerman ? 'QR- / Barcode in den Rahmen halten' : 'Aim camera at Box / Part QR code'}
                 </span>
               </div>
@@ -788,7 +788,7 @@ export const MobileScannerTerminal: React.FC<MobileScannerTerminalProps> = ({
                       <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
                       <span>{isGerman ? `Kiste ${lastPackedBox.id} versiegelt!` : `Mother Box ${lastPackedBox.id} Sealed!`}</span>
                     </div>
-                    <p className="text-[11px] text-slate-300">
+                    <p className="text-xs text-slate-300">
                       {isGerman
                         ? 'Status: Im Lager Pune. Wechseln Sie zu Schritt 2 für den Werks-Versand.'
                         : 'Status: In Pune Warehouse Stock. Continue directly to Step 2 (Factory Dispatch) to link with SAP Invoice.'}
@@ -810,7 +810,7 @@ export const MobileScannerTerminal: React.FC<MobileScannerTerminalProps> = ({
 
                 <div className="bg-slate-800/60 border border-slate-700/70 rounded-2xl p-3.5 space-y-3">
                   <div className="space-y-1">
-                    <label className="text-[11px] text-slate-400 font-semibold block">
+                    <label className="text-xs text-slate-400 font-semibold block">
                       {isGerman ? 'Produkt für Kiste wählen:' : 'Select Product for Box:'}
                     </label>
                     <select
@@ -865,7 +865,7 @@ export const MobileScannerTerminal: React.FC<MobileScannerTerminalProps> = ({
                         setPackSerials(generated);
                         playScanBeep(true);
                       }}
-                      className="px-2.5 py-1 bg-indigo-900/60 hover:bg-indigo-900 text-indigo-300 border border-indigo-700 rounded-lg text-[10px] font-bold flex items-center gap-1"
+                      className="px-2.5 py-1 bg-indigo-900/60 hover:bg-indigo-900 text-indigo-300 border border-indigo-700 rounded-lg text-xs font-bold flex items-center gap-1"
                     >
                       <Sparkles className="w-3 h-3 text-indigo-400" />
                       <span>{isGerman ? 'Auto-Füllen' : 'Simulate Fill'}</span>
@@ -885,7 +885,7 @@ export const MobileScannerTerminal: React.FC<MobileScannerTerminalProps> = ({
                       {packSerials.map((s, idx) => (
                         <span
                           key={`${s}-${idx}`}
-                          className="px-2 py-0.5 bg-slate-800 border border-slate-700 rounded-md font-mono text-[10px] text-slate-200 flex items-center gap-1"
+                          className="px-2 py-0.5 bg-slate-800 border border-slate-700 rounded-md font-mono text-xs text-slate-200 flex items-center gap-1"
                         >
                           <span>{idx + 1}. {s}</span>
                           <button
@@ -919,7 +919,7 @@ export const MobileScannerTerminal: React.FC<MobileScannerTerminalProps> = ({
                     </div>
                     {lastDispatchedBatch.dispatchType === 'SISTER_CONCERN' ? (
                       <>
-                        <p className="text-[11px] text-slate-300">
+                        <p className="text-xs text-slate-300">
                           {isGerman
                             ? 'Status: Intransit / Schwestergesellschaft Lager. Jetzt am Tor der Schwestergesellschaft erfassen.'
                             : 'Status: Intransit / Sister Concern Warehouse. Next, switch to Sister Concern to receive truck at dock.'}
@@ -939,7 +939,7 @@ export const MobileScannerTerminal: React.FC<MobileScannerTerminalProps> = ({
                       </>
                     ) : (
                       <>
-                        <p className="text-[11px] text-slate-300">
+                        <p className="text-xs text-slate-300">
                           {isGerman
                             ? 'Direkt an OEM geliefert. Weiter zur Audit-Rückverfolgung.'
                             : 'Direct OEM dispatch completed. Proceed to Step 4 for full genealogy and pedigree audit.'}
@@ -965,12 +965,12 @@ export const MobileScannerTerminal: React.FC<MobileScannerTerminalProps> = ({
                     <span className="text-xs font-bold text-slate-300">
                       {isGerman ? 'Versand-Parameter' : 'Dispatch Parameters'}
                     </span>
-                    <span className="text-[11px] font-mono text-indigo-400">{dispatchInvoice}</span>
+                    <span className="text-xs font-mono text-indigo-400">{dispatchInvoice}</span>
                   </div>
 
                   {/* Customer Selection */}
                   <div className="space-y-1">
-                    <label className="text-[11px] text-slate-400 font-semibold block">
+                    <label className="text-xs text-slate-400 font-semibold block">
                       {isGerman ? 'Empfänger auswählen:' : 'Select Recipient:'}
                     </label>
                     <select
@@ -1003,7 +1003,7 @@ export const MobileScannerTerminal: React.FC<MobileScannerTerminalProps> = ({
                     <button
                       type="button"
                       onClick={() => setIsQuickPackOpen(true)}
-                      className="px-2.5 py-1.5 bg-blue-600/80 hover:bg-blue-600 text-white rounded-lg text-[11px] font-bold flex items-center gap-1 transition-colors"
+                      className="px-2.5 py-1.5 bg-blue-600/80 hover:bg-blue-600 text-white rounded-lg text-xs font-bold flex items-center gap-1 transition-colors"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>{isGerman ? '+ Neue Kiste' : '+ New Box'}</span>
@@ -1018,7 +1018,7 @@ export const MobileScannerTerminal: React.FC<MobileScannerTerminalProps> = ({
                           ? 'Halten Sie Kisten-QR-Codes nacheinander vor die Kamera'
                           : 'Scan multiple mother boxes in sequence'}
                       </p>
-                      <p className="text-[11px] text-slate-500">
+                      <p className="text-xs text-slate-500">
                         {isGerman
                           ? 'Jeder Scan wird sofort mit Signalton hinzugefügt'
                           : 'Each box is verified & added with sound and haptics'}
@@ -1034,14 +1034,14 @@ export const MobileScannerTerminal: React.FC<MobileScannerTerminalProps> = ({
                             className="bg-slate-800/80 border border-slate-700/80 rounded-xl p-2.5 flex items-center justify-between"
                           >
                             <div className="flex items-center gap-2.5">
-                              <span className="w-5 h-5 rounded-full bg-indigo-900 text-indigo-200 text-[10px] font-bold flex items-center justify-center">
+                              <span className="w-5 h-5 rounded-full bg-indigo-900 text-indigo-200 text-xs font-bold flex items-center justify-center">
                                 {index + 1}
                               </span>
                               <div>
                                 <span className="font-mono font-bold text-xs text-white block">
                                   {boxId}
                                 </span>
-                                <span className="text-[10px] text-slate-400">
+                                <span className="text-xs text-slate-400">
                                   {box?.productName || 'FG Parts'} · {box?.itemSerials.length || 0} pcs
                                 </span>
                               </div>
@@ -1076,7 +1076,7 @@ export const MobileScannerTerminal: React.FC<MobileScannerTerminalProps> = ({
                           : `Delivery Note ${lastSisterDispatchedBatch.scInvoiceNumber} Dispatched to OEM!`}
                       </span>
                     </div>
-                    <p className="text-[11px] text-slate-300">
+                    <p className="text-xs text-slate-300">
                       {isGerman
                         ? 'Ware ist an Endkunden geliefert. Weiter zu 4. Schnell-Audit zur Überprüfung.'
                         : 'Parts are delivered to European OEM customer. Proceed to Step 4 to audit full multi-tier chain.'}
@@ -1127,7 +1127,7 @@ export const MobileScannerTerminal: React.FC<MobileScannerTerminalProps> = ({
                     <h3 className="text-xs font-bold text-white">
                       {isGerman ? 'Transit-Kisten am Tor scannen' : 'Scan Arriving Transit Boxes at Dock'}
                     </h3>
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-xs text-slate-400">
                       {isGerman
                         ? 'Jeder Scan bucht die Mutterkiste sofort automatisch in das Lager der Schwestergesellschaft um.'
                         : 'Each scan automatically updates status from In Transit to In Warehouse of Sister Concern.'}
@@ -1136,7 +1136,7 @@ export const MobileScannerTerminal: React.FC<MobileScannerTerminalProps> = ({
                 ) : (
                   <div className="space-y-3">
                     <div className="space-y-1">
-                      <label className="text-[11px] text-slate-400 font-semibold block">
+                      <label className="text-xs text-slate-400 font-semibold block">
                         {isGerman ? 'Endkunden wählen:' : 'Final OEM Customer:'}
                       </label>
                       <select
@@ -1187,7 +1187,7 @@ export const MobileScannerTerminal: React.FC<MobileScannerTerminalProps> = ({
                     <p className="text-xs font-semibold text-slate-300">
                       {isGerman ? 'Teile- oder Kisten-QR scannen' : 'Scan Any Part or Box QR Code'}
                     </p>
-                    <p className="text-[11px] text-slate-500">
+                    <p className="text-xs text-slate-500">
                       {isGerman
                         ? 'Sofortige 4-Stufen-Rückverfolgung, Lieferschein und Chargenprüfung'
                         : 'Instant 4-stage genealogy, dispatch note, and containment status verification'}
@@ -1203,7 +1203,7 @@ export const MobileScannerTerminal: React.FC<MobileScannerTerminalProps> = ({
                       <button
                         type="button"
                         onClick={() => setAuditResult(null)}
-                        className="text-[11px] text-slate-400 hover:text-white underline"
+                        className="text-xs text-slate-400 hover:text-white underline"
                       >
                         {isGerman ? 'Neuer Scan' : 'Clear'}
                       </button>
@@ -1212,28 +1212,28 @@ export const MobileScannerTerminal: React.FC<MobileScannerTerminalProps> = ({
                     {auditResult.type === 'BOX' && (
                       <div className="space-y-2 text-xs">
                         <div>
-                          <span className="text-slate-400 text-[10px]">Mutterkiste:</span>
+                          <span className="text-slate-400 text-xs">Mutterkiste:</span>
                           <div className="font-mono font-bold text-white text-sm">{auditResult.data.id}</div>
                         </div>
                         <div>
-                          <span className="text-slate-400 text-[10px]">Produkt:</span>
+                          <span className="text-slate-400 text-xs">Produkt:</span>
                           <div className="font-bold text-slate-200">
                             {auditResult.data.productName} ({auditResult.data.partNumber})
                           </div>
                         </div>
                         <div>
-                          <span className="text-slate-400 text-[10px]">Status:</span>
+                          <span className="text-slate-400 text-xs">Status:</span>
                           <div className="font-semibold text-amber-300">{auditResult.data.status}</div>
                         </div>
                         <div>
-                          <span className="text-slate-400 text-[10px]">SAP Rechnung:</span>
+                          <span className="text-slate-400 text-xs">SAP Rechnung:</span>
                           <div className="font-mono text-slate-200">
                             {auditResult.data.factoryInvoiceNumber || '—'}
                           </div>
                         </div>
                         <div>
-                          <span className="text-slate-400 text-[10px]">Enthaltene Teile ({auditResult.data.itemSerials.length} Stk.):</span>
-                          <div className="max-h-24 overflow-y-auto font-mono text-[10px] text-slate-300 bg-slate-950 p-2 rounded-lg">
+                          <span className="text-slate-400 text-xs">Enthaltene Teile ({auditResult.data.itemSerials.length} Stk.):</span>
+                          <div className="max-h-24 overflow-y-auto font-mono text-xs text-slate-300 bg-slate-950 p-2 rounded-lg">
                             {auditResult.data.itemSerials.join(', ')}
                           </div>
                         </div>
@@ -1243,19 +1243,19 @@ export const MobileScannerTerminal: React.FC<MobileScannerTerminalProps> = ({
                     {auditResult.type === 'SERIAL' && (
                       <div className="space-y-2 text-xs">
                         <div>
-                          <span className="text-slate-400 text-[10px]">Teile-Seriennummer:</span>
+                          <span className="text-slate-400 text-xs">Teile-Seriennummer:</span>
                           <div className="font-mono font-bold text-emerald-300 text-sm">{auditResult.serial}</div>
                         </div>
                         <div>
-                          <span className="text-slate-400 text-[10px]">Zugeordnete Mutterkiste:</span>
+                          <span className="text-slate-400 text-xs">Zugeordnete Mutterkiste:</span>
                           <div className="font-mono font-bold text-white">{auditResult.parentBox.id}</div>
                         </div>
                         <div>
-                          <span className="text-slate-400 text-[10px]">Produkt:</span>
+                          <span className="text-slate-400 text-xs">Produkt:</span>
                           <div className="font-bold text-slate-200">{auditResult.parentBox.productName}</div>
                         </div>
                         <div>
-                          <span className="text-slate-400 text-[10px]">Aktueller Kistenstatus:</span>
+                          <span className="text-slate-400 text-xs">Aktueller Kistenstatus:</span>
                           <div className="font-semibold text-amber-300">{auditResult.parentBox.status}</div>
                         </div>
                       </div>
@@ -1320,7 +1320,7 @@ export const MobileScannerTerminal: React.FC<MobileScannerTerminalProps> = ({
             )}
 
             {terminalMode === 'sister' && sisterSubMode === 'inward' && (
-              <div className="text-center text-[11px] text-slate-400 font-semibold py-2">
+              <div className="text-center text-xs text-slate-400 font-semibold py-2">
                 {isGerman
                   ? '⚡ Sofort-Erfassung aktiv: Kisten werden beim Scannen direkt eingebucht'
                   : '⚡ Real-time intake active: scanning immediately books boxes into warehouse'}
@@ -1328,7 +1328,7 @@ export const MobileScannerTerminal: React.FC<MobileScannerTerminalProps> = ({
             )}
 
             {terminalMode === 'audit' && (
-              <div className="text-center text-[11px] text-slate-400 font-semibold py-2">
+              <div className="text-center text-xs text-slate-400 font-semibold py-2">
                 {isGerman
                   ? '🔍 Audit-Modus: Daten werden automatisch beim Zeigen der Kamera geladen'
                   : '🔍 Live Audit: point camera at any label to inspect genealogy'}

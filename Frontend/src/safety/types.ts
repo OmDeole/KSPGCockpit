@@ -49,6 +49,22 @@ export interface SafetyObservation {
   horizontalDeploymentArea?: string;
   horizontalDeploymentStatus?: 'Open' | 'Closed' | 'NA';
   coordinatorName?: string;
+  createdById?: string;
+  createdByUsername?: string;
+  isRestricted?: boolean;
+  reviewStatus?: SafetyReviewStatus;
+  submittedAt?: string;
+  clarificationRequestNote?: string;
+  clarificationRequestedBy?: string;
+  clarificationRequestedAt?: string;
+  clarificationResponse?: string;
+  clarificationEvidence?: string;
+  clarificationRespondedAt?: string;
+  assignedReviewers?: { username: string; name?: string }[];
+  reopenReason?: string;
+  reopenedAt?: string;
+  reopenedBy?: string;
+  committeeSummary?: SafetyCommitteeSummary;
   createdAt: string;
 }
 
@@ -79,6 +95,22 @@ export interface NearMissReport {
   closingDate?: string;
   status: 'Open' | 'In-Progress' | 'Closed';
   coordinatorName?: string;
+  createdById?: string;
+  createdByUsername?: string;
+  isRestricted?: boolean;
+  reviewStatus?: SafetyReviewStatus;
+  submittedAt?: string;
+  clarificationRequestNote?: string;
+  clarificationRequestedBy?: string;
+  clarificationRequestedAt?: string;
+  clarificationResponse?: string;
+  clarificationEvidence?: string;
+  clarificationRespondedAt?: string;
+  assignedReviewers?: { username: string; name?: string }[];
+  reopenReason?: string;
+  reopenedAt?: string;
+  reopenedBy?: string;
+  committeeSummary?: SafetyCommitteeSummary;
   createdAt: string;
 }
 
@@ -168,7 +200,102 @@ export interface AccidentReport {
   coordinatorNotes?: string;
   photoBefore?: string;
   photoAfter?: string;
+  createdById?: string;
+  createdByUsername?: string;
+  isRestricted?: boolean;
+  reviewStatus?: SafetyReviewStatus;
+  medicalClarificationRequested?: boolean;
+  medicalClarificationNote?: string;
+  medicalClarificationResponse?: string;
+  medicalClarificationRespondedAt?: string;
+  medicalRedacted?: boolean;
+  assignedReviewers?: { username: string; name?: string }[];
+  reopenReason?: string;
+  reopenedAt?: string;
+  reopenedBy?: string;
+  committeeSummary?: SafetyCommitteeSummary;
   createdAt: string;
 }
 
-export type UserPersona = 'operator' | 'coordinator' | 'doctor' | 'committee' | 'manager';
+export type SafetyRole = 'initiator' | 'committee' | 'coordinator' | 'medical_officer';
+
+export type SafetyReviewStatus =
+  | 'Draft'
+  | 'Submitted'
+  | 'Pending Committee Review'
+  | 'Clarification Requested'
+  | 'Changes Recommended'
+  | 'Approved'
+  | 'Rejected'
+  | 'Under Investigation'
+  | 'Closed';
+
+export type SafetyReviewDecision =
+  | 'Approve'
+  | 'Request Clarification'
+  | 'Recommend Changes'
+  | 'Reject';
+
+export interface SafetyCommitteeReview {
+  id: string;
+  recordType: 'observation' | 'nearmiss' | 'accident';
+  recordId: string;
+  reviewerUsername: string;
+  reviewerName: string;
+  decision: SafetyReviewDecision;
+  remarks: string;
+  decidedAt: string;
+}
+
+export interface SafetyCommitteePolicy {
+  key?: string;
+  quorumCount: number;
+  approvalRule: 'majority' | 'unanimous' | 'any_one';
+  decisionVisibility: 'transparent' | 'after_vote';
+  eligibleReviewers: { username: string; name?: string; department?: string }[];
+  updatedBy?: string;
+  updatedAt?: string;
+}
+
+export interface SafetyCommitteeSummary {
+  policy: {
+    quorumCount: number;
+    approvalRule: 'majority' | 'unanimous' | 'any_one';
+    decisionVisibility: 'transparent' | 'after_vote';
+  };
+  assignedReviewers: { username: string; name?: string }[];
+  totalVotes: number;
+  approveCount: number;
+  rejectCount: number;
+  clarificationCount: number;
+  changesCount: number;
+  requiredQuorum: number;
+  outcome: string;
+  canSeePeerDecisions: boolean;
+  myDecision: SafetyCommitteeReview | null;
+  reviews: SafetyCommitteeReview[];
+}
+
+export interface SafetyAuditLog {
+  id: string;
+  recordType: string;
+  recordId: string;
+  action: string;
+  actorUsername: string;
+  actorRole: string;
+  details: Record<string, any>;
+  timestamp: string;
+}
+
+export interface SafetyNotification {
+  id: string;
+  recipientUsername: string;
+  recipientRole: string;
+  recordType: string;
+  recordId: string;
+  message: string;
+  isRead: boolean;
+  createdAt: string;
+}
+
+export type UserPersona = 'operator' | 'initiator' | 'coordinator' | 'doctor' | 'medical_officer' | 'committee' | 'manager';

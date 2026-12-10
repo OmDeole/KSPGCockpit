@@ -172,7 +172,7 @@ export function PowerBiVisualCard({
               <div className="min-w-0">
                 <div className="flex items-center gap-2.5 flex-wrap">
                   {badge && (
-                    <span className={`${inModal ? 'text-xs px-2.5 py-1' : 'text-[9px] px-2 py-0.5'} font-mono font-black uppercase rounded-sm border whitespace-nowrap tracking-wider ${badgeColorMap[accentColor]}`}>
+                    <span className={`${inModal ? 'text-xs px-2.5 py-1' : 'text-xs px-2 py-0.5'} font-mono font-black uppercase rounded-sm border whitespace-nowrap tracking-wider ${badgeColorMap[accentColor]}`}>
                       {badge}
                     </span>
                   )}
@@ -181,7 +181,7 @@ export function PowerBiVisualCard({
                   </h3>
                 </div>
                 {subtitle && (
-                  <p className={`${inModal ? 'text-xs sm:text-sm mt-1' : 'text-[10px] mt-0.5'} font-medium truncate ${darkTheme ? 'text-slate-400' : 'text-[#475569]'}`}>
+                  <p className={`${inModal ? 'text-xs sm:text-sm mt-1' : 'text-xs mt-0.5'} font-medium truncate ${darkTheme ? 'text-slate-400' : 'text-[#475569]'}`}>
                     {subtitle}
                   </p>
                 )}
@@ -190,7 +190,7 @@ export function PowerBiVisualCard({
               {/* Interactive Hierarchy Controls (↑ Drill Up, ↓ Drill Mode, ⇊ Next Level, ⛶ Fullscreen Popup) */}
               <div className="flex items-center gap-2 shrink-0 flex-wrap">
                 {hasDrillControls && (
-                  <div className={`flex items-center rounded-md p-0.5 ${inModal ? 'text-xs' : 'text-[10px]'} font-mono font-bold border ${
+                  <div className={`flex items-center rounded-md p-0.5 ${inModal ? 'text-xs' : 'text-xs'} font-mono font-bold border ${
                     darkTheme ? 'bg-[#050D1A] border-slate-700' : 'bg-white border-[#CBD5E1]'
                   }`}>
                     {/* ↑ Drill Up */}
@@ -267,7 +267,7 @@ export function PowerBiVisualCard({
                   type="button"
                   onClick={() => setIsFocused(!isFocused)}
                   title={isFocused ? 'Exit Full Screen View' : 'Expand Visual to Full Screen'}
-                  className={`${inModal ? 'px-3.5 py-1.5 text-xs' : 'px-2 py-1 text-[10px]'} rounded-md border font-mono font-bold flex items-center gap-1.5 transition cursor-pointer ${
+                  className={`${inModal ? 'px-3.5 py-1.5 text-xs' : 'px-2 py-1 text-xs'} rounded-md border font-mono font-bold flex items-center gap-1.5 transition cursor-pointer ${
                     darkTheme
                       ? 'bg-[#050D1A] border-slate-700 text-slate-200 hover:text-white hover:bg-slate-800'
                       : 'bg-white border-[#CBD5E1] text-[#051C2C] hover:bg-[#F1F5F9]'
@@ -290,11 +290,11 @@ export function PowerBiVisualCard({
 
             {/* Interactive Drill Breadcrumb Bar */}
             {drillBreadcrumbs.length > 0 && (
-              <div className={`${inModal ? 'px-6 py-2.5 text-xs' : 'px-4 py-1.5 text-[10px]'} border-b flex items-center justify-between gap-2 font-mono overflow-x-auto ${
+              <div className={`${inModal ? 'px-6 py-2.5 text-xs' : 'px-4 py-1.5 text-xs'} border-b flex items-center justify-between gap-2 font-mono overflow-x-auto ${
                 darkTheme ? 'bg-[#081322] border-slate-800 text-slate-300' : 'bg-[#F1F5F9] border-[#E2E8F0] text-[#334155]'
               }`}>
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className={`${inModal ? 'text-xs' : 'text-[9px]'} font-black uppercase mr-1 flex items-center gap-1 ${
+                  <span className={`${inModal ? 'text-xs' : 'text-xs'} font-black uppercase mr-1 flex items-center gap-1 ${
                     darkTheme ? 'text-sky-400' : 'text-[#005EB8]'
                   }`}>
                     <Layers className={inModal ? 'w-4 h-4' : 'w-3 h-3'} />
@@ -325,7 +325,7 @@ export function PowerBiVisualCard({
                     );
                   })}
                 </div>
-                <span className={`${inModal ? 'text-xs' : 'text-[9px]'} font-bold opacity-75 whitespace-nowrap`}>
+                <span className={`${inModal ? 'text-xs' : 'text-xs'} font-bold opacity-75 whitespace-nowrap`}>
                   Level {drillLevel + 1} of {maxDrillLevel + 1}
                 </span>
               </div>
@@ -339,7 +339,7 @@ export function PowerBiVisualCard({
 
           {/* Compact Analytical Takeaway Footer */}
           {(insightText || insightHighlight) && (
-            <div className={`${inModal ? 'px-6 py-3.5 text-xs sm:text-sm' : 'px-4 py-2 text-[10px]'} border-t flex items-center justify-between gap-2 shrink-0 ${
+            <div className={`${inModal ? 'px-6 py-3.5 text-xs sm:text-sm' : 'px-4 py-2 text-xs'} border-t flex items-center justify-between gap-2 shrink-0 ${
               darkTheme ? 'bg-[#07111E] border-slate-800 text-slate-300' : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#334155]'
             }`}>
               <div className="flex items-center gap-2 min-w-0">
@@ -347,7 +347,7 @@ export function PowerBiVisualCard({
                 <span className="truncate font-semibold">{insightText}</span>
               </div>
               {insightHighlight && (
-                <span className={`font-mono font-black ${inModal ? 'px-3.5 py-1 text-xs' : 'px-2.5 py-0.5 text-[10px]'} rounded-xs border whitespace-nowrap shrink-0 tabular-nums ${
+                <span className={`font-mono font-black ${inModal ? 'px-3.5 py-1 text-xs' : 'px-2.5 py-0.5 text-xs'} rounded-xs border whitespace-nowrap shrink-0 tabular-nums ${
                   darkTheme ? 'bg-slate-800 text-emerald-300 border-slate-700' : 'bg-[#051C2C] text-white border-[#051C2C]'
                 }`}>
                   {insightHighlight}
@@ -611,7 +611,7 @@ export function SfcModuleStandardDrillBoard({
       }`}>
         <div>
           <div className="flex items-center gap-2 flex-wrap">
-            <span className={`text-[10px] font-mono font-black uppercase px-2.5 py-0.5 rounded-xs tracking-wider ${
+            <span className={`text-xs font-mono font-black uppercase px-2.5 py-0.5 rounded-xs tracking-wider ${
               darkTheme ? 'bg-sky-500 text-slate-950' : 'bg-[#051C2C] text-white'
             }`}>
               {moduleBadge} · EXECUTIVE ANALYTICS SUITE
@@ -620,7 +620,7 @@ export function SfcModuleStandardDrillBoard({
               <button
                 type="button"
                 onClick={handleResetAll}
-                className="text-[10px] font-mono font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-2.5 py-0.5 rounded-xs flex items-center gap-1 cursor-pointer transition whitespace-nowrap"
+                className="text-xs font-mono font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-2.5 py-0.5 rounded-xs flex items-center gap-1 cursor-pointer transition whitespace-nowrap"
               >
                 <RotateCcw className="w-3 h-3" />
                 <span>Reset Filters &amp; Drill</span>
@@ -630,14 +630,14 @@ export function SfcModuleStandardDrillBoard({
           <h3 className={`text-sm sm:text-base font-black uppercase tracking-tight mt-1 ${darkTheme ? 'text-white' : 'text-[#051C2C]'}`}>
             {moduleTitle}
           </h3>
-          <p className={`text-[11px] font-medium ${darkTheme ? 'text-slate-400' : 'text-[#475569]'}`}>
+          <p className={`text-xs font-medium ${darkTheme ? 'text-slate-400' : 'text-[#475569]'}`}>
             {moduleSubtitle}
           </p>
         </div>
 
         {/* Right Controls: Chiclet Slicers & Theme Switcher */}
         <div className="flex items-center gap-2 flex-wrap">
-          <div className={`flex items-center rounded-lg p-0.5 border text-[10px] font-mono font-bold ${
+          <div className={`flex items-center rounded-lg p-0.5 border text-xs font-mono font-bold ${
             darkTheme ? 'bg-[#0f1f35] border-slate-700' : 'bg-white border-[#CBD5E1]'
           }`}>
             {(['ALL', 'Completed', 'In-Progress', 'Open'] as const).map(st => (
@@ -663,7 +663,7 @@ export function SfcModuleStandardDrillBoard({
           <button
             type="button"
             onClick={() => setDarkTheme(!darkTheme)}
-            className={`px-2.5 py-1.5 rounded-lg border text-[10px] font-mono font-bold cursor-pointer transition whitespace-nowrap ${
+            className={`px-2.5 py-1.5 rounded-lg border text-xs font-mono font-bold cursor-pointer transition whitespace-nowrap ${
               darkTheme
                 ? 'bg-slate-800 text-sky-300 border-slate-700 hover:bg-slate-700'
                 : 'bg-white text-[#051C2C] border-[#CBD5E1] hover:bg-slate-50'
@@ -702,7 +702,7 @@ export function SfcModuleStandardDrillBoard({
                 }`}
               >
                 <div className="min-w-0">
-                  <span className={`text-[9px] font-mono font-black uppercase px-2 py-0.5 rounded-xs inline-block ${
+                  <span className={`text-xs font-mono font-black uppercase px-2 py-0.5 rounded-xs inline-block ${
                     idx === 0
                       ? 'bg-[#051C2C] text-[#FBBF24]'
                       : idx === 1
@@ -714,7 +714,7 @@ export function SfcModuleStandardDrillBoard({
                   <h4 className={`text-xs font-black truncate mt-1 ${darkTheme ? 'text-white' : 'text-[#051C2C]'}`}>
                     {topper.name}
                   </h4>
-                  <span className={`text-[10px] font-mono block truncate ${darkTheme ? 'text-slate-400' : 'text-[#475569]'}`}>
+                  <span className={`text-xs font-mono block truncate ${darkTheme ? 'text-slate-400' : 'text-[#475569]'}`}>
                     Zone: {topper.dept}
                   </span>
                 </div>
@@ -722,7 +722,7 @@ export function SfcModuleStandardDrillBoard({
                   <span className={`text-base font-black block ${darkTheme ? 'text-sky-400' : 'text-[#005EB8]'}`}>
                     {topper.count} Logs
                   </span>
-                  <span className={`text-[10px] font-bold block ${darkTheme ? 'text-emerald-400' : 'text-[#0D9488]'}`}>
+                  <span className={`text-xs font-bold block ${darkTheme ? 'text-emerald-400' : 'text-[#0D9488]'}`}>
                     {metricLabel}: {metricFormatter(topper.metricDisplay)}
                   </span>
                 </div>
@@ -938,7 +938,7 @@ export function SfcModuleStandardDrillBoard({
                       type="button"
                       onClick={() => setSelectedL3(prev => (prev === cat.name ? null : cat.name))}
                       className={`w-full flex items-center justify-between ${
-                        isExpanded ? 'px-4 py-3 rounded-xl text-sm' : 'px-2.5 py-1 rounded text-[11px]'
+                        isExpanded ? 'px-4 py-3 rounded-xl text-sm' : 'px-2.5 py-1 rounded text-xs'
                       } font-mono transition cursor-pointer border ${
                         isSelected
                           ? 'bg-[#051C2C] text-white border-[#051C2C] font-black'
@@ -958,7 +958,7 @@ export function SfcModuleStandardDrillBoard({
                           </div>
                         )}
                         <span className="font-black">{cat.count}</span>
-                        <span className={`${isExpanded ? 'text-xs' : 'text-[10px]'} opacity-75`}>({cat.pct}%)</span>
+                        <span className={`${isExpanded ? 'text-xs' : 'text-xs'} opacity-75`}>({cat.pct}%)</span>
                       </div>
                     </button>
                   );

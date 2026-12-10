@@ -216,7 +216,7 @@ export default function AccidentFishboneDiagram({
       {/* Top Header Bar (Inspired by PPSR Ishikawa Engine) */}
       <div className="relative flex flex-wrap items-center justify-between border-b border-slate-200 pb-3 mb-3 gap-2">
         <div className="flex items-center space-x-2.5">
-          <span className="text-[10px] font-black tracking-widest text-indigo-700 uppercase font-mono bg-indigo-50 px-2.5 py-1 rounded-md border border-indigo-200">
+          <span className="text-xs font-black tracking-widest text-indigo-700 uppercase font-mono bg-indigo-50 px-2.5 py-1 rounded-md border border-indigo-200">
             PPSR-Style Fishbone Engine
           </span>
           <h3 className="text-xs sm:text-sm font-black text-slate-900 uppercase tracking-tight">
@@ -224,7 +224,7 @@ export default function AccidentFishboneDiagram({
           </h3>
         </div>
 
-        <div className="flex items-center space-x-2 font-mono text-[10px]">
+        <div className="flex items-center space-x-2 font-mono text-xs">
           <span className="px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-bold">
             {totalIdentified} Active Cause{totalIdentified === 1 ? '' : 's'} Identified
           </span>
@@ -581,12 +581,12 @@ export default function AccidentFishboneDiagram({
       {!compact && (
         <div className="relative mt-4 border-t border-slate-200 pt-3">
           <div className="flex items-center justify-between mb-2.5">
-            <h4 className="text-[10px] font-black text-slate-600 uppercase tracking-widest font-mono">
+            <h4 className="text-xs font-black text-slate-600 uppercase tracking-widest font-mono">
               {interactive
                 ? 'Interactive 6-Category Cause Matrix (Click any cause to toggle on Fishbone)'
                 : 'Detailed 6-Category Cause Matrix'}
             </h4>
-            <div className="flex items-center space-x-3 text-[9px] font-mono text-slate-500">
+            <div className="flex items-center space-x-3 text-xs font-mono text-slate-500">
               <span className="flex items-center space-x-1">
                 <span className="w-2 h-2 rounded-full bg-slate-900 inline-block" />
                 <span>● Identified Cause</span>
@@ -613,7 +613,7 @@ export default function AccidentFishboneDiagram({
                   style={{ borderLeftWidth: '3.5px', borderLeftColor: cat.color }}
                 >
                   <div className="flex items-center justify-between mb-1.5 pb-1 border-b border-slate-100">
-                    <span className="text-[9px] font-black tracking-tight text-slate-900 uppercase font-mono truncate">
+                    <span className="text-xs font-black tracking-tight text-slate-900 uppercase font-mono truncate">
                       {cat.shortTitle}
                     </span>
                     <span
