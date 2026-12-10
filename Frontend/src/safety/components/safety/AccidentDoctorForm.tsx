@@ -1,23 +1,16 @@
 import React, { useState } from 'react';
 import { AccidentReport } from '../../types';
-import { Camera, Upload, Check, Stethoscope, AlertOctagon, X, UserCheck, HeartPulse } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import { CameraModal } from '../../../ui';
+import { accidentPresets } from '../../../lib/safetyPresets';
+import AccidentDoctorClinicalSection from './AccidentDoctorClinicalSection';
+import SafetyPhotoCaptureGrid from './SafetyPhotoCaptureGrid';
 
 interface AccidentDoctorFormProps {
   onAddAccident: (acc: Partial<AccidentReport>) => Promise<void>;
   onCancel: () => void;
   onSuccess?: () => void;
 }
-
-// Preset SVGs for mock Accident images
-const accidentPresets = {
-  thumbCutBefore: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="250" viewBox="0 0 400 250"><rect width="100%" height="100%" fill="%23fff1f2"/><g stroke="%23e11d48" stroke-width="2" fill="none"><path d="M160,180 C160,110 170,80 190,80 C205,80 210,105 210,130 L210,180" stroke="%23be123c" stroke-width="4"/><path d="M175,100 L195,115" stroke="%23e11d48" stroke-width="4"/><circle cx="185" cy="110" r="5" fill="%23e11d48"/><path d="M170,140 Q150,150 140,165" stroke="%23e11d48" stroke-width="3"/></g><text x="200" y="215" font-family="sans-serif" font-weight="bold" font-size="12" fill="%23be123c" text-anchor="middle">CUT INJURY ON LEFT THUMB - SHARP EDGE</text><rect x="15" y="15" width="90" height="25" rx="5" fill="%23e11d48"/><text x="60" y="32" font-family="sans-serif" font-weight="bold" font-size="10" fill="white" text-anchor="middle">BEFORE</text></svg>`,
-  thumbCutAfter: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="250" viewBox="0 0 400 250"><rect width="100%" height="100%" fill="%23f0fdf4"/><g stroke="%2316a34a" stroke-width="2" fill="none"><path d="M160,180 C160,110 170,80 190,80 C205,80 210,105 210,130 L210,180" stroke="%2315803d" stroke-width="4"/><rect x="175" y="90" width="30" height="35" rx="4" fill="%23ffffff" stroke="%2316a34a" stroke-width="2"/><line x1="180" y1="107" x2="200" y2="107" stroke="%23e11d48" stroke-width="3"/><line x1="190" y1="97" x2="190" y2="117" stroke="%23e11d48" stroke-width="3"/><path d="M190,40 L197,47 L210,34" stroke="%2315803d" stroke-width="4"/></g><text x="200" y="215" font-family="sans-serif" font-weight="bold" font-size="12" fill="%2315803d" text-anchor="middle">OHC ANTISEPTIC DRESSING &amp; LEVEL 5 CUT GLOVE</text><rect x="15" y="15" width="90" height="25" rx="5" fill="%2316a34a"/><text x="60" y="32" font-family="sans-serif" font-weight="bold" font-size="10" fill="white" text-anchor="middle">AFTER</text></svg>`,
-  ankleSprainBefore: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="250" viewBox="0 0 400 250"><rect width="100%" height="100%" fill="%23fff1f2"/><g stroke="%23e11d48" stroke-width="2" fill="none"><ellipse cx="200" cy="180" rx="70" ry="15" fill="%23fecdd3" stroke="%23e11d48" stroke-width="2"/><path d="M170,70 L185,150 L230,170" stroke="%23881337" stroke-width="6" stroke-linecap="round"/><circle cx="185" cy="150" r="14" fill="%23fca5a5" stroke="%23e11d48" stroke-width="2"/><text x="185" y="155" font-family="sans-serif" font-weight="bold" font-size="12" fill="%23881337" text-anchor="middle">⚡</text></g><text x="200" y="220" font-family="sans-serif" font-weight="bold" font-size="12" fill="%23be123c" text-anchor="middle">ANKLE SLIP ON HYDRAULIC OIL FILM</text><rect x="15" y="15" width="90" height="25" rx="5" fill="%23e11d48"/><text x="60" y="32" font-family="sans-serif" font-weight="bold" font-size="10" fill="white" text-anchor="middle">BEFORE</text></svg>`,
-  ankleSprainAfter: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="250" viewBox="0 0 400 250"><rect width="100%" height="100%" fill="%23f0fdf4"/><g stroke="%2316a34a" stroke-width="2" fill="none"><path d="M170,70 L185,150 L230,170" stroke="%2315803d" stroke-width="6" stroke-linecap="round"/><rect x="175" y="130" width="35" height="35" rx="6" fill="%23bbf7d0" stroke="%2315803d" stroke-width="2"/><path d="M190,50 L197,57 L210,44" stroke="%2315803d" stroke-width="4"/></g><text x="200" y="220" font-family="sans-serif" font-weight="bold" font-size="12" fill="%2315803d" text-anchor="middle">CRAPE BANDAGE APPLIED &amp; ANTI-SKID MATTING</text><rect x="15" y="15" width="90" height="25" rx="5" fill="%2316a34a"/><text x="60" y="32" font-family="sans-serif" font-weight="bold" font-size="10" fill="white" text-anchor="middle">AFTER</text></svg>`,
-  genericBefore: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="250" viewBox="0 0 400 250"><rect width="100%" height="100%" fill="%23fff1f2"/><rect x="50" y="50" width="300" height="150" rx="8" fill="none" stroke="%23fb7185" stroke-width="2" stroke-dasharray="6,6"/><circle cx="200" cy="120" r="30" fill="%23fecdd3"/><text x="200" y="125" font-family="sans-serif" font-weight="bold" font-size="18" fill="%23e11d48" text-anchor="middle">🚑</text><text x="200" y="175" font-family="sans-serif" font-size="12" font-weight="bold" fill="%239f1239" text-anchor="middle">BEFORE: ACCIDENT / INJURY PHOTO</text></svg>`,
-  genericAfter: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="250" viewBox="0 0 400 250"><rect width="100%" height="100%" fill="%23f0fdf4"/><rect x="50" y="50" width="300" height="150" rx="8" fill="none" stroke="%234ade80" stroke-width="2" stroke-dasharray="6,6"/><circle cx="200" cy="120" r="30" fill="%23bbf7d0"/><path d="M190,120 L197,127 L210,114" stroke="%2316a34a" stroke-width="4" fill="none"/><text x="200" y="175" font-family="sans-serif" font-size="12" font-weight="bold" fill="%2315803d" text-anchor="middle">AFTER: MEDICAL TREATMENT PHOTO</text></svg>`
-};
 
 export default function AccidentDoctorForm({ onAddAccident, onCancel, onSuccess }: AccidentDoctorFormProps) {
   // Section 1: General & Incident Details (Attachment 3 Page 01)
@@ -513,266 +506,37 @@ export default function AccidentDoctorForm({ onAddAccident, onCancel, onSuccess 
 
         </div>
 
-        {/* SECTION 3: THIS SECTION TO BE FILLED BY MEDICAL OFFICER (Doctor Section from Attachment 3) */}
-        <div className="border-2 border-indigo-200 bg-indigo-50/40 rounded-xl p-5 space-y-4">
-          <div className="flex items-center justify-between border-b border-indigo-200 pb-2">
-            <div className="flex items-center space-x-2">
-              <HeartPulse className="w-5 h-5 text-indigo-600" />
-              <h3 className="text-xs font-bold text-indigo-950 uppercase tracking-wider">
-                THIS SECTION TO BE FILLED BY MEDICAL OFFICER (Doctor / OHC)
-              </h3>
-            </div>
-            <span className="text-xs font-bold bg-indigo-100 text-indigo-800 border border-indigo-300 px-2.5 py-0.5 rounded-full font-mono uppercase tracking-wider">
-              Doctor Verified
-            </span>
-          </div>
+        <AccidentDoctorClinicalSection
+          bodyPartInjured={bodyPartInjured}
+          setBodyPartInjured={setBodyPartInjured}
+          natureOfInjury={natureOfInjury}
+          setNatureOfInjury={setNatureOfInjury}
+          treatmentGiven={treatmentGiven}
+          setTreatmentGiven={setTreatmentGiven}
+          injuredSentHospital={injuredSentHospital}
+          setInjuredSentHospital={setInjuredSentHospital}
+          resumedDutyDate={resumedDutyDate}
+          setResumedDutyDate={setResumedDutyDate}
+          mandaysLost={mandaysLost}
+          setMandaysLost={setMandaysLost}
+          medicalOfficerName={medicalOfficerName}
+          setMedicalOfficerName={setMedicalOfficerName}
+        />
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-              <label className="block text-xs font-bold text-indigo-900 uppercase tracking-wider mb-1 font-mono">
-                Body Part Injured <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="text"
-                value={bodyPartInjured}
-                onChange={(e) => setBodyPartInjured(e.target.value)}
-                className="w-full bg-white border border-indigo-300 rounded-lg px-3 py-1.5 text-sm font-bold text-indigo-950"
-                placeholder="e.g. LEFT HAND THUMB"
-                required
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-indigo-900 uppercase tracking-wider mb-1 font-mono">
-                Nature of Injury <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="text"
-                value={natureOfInjury}
-                onChange={(e) => setNatureOfInjury(e.target.value)}
-                className="w-full bg-white border border-indigo-300 rounded-lg px-3 py-1.5 text-sm font-bold text-indigo-950"
-                placeholder="e.g. CUT INJURY, SPRAIN, BURN"
-                required
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-indigo-900 uppercase tracking-wider mb-1 font-mono">
-                What Treatment Given at O.H.C.
-              </label>
-              <input
-                type="text"
-                value={treatmentGiven}
-                onChange={(e) => setTreatmentGiven(e.target.value)}
-                className="w-full bg-white border border-indigo-300 rounded-lg px-3 py-1.5 text-sm"
-                placeholder="e.g. CLEANING & DRESSING, TETANUS"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 pt-1">
-            <div>
-              <label className="block text-xs font-bold text-indigo-900 uppercase tracking-wider mb-1 font-mono">
-                Injured Sent to Hospital?
-              </label>
-              <input
-                type="text"
-                value={injuredSentHospital}
-                onChange={(e) => setInjuredSentHospital(e.target.value)}
-                className="w-full bg-white border border-indigo-300 rounded-lg px-3 py-1.5 text-sm"
-                placeholder="Hospital Name or N/A"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-indigo-900 uppercase tracking-wider mb-1 font-mono">
-                Resumed Duty Date
-              </label>
-              <input
-                type="text"
-                value={resumedDutyDate}
-                onChange={(e) => setResumedDutyDate(e.target.value)}
-                className="w-full bg-white border border-indigo-300 rounded-lg px-3 py-1.5 text-sm"
-                placeholder="e.g. JOINED SAME SHIFT"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-indigo-900 uppercase tracking-wider mb-1 font-mono">
-                Mandays Lost
-              </label>
-              <input
-                type="number"
-                min="0"
-                value={mandaysLost}
-                onChange={(e) => setMandaysLost(parseInt(e.target.value) || 0)}
-                className="w-full bg-white border border-indigo-300 rounded-lg px-3 py-1.5 text-sm font-bold"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-indigo-900 uppercase tracking-wider mb-1 font-mono">
-                Doctor Name <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="text"
-                value={medicalOfficerName}
-                onChange={(e) => setMedicalOfficerName(e.target.value)}
-                className="w-full bg-white border border-indigo-300 rounded-lg px-3 py-1.5 text-sm font-bold text-indigo-950"
-                placeholder="Dr. Arjun Choudhary"
-                required
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Compulsory Photo Upload Block (Exact Kaizen standard) */}
-        <div className="border border-slate-200 rounded-xl p-5 bg-slate-50 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-200 pb-2 gap-2">
-            <div>
-              <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center space-x-1.5">
-                <span>📸 BEFORE &amp; AFTER VISUAL PROOF DOCUMENTATION</span>
-                <span className="text-red-500 font-bold text-sm">*</span>
-              </h3>
-            </div>
-            <span className="text-xs font-bold text-red-700 bg-red-100 border border-red-200 px-2.5 py-0.5 rounded-full font-mono uppercase tracking-wider shrink-0">
-              Compulsory Photos Required
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            
-            {/* Before Photo */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-2">
-                  <span className="text-xs font-semibold text-slate-700 uppercase font-mono">Photo: BEFORE (Injury / Incident Site)</span>
-                  {photoBefore && photoBefore !== accidentPresets.genericBefore ? (
-                    <span className="text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 px-1.5 py-0.5 rounded font-mono">
-                      ✓ Attached
-                    </span>
-                  ) : (
-                    <span className="text-xs font-bold bg-red-100 text-red-800 border border-red-300 px-1.5 py-0.5 rounded font-mono animate-pulse">
-                      ⚠️ Required *
-                    </span>
-                  )}
-                </div>
-                <div className="flex items-center space-x-3">
-                  <button
-                    type="button"
-                    onClick={() => setCameraTarget('before')}
-                    className="text-xs font-bold text-emerald-600 hover:text-emerald-800 flex items-center space-x-1 cursor-pointer"
-                  >
-                    <Camera className="w-3.5 h-3.5" />
-                    <span>Take Photo</span>
-                  </button>
-                  <label className="cursor-pointer text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center space-x-1">
-                    <Upload className="w-3.5 h-3.5" />
-                    <span>Upload Image</span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) => handlePhotoUpload(e, 'before')}
-                      className="hidden"
-                    />
-                  </label>
-                </div>
-              </div>
-              <div className={`bg-white border rounded-xl overflow-hidden aspect-video relative flex items-center justify-center p-2 group shadow-inner transition ${
-                photoBefore && photoBefore !== accidentPresets.genericBefore
-                  ? 'border-emerald-300 ring-2 ring-emerald-500/10'
-                  : 'border-red-300 bg-red-50/20'
-              }`}>
-                <img
-                  src={photoBefore}
-                  alt="Accident Injury / Site Before"
-                  className="max-h-full max-w-full object-contain rounded"
-                />
-                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-all gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setCameraTarget('before')}
-                    className="text-xs text-white font-bold bg-emerald-600 hover:bg-emerald-700 px-3 py-1.5 rounded-lg border border-white/20 cursor-pointer"
-                  >
-                    Take Photo
-                  </button>
-                  <label className="cursor-pointer text-xs text-white font-bold bg-slate-900/80 hover:bg-slate-800 px-3 py-1.5 rounded-lg border border-white/20">
-                    Upload Photo
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) => handlePhotoUpload(e, 'before')}
-                      className="hidden"
-                    />
-                  </label>
-                </div>
-              </div>
-            </div>
-
-            {/* After Photo */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-2">
-                  <span className="text-xs font-semibold text-slate-700 uppercase font-mono">Photo: AFTER (Medical Treatment / Guard)</span>
-                  {photoAfter && photoAfter !== accidentPresets.genericAfter ? (
-                    <span className="text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 px-1.5 py-0.5 rounded font-mono">
-                      ✓ Attached
-                    </span>
-                  ) : (
-                    <span className="text-xs font-bold bg-red-100 text-red-800 border border-red-300 px-1.5 py-0.5 rounded font-mono animate-pulse">
-                      ⚠️ Required *
-                    </span>
-                  )}
-                </div>
-                <div className="flex items-center space-x-3">
-                  <button
-                    type="button"
-                    onClick={() => setCameraTarget('after')}
-                    className="text-xs font-bold text-emerald-600 hover:text-emerald-800 flex items-center space-x-1 cursor-pointer"
-                  >
-                    <Camera className="w-3.5 h-3.5" />
-                    <span>Take Photo</span>
-                  </button>
-                  <label className="cursor-pointer text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center space-x-1">
-                    <Upload className="w-3.5 h-3.5" />
-                    <span>Upload Image</span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) => handlePhotoUpload(e, 'after')}
-                      className="hidden"
-                    />
-                  </label>
-                </div>
-              </div>
-              <div className={`bg-white border rounded-xl overflow-hidden aspect-video relative flex items-center justify-center p-2 group shadow-inner transition ${
-                photoAfter && photoAfter !== accidentPresets.genericAfter
-                  ? 'border-emerald-300 ring-2 ring-emerald-500/10'
-                  : 'border-red-300 bg-red-50/20'
-              }`}>
-                <img
-                  src={photoAfter}
-                  alt="Medical Treatment After"
-                  className="max-h-full max-w-full object-contain rounded"
-                />
-                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-all gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setCameraTarget('after')}
-                    className="text-xs text-white font-bold bg-emerald-600 hover:bg-emerald-700 px-3 py-1.5 rounded-lg border border-white/20 cursor-pointer"
-                  >
-                    Take Photo
-                  </button>
-                  <label className="cursor-pointer text-xs text-white font-bold bg-slate-900/80 hover:bg-slate-800 px-3 py-1.5 rounded-lg border border-white/20">
-                    Upload Photo
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) => handlePhotoUpload(e, 'after')}
-                      className="hidden"
-                    />
-                  </label>
-                </div>
-              </div>
-            </div>
-
-          </div>
-        </div>
+        <SafetyPhotoCaptureGrid
+          title="📸 BEFORE & AFTER VISUAL PROOF DOCUMENTATION"
+          showCompulsoryBadge
+          beforeLabel="Photo: BEFORE (Injury / Incident Site)"
+          afterLabel="Photo: AFTER (Medical Treatment / Guard)"
+          beforeAlt="Accident Injury / Site Before"
+          afterAlt="Medical Treatment After"
+          photoBefore={photoBefore}
+          photoAfter={photoAfter}
+          defaultBefore={accidentPresets.genericBefore}
+          defaultAfter={accidentPresets.genericAfter}
+          onOpenCamera={setCameraTarget}
+          onPhotoUpload={handlePhotoUpload}
+        />
 
         {/* Footer Actions */}
         <div className="flex flex-col sm:flex-row items-center justify-between pt-4 border-t border-slate-200 gap-3">

@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { SafetyObservation } from '../../types';
-import { Camera, Upload, Check, AlertTriangle, ShieldCheck, X } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import { CameraModal } from '../../../ui';
+import { safetyPresets } from '../../../lib/safetyPresets';
+import SafetyPhotoCaptureGrid from './SafetyPhotoCaptureGrid';
 
 interface SafetyObservationFormProps {
   onAddObservation: (obs: Partial<SafetyObservation>) => Promise<void>;
@@ -9,16 +11,6 @@ interface SafetyObservationFormProps {
   onSuccess?: () => void;
   isCoordinatorRole?: boolean;
 }
-
-// Preset SVGs for mock safety observation images
-const safetyPresets = {
-  waterNearElectricalBefore: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="250" viewBox="0 0 400 250"><rect width="100%" height="100%" fill="%23fef2f2"/><g stroke="%23dc2626" stroke-width="2" fill="none"><rect x="140" y="80" width="120" height="100" fill="%23fee2e2" stroke="%23b91c1c" stroke-width="3" rx="6"/><path d="M170,120 L230,120 M200,95 L200,165" stroke="%23b91c1c" stroke-width="3"/><path d="M200,40 Q180,60 200,80" stroke="%230284c7" stroke-width="4" stroke-dasharray="3,3"/><circle cx="200" cy="85" r="5" fill="%230284c7"/></g><text x="200" y="215" font-family="sans-serif" font-weight="bold" font-size="13" fill="%23b91c1c" text-anchor="middle">WATER DRIPPING NEAR ELECTRICAL FILTER UNIT</text><rect x="15" y="15" width="90" height="25" rx="5" fill="%23dc2626"/><text x="60" y="32" font-family="sans-serif" font-weight="bold" font-size="10" fill="white" text-anchor="middle">BEFORE</text></svg>`,
-  waterNearElectricalAfter: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="250" viewBox="0 0 400 250"><rect width="100%" height="100%" fill="%23f0fdf4"/><g stroke="%2316a34a" stroke-width="2" fill="none"><rect x="140" y="80" width="120" height="100" fill="%23dcfce7" stroke="%2315803d" stroke-width="3" rx="6"/><rect x="120" y="65" width="160" height="15" fill="%2316a34a" rx="4"/><path d="M190,130 L197,137 L210,124" stroke="%2315803d" stroke-width="4"/></g><text x="200" y="215" font-family="sans-serif" font-weight="bold" font-size="13" fill="%2315803d" text-anchor="middle">WATER DEFLECTOR &amp; DRAINAGE TRAY INSTALLED</text><rect x="15" y="15" width="90" height="25" rx="5" fill="%2316a34a"/><text x="60" y="32" font-family="sans-serif" font-weight="bold" font-size="10" fill="white" text-anchor="middle">AFTER</text></svg>`,
-  fumesInShopBefore: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="250" viewBox="0 0 400 250"><rect width="100%" height="100%" fill="%23fffbeb"/><g stroke="%23d97706" stroke-width="2" fill="none"><circle cx="200" cy="110" r="45" fill="%23fde68a" stroke="%23b45309" stroke-width="3"/><path d="M170,70 Q190,40 210,65 Q230,40 240,70" stroke="%2378716c" stroke-width="4" stroke-dasharray="4,4"/><path d="M160,110 L240,110 M200,80 L200,140" stroke="%23b45309" stroke-width="3"/></g><text x="200" y="215" font-family="sans-serif" font-weight="bold" font-size="13" fill="%2392400e" text-anchor="middle">AIR FUMES SPREADING FROM TEST ROOM</text><rect x="15" y="15" width="90" height="25" rx="5" fill="%23d97706"/><text x="60" y="32" font-family="sans-serif" font-weight="bold" font-size="10" fill="white" text-anchor="middle">BEFORE</text></svg>`,
-  fumesInShopAfter: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="250" viewBox="0 0 400 250"><rect width="100%" height="100%" fill="%23f0fdf4"/><g stroke="%2316a34a" stroke-width="2" fill="none"><rect x="150" y="60" width="100" height="90" fill="%23bbf7d0" stroke="%2315803d" stroke-width="3" rx="8"/><path d="M200,60 L200,30 L260,30" stroke="%2315803d" stroke-width="4"/><path d="M190,110 L197,117 L210,104" stroke="%2315803d" stroke-width="4"/></g><text x="200" y="215" font-family="sans-serif" font-weight="bold" font-size="13" fill="%2315803d" text-anchor="middle">FUME EXTRACTION HOOD &amp; DUCT MOUNTED</text><rect x="15" y="15" width="90" height="25" rx="5" fill="%2316a34a"/><text x="60" y="32" font-family="sans-serif" font-weight="bold" font-size="10" fill="white" text-anchor="middle">AFTER</text></svg>`,
-  genericBefore: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="250" viewBox="0 0 400 250"><rect width="100%" height="100%" fill="%23fef2f2"/><rect x="50" y="50" width="300" height="150" rx="8" fill="none" stroke="%23f87171" stroke-width="2" stroke-dasharray="6,6"/><circle cx="200" cy="120" r="30" fill="%23fecaca"/><text x="200" y="125" font-family="sans-serif" font-weight="bold" font-size="18" fill="%23dc2626" text-anchor="middle">!</text><text x="200" y="175" font-family="sans-serif" font-size="12" font-weight="bold" fill="%23b91c1c" text-anchor="middle">BEFORE: UNSAFE CONDITION PHOTO</text></svg>`,
-  genericAfter: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="250" viewBox="0 0 400 250"><rect width="100%" height="100%" fill="%23f0fdf4"/><rect x="50" y="50" width="300" height="150" rx="8" fill="none" stroke="%234ade80" stroke-width="2" stroke-dasharray="6,6"/><circle cx="200" cy="120" r="30" fill="%23bbf7d0"/><path d="M190,120 L197,127 L210,114" stroke="%2316a34a" stroke-width="4" fill="none"/><text x="200" y="175" font-family="sans-serif" font-size="12" font-weight="bold" fill="%2315803d" text-anchor="middle">AFTER: COUNTERMEASURE PHOTO</text></svg>`
-};
 
 export default function SafetyObservationForm({ onAddObservation, onCancel, onSuccess, isCoordinatorRole = false }: SafetyObservationFormProps) {
   // Initiator Fields (Attachment 1: till Before Condition)
@@ -351,153 +343,19 @@ export default function SafetyObservationForm({ onAddObservation, onCancel, onSu
 
         </div>
 
-        {/* Compulsory Photo Upload Block */}
-        <div className="border border-slate-200 rounded-xl p-5 bg-slate-50 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-200 pb-2 gap-2">
-            <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center space-x-1.5">
-              <span>📸 BEFORE &amp; AFTER PHOTOS</span>
-              <span className="text-red-500 font-bold text-sm">*</span>
-            </h3>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            
-            {/* Before Photo */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-2">
-                  <span className="text-xs font-semibold text-slate-700 uppercase font-mono">Photo: BEFORE Condition</span>
-                  {photoBefore && photoBefore !== safetyPresets.genericBefore ? (
-                    <span className="text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 px-1.5 py-0.5 rounded font-mono">
-                      ✓ Attached
-                    </span>
-                  ) : (
-                    <span className="text-xs font-bold bg-red-100 text-red-800 border border-red-300 px-1.5 py-0.5 rounded font-mono animate-pulse">
-                      ⚠️ Required *
-                    </span>
-                  )}
-                </div>
-                <div className="flex items-center space-x-3">
-                  <button
-                    type="button"
-                    onClick={() => setCameraTarget('before')}
-                    className="text-xs font-bold text-emerald-600 hover:text-emerald-800 flex items-center space-x-1 cursor-pointer"
-                  >
-                    <Camera className="w-3.5 h-3.5" />
-                    <span>Take Photo</span>
-                  </button>
-                  <label className="cursor-pointer text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center space-x-1">
-                    <Upload className="w-3.5 h-3.5" />
-                    <span>Upload Image</span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) => handlePhotoUpload(e, 'before')}
-                      className="hidden"
-                    />
-                  </label>
-                </div>
-              </div>
-              <div className={`bg-white border rounded-xl overflow-hidden aspect-video relative flex items-center justify-center p-2 group shadow-inner transition ${
-                photoBefore && photoBefore !== safetyPresets.genericBefore
-                  ? 'border-emerald-300 ring-2 ring-emerald-500/10'
-                  : 'border-red-300 bg-red-50/20'
-              }`}>
-                <img
-                  src={photoBefore}
-                  alt="Hazard Before Condition"
-                  className="max-h-full max-w-full object-contain rounded"
-                />
-                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-all gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setCameraTarget('before')}
-                    className="text-xs text-white font-bold bg-emerald-600 hover:bg-emerald-700 px-3 py-1.5 rounded-lg border border-white/20 cursor-pointer"
-                  >
-                    Take Photo
-                  </button>
-                  <label className="cursor-pointer text-xs text-white font-bold bg-slate-900/80 hover:bg-slate-800 px-3 py-1.5 rounded-lg border border-white/20">
-                    Upload Photo
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) => handlePhotoUpload(e, 'before')}
-                      className="hidden"
-                    />
-                  </label>
-                </div>
-              </div>
-            </div>
-
-            {/* After Photo */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-2">
-                  <span className="text-xs font-semibold text-slate-700 uppercase font-mono">Photo: AFTER / Contained</span>
-                  {photoAfter && photoAfter !== safetyPresets.genericAfter ? (
-                    <span className="text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 px-1.5 py-0.5 rounded font-mono">
-                      ✓ Attached
-                    </span>
-                  ) : (
-                    <span className="text-xs font-bold bg-red-100 text-red-800 border border-red-300 px-1.5 py-0.5 rounded font-mono animate-pulse">
-                      ⚠️ Required *
-                    </span>
-                  )}
-                </div>
-                <div className="flex items-center space-x-3">
-                  <button
-                    type="button"
-                    onClick={() => setCameraTarget('after')}
-                    className="text-xs font-bold text-emerald-600 hover:text-emerald-800 flex items-center space-x-1 cursor-pointer"
-                  >
-                    <Camera className="w-3.5 h-3.5" />
-                    <span>Take Photo</span>
-                  </button>
-                  <label className="cursor-pointer text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center space-x-1">
-                    <Upload className="w-3.5 h-3.5" />
-                    <span>Upload Image</span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) => handlePhotoUpload(e, 'after')}
-                      className="hidden"
-                    />
-                  </label>
-                </div>
-              </div>
-              <div className={`bg-white border rounded-xl overflow-hidden aspect-video relative flex items-center justify-center p-2 group shadow-inner transition ${
-                photoAfter && photoAfter !== safetyPresets.genericAfter
-                  ? 'border-emerald-300 ring-2 ring-emerald-500/10'
-                  : 'border-red-300 bg-red-50/20'
-              }`}>
-                <img
-                  src={photoAfter}
-                  alt="Rectified After Condition"
-                  className="max-h-full max-w-full object-contain rounded"
-                />
-                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-all gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setCameraTarget('after')}
-                    className="text-xs text-white font-bold bg-emerald-600 hover:bg-emerald-700 px-3 py-1.5 rounded-lg border border-white/20 cursor-pointer"
-                  >
-                    Take Photo
-                  </button>
-                  <label className="cursor-pointer text-xs text-white font-bold bg-slate-900/80 hover:bg-slate-800 px-3 py-1.5 rounded-lg border border-white/20">
-                    Upload Photo
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) => handlePhotoUpload(e, 'after')}
-                      className="hidden"
-                    />
-                  </label>
-                </div>
-              </div>
-            </div>
-
-          </div>
-        </div>
+        <SafetyPhotoCaptureGrid
+          title="📸 BEFORE & AFTER PHOTOS"
+          beforeLabel="Photo: BEFORE Condition"
+          afterLabel="Photo: AFTER / Contained"
+          beforeAlt="Hazard Before Condition"
+          afterAlt="Rectified After Condition"
+          photoBefore={photoBefore}
+          photoAfter={photoAfter}
+          defaultBefore={safetyPresets.genericBefore}
+          defaultAfter={safetyPresets.genericAfter}
+          onOpenCamera={setCameraTarget}
+          onPhotoUpload={handlePhotoUpload}
+        />
 
         {/* Footer Actions */}
         <div className="flex flex-col sm:flex-row items-center justify-between pt-4 border-t border-slate-200 gap-3">

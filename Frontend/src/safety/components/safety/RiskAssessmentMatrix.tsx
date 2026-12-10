@@ -1,133 +1,14 @@
 import React, { useState, useMemo } from 'react';
 import { SafetyObservation, NearMissReport, AccidentReport, SafetyIncident } from '../../types';
+import { Target, CheckCircle, Crosshair, Zap } from 'lucide-react';
 import {
-  ShieldAlert,
-  Target,
-  AlertTriangle,
-  CheckCircle,
-  Clock,
-  Zap,
-  Crosshair,
-  Sliders,
-  ArrowRight,
-  Info
-} from 'lucide-react';
+  RiskMatrixResult,
+  computeTargetDateString,
+  evaluateRiskCell,
+} from './riskMatrixData';
+import { RiskMatrixGrid } from './RiskMatrixGrid';
 
-export interface RiskMatrixResult {
-  likelihood: number;
-  likelihoodLabel: string;
-  severity: number;
-  severityLabel: string;
-  score: number;
-  priorityLevel: 'P1 - Critical' | 'P2 - High' | 'P3 - Medium' | 'P4 - Low';
-  category: 'A' | 'B' | 'C';
-  incidentSeverity: 'Critical' | 'Major' | 'Moderate' | 'Minor';
-  slaTarget: string;
-  actionProtocol: string;
-  recommendedTargetDays: number;
-}
-
-export const LIKELIHOOD_LEVELS = [
-  { level: 5, label: 'Almost Certain', short: '5 · Almost Certain', freq: 'Occurs daily / weekly on shift' },
-  { level: 4, label: 'Likely', short: '4 · Likely', freq: 'Occurs monthly or multiple times/yr' },
-  { level: 3, label: 'Possible', short: '3 · Possible', freq: 'Could occur once a year in plant' },
-  { level: 2, label: 'Unlikely', short: '2 · Unlikely', freq: 'Rarely occurs (1 in 3–5 years)' },
-  { level: 1, label: 'Rare', short: '1 · Rare', freq: 'Practically improbable (<1 in 5 yrs)' }
-];
-
-export const SEVERITY_LEVELS = [
-  { level: 1, label: 'Negligible', short: '1 · Negligible', impact: 'No injury / Minor 5S deviation' },
-  { level: 2, label: 'Minor', short: '2 · Minor', impact: 'First Aid (FAC) / Minor equipment scratch' },
-  { level: 3, label: 'Moderate', short: '3 · Moderate', impact: 'Medical Treatment (MTC) / Line stoppage' },
-  { level: 4, label: 'Major', short: '4 · Major', impact: 'Lost Time Injury (LTI) / Severe damage' },
-  { level: 5, label: 'Catastrophic', short: '5 · Catastrophic', impact: 'Permanent disability / Fatality / Fire' }
-];
-
-export function evaluateRiskCell(likelihood: number, severity: number): RiskMatrixResult {
-  const score = likelihood * severity;
-  const likelihoodObj = LIKELIHOOD_LEVELS.find(l => l.level === likelihood) || LIKELIHOOD_LEVELS[2];
-  const severityObj = SEVERITY_LEVELS.find(s => s.level === severity) || SEVERITY_LEVELS[2];
-
-  if (score >= 15) {
-    return {
-      likelihood,
-      likelihoodLabel: likelihoodObj.label,
-      severity,
-      severityLabel: severityObj.label,
-      score,
-      priorityLevel: 'P1 - Critical',
-      category: 'A',
-      incidentSeverity: 'Critical',
-      slaTarget: '< 2 Hours Immediate Containment',
-      actionProtocol: 'Stop Work Authority · Immediate Physical Guarding / LOTO · Plant Head & EHS Escalation',
-      recommendedTargetDays: 1
-    };
-  }
-  if (score >= 8) {
-    return {
-      likelihood,
-      likelihoodLabel: likelihoodObj.label,
-      severity,
-      severityLabel: severityObj.label,
-      score,
-      priorityLevel: 'P2 - High',
-      category: 'B',
-      incidentSeverity: 'Major',
-      slaTarget: '24 Hours ICA · 3 Days PCA',
-      actionProtocol: 'Urgent Coordinator 5-Why RCA · Engineering Controls · Cross-Line Horizontal Deployment',
-      recommendedTargetDays: 3
-    };
-  }
-  if (score >= 4) {
-    return {
-      likelihood,
-      likelihoodLabel: likelihoodObj.label,
-      severity,
-      severityLabel: severityObj.label,
-      score,
-      priorityLevel: 'P3 - Medium',
-      category: 'C',
-      incidentSeverity: 'Moderate',
-      slaTarget: '48 Hours ICA · 7 Days PCA',
-      actionProtocol: 'Standard SOP Update · Visual Management / Poka-Yoke · Shift Toolbox Talk',
-      recommendedTargetDays: 7
-    };
-  }
-  return {
-    likelihood,
-    likelihoodLabel: likelihoodObj.label,
-    severity,
-    severityLabel: severityObj.label,
-    score,
-    priorityLevel: 'P4 - Low',
-    category: 'C',
-    incidentSeverity: 'Minor',
-    slaTarget: '14 Days Routine Closure',
-    actionProtocol: 'Routine 5S Sustenance · Operator Awareness · Monitor in Gemba Walk',
-    recommendedTargetDays: 14
-  };
-}
-
-export function getCellColorStyles(score: number, isSelected: boolean) {
-  if (score >= 15) {
-    return isSelected
-      ? 'bg-rose-600 text-white ring-4 ring-rose-900/30 border-slate-950 scale-[1.03] z-10 shadow-md'
-      : 'bg-rose-500/90 hover:bg-rose-600 text-white border-rose-700/40';
-  }
-  if (score >= 8) {
-    return isSelected
-      ? 'bg-amber-500 text-slate-950 ring-4 ring-amber-900/30 border-slate-950 scale-[1.03] z-10 shadow-md'
-      : 'bg-amber-400/90 hover:bg-amber-500 text-slate-950 border-amber-600/40';
-  }
-  if (score >= 4) {
-    return isSelected
-      ? 'bg-yellow-300 text-slate-950 ring-4 ring-yellow-700/30 border-slate-950 scale-[1.03] z-10 shadow-md'
-      : 'bg-yellow-200 hover:bg-yellow-300 text-slate-900 border-yellow-400/60';
-  }
-  return isSelected
-    ? 'bg-emerald-600 text-white ring-4 ring-emerald-900/30 border-slate-950 scale-[1.03] z-10 shadow-md'
-    : 'bg-emerald-500/85 hover:bg-emerald-600 text-white border-emerald-700/30';
-}
+export type { RiskMatrixResult };
 
 interface RiskAssessmentMatrixProps {
   observations?: SafetyObservation[];
@@ -273,17 +154,6 @@ export default function RiskAssessmentMatrix({
     [selectedLikelihood, selectedSeverity]
   );
 
-  // Format future target date string (e.g., "18-Oct-26")
-  const computeTargetDateString = (daysAhead: number) => {
-    const d = new Date();
-    d.setDate(d.getDate() + daysAhead);
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    const dd = String(d.getDate()).padStart(2, '0');
-    const mmm = months[d.getMonth()];
-    const yy = String(d.getFullYear()).slice(-2);
-    return `${dd}-${mmm}-${yy}`;
-  };
-
   // Apply priority level to the selected record
   const applyPriorityToRecord = async (result: RiskMatrixResult, targetItem: UnifiedAssessableItem | null) => {
     if (onSelectPriority) {
@@ -358,47 +228,13 @@ export default function RiskAssessmentMatrix({
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-          {/* Compact 5x5 Grid */}
           <div className="lg:col-span-7 overflow-x-auto">
-            <div className="min-w-[360px]">
-              <div className="grid grid-cols-6 gap-1 text-xs font-mono font-bold text-slate-600 mb-1 text-center">
-                <div className="text-left pl-1 text-xs uppercase text-slate-400">L \ S →</div>
-                {SEVERITY_LEVELS.map(sev => (
-                  <div key={sev.level} className="truncate px-1 py-0.5 bg-slate-100 rounded">
-                    S{sev.level} {sev.label.slice(0, 4)}
-                  </div>
-                ))}
-              </div>
-              {LIKELIHOOD_LEVELS.map(like => (
-                <div key={like.level} className="grid grid-cols-6 gap-1 mb-1 items-center">
-                  <div className="text-xs font-mono font-bold text-slate-700 pr-1 truncate">
-                    L{like.level} {like.label}
-                  </div>
-                  {SEVERITY_LEVELS.map(sev => {
-                    const cellScore = like.level * sev.level;
-                    const isSelected = selectedLikelihood === like.level && selectedSeverity === sev.level;
-                    const cellEval = evaluateRiskCell(like.level, sev.level);
-                    return (
-                      <button
-                        key={`${like.level}-${sev.level}`}
-                        type="button"
-                        onClick={() => handleCellClick(like.level, sev.level)}
-                        className={`h-9 rounded-lg border text-center font-mono transition-all cursor-pointer flex flex-col items-center justify-center ${getCellColorStyles(
-                          cellScore,
-                          isSelected
-                        )}`}
-                        title={`Likelihood ${like.level} (${like.label}) × Severity ${sev.level} (${sev.label}) = Score ${cellScore} (${cellEval.priorityLevel})`}
-                      >
-                        <span className="text-xs font-black leading-none">{cellScore}</span>
-                        <span className="text-xs font-bold leading-none mt-0.5 opacity-90">
-                          Cat {cellEval.category}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              ))}
-            </div>
+            <RiskMatrixGrid
+              compact
+              selectedLikelihood={selectedLikelihood}
+              selectedSeverity={selectedSeverity}
+              onCellClick={handleCellClick}
+            />
           </div>
 
           {/* Selected Cell Output Summary */}
@@ -503,100 +339,11 @@ export default function RiskAssessmentMatrix({
             )}
           </div>
 
-          {/* 5x5 Grid Table */}
-          <div className="overflow-x-auto">
-            <div className="min-w-[540px]">
-              {/* Severity Axis Header */}
-              <div className="grid grid-cols-6 gap-2 mb-2">
-                <div className="bg-slate-100 rounded-xl p-2.5 flex flex-col justify-between border border-slate-200">
-                  <div className="text-xs font-mono font-bold text-slate-500 text-right">
-                    SEVERITY →
-                  </div>
-                  <div className="text-xs font-mono font-bold text-slate-700">
-                    ↓ LIKELIHOOD
-                  </div>
-                </div>
-                {SEVERITY_LEVELS.map((sev) => (
-                  <div
-                    key={sev.level}
-                    className={`rounded-xl p-2.5 border text-center transition ${
-                      selectedSeverity === sev.level
-                        ? 'bg-slate-900 text-white border-slate-900'
-                        : 'bg-slate-50 text-slate-800 border-slate-200'
-                    }`}
-                  >
-                    <div className="text-xs font-black font-mono">S{sev.level}</div>
-                    <div className="text-xs font-bold mt-0.5">{sev.label}</div>
-                    <div
-                      className={`text-xs mt-1 leading-tight ${
-                        selectedSeverity === sev.level ? 'text-slate-300' : 'text-slate-500'
-                      }`}
-                    >
-                      {sev.impact}
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Matrix Rows (Likelihood 5 down to 1) */}
-              <div className="space-y-2">
-                {LIKELIHOOD_LEVELS.map((like) => (
-                  <div key={like.level} className="grid grid-cols-6 gap-2 items-stretch">
-                    {/* Likelihood Row Header */}
-                    <div
-                      className={`rounded-xl p-2.5 border flex flex-col justify-center transition ${
-                        selectedLikelihood === like.level
-                          ? 'bg-slate-900 text-white border-slate-900'
-                          : 'bg-slate-50 text-slate-800 border-slate-200'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-black font-mono">L{like.level}</span>
-                        <span className="text-xs font-bold">{like.label}</span>
-                      </div>
-                      <div
-                        className={`text-xs mt-1 leading-tight ${
-                          selectedLikelihood === like.level ? 'text-slate-300' : 'text-slate-500'
-                        }`}
-                      >
-                        {like.freq}
-                      </div>
-                    </div>
-
-                    {/* 5 Cells for this Likelihood Row */}
-                    {SEVERITY_LEVELS.map((sev) => {
-                      const cellScore = like.level * sev.level;
-                      const isSelected =
-                        selectedLikelihood === like.level && selectedSeverity === sev.level;
-                      const cellResult = evaluateRiskCell(like.level, sev.level);
-
-                      return (
-                        <button
-                          key={`${like.level}-${sev.level}`}
-                          type="button"
-                          onClick={() => handleCellClick(like.level, sev.level)}
-                          className={`rounded-xl p-2.5 border transition-all cursor-pointer flex flex-col items-center justify-center min-h-[76px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 ${getCellColorStyles(
-                            cellScore,
-                            isSelected
-                          )}`}
-                        >
-                          <div className="text-lg font-black font-mono leading-none">
-                            {cellScore}
-                          </div>
-                          <div className="text-xs font-bold uppercase tracking-tight mt-1">
-                            {cellResult.priorityLevel}
-                          </div>
-                          <div className="text-xs font-mono opacity-90 mt-0.5">
-                            Cat {cellResult.category}
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
+          <RiskMatrixGrid
+            selectedLikelihood={selectedLikelihood}
+            selectedSeverity={selectedSeverity}
+            onCellClick={handleCellClick}
+          />
 
           {/* Priority Band Legend (Clean unboxed rows with clear typographic hierarchy) */}
           <div className="pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">

@@ -1,13 +1,10 @@
 import React, { useState } from 'react';
+import { Shield, Globe, Cpu, User, Briefcase, FileCheck } from 'lucide-react';
 import {
-  Shield,
-  Globe,
-  Cpu,
-  User,
-  Briefcase,
-  FileCheck,
-  CheckCircle2
-} from 'lucide-react';
+  EHS_CATEGORY_OPTIONS,
+  FishboneCategoryMeta,
+  FishboneCauseMatrix,
+} from './FishboneCauseMatrix';
 
 export interface IshikawaCausesData {
   ppe: string[];
@@ -22,65 +19,16 @@ interface AccidentFishboneDiagramProps {
   causes?: IshikawaCausesData;
   problemTitle?: string;
   interactive?: boolean;
-  onToggleCause?: (
-    category: keyof IshikawaCausesData,
-    item: string
-  ) => void;
+  onToggleCause?: (category: keyof IshikawaCausesData, item: string) => void;
   compact?: boolean;
 }
-
-const EHS_CATEGORY_OPTIONS: Record<keyof IshikawaCausesData, string[]> = {
-  ppe: [
-    'PPE not available',
-    'PPE not specified',
-    'Improper use of PPE',
-    'PPE not in good condition',
-    'Operator not wear handgloves'
-  ],
-  environmental: [
-    'Floor/Aisle not in good condition',
-    'Inadequate work space',
-    'Noise level was high',
-    'Poor Illumination',
-    'Location was Dusty / Smoky'
-  ],
-  machineEquipment: [
-    'Defective Machine / Equipment',
-    'Inspection Procedure was not followed',
-    'Faulty machine design',
-    'Unusable Machine',
-    'Sharp edge/oily/odd size material',
-    'Chemical (corrosive / toxic / flammable)'
-  ],
-  injuredPerson: [
-    'Failure to follow SOP',
-    'Inadequate job experience',
-    'Inadequate training',
-    'Physically unsuitable',
-    'Employee under stress',
-    'Improper body posture',
-    'Operator Negligence'
-  ],
-  management: [
-    'Failure to detect/report unsafe act/condition',
-    'Failure to correct Unsafe condition',
-    'Lack of training to Supervisor',
-    'Hazards/SOP not communicated to employee',
-    'Lack of supervision'
-  ],
-  jobProcedure: [
-    'SOP not prepared',
-    'SOP did not cover Unsafe act or condition',
-    'Wrong substitute used (make shift arrangement)'
-  ]
-};
 
 export default function AccidentFishboneDiagram({
   causes,
   problemTitle = 'CUT INJURY ON LEFT HAND THUMB',
   interactive = false,
   onToggleCause,
-  compact = false
+  compact = false,
 }: AccidentFishboneDiagramProps) {
   const [hoveredCategory, setHoveredCategory] = useState<keyof IshikawaCausesData | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<keyof IshikawaCausesData | null>(null);
@@ -91,119 +39,98 @@ export default function AccidentFishboneDiagram({
     machineEquipment: [],
     injuredPerson: [],
     management: [],
-    jobProcedure: []
+    jobProcedure: [],
   };
 
-  const isCauseMatched = (category: keyof IshikawaCausesData, optionLabel: string) => {
-    const list = data[category] || [];
-    const normTarget = optionLabel.toLowerCase().replace(/[^a-z0-9]/g, '');
-    return list.some(entry => {
-      const normEntry = entry.toLowerCase().replace(/[^a-z0-9]/g, '');
-      return (
-        normEntry.includes(normTarget.slice(0, 16)) ||
-        normTarget.includes(normEntry.slice(0, 16))
-      );
-    });
-  };
-
-  const categories: {
-    key: keyof IshikawaCausesData;
-    title: string;
-    shortTitle: string;
+  const categories: (FishboneCategoryMeta & {
     icon: React.ComponentType<any>;
     color: string;
     lightBg: string;
-    list: string[];
-    allOptions: string[];
-    xStart: number;
-    xSpine: number;
-    yStart: number;
-    isTop: boolean;
-  }[] = [
+  })[] = [
     {
       key: 'ppe',
-      title: 'PERSONAL PROTECTIVE EQUIPMENT',
       shortTitle: 'PPE',
+      strokeVar: 'var(--color-brand)',
       icon: Shield,
-      color: '#6366f1', // Indigo
-      lightBg: '#e0e7ff',
+      color: 'var(--color-brand)',
+      lightBg: 'var(--color-brand-tint)',
       list: data.ppe || [],
       allOptions: EHS_CATEGORY_OPTIONS.ppe,
       xStart: 140,
       xSpine: 225,
       yStart: 52,
-      isTop: true
+      isTop: true,
     },
     {
       key: 'environmental',
-      title: 'ENVIRONMENTAL CONDITIONS',
-      shortTitle: 'ENVIRONMENT',
+      shortTitle: 'Environment',
+      strokeVar: 'var(--color-ok)',
       icon: Globe,
-      color: '#10b981', // Emerald
-      lightBg: '#d1fae5',
+      color: 'var(--color-ok)',
+      lightBg: 'var(--color-ok-tint)',
       list: data.environmental || [],
       allOptions: EHS_CATEGORY_OPTIONS.environmental,
       xStart: 325,
       xSpine: 410,
       yStart: 52,
-      isTop: true
+      isTop: true,
     },
     {
       key: 'machineEquipment',
-      title: 'MACHINE & RAW MATERIAL',
-      shortTitle: 'MACHINE/MATL',
+      shortTitle: 'Machine & Material',
+      strokeVar: 'var(--color-warn)',
       icon: Cpu,
-      color: '#f59e0b', // Amber
-      lightBg: '#fef3c7',
+      color: 'var(--color-warn)',
+      lightBg: 'var(--color-warn-tint)',
       list: data.machineEquipment || [],
       allOptions: EHS_CATEGORY_OPTIONS.machineEquipment,
       xStart: 510,
       xSpine: 595,
       yStart: 52,
-      isTop: true
+      isTop: true,
     },
     {
       key: 'injuredPerson',
-      title: 'INJURED PERSON',
-      shortTitle: 'INJURED PERSON',
+      shortTitle: 'Injured Person',
+      strokeVar: 'var(--color-brand)',
       icon: User,
-      color: '#8b5cf6', // Violet
-      lightBg: '#ede9fe',
+      color: 'var(--color-brand)',
+      lightBg: 'var(--color-brand-tint)',
       list: data.injuredPerson || [],
       allOptions: EHS_CATEGORY_OPTIONS.injuredPerson,
       xStart: 140,
       xSpine: 225,
       yStart: 368,
-      isTop: false
+      isTop: false,
     },
     {
       key: 'management',
-      title: 'MANAGEMENT',
-      shortTitle: 'MANAGEMENT',
+      shortTitle: 'Management',
+      strokeVar: 'var(--color-danger)',
       icon: Briefcase,
-      color: '#f43f5e', // Rose
-      lightBg: '#ffe4e6',
+      color: 'var(--color-danger)',
+      lightBg: 'var(--color-danger-tint)',
       list: data.management || [],
       allOptions: EHS_CATEGORY_OPTIONS.management,
       xStart: 325,
       xSpine: 410,
       yStart: 368,
-      isTop: false
+      isTop: false,
     },
     {
       key: 'jobProcedure',
-      title: 'JOB PROCEDURE',
-      shortTitle: 'JOB PROCEDURE',
+      shortTitle: 'Job Procedure',
+      strokeVar: 'var(--color-ink-muted)',
       icon: FileCheck,
-      color: '#06b6d4', // Cyan
-      lightBg: '#ecfeff',
+      color: 'var(--color-brand)',
+      lightBg: 'var(--color-sunken)',
       list: data.jobProcedure || [],
       allOptions: EHS_CATEGORY_OPTIONS.jobProcedure,
       xStart: 510,
       xSpine: 595,
       yStart: 368,
-      isTop: false
-    }
+      isTop: false,
+    },
   ];
 
   const totalIdentified = categories.reduce((acc, c) => acc + c.list.length, 0);
@@ -577,91 +504,15 @@ export default function AccidentFishboneDiagram({
         </svg>
       </div>
 
-      {/* PPSR-Inspired 6-Category Detailed Cause Matrix Cards */}
       {!compact && (
-        <div className="relative mt-4 border-t border-slate-200 pt-3">
-          <div className="flex items-center justify-between mb-2.5">
-            <h4 className="text-xs font-black text-slate-600 uppercase tracking-widest font-mono">
-              {interactive
-                ? 'Interactive 6-Category Cause Matrix (Click any cause to toggle on Fishbone)'
-                : 'Detailed 6-Category Cause Matrix'}
-            </h4>
-            <div className="flex items-center space-x-3 text-xs font-mono text-slate-500">
-              <span className="flex items-center space-x-1">
-                <span className="w-2 h-2 rounded-full bg-slate-900 inline-block" />
-                <span>● Identified Cause</span>
-              </span>
-              <span className="flex items-center space-x-1">
-                <span className="w-2 h-2 rounded-full border border-slate-400 inline-block" />
-                <span>○ Not Identified</span>
-              </span>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
-            {categories.map((cat) => {
-              const isSelected = selectedCategory === cat.key;
-              return (
-                <div
-                  key={cat.key}
-                  onClick={() => setSelectedCategory(selectedCategory === cat.key ? null : cat.key)}
-                  className={`text-left p-2.5 rounded-xl border transition-all ${
-                    isSelected
-                      ? 'bg-slate-50 border-slate-300 shadow-xs ring-1 ring-slate-200'
-                      : 'bg-white border-slate-200 hover:border-slate-300'
-                  }`}
-                  style={{ borderLeftWidth: '3.5px', borderLeftColor: cat.color }}
-                >
-                  <div className="flex items-center justify-between mb-1.5 pb-1 border-b border-slate-100">
-                    <span className="text-xs font-black tracking-tight text-slate-900 uppercase font-mono truncate">
-                      {cat.shortTitle}
-                    </span>
-                    <span
-                      className="text-[8px] font-bold font-mono px-1.5 py-0.2 rounded-full"
-                      style={{
-                        backgroundColor: cat.lightBg,
-                        color: cat.color
-                      }}
-                    >
-                      {cat.list.length}
-                    </span>
-                  </div>
-
-                  <div className="space-y-1">
-                    {cat.allOptions.map((option) => {
-                      const active = isCauseMatched(cat.key, option);
-                      return (
-                        <button
-                          key={option}
-                          type="button"
-                          disabled={!interactive}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            if (interactive && onToggleCause) {
-                              onToggleCause(cat.key, option);
-                            }
-                          }}
-                          className={`w-full text-left flex items-start space-x-1.5 p-1 rounded-md text-[8.5px] leading-tight transition ${
-                            active
-                              ? 'bg-slate-900 text-white font-bold shadow-2xs'
-                              : interactive
-                              ? 'text-slate-600 hover:bg-slate-100 cursor-pointer'
-                              : 'text-slate-400'
-                          }`}
-                        >
-                          <span className="shrink-0 font-mono text-[8px] mt-0.2">
-                            {active ? '●' : '○'}
-                          </span>
-                          <span className="line-clamp-2">{option}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+        <FishboneCauseMatrix
+          categories={categories}
+          data={data}
+          interactive={interactive}
+          selectedCategory={selectedCategory}
+          onSelectCategory={setSelectedCategory}
+          onToggleCause={onToggleCause}
+        />
       )}
     </div>
   );

@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { NearMissReport } from '../../types';
-import { Camera, Upload, Check, AlertTriangle, ShieldAlert, X } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import { CameraModal } from '../../../ui';
+import { nearMissPresets } from '../../../lib/safetyPresets';
+import SafetyPhotoCaptureGrid from './SafetyPhotoCaptureGrid';
 
 interface NearMissFormProps {
   onAddNearMiss: (nm: Partial<NearMissReport>) => Promise<void>;
@@ -9,16 +11,6 @@ interface NearMissFormProps {
   onSuccess?: () => void;
   isCoordinatorRole?: boolean;
 }
-
-// Preset SVGs for mock Near Miss images
-const nearMissPresets = {
-  trolleyFloorPatchBefore: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="250" viewBox="0 0 400 250"><rect width="100%" height="100%" fill="%23fff7ed"/><g stroke="%23ea580c" stroke-width="2" fill="none"><rect x="130" y="110" width="140" height="60" fill="%23fed7aa" stroke="%23c2410c" stroke-width="3" rx="4"/><circle cx="160" cy="180" r="14" fill="%237c2d12"/><circle cx="240" cy="180" r="14" fill="%237c2d12"/><path d="M140,195 L260,195" stroke="%237c2d12" stroke-width="4"/><path d="M220,190 L260,190 L250,205 L230,205 Z" fill="%23dc2626" stroke="%23991b1b"/><path d="M190,70 L250,90" stroke="%23dc2626" stroke-width="4" stroke-dasharray="3,3"/><polygon points="250,90 240,82 248,78" fill="%23dc2626"/></g><text x="200" y="225" font-family="sans-serif" font-weight="bold" font-size="12" fill="%23c2410c" text-anchor="middle">TROLLEY STUCK IN CRACKED FLOOR PATCH - TILT HAZARD</text><rect x="15" y="15" width="90" height="25" rx="5" fill="%23ea580c"/><text x="60" y="32" font-family="sans-serif" font-weight="bold" font-size="10" fill="white" text-anchor="middle">BEFORE</text></svg>`,
-  trolleyFloorPatchAfter: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="250" viewBox="0 0 400 250"><rect width="100%" height="100%" fill="%23f0fdf4"/><g stroke="%2316a34a" stroke-width="2" fill="none"><rect x="130" y="110" width="140" height="60" fill="%23bbf7d0" stroke="%2315803d" stroke-width="3" rx="4"/><circle cx="160" cy="180" r="14" fill="%23166534"/><circle cx="240" cy="180" r="14" fill="%23166534"/><line x1="80" y1="195" x2="320" y2="195" stroke="%2316a34a" stroke-width="4"/><path d="M190,65 L197,72 L210,59" stroke="%2315803d" stroke-width="4"/></g><text x="200" y="225" font-family="sans-serif" font-weight="bold" font-size="12" fill="%2315803d" text-anchor="middle">FLOOR RESURFACED WITH EPOXY &amp; WHEEL LOCKS FITTED</text><rect x="15" y="15" width="90" height="25" rx="5" fill="%2316a34a"/><text x="60" y="32" font-family="sans-serif" font-weight="bold" font-size="10" fill="white" text-anchor="middle">AFTER</text></svg>`,
-  hoistSlingBefore: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="250" viewBox="0 0 400 250"><rect width="100%" height="100%" fill="%23fff7ed"/><g stroke="%23ea580c" stroke-width="2" fill="none"><line x1="200" y1="20" x2="200" y2="80" stroke="%23475569" stroke-width="4"/><circle cx="200" cy="90" r="12" fill="%23cbd5e1" stroke="%23334155" stroke-width="3"/><path d="M190,95 L140,160 L240,160 Z" fill="%23fed7aa" stroke="%23ea580c" stroke-width="2"/><circle cx="270" cy="170" r="16" fill="%23fef08a" stroke="%23ca8a04"/><text x="270" y="175" font-family="sans-serif" font-size="12" font-weight="bold" fill="%23854d0e" text-anchor="middle">⚠️</text></g><text x="200" y="225" font-family="sans-serif" font-weight="bold" font-size="12" fill="%23c2410c" text-anchor="middle">OVERHEAD HOIST SWUNG UNEXPECTEDLY NEAR WORKER</text><rect x="15" y="15" width="90" height="25" rx="5" fill="%23ea580c"/><text x="60" y="32" font-family="sans-serif" font-weight="bold" font-size="10" fill="white" text-anchor="middle">BEFORE</text></svg>`,
-  hoistSlingAfter: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="250" viewBox="0 0 400 250"><rect width="100%" height="100%" fill="%23f0fdf4"/><g stroke="%2316a34a" stroke-width="2" fill="none"><line x1="200" y1="20" x2="200" y2="80" stroke="%23475569" stroke-width="4"/><circle cx="200" cy="90" r="12" fill="%23bbf7d0" stroke="%2315803d" stroke-width="3"/><rect x="150" y="105" width="100" height="50" fill="%23dcfce7" stroke="%2315803d" stroke-width="2" rx="6"/><path d="M190,135 L197,142 L210,129" stroke="%2315803d" stroke-width="4"/></g><text x="200" y="225" font-family="sans-serif" font-weight="bold" font-size="12" fill="%2315803d" text-anchor="middle">GUIDED BALANCER &amp; TAG LINE INSTALLED</text><rect x="15" y="15" width="90" height="25" rx="5" fill="%2316a34a"/><text x="60" y="32" font-family="sans-serif" font-weight="bold" font-size="10" fill="white" text-anchor="middle">AFTER</text></svg>`,
-  genericBefore: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="250" viewBox="0 0 400 250"><rect width="100%" height="100%" fill="%23fff7ed"/><rect x="50" y="50" width="300" height="150" rx="8" fill="none" stroke="%23fb923c" stroke-width="2" stroke-dasharray="6,6"/><circle cx="200" cy="120" r="30" fill="%23fed7aa"/><text x="200" y="125" font-family="sans-serif" font-weight="bold" font-size="18" fill="%23c2410c" text-anchor="middle">⚠️</text><text x="200" y="175" font-family="sans-serif" font-size="12" font-weight="bold" fill="%239a3412" text-anchor="middle">BEFORE: NEAR-MISS INCIDENT PHOTO</text></svg>`,
-  genericAfter: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="250" viewBox="0 0 400 250"><rect width="100%" height="100%" fill="%23f0fdf4"/><rect x="50" y="50" width="300" height="150" rx="8" fill="none" stroke="%234ade80" stroke-width="2" stroke-dasharray="6,6"/><circle cx="200" cy="120" r="30" fill="%23bbf7d0"/><path d="M190,120 L197,127 L210,114" stroke="%2316a34a" stroke-width="4" fill="none"/><text x="200" y="175" font-family="sans-serif" font-size="12" font-weight="bold" fill="%2315803d" text-anchor="middle">AFTER: CORRECTIVE ACTION PHOTO</text></svg>`
-};
 
 export default function NearMissForm({ onAddNearMiss, onCancel, onSuccess, isCoordinatorRole = false }: NearMissFormProps) {
   // Initiator Fields (Attachment 2: Near-miss Incident Report left zone)
@@ -368,158 +360,20 @@ export default function NearMissForm({ onAddNearMiss, onCancel, onSuccess, isCoo
 
         </div>
 
-        {/* Compulsory Photo Upload Block (Exact Kaizen standard) */}
-        <div className="border border-slate-200 rounded-xl p-5 bg-slate-50 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-200 pb-2 gap-2">
-            <div>
-              <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center space-x-1.5">
-                <span>📸 BEFORE &amp; AFTER VISUAL PROOF DOCUMENTATION</span>
-                <span className="text-red-500 font-bold text-sm">*</span>
-              </h3>
-            </div>
-            <span className="text-xs font-bold text-red-700 bg-red-100 border border-red-200 px-2.5 py-0.5 rounded-full font-mono uppercase tracking-wider shrink-0">
-              Compulsory Photos Required
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            
-            {/* Before Photo */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-2">
-                  <span className="text-xs font-semibold text-slate-700 uppercase font-mono">Photo: BEFORE (Incident Scene)</span>
-                  {photoBefore && photoBefore !== nearMissPresets.genericBefore ? (
-                    <span className="text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 px-1.5 py-0.5 rounded font-mono">
-                      ✓ Attached
-                    </span>
-                  ) : (
-                    <span className="text-xs font-bold bg-red-100 text-red-800 border border-red-300 px-1.5 py-0.5 rounded font-mono animate-pulse">
-                      ⚠️ Required *
-                    </span>
-                  )}
-                </div>
-                <div className="flex items-center space-x-3">
-                  <button
-                    type="button"
-                    onClick={() => setCameraTarget('before')}
-                    className="text-xs font-bold text-emerald-600 hover:text-emerald-800 flex items-center space-x-1 cursor-pointer"
-                  >
-                    <Camera className="w-3.5 h-3.5" />
-                    <span>Take Photo</span>
-                  </button>
-                  <label className="cursor-pointer text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center space-x-1">
-                    <Upload className="w-3.5 h-3.5" />
-                    <span>Upload Image</span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) => handlePhotoUpload(e, 'before')}
-                      className="hidden"
-                    />
-                  </label>
-                </div>
-              </div>
-              <div className={`bg-white border rounded-xl overflow-hidden aspect-video relative flex items-center justify-center p-2 group shadow-inner transition ${
-                photoBefore && photoBefore !== nearMissPresets.genericBefore
-                  ? 'border-emerald-300 ring-2 ring-emerald-500/10'
-                  : 'border-red-300 bg-red-50/20'
-              }`}>
-                <img
-                  src={photoBefore}
-                  alt="Near Miss Incident Scene"
-                  className="max-h-full max-w-full object-contain rounded"
-                />
-                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-all gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setCameraTarget('before')}
-                    className="text-xs text-white font-bold bg-emerald-600 hover:bg-emerald-700 px-3 py-1.5 rounded-lg border border-white/20 cursor-pointer"
-                  >
-                    Take Photo
-                  </button>
-                  <label className="cursor-pointer text-xs text-white font-bold bg-slate-900/80 hover:bg-slate-800 px-3 py-1.5 rounded-lg border border-white/20">
-                    Upload Photo
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) => handlePhotoUpload(e, 'before')}
-                      className="hidden"
-                    />
-                  </label>
-                </div>
-              </div>
-            </div>
-
-            {/* After Photo */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-2">
-                  <span className="text-xs font-semibold text-slate-700 uppercase font-mono">Photo: AFTER (Containment)</span>
-                  {photoAfter && photoAfter !== nearMissPresets.genericAfter ? (
-                    <span className="text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 px-1.5 py-0.5 rounded font-mono">
-                      ✓ Attached
-                    </span>
-                  ) : (
-                    <span className="text-xs font-bold bg-red-100 text-red-800 border border-red-300 px-1.5 py-0.5 rounded font-mono animate-pulse">
-                      ⚠️ Required *
-                    </span>
-                  )}
-                </div>
-                <div className="flex items-center space-x-3">
-                  <button
-                    type="button"
-                    onClick={() => setCameraTarget('after')}
-                    className="text-xs font-bold text-emerald-600 hover:text-emerald-800 flex items-center space-x-1 cursor-pointer"
-                  >
-                    <Camera className="w-3.5 h-3.5" />
-                    <span>Take Photo</span>
-                  </button>
-                  <label className="cursor-pointer text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center space-x-1">
-                    <Upload className="w-3.5 h-3.5" />
-                    <span>Upload Image</span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) => handlePhotoUpload(e, 'after')}
-                      className="hidden"
-                    />
-                  </label>
-                </div>
-              </div>
-              <div className={`bg-white border rounded-xl overflow-hidden aspect-video relative flex items-center justify-center p-2 group shadow-inner transition ${
-                photoAfter && photoAfter !== nearMissPresets.genericAfter
-                  ? 'border-emerald-300 ring-2 ring-emerald-500/10'
-                  : 'border-red-300 bg-red-50/20'
-              }`}>
-                <img
-                  src={photoAfter}
-                  alt="Containment / Safe State"
-                  className="max-h-full max-w-full object-contain rounded"
-                />
-                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-all gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setCameraTarget('after')}
-                    className="text-xs text-white font-bold bg-emerald-600 hover:bg-emerald-700 px-3 py-1.5 rounded-lg border border-white/20 cursor-pointer"
-                  >
-                    Take Photo
-                  </button>
-                  <label className="cursor-pointer text-xs text-white font-bold bg-slate-900/80 hover:bg-slate-800 px-3 py-1.5 rounded-lg border border-white/20">
-                    Upload Photo
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) => handlePhotoUpload(e, 'after')}
-                      className="hidden"
-                    />
-                  </label>
-                </div>
-              </div>
-            </div>
-
-          </div>
-        </div>
+        <SafetyPhotoCaptureGrid
+          title="📸 BEFORE & AFTER VISUAL PROOF DOCUMENTATION"
+          showCompulsoryBadge
+          beforeLabel="Photo: BEFORE (Incident Scene)"
+          afterLabel="Photo: AFTER (Containment)"
+          beforeAlt="Near Miss Incident Scene"
+          afterAlt="Containment / Safe State"
+          photoBefore={photoBefore}
+          photoAfter={photoAfter}
+          defaultBefore={nearMissPresets.genericBefore}
+          defaultAfter={nearMissPresets.genericAfter}
+          onOpenCamera={setCameraTarget}
+          onPhotoUpload={handlePhotoUpload}
+        />
 
         {/* Footer Actions */}
         <div className="flex flex-col sm:flex-row items-center justify-between pt-4 border-t border-slate-200 gap-3">
