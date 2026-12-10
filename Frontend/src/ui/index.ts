@@ -12,3 +12,4 @@ export { ToastProvider, useToast, type ToastTone } from './Toast';
 export { EmptyState } from './EmptyState';
 export { Skeleton, Spinner } from './Skeleton';
 export { CameraModal, type CameraModalProps } from './CameraModal';
+export { PhotoZoomModal, type PhotoZoomModalProps } from './PhotoZoomModal';
