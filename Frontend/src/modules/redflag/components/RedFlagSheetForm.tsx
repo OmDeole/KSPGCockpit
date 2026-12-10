@@ -1,15 +1,16 @@
 import React from 'react';
 import {
-  ShieldAlert,
   Camera,
+  CheckCircle2,
   Layers,
   PackageCheck,
-  CheckCircle2,
+  ShieldAlert,
   ShieldCheck,
   UserCheck
 } from 'lucide-react';
 import { RedFlag, RedFlagRole } from '../../../types';
-import { CameraModal } from '../../../ui';
+import { Badge, Banner, CameraModal, Card, Select } from '../../../ui';
+import { cx } from '../../../lib/cx';
 import { useRedFlagSheetForm } from '../hooks/useRedFlagSheetForm';
 import { RedFlagStage1Form } from './form/RedFlagStage1Form';
 import { RedFlagStage2Form } from './form/RedFlagStage2Form';
@@ -31,6 +32,19 @@ interface RedFlagSheetFormProps {
   onRoleChange?: (role: RedFlagRole) => void;
 }
 
+const STAGES: {
+  id: 'initiator' | 'containment' | 'rootcause' | 'quality';
+  num: string;
+  title: string;
+  subtitle: string;
+  icon: typeof Camera;
+}[] = [
+  { id: 'initiator', num: '1', title: '1. Initiator form', subtitle: 'Point-of-defect T0 photo', icon: Camera },
+  { id: 'containment', num: '2', title: '2. Containment action', subtitle: 'Quarantine & T1 photo', icon: PackageCheck },
+  { id: 'rootcause', num: '3', title: '3. Root cause & CAPA', subtitle: '5-Why & permanent action', icon: Layers },
+  { id: 'quality', num: '4', title: '4. Quality verification', subtitle: 'QA verify & 3M sustenance', icon: UserCheck },
+];
+
 export default function RedFlagSheetForm({
   redFlags = [],
   onAddRedFlag,
@@ -49,120 +63,94 @@ export default function RedFlagSheetForm({
   });
 
   return (
-    <div className="bg-white border border-slate-200 rounded-3xl shadow-sm overflow-hidden max-w-5xl mx-auto my-4 transition-all">
-      <div className="bg-slate-950 px-6 sm:px-8 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-800 gap-4">
-        <div className="flex items-center space-x-3.5">
-          <div className="p-2.5 bg-rose-600 text-white rounded-2xl shadow-sm">
-            <ShieldAlert className="w-6 h-6 text-white" />
+    <Card padding="none" stripe="danger" className="max-w-5xl mx-auto my-4">
+      <div className="bg-surface px-6 sm:px-8 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-line gap-4">
+        <div className="flex items-center gap-3.5">
+          <div className="p-2.5 bg-danger-tint text-danger-ink border border-danger rounded-md shrink-0">
+            <ShieldAlert className="w-5 h-5" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-lg sm:text-xl font-black text-white tracking-wide">
-                RED FLAG 4-STAGE GOVERNANCE FORM
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-lg sm:text-xl font-semibold text-ink">
+                Red Flag 4-Stage Governance Form
               </h2>
-              <span className="text-xs font-mono bg-rose-500/30 text-rose-300 border border-rose-500/40 px-2 py-0.5 rounded uppercase font-bold">
-                SFC / QA / RF-01
-              </span>
+              <Badge tone="danger">
+                <span className="font-code">SFC / QA / RF-01</span>
+              </Badge>
             </div>
+            <p className="text-xs text-ink-muted mt-0.5">
+              Point-of-defect capture, containment quarantine, 5-Why CAPA, and quality sign-off
+            </p>
           </div>
         </div>
 
         {f.showDevRoleSwitch && (
-          <div className="flex items-center space-x-3 bg-slate-900 border border-slate-800 px-3.5 py-2 rounded-2xl">
-            <div className="flex items-center space-x-1.5 text-xs text-slate-300 font-mono">
-              <ShieldCheck className="w-4 h-4 text-emerald-400" />
-              <span className="text-xs uppercase font-bold text-slate-400">Active Role:</span>
-              <select
+          <div className="flex items-center gap-2.5 bg-sunken border border-line px-3 py-2 rounded-md">
+            <ShieldCheck className="w-4 h-4 text-ok shrink-0" />
+            <span className="text-xs font-medium text-ink-muted whitespace-nowrap">Active role:</span>
+            <div className="w-52">
+              <Select
                 value={f.activeRole}
                 onChange={(e) => f.handleRoleChange(e.target.value as RedFlagRole)}
-                className="bg-slate-800 text-white font-bold text-xs rounded px-2 py-1 border border-slate-700 outline-none cursor-pointer"
               >
                 <option value="Initiator">Initiator (Originator)</option>
                 <option value="Target Person">Target Person (Assignee)</option>
                 <option value="Quality Custodian">Quality Custodian (QA)</option>
                 <option value="Plant Head">Plant Head (Super-Admin)</option>
-              </select>
+              </Select>
             </div>
           </div>
         )}
       </div>
 
-      <div className="bg-slate-100 border-b border-slate-200 px-6 sm:px-8 py-3.5">
+      <div className="bg-sunken border-b border-line px-6 sm:px-8 py-3.5">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3">
-          <button
-            type="button"
-            onClick={() => { f.setWorkflowStage('initiator'); f.setError(null); }}
-            className={`p-3 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
-              f.workflowStage === 'initiator' ? 'bg-white border-rose-600 ring-2 ring-rose-500/20 shadow-xs' : 'bg-white/60 border-slate-200 hover:bg-white'
-            }`}
-          >
-            <div className="flex items-center justify-between">
-              <span className={`w-5 h-5 rounded-full text-xs font-black font-mono flex items-center justify-center ${f.workflowStage === 'initiator' ? 'bg-rose-600 text-white' : 'bg-slate-200 text-slate-700'}`}>1</span>
-              <Camera className={`w-4 h-4 ${f.workflowStage === 'initiator' ? 'text-rose-600' : 'text-slate-400'}`} />
-            </div>
-            <div className="mt-2">
-              <span className="text-xs font-black uppercase text-slate-900 block truncate">1. Initiator Form</span>
-              <span className="text-xs text-slate-500 font-mono block">Point-of-Defect T0 Photo</span>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => { f.setWorkflowStage('containment'); f.setError(null); }}
-            className={`p-3 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
-              f.workflowStage === 'containment' ? 'bg-white border-amber-600 ring-2 ring-amber-500/20 shadow-xs' : 'bg-white/60 border-slate-200 hover:bg-white'
-            }`}
-          >
-            <div className="flex items-center justify-between">
-              <span className={`w-5 h-5 rounded-full text-xs font-black font-mono flex items-center justify-center ${f.workflowStage === 'containment' ? 'bg-amber-500 text-slate-950 font-black' : 'bg-slate-200 text-slate-700'}`}>2</span>
-              <PackageCheck className={`w-4 h-4 ${f.workflowStage === 'containment' ? 'text-amber-600' : 'text-slate-400'}`} />
-            </div>
-            <div className="mt-2">
-              <span className="text-xs font-black uppercase text-slate-900 block truncate">2. Containment Action</span>
-              <span className="text-xs text-slate-500 font-mono block">Quarantine &amp; T1 Photo</span>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => { f.setWorkflowStage('rootcause'); f.setError(null); }}
-            className={`p-3 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
-              f.workflowStage === 'rootcause' ? 'bg-white border-indigo-600 ring-2 ring-indigo-500/20 shadow-xs' : 'bg-white/60 border-slate-200 hover:bg-white'
-            }`}
-          >
-            <div className="flex items-center justify-between">
-              <span className={`w-5 h-5 rounded-full text-xs font-black font-mono flex items-center justify-center ${f.workflowStage === 'rootcause' ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-700'}`}>3</span>
-              <Layers className={`w-4 h-4 ${f.workflowStage === 'rootcause' ? 'text-indigo-600' : 'text-slate-400'}`} />
-            </div>
-            <div className="mt-2">
-              <span className="text-xs font-black uppercase text-slate-900 block truncate">3. Root Cause &amp; CAPA</span>
-              <span className="text-xs text-slate-500 font-mono block">5-Why &amp; Permanent Action</span>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => { f.setWorkflowStage('quality'); f.setError(null); }}
-            className={`p-3 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
-              f.workflowStage === 'quality' ? 'bg-white border-emerald-600 ring-2 ring-emerald-500/20 shadow-xs' : 'bg-white/60 border-slate-200 hover:bg-white'
-            }`}
-          >
-            <div className="flex items-center justify-between">
-              <span className={`w-5 h-5 rounded-full text-xs font-black font-mono flex items-center justify-center ${f.workflowStage === 'quality' ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700'}`}>4</span>
-              <UserCheck className={`w-4 h-4 ${f.workflowStage === 'quality' ? 'text-emerald-600' : 'text-slate-400'}`} />
-            </div>
-            <div className="mt-2">
-              <span className="text-xs font-black uppercase text-slate-900 block truncate">4. Quality Verification</span>
-              <span className="text-xs text-slate-500 font-mono block">QA Verify &amp; 3M Sustenance</span>
-            </div>
-          </button>
+          {STAGES.map((stage) => {
+            const Icon = stage.icon;
+            const active = f.workflowStage === stage.id;
+            return (
+              <button
+                key={stage.id}
+                type="button"
+                onClick={() => { f.setWorkflowStage(stage.id); f.setError(null); }}
+                className={cx(
+                  'p-3 rounded-lg border text-left transition-colors cursor-pointer flex flex-col justify-between',
+                  active
+                    ? 'bg-brand-tint border-brand text-brand-ink'
+                    : 'bg-surface border-line text-ink hover:bg-sunken'
+                )}
+              >
+                <div className="flex items-center justify-between">
+                  <span
+                    className={cx(
+                      'w-5 h-5 rounded text-xs font-semibold font-code flex items-center justify-center',
+                      active ? 'bg-brand text-white' : 'bg-sunken text-ink-muted border border-line'
+                    )}
+                  >
+                    {stage.num}
+                  </span>
+                  <Icon className={cx('w-4 h-4', active ? 'text-brand-ink' : 'text-ink-subtle')} />
+                </div>
+                <div className="mt-2">
+                  <span className={cx('text-xs font-semibold block truncate', active ? 'text-brand-ink' : 'text-ink')}>
+                    {stage.title}
+                  </span>
+                  <span className="text-xs text-ink-muted block truncate">{stage.subtitle}</span>
+                </div>
+              </button>
+            );
+          })}
         </div>
       </div>
 
       {f.successBanner && (
-        <div className="mx-6 sm:mx-8 mt-5 p-4 bg-emerald-50 border border-emerald-300 text-emerald-900 rounded-2xl text-xs font-bold flex items-center gap-2.5 animate-fade-in shadow-xs">
-          <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
-          <span>{f.successBanner}</span>
+        <div className="mx-6 sm:mx-8 mt-5">
+          <Banner tone="ok" title="Stage saved">
+            <div className="flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-ok shrink-0" />
+              <span>{f.successBanner}</span>
+            </div>
+          </Banner>
         </div>
       )}
 
@@ -266,7 +254,7 @@ export default function RedFlagSheetForm({
       {f.cameraTarget && (
         <CameraModal
           isOpen={true}
-          title={f.cameraTarget === 'before' ? 'Stage 1: Capture Point-of-Defect Photo (T0)' : 'Stage 2: Capture Containment Photo (T1)'}
+          title={f.cameraTarget === 'before' ? 'Stage 1: Capture point-of-defect photo (T0)' : 'Stage 2: Capture containment photo (T1)'}
           onCapture={(base64) => {
             if (f.cameraTarget === 'before') f.setPhotoBefore(base64);
             else f.setPhotoAfter(base64);
@@ -275,6 +263,6 @@ export default function RedFlagSheetForm({
           onClose={() => f.setCameraTarget(null)}
         />
       )}
-    </div>
+    </Card>
   );
 }

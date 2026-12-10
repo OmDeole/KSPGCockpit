@@ -884,7 +884,6 @@ export function SfcModuleStandardDrillBoard({
           className="lg:col-span-4"
           darkTheme={darkTheme}
           title={`${level3Label} Share`}
-          subtitle="Click slice or row to cross-filter canvas"
           badge="SHARE + MATRIX"
           accentColor="emerald"
           insightText={`Click any ${level3Label} row to filter the entire analytics board.`}

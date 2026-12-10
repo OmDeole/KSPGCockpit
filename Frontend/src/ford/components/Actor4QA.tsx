@@ -270,9 +270,6 @@ export const Actor4QA: React.FC = () => {
                     </button>
                   </div>
                 </div>
-                <p className="text-xs text-slate-400 mt-1">
-                  Customer shares defective QR code from part stamping or vehicle warranty return.
-                </p>
               </div>
 
               <div>
@@ -442,9 +439,6 @@ export const Actor4QA: React.FC = () => {
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
               Traceability Records ({searchResults.length} Products Found)
             </h3>
-            <p className="text-xs text-slate-500">
-              Select suspected serial numbers to trigger automated quality quarantine emails to customers.
-            </p>
           </div>
 
           {/* Bulk Selection Actions */}
@@ -628,7 +622,6 @@ export const Actor4QA: React.FC = () => {
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600">
               Customer Containment Notices Sent ({containmentNotices.length})
             </h3>
-            <span className="text-xs text-slate-500 font-mono">QMS Audit Trail</span>
           </div>
 
           <div className="border border-red-200 rounded-lg overflow-x-auto bg-white">
@@ -700,7 +693,6 @@ export const Actor4QA: React.FC = () => {
           setTimeout(() => handleExecute(), 200);
         }}
         title="Scan Defective FG Product QR"
-        subtitle="Search customer-reported finished good"
         placeholder="FG-BRK-YYYYMMDD-XXX"
         suggestedValues={Array.from(new Set(fgProducts.map((f) => f.serialNumber))).slice(0, 8)}
       />

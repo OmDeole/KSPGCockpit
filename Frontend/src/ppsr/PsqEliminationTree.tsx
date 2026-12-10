@@ -832,9 +832,6 @@ export const PsqEliminationTree: React.FC<PsqEliminationTreeProps> = ({
                     <h4 className="text-sm font-black uppercase font-mono text-slate-900">
                       🔬 Stage 0: Measurement Gauge Repeatability (&Delta;M)
                     </h4>
-                    <p className="text-xs text-slate-500 font-mono">
-                      Test BOB unit (Best of Best) vs WOW unit (Worst of Worst) 3 times with the exact same measurement gauge.
-                    </p>
                   </div>
                 </div>
 
@@ -965,9 +962,6 @@ export const PsqEliminationTree: React.FC<PsqEliminationTreeProps> = ({
                     <h4 className="text-sm font-black uppercase font-mono text-slate-900">
                       ⚙️ Stage 1: Assembly Process &amp; Torque Repeatability (&Delta;P)
                     </h4>
-                    <p className="text-xs text-slate-500 font-mono">
-                      Disassemble BOB &amp; WOW completely and re-assemble with same original parts (no swapping).
-                    </p>
                   </div>
                 </div>
 
@@ -1074,9 +1068,6 @@ export const PsqEliminationTree: React.FC<PsqEliminationTreeProps> = ({
                     <h4 className="text-sm font-black uppercase font-mono text-slate-900">
                       🧩 Stage 2: Child Part Swapping Matrix &amp; Red X Hunting
                     </h4>
-                    <p className="text-xs text-slate-500 font-mono">
-                      Swap one component from WOW unit into BOB unit. If BOB becomes WOW, the swapped part is the Red X root cause!
-                    </p>
                   </div>
                 </div>
 

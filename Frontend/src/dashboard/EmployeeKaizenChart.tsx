@@ -152,13 +152,6 @@ export default function EmployeeKaizenChart({
             </h2>
             {isFetching && <Loader2 className="w-4 h-4 animate-spin text-amber-400" />}
           </div>
-          <p
-            className={`text-xs mt-1 max-w-2xl font-medium ${
-              darkMode ? 'text-sky-300/80' : 'text-slate-500'
-            }`}
-          >
-            Recognizing shop-floor champions driving lean culture, continuous improvement density, and validated cost savings across all plant departments.
-          </p>
         </div>
 
         {/* Action Controls */}

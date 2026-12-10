@@ -1,5 +1,6 @@
 import React from 'react';
-import { Camera } from 'lucide-react';
+import { Camera, Check, Clock, X } from 'lucide-react';
+import { Badge, Button, Card, Field, Input, Select, Textarea } from '../../../../ui';
 
 export function RedFlagActionDetailsTab({
   formData,
@@ -12,26 +13,22 @@ export function RedFlagActionDetailsTab({
 }) {
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 border border-slate-200 p-4 rounded-lg bg-white">
-        <div className="space-y-3">
-          <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wide border-b border-slate-100 pb-1">
-            Originator (Raised By)
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <Card padding="md" className="space-y-3">
+          <h4 className="text-sm font-semibold text-ink border-b border-line pb-2">
+            Originator (raised by)
           </h4>
-          <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">Originator Name</label>
-            <input
+          <Field label="Originator name">
+            <Input
               type="text"
               value={formData.raisedBy}
               onChange={(e) => setFormData({ ...formData, raisedBy: e.target.value })}
-              className="w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded focus:border-slate-900 outline-none"
             />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">Originating Department</label>
-            <select
+          </Field>
+          <Field label="Originating department">
+            <Select
               value={formData.raisedByDepartment}
               onChange={(e) => setFormData({ ...formData, raisedByDepartment: e.target.value })}
-              className="w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded focus:border-slate-900 outline-none"
             >
               <option value="Production">Production</option>
               <option value="Quality">Quality / QA</option>
@@ -40,20 +37,18 @@ export function RedFlagActionDetailsTab({
               <option value="Logistics & Stores">Logistics &amp; Stores</option>
               <option value="Tooling & Die">Tooling &amp; Die</option>
               <option value="Engineering">Engineering / NPE</option>
-            </select>
-          </div>
-        </div>
+            </Select>
+          </Field>
+        </Card>
 
-        <div className="space-y-3">
-          <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wide border-b border-slate-100 pb-1">
-            Target (Raised Against)
+        <Card padding="md" stripe="warn" className="space-y-3">
+          <h4 className="text-sm font-semibold text-ink border-b border-line pb-2">
+            Target (raised against)
           </h4>
-          <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">Target Department</label>
-            <select
+          <Field label="Target department">
+            <Select
               value={formData.targetDepartment}
               onChange={(e) => setFormData({ ...formData, targetDepartment: e.target.value })}
-              className="w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded focus:border-slate-900 outline-none font-semibold text-slate-800"
             >
               <option value="Production">Production</option>
               <option value="Maintenance">Maintenance</option>
@@ -61,51 +56,43 @@ export function RedFlagActionDetailsTab({
               <option value="Quality">Quality</option>
               <option value="Logistics & Stores">Logistics &amp; Stores</option>
               <option value="Supplier / Inward">Supplier / Inward</option>
-            </select>
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">Responsible Person / Supervisor</label>
-            <input
+            </Select>
+          </Field>
+          <Field label="Responsible person / supervisor">
+            <Input
               type="text"
               value={formData.targetPerson}
               onChange={(e) => setFormData({ ...formData, targetPerson: e.target.value })}
               placeholder="e.g. Ramesh Kumar (Area Lead)"
-              className="w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded focus:border-slate-900 outline-none"
             />
-          </div>
-        </div>
+          </Field>
+        </Card>
       </div>
 
-      <div className="p-3 bg-rose-50/50 border border-rose-200 rounded-lg grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <label className="block text-xs font-bold text-rose-900 uppercase mb-1">QA Custodian of Red Flag</label>
-          <input
+      <Card padding="md" stripe="danger" className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <Field label="QA custodian of Red Flag">
+          <Input
             type="text"
             value={formData.qaCustodian}
             onChange={(e) => setFormData({ ...formData, qaCustodian: e.target.value })}
-            className="w-full text-xs px-2.5 py-1.5 border border-rose-300 rounded focus:border-rose-900 outline-none bg-white font-semibold"
           />
-        </div>
-        <div>
-          <label className="block text-xs font-bold text-rose-900 uppercase mb-1">Custodian Status &amp; Notes</label>
-          <input
+        </Field>
+        <Field label="Custodian status & notes">
+          <Input
             type="text"
             value={formData.qaCustodianNotes}
             onChange={(e) => setFormData({ ...formData, qaCustodianNotes: e.target.value })}
             placeholder="QA guidance or notes for this red flag"
-            className="w-full text-xs px-2.5 py-1.5 border border-rose-300 rounded focus:border-rose-900 outline-none bg-white"
           />
-        </div>
-      </div>
+        </Field>
+      </Card>
 
-      <div className="space-y-4">
+      <Card padding="md" className="space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">Defect Type</label>
-            <select
+          <Field label="Defect type">
+            <Select
               value={formData.redFlagType}
               onChange={(e) => setFormData({ ...formData, redFlagType: e.target.value as any })}
-              className="w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded outline-none"
             >
               <option value="Quality">Quality Non-conformance</option>
               <option value="Machine">Machine / Tooling Breakdown</option>
@@ -113,14 +100,12 @@ export function RedFlagActionDetailsTab({
               <option value="Safety">Safety &amp; EHS Hazard</option>
               <option value="Material">Material Defect</option>
               <option value="5S">5S Disorganization / Leakage</option>
-            </select>
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">5M+1E Category</label>
-            <select
+            </Select>
+          </Field>
+          <Field label="5M+1E category">
+            <Select
               value={formData.category5M}
               onChange={(e) => setFormData({ ...formData, category5M: e.target.value as any })}
-              className="w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded outline-none font-semibold"
             >
               <option value="Man">Man (Competency / Skill)</option>
               <option value="Machine">Machine (Wear / Sensor / Calibration)</option>
@@ -128,62 +113,54 @@ export function RedFlagActionDetailsTab({
               <option value="Method">Method (SOP / Sequence / Setting)</option>
               <option value="Measurement">Measurement (Gauge / Tool bias)</option>
               <option value="Environment">Environment (Mist / Temperature / FOD)</option>
-            </select>
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">Severity Tier</label>
-            <select
+            </Select>
+          </Field>
+          <Field label="Severity tier">
+            <Select
               value={formData.severity}
               onChange={(e) => setFormData({ ...formData, severity: e.target.value as any })}
-              className="w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded outline-none font-bold text-rose-700"
             >
               <option value="Critical (Line Stop)">Critical (Line Stop)</option>
               <option value="Major (Quarantine)">Major (Quarantine / Hold)</option>
               <option value="Moderate (Rework)">Moderate (Rework / Deviation)</option>
-            </select>
-          </div>
+            </Select>
+          </Field>
         </div>
 
-        <div>
-          <label className="block text-xs font-semibold text-slate-600 mb-1">Problem / Anomaly Description</label>
-          <textarea
+        <Field label="Problem / anomaly description">
+          <Textarea
             rows={3}
             value={formData.redFlagDescription}
             onChange={(e) => setFormData({ ...formData, redFlagDescription: e.target.value })}
-            className="w-full text-xs p-2 border border-slate-300 rounded focus:border-slate-900 outline-none leading-relaxed"
           />
-        </div>
+        </Field>
 
-        <div>
-          <label className="block text-xs font-semibold text-slate-600 mb-1">Point-of-Defect Evidence Photo</label>
+        <div className="space-y-1.5">
+          <span className="block text-sm font-medium text-ink">Point-of-defect evidence photo</span>
           <div className="flex items-center gap-4">
             {formData.evidencePhoto ? (
-              <div className="relative group">
-                <img crossOrigin="anonymous" src={formData.evidencePhoto} alt="Evidence" className="w-24 h-24 object-cover rounded border border-slate-200" />
+              <div className="relative">
+                <img crossOrigin="anonymous" src={formData.evidencePhoto} alt="Evidence" className="w-24 h-24 object-cover rounded border border-line" />
                 <button
                   type="button"
                   onClick={() => setFormData({ ...formData, evidencePhoto: '' })}
-                  className="absolute -top-1 -right-1 bg-rose-600 text-white rounded-full p-1 text-xs"
+                  title="Remove photo"
+                  className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-danger text-white rounded flex items-center justify-center cursor-pointer"
                 >
-                  ✕
+                  <X className="w-3.5 h-3.5" />
                 </button>
               </div>
             ) : (
-              <div className="w-24 h-24 border-2 border-dashed border-slate-300 rounded flex items-center justify-center text-slate-400 text-xs">
-                No Photo
+              <div className="w-24 h-24 border border-dashed border-line-strong rounded flex items-center justify-center text-ink-muted text-xs bg-sunken">
+                No photo
               </div>
             )}
-            <button
-              type="button"
-              onClick={onOpenCamera}
-              className="flex items-center gap-1.5 px-3 py-1.5 border border-slate-300 hover:bg-slate-50 text-xs font-semibold rounded text-slate-700 cursor-pointer"
-            >
-              <Camera className="w-4 h-4 text-slate-500" />
-              <span>Take / Upload Photo</span>
-            </button>
+            <Button variant="secondary" icon={Camera} onClick={onOpenCamera}>
+              Capture / upload photo
+            </Button>
           </div>
         </div>
-      </div>
+      </Card>
     </div>
   );
 }
@@ -211,128 +188,114 @@ export function RedFlagActionContainmentTab({
 }) {
   return (
     <div className="space-y-6">
-      <div className="p-3.5 bg-amber-50 border border-amber-200 rounded-lg flex flex-wrap items-center justify-between gap-3 text-xs">
-        <div>
-          <strong className="text-amber-950 block font-bold uppercase">
-            Stage 2: Target Person Responsibility — Immediate Containment &amp; Quarantine Controls (&lt; 2 Hours)
-          </strong>
-          <span className="text-amber-800">
-            The Target Person on whom the Red Flag was raised ({formData.targetPerson || formData.targetDepartment}) must execute physical quarantine, record the containment timestamp, and upload the <strong>Containment Photo</strong>.
+      <Card padding="md" stripe="warn" className="flex flex-wrap items-center justify-between gap-3">
+        <div className="space-y-0.5 max-w-2xl">
+          <span className="text-sm font-semibold text-ink block">
+            Stage 2: Immediate containment &amp; quarantine controls (&lt; 2 hours)
+          </span>
+          <span className="text-xs text-ink-muted block">
+            Target person ({formData.targetPerson || formData.targetDepartment}) must execute physical quarantine, record the containment timestamp, and capture a T1 containment photo.
           </span>
         </div>
-        <div className="flex items-center gap-3">
-          <div className="bg-slate-900 text-amber-400 px-3 py-1.5 rounded font-mono text-xs font-bold">
-            Time Gap: {formData.containmentTimeGap || '—'}
-          </div>
-          <div className="text-right">
-            <span className="text-xs text-amber-700 block uppercase font-bold">Status</span>
-            <span className="font-bold text-amber-900">{formData.containmentStatus}</span>
-          </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <Badge tone="warn">
+            <Clock className="w-3.5 h-3.5" />
+            <span className="font-code">Time gap: {formData.containmentTimeGap || '—'}</span>
+          </Badge>
+          <Badge tone={formData.containmentStatus === 'Verified' ? 'ok' : 'neutral'}>
+            Status: {formData.containmentStatus}
+          </Badge>
         </div>
-      </div>
+      </Card>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
-        <div className="bg-white p-3 rounded-lg border border-rose-200 space-y-2">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-bold text-rose-700 uppercase">1. Point of Defect Photo (By Initiator)</span>
-            <span className="font-mono text-xs text-slate-500">{formData.raisedTimestamp}</span>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <Card padding="md" stripe="danger" className="space-y-2.5">
+          <div className="flex items-center justify-between text-xs gap-2">
+            <span className="font-semibold text-danger-ink">1. Point of defect photo (initiator)</span>
+            <span className="font-code text-ink-muted">{formData.raisedTimestamp}</span>
           </div>
-          <div className="aspect-video bg-rose-50/30 rounded border border-rose-100 flex items-center justify-center overflow-hidden">
+          <div className="aspect-video bg-sunken rounded border border-line flex items-center justify-center overflow-hidden">
             {formData.evidencePhoto ? (
-              <img crossOrigin="anonymous" src={formData.evidencePhoto} alt="Point of Defect" className="w-full h-full object-contain" />
+              <img crossOrigin="anonymous" src={formData.evidencePhoto} alt="Point of defect" className="w-full h-full object-contain" />
             ) : (
-              <span className="text-xs text-slate-400">No Point-of-Defect Photo</span>
+              <span className="text-xs text-ink-muted">No point-of-defect photo</span>
             )}
           </div>
-        </div>
+        </Card>
 
-        <div className="bg-white p-3 rounded-lg border-2 border-emerald-300 space-y-2">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-bold text-emerald-700 uppercase">2. Containment Photo (By Target Person)</span>
-            <span className="font-mono text-xs text-slate-500">{formData.containmentTimestamp}</span>
+        <Card padding="md" stripe="ok" className="space-y-2.5">
+          <div className="flex items-center justify-between text-xs gap-2">
+            <span className="font-semibold text-ok-ink">2. Containment photo (target person)</span>
+            <span className="font-code text-ink-muted">{formData.containmentTimestamp}</span>
           </div>
-          <div className="aspect-video bg-emerald-50/30 rounded border border-emerald-100 flex items-center justify-center overflow-hidden">
+          <div className="aspect-video bg-sunken rounded border border-line flex items-center justify-center overflow-hidden">
             {formData.countermeasurePhoto ? (
               <img crossOrigin="anonymous" src={formData.countermeasurePhoto} alt="Containment" className="w-full h-full object-contain" />
             ) : (
-              <span className="text-xs text-amber-700 font-semibold">Pending Target Person Containment Photo</span>
+              <span className="text-xs font-medium text-warn-ink">Pending target person containment photo</span>
             )}
           </div>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onOpenCamera}
-              className="flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded cursor-pointer"
-            >
-              <Camera className="w-3.5 h-3.5" />
-              <span>Capture / Upload Containment Photo</span>
-            </button>
-          </div>
-        </div>
+          <Button variant="primary" icon={Camera} onClick={onOpenCamera} className="w-full">
+            Capture / upload containment photo
+          </Button>
+        </Card>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div>
-          <label className="block text-xs font-semibold text-slate-600 mb-1">Target Person Executing Containment</label>
-          <input type="text" value={formData.actionTakenBy} onChange={(e) => setFormData({ ...formData, actionTakenBy: e.target.value })} placeholder="Target Department Lead" className="w-full text-xs font-bold px-3 py-2 border border-slate-300 rounded focus:border-slate-900 outline-none" />
+      <Card padding="md" className="space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <Field label="Target person executing containment">
+            <Input type="text" value={formData.actionTakenBy} onChange={(e) => setFormData({ ...formData, actionTakenBy: e.target.value })} placeholder="Target department lead" />
+          </Field>
+          <Field label="Quarantine hold tag no.">
+            <Input type="text" value={formData.quarantineTagNo} onChange={(e) => setFormData({ ...formData, quarantineTagNo: e.target.value })} className="font-code" />
+          </Field>
+          <Field label="Quarantine location / red hold bay">
+            <Input type="text" value={formData.quarantineLocation} onChange={(e) => setFormData({ ...formData, quarantineLocation: e.target.value })} />
+          </Field>
         </div>
-        <div>
-          <label className="block text-xs font-semibold text-slate-600 mb-1">Quarantine Hold Tag No.</label>
-          <input type="text" value={formData.quarantineTagNo} onChange={(e) => setFormData({ ...formData, quarantineTagNo: e.target.value })} className="w-full text-xs font-mono font-bold text-rose-700 px-3 py-2 border border-slate-300 rounded focus:border-slate-900 outline-none" />
-        </div>
-        <div>
-          <label className="block text-xs font-semibold text-slate-600 mb-1">Quarantine Location / Red Hold Bay</label>
-          <input type="text" value={formData.quarantineLocation} onChange={(e) => setFormData({ ...formData, quarantineLocation: e.target.value })} className="w-full text-xs px-3 py-2 border border-slate-300 rounded focus:border-slate-900 outline-none" />
-        </div>
-      </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div>
-          <label className="block text-xs font-semibold text-rose-700 mb-1">Suspect Qty Quarantined (Pcs)</label>
-          <input type="number" min="0" value={formData.suspectQtyQuarantined} onChange={(e) => setFormData({ ...formData, suspectQtyQuarantined: Number(e.target.value) })} className="w-full text-xs font-mono font-bold text-rose-700 px-3 py-2 border border-rose-300 bg-rose-50/40 rounded focus:border-slate-900 outline-none" />
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <Field label="Suspect qty quarantined (pcs)">
+            <Input type="number" min={0} value={formData.suspectQtyQuarantined} onChange={(e) => setFormData({ ...formData, suspectQtyQuarantined: Number(e.target.value) })} className="font-code" />
+          </Field>
+          <Field label="100% sorting inspected (pcs)">
+            <Input type="number" min={0} value={formData.sortingQtyInspected} onChange={(e) => setFormData({ ...formData, sortingQtyInspected: Number(e.target.value) })} className="font-code" />
+          </Field>
+          <Field label="Sorting OK released (pcs)">
+            <Input type="number" min={0} value={formData.sortingQtyOk} onChange={(e) => setFormData({ ...formData, sortingQtyOk: Number(e.target.value) })} className="font-code" />
+          </Field>
+          <Field label="Quality verification sign-off">
+            <Input type="text" value={formData.containmentVerifiedBy} onChange={(e) => setFormData({ ...formData, containmentVerifiedBy: e.target.value })} placeholder="Quality verification sign-off" />
+          </Field>
         </div>
-        <div>
-          <label className="block text-xs font-semibold text-slate-600 mb-1">100% Sorting Inspected (Pcs)</label>
-          <input type="number" min="0" value={formData.sortingQtyInspected} onChange={(e) => setFormData({ ...formData, sortingQtyInspected: Number(e.target.value) })} className="w-full text-xs font-mono font-bold px-3 py-2 border border-slate-300 rounded focus:border-slate-900 outline-none" />
-        </div>
-        <div>
-          <label className="block text-xs font-semibold text-emerald-700 mb-1">Sorting OK Released (Pcs)</label>
-          <input type="number" min="0" value={formData.sortingQtyOk} onChange={(e) => setFormData({ ...formData, sortingQtyOk: Number(e.target.value) })} className="w-full text-xs font-mono font-bold text-emerald-700 px-3 py-2 border border-emerald-300 bg-emerald-50/40 rounded focus:border-slate-900 outline-none" />
-        </div>
-        <div>
-          <label className="block text-xs font-semibold text-slate-600 mb-1">Quality Verification Sign-Off</label>
-          <input type="text" value={formData.containmentVerifiedBy} onChange={(e) => setFormData({ ...formData, containmentVerifiedBy: e.target.value })} placeholder="Quality Verification Sign-Off" className="w-full text-xs px-3 py-2 border border-slate-300 rounded focus:border-slate-900 outline-none" />
-        </div>
-      </div>
 
-      <div>
-        <label className="block text-xs font-semibold text-slate-600 mb-1">Immediate Containment &amp; Quarantine Action Description (By Target Person)</label>
-        <textarea
-          rows={3}
-          value={formData.containmentAction}
-          onChange={(e) => setFormData({ ...formData, containmentAction: e.target.value })}
-          placeholder="Detail 100% sorting, quarantine bay tag numbers, machine stoppage, and temporary process checks..."
-          className="w-full text-xs p-3 border border-slate-300 rounded focus:border-slate-900 outline-none leading-relaxed"
-        />
-      </div>
+        <Field label="Immediate containment & quarantine action description">
+          <Textarea
+            rows={3}
+            value={formData.containmentAction}
+            onChange={(e) => setFormData({ ...formData, containmentAction: e.target.value })}
+            placeholder="Detail 100% sorting, quarantine bay tag numbers, machine stoppage, and temporary process checks..."
+          />
+        </Field>
 
-      <div className="flex flex-wrap items-center gap-3 pt-2">
-        {canSubmitContainment && (
-          <button type="button" onClick={onSubmitContainment} className="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold rounded cursor-pointer transition-colors">
-            ✓ Action Owner: Submit Containment &amp; Quarantine
-          </button>
-        )}
-        {canApproveContainment && (
-          <button type="button" onClick={onApproveContainment} className="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold rounded cursor-pointer transition-colors">
-            ✓ Quality Reviewer: Approve Containment
-          </button>
-        )}
-        {canRejectContainment && (
-          <button type="button" onClick={onRejectContainment} className="px-4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 text-xs font-bold rounded cursor-pointer transition-colors">
-            ✕ Reject &amp; Return to Action Owner
-          </button>
-        )}
-      </div>
+        <div className="flex flex-wrap items-center gap-3 pt-2">
+          {canSubmitContainment && (
+            <Button variant="primary" icon={Check} onClick={onSubmitContainment}>
+              Submit containment &amp; quarantine
+            </Button>
+          )}
+          {canApproveContainment && (
+            <Button variant="secondary" icon={Check} onClick={onApproveContainment}>
+              Approve containment (QA)
+            </Button>
+          )}
+          {canRejectContainment && (
+            <Button variant="danger" icon={X} onClick={onRejectContainment}>
+              Reject &amp; return to owner
+            </Button>
+          )}
+        </div>
+      </Card>
     </div>
   );
 }

@@ -93,9 +93,6 @@ export default function MyDrafts({
             <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
               My Saved Kaizen Drafts
             </h2>
-            <p className="text-slate-300 text-xs sm:text-sm max-w-2xl leading-relaxed">
-              Continue working on your saved improvement proposals. Incomplete sheets are kept securely in draft status until all compulsory fields and photos are completed.
-            </p>
           </div>
 
           <button

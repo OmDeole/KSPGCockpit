@@ -535,22 +535,20 @@ export const SupplyChainCriticalMaterialOnePager: React.FC<SupplyChainCriticalMa
           <div className="inline-flex rounded-lg border border-slate-300 p-0.5 bg-slate-100 text-xs font-semibold">
             <button
               onClick={() => setHorizon('CURRENT_WEEK')}
-              className={`px-3 py-1.5 rounded-md transition-all flex items-center gap-1.5 ${
-                horizon === 'CURRENT_WEEK'
+              className={`px-3 py-1.5 rounded-md transition-all flex items-center gap-1.5 ${horizon === 'CURRENT_WEEK'
                   ? 'bg-white text-slate-900 shadow-xs font-bold'
                   : 'text-slate-600 hover:text-slate-900'
-              }`}
+                }`}
             >
               <Calendar className="w-3.5 h-3.5" />
               <span>Current Week ({currentWeek.weekLabel.split(' ')[0]})</span>
             </button>
             <button
               onClick={() => setHorizon('EXTEND_MONTH_END')}
-              className={`px-3 py-1.5 rounded-md transition-all flex items-center gap-1.5 ${
-                horizon === 'EXTEND_MONTH_END'
+              className={`px-3 py-1.5 rounded-md transition-all flex items-center gap-1.5 ${horizon === 'EXTEND_MONTH_END'
                   ? 'bg-rose-600 text-white shadow-xs font-bold'
                   : 'text-slate-600 hover:text-slate-900'
-              }`}
+                }`}
             >
               <CalendarRange className="w-3.5 h-3.5" />
               <span>Extend till Month End</span>
@@ -595,18 +593,16 @@ export const SupplyChainCriticalMaterialOnePager: React.FC<SupplyChainCriticalMa
       {capacityForecast && capacityForecast.alerts.length > 0 && (
         <div
           id="onepager-capacity-forecast-strip"
-          className={`rounded-lg border px-4 py-3 shadow-xs print-card space-y-2 ${
-            capacityForecast.criticalAlertsCount > 0
+          className={`rounded-lg border px-4 py-3 shadow-xs print-card space-y-2 ${capacityForecast.criticalAlertsCount > 0
               ? 'bg-rose-50/70 border-rose-300'
               : 'bg-amber-50/80 border-amber-300'
-          }`}
+            }`}
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <TrendingUp
-                className={`w-4 h-4 shrink-0 ${
-                  capacityForecast.criticalAlertsCount > 0 ? 'text-rose-600' : 'text-amber-600'
-                }`}
+                className={`w-4 h-4 shrink-0 ${capacityForecast.criticalAlertsCount > 0 ? 'text-rose-600' : 'text-amber-600'
+                  }`}
               />
               <span className="font-bold text-slate-900">
                 Upcoming Line Capacity Risk ({capacityForecast.upcomingWeeks.map((w) => `W${w.weekNo}`).join(', ')})
@@ -639,9 +635,8 @@ export const SupplyChainCriticalMaterialOnePager: React.FC<SupplyChainCriticalMa
                 <span
                   key={`${alert.line}-${alert.weekId}`}
                   title={`${alert.plannedUnits.toLocaleString()} planned units • ${alert.requiredHours.toFixed(1)}h / ${alert.availableHours.toFixed(1)}h`}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs font-semibold bg-white ${
-                    isCrit ? 'border-rose-300 text-rose-900' : 'border-amber-300 text-amber-900'
-                  }`}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs font-semibold bg-white ${isCrit ? 'border-rose-300 text-rose-900' : 'border-amber-300 text-amber-900'
+                    }`}
                 >
                   <span className={`w-2 h-2 rounded-full ${isCrit ? 'bg-rose-600' : 'bg-amber-500'}`} />
                   <span className="font-bold">{alert.line}</span>

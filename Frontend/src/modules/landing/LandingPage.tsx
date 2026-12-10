@@ -167,7 +167,6 @@ export default function LandingPage({
       <main className="flex-1 w-full max-w-screen-2xl mx-auto px-4 sm:px-6 py-6 space-y-6">
         <PageHeader
           title="KSPG Cockpit"
-          description="Select an operations workspace to record, review, or track plant activity."
         />
 
         {toastMessage && (

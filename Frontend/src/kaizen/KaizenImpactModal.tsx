@@ -306,9 +306,6 @@ export default function KaizenImpactModal({
               <h2 className="text-xl md:text-2xl font-black font-display text-slate-950">
                 Post-Kaizen Process Impact Assessment & Closure
               </h2>
-              <p className="text-xs text-slate-500 font-sans mt-0.5">
-                Consolidated single-sheet evaluation for <strong>5M Changes</strong>, <strong>Safety Risk</strong>, <strong>PFD</strong>, and <strong>PFMEA</strong> updates.
-              </p>
             </div>
 
             <div className="bg-slate-900 text-white rounded-2xl p-3 text-right font-mono shrink-0 border border-slate-800">

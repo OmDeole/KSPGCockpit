@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { RotateCcw } from 'lucide-react';
+import { Badge, Button, Card } from '../../../../ui';
 import { DrillBreadcrumbItem, SFC_PALETTE } from './SfcPowerBiCard';
 import { SfcPowerBiDrillCharts } from './SfcPowerBiDrillCharts';
 
@@ -223,73 +224,52 @@ export function SfcModuleStandardDrillBoard({
     'Contributor / Owner';
 
   return (
-    <div className={`rounded-2xl p-4 sm:p-5 border space-y-4 transition-colors ${
-      darkTheme ? 'bg-[#081221] border-slate-800 text-white' : 'bg-[#F4F6F9] border-[#CBD5E1] text-[#051C2C]'
-    }`}>
-      <div className={`flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b pb-3 ${
-        darkTheme ? 'border-slate-800' : 'border-[#CBD5E1]'
-      }`}>
+    <Card
+      padding="md"
+      data-theme={darkTheme ? 'control-room' : undefined}
+      className="bg-surface text-ink space-y-4"
+    >
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-line pb-3">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
-            <span className={`text-xs font-mono font-black uppercase px-2.5 py-0.5 rounded-xs tracking-wider ${
-              darkTheme ? 'bg-sky-500 text-slate-950' : 'bg-[#051C2C] text-white'
-            }`}>
-              {moduleBadge} · EXECUTIVE ANALYTICS SUITE
-            </span>
+            <Badge tone="neutral">{moduleBadge}</Badge>
             {(selectedL1 || selectedL2 || selectedL3 || selectedOwner || statusSlicer !== 'ALL') && (
-              <button
-                type="button"
-                onClick={handleResetAll}
-                className="text-xs font-mono font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-2.5 py-0.5 rounded-xs flex items-center gap-1 cursor-pointer transition whitespace-nowrap"
-              >
-                <RotateCcw className="w-3 h-3" />
-                <span>Reset Filters &amp; Drill</span>
-              </button>
+              <Button type="button" size="sm" variant="danger" icon={RotateCcw} onClick={handleResetAll}>
+                Reset filters &amp; drill
+              </Button>
             )}
           </div>
-          <h3 className={`text-sm sm:text-base font-black uppercase tracking-tight mt-1 ${darkTheme ? 'text-white' : 'text-[#051C2C]'}`}>
+          <h3 className="text-base font-semibold text-ink mt-1">
             {moduleTitle}
           </h3>
-          <p className={`text-xs font-medium ${darkTheme ? 'text-slate-400' : 'text-[#475569]'}`}>
+          <p className="text-xs text-ink-muted">
             {moduleSubtitle}
           </p>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          <div className={`flex items-center rounded-lg p-0.5 border text-xs font-mono font-bold ${
-            darkTheme ? 'bg-[#0f1f35] border-slate-700' : 'bg-white border-[#CBD5E1]'
-          }`}>
+          <div className="flex items-center rounded-md p-0.5 border border-line bg-sunken text-xs gap-0.5">
             {(['ALL', 'Completed', 'In-Progress', 'Open'] as const).map(st => (
-              <button
+              <Button
                 key={st}
                 type="button"
+                size="sm"
+                variant={statusSlicer === st ? 'primary' : 'ghost'}
                 onClick={() => setStatusSlicer(st)}
-                className={`px-2.5 py-1 rounded-md transition cursor-pointer whitespace-nowrap ${
-                  statusSlicer === st
-                    ? darkTheme
-                      ? 'bg-sky-500 text-slate-950 font-black'
-                      : 'bg-[#051C2C] text-white font-black'
-                    : darkTheme
-                    ? 'text-slate-300 hover:bg-slate-800'
-                    : 'text-[#475569] hover:bg-slate-100'
-                }`}
               >
-                {st}
-              </button>
+                {st === 'ALL' ? 'All' : st}
+              </Button>
             ))}
           </div>
 
-          <button
+          <Button
             type="button"
+            size="sm"
+            variant="secondary"
             onClick={() => setDarkTheme(!darkTheme)}
-            className={`px-2.5 py-1.5 rounded-lg border text-xs font-mono font-bold cursor-pointer transition whitespace-nowrap ${
-              darkTheme
-                ? 'bg-slate-800 text-sky-300 border-slate-700 hover:bg-slate-700'
-                : 'bg-white text-[#051C2C] border-[#CBD5E1] hover:bg-slate-50'
-            }`}
           >
-            {darkTheme ? 'Theme: Dark' : 'Theme: Light'}
-          </button>
+            {darkTheme ? 'Light theme' : 'Control room theme'}
+          </Button>
         </div>
       </div>
 
@@ -297,50 +277,31 @@ export function SfcModuleStandardDrillBoard({
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           {moduleToppers.map((topper, idx) => {
             const isSelected = selectedOwner === topper.name;
-            const rankBadge = idx === 0 ? '🥇 #1 GOLD TOPPER' : idx === 1 ? '🥈 #2 SILVER TOPPER' : '🥉 #3 BRONZE TOPPER';
-            const cardColors = darkTheme
-              ? idx === 0
-                ? 'bg-gradient-to-r from-amber-500/20 via-[#0f1f35] to-[#0f1f35] border-amber-500/50'
-                : idx === 1
-                ? 'bg-gradient-to-r from-slate-400/15 via-[#0f1f35] to-[#0f1f35] border-slate-600'
-                : 'bg-gradient-to-r from-orange-500/15 via-[#0f1f35] to-[#0f1f35] border-orange-500/40'
-              : idx === 0
-              ? 'bg-white border-[#051C2C] border-l-4 border-l-[#D97706] shadow-2xs'
-              : idx === 1
-              ? 'bg-white border-[#CBD5E1] border-l-4 border-l-[#005EB8] shadow-2xs'
-              : 'bg-white border-[#CBD5E1] border-l-4 border-l-[#0D9488] shadow-2xs';
+            const rankBadge = idx === 0 ? 'Rank 1' : idx === 1 ? 'Rank 2' : 'Rank 3';
 
             return (
               <button
                 key={topper.name}
                 type="button"
                 onClick={() => setSelectedOwner(prev => (prev === topper.name ? null : topper.name))}
-                className={`text-left p-3.5 rounded-xl border transition cursor-pointer flex items-center justify-between gap-3 ${cardColors} ${
-                  isSelected ? 'ring-2 ring-[#005EB8]' : ''
+                className={`text-left p-3.5 rounded-lg border transition cursor-pointer flex items-center justify-between gap-3 bg-surface ${
+                  isSelected ? 'border-brand ring-1 ring-brand' : 'border-line hover:bg-sunken'
                 }`}
               >
                 <div className="min-w-0">
-                  <span className={`text-xs font-mono font-black uppercase px-2 py-0.5 rounded-xs inline-block ${
-                    idx === 0
-                      ? 'bg-[#051C2C] text-[#FBBF24]'
-                      : idx === 1
-                      ? 'bg-[#EFF6FF] text-[#005EB8] border border-[#BFDBFE]'
-                      : 'bg-[#F0FDFA] text-[#0F766E] border border-[#99F6E4]'
-                  }`}>
-                    {rankBadge}
-                  </span>
-                  <h4 className={`text-xs font-black truncate mt-1 ${darkTheme ? 'text-white' : 'text-[#051C2C]'}`}>
+                  <Badge tone={idx === 0 ? 'warn' : idx === 1 ? 'info' : 'ok'}>{rankBadge}</Badge>
+                  <h4 className="text-sm font-semibold text-ink truncate mt-1">
                     {topper.name}
                   </h4>
-                  <span className={`text-xs font-mono block truncate ${darkTheme ? 'text-slate-400' : 'text-[#475569]'}`}>
+                  <span className="text-xs text-ink-muted block truncate">
                     Zone: {topper.dept}
                   </span>
                 </div>
-                <div className="text-right font-mono shrink-0 tabular-nums">
-                  <span className={`text-base font-black block ${darkTheme ? 'text-sky-400' : 'text-[#005EB8]'}`}>
-                    {topper.count} Logs
+                <div className="text-right shrink-0 tabular-nums">
+                  <span className="text-base font-semibold text-brand-ink block">
+                    {topper.count} logs
                   </span>
-                  <span className={`text-xs font-bold block ${darkTheme ? 'text-emerald-400' : 'text-[#0D9488]'}`}>
+                  <span className="text-xs text-ink-muted block">
                     {metricLabel}: {metricFormatter(topper.metricDisplay)}
                   </span>
                 </div>
@@ -373,6 +334,6 @@ export function SfcModuleStandardDrillBoard({
         onBarClick={handleBarClick}
         onToggleL3={(name) => setSelectedL3(prev => (prev === name ? null : name))}
       />
-    </div>
+    </Card>
   );
 }

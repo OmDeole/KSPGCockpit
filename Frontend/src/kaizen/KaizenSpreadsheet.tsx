@@ -690,7 +690,6 @@ export default function KaizenSpreadsheet({ kaizens, onSelectKaizen, onUpdateKai
               <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 flex items-center justify-between">
                 <div>
                   <span className="text-slate-300 font-bold block">5M & Safety Impact Assessment</span>
-                  <p className="text-xs text-slate-400">Manage 5M changes, Safety, PFD/PFMEA updates & assign helpers.</p>
                 </div>
                 <button
                   type="button"

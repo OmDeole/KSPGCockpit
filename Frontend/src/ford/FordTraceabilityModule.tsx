@@ -336,7 +336,6 @@ const MainContent: React.FC<MainContentProps> = ({
         <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
           <PageHeader
             title={currentStation.name}
-            description="Finished-goods packaging, dispatch, sister concern marriage, and QA containment."
             actions={
               <Button variant="secondary" size="sm" icon={Smartphone} onClick={() => setIsGlobalMobileScannerOpen(true)}>
                 Open scanner terminal

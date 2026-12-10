@@ -115,9 +115,6 @@ export const MasterDataModal: React.FC<MasterDataModalProps> = ({
               <h3 className="text-base font-semibold text-slate-900">
                 Master Data Administration
               </h3>
-              <p className="text-xs text-slate-500">
-                Configure finished goods part specifications, box packaging capacities, and customer master
-              </p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -184,10 +181,7 @@ export const MasterDataModal: React.FC<MasterDataModalProps> = ({
         <div className="p-6 overflow-y-auto flex-1 space-y-4">
           {activeTab === 'products' ? (
             <div className="space-y-4">
-              <div className="flex justify-between items-center">
-                <p className="text-xs text-slate-600">
-                  Each product maintains its designated <strong>Box Capacity</strong> used by Actor 1 for automated Mother QR packaging.
-                </p>
+              <div className="flex justify-end items-center">
                 <button
                   onClick={() => setShowAddProduct(!showAddProduct)}
                   className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold transition-colors"
@@ -316,10 +310,7 @@ export const MasterDataModal: React.FC<MasterDataModalProps> = ({
             </div>
           ) : (
             <div className="space-y-4">
-              <div className="flex justify-between items-center">
-                <p className="text-xs text-slate-600">
-                  Customers mapped for Direct OEM dispatch (Actor 2) and Sister Concern intercompany transfer (Actor 3).
-                </p>
+              <div className="flex justify-end items-center">
                 <button
                   onClick={() => setShowAddCustomer(!showAddCustomer)}
                   className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold transition-colors"

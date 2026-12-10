@@ -1,16 +1,15 @@
 import React from 'react';
 import {
-  AlertTriangle,
   Camera,
   Clock,
   Lock,
   MessageSquare,
   PackageCheck,
   Save,
-  Sparkles,
   Upload
 } from 'lucide-react';
 import { RedFlag } from '../../../../types';
+import { Badge, Banner, Button, Card, EmptyState, Field, Input, Select, Textarea } from '../../../../ui';
 import { computeTimeGapLabel } from '../../redflagPresets';
 
 interface RedFlagStage2FormProps {
@@ -53,226 +52,210 @@ interface RedFlagStage2FormProps {
 export function RedFlagStage2Form(p: RedFlagStage2FormProps) {
   return (
     <form onSubmit={p.onSubmit} className="p-6 sm:p-8 space-y-6">
-      <div className="bg-amber-50 border border-amber-300 rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <span className="text-xs font-black text-amber-950 uppercase font-mono tracking-wide flex items-center gap-2">
-            <PackageCheck className="w-5 h-5 text-amber-700" />
-            <span>Stage 2: Immediate Containment &amp; Quarantine Controls Form</span>
-          </span>
-        </div>
+      <Card padding="md" stripe="warn">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-start gap-2.5">
+            <PackageCheck className="w-5 h-5 text-warn shrink-0 mt-0.5" />
+            <div>
+              <span className="text-sm font-semibold text-ink block">
+                Stage 2: Immediate containment &amp; quarantine controls
+              </span>
+              <span className="text-xs text-ink-muted block">
+                Record WIP quarantine tags, 100% sorting quantities, and T1 containment photo evidence.
+              </span>
+            </div>
+          </div>
 
-        <div className="min-w-[280px]">
-          <label className="block text-xs font-mono font-bold text-amber-900 uppercase mb-1">
-            Select Red Flag for Containment:
-          </label>
-          <select
-            value={p.selectedFlagId}
-            onChange={(e) => p.setSelectedFlagId(e.target.value)}
-            className="w-full px-3 py-2 bg-white border-2 border-amber-400 rounded-xl text-xs font-bold text-slate-900 outline-none"
-          >
-            {p.redFlags.map(rf => (
-              <option key={rf.id} value={rf.id}>
-                {rf.redFlagNo} — Target: {rf.targetPerson || rf.targetDepartment} ({rf.status})
-              </option>
-            ))}
-          </select>
+          <div className="min-w-[280px]">
+            <Field label="Select Red Flag for containment">
+              <Select
+                value={p.selectedFlagId}
+                onChange={(e) => p.setSelectedFlagId(e.target.value)}
+              >
+                {p.redFlags.map((rf) => (
+                  <option key={rf.id} value={rf.id}>
+                    {rf.redFlagNo} — Target: {rf.targetPerson || rf.targetDepartment} ({rf.status})
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          </div>
         </div>
-      </div>
+      </Card>
 
       {p.activeFlag ? (
         <>
           {p.latestReturnFeedback && (
-            <div className="p-4 bg-rose-50 border border-rose-300 rounded-2xl text-xs text-rose-900 flex items-start gap-2.5">
-              <MessageSquare className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-              <div>
-                <span className="font-black uppercase block text-xs text-rose-700">Quality Feedback / Returned Remarks:</span>
-                <span className="font-semibold">{p.latestReturnFeedback}</span>
+            <Banner tone="danger" title="Quality feedback / returned remarks">
+              <div className="flex items-start gap-2">
+                <MessageSquare className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{p.latestReturnFeedback}</span>
               </div>
-            </div>
+            </Banner>
           )}
 
-          <div className="bg-slate-50 border border-slate-200 rounded-2xl p-6 space-y-4">
-            <div className="flex flex-wrap items-center justify-between border-b border-slate-200 pb-3 gap-2">
-              <div className="text-xs">
-                <span className="font-mono font-bold text-slate-800">{p.activeFlag.redFlagNo}</span>
-                <span className="mx-2 text-slate-300">|</span>
-                <span>Initiator: <strong>{p.activeFlag.raisedBy}</strong> ({p.activeFlag.raisedByDepartment})</span>
-                <span className="mx-2 text-slate-300">➔</span>
-                <span>Target Person: <strong className="text-amber-700">{p.activeFlag.targetPerson}</strong> ({p.activeFlag.targetDepartment})</span>
+          <Card padding="md" className="bg-sunken space-y-4">
+            <div className="flex flex-wrap items-center justify-between border-b border-line pb-3 gap-2">
+              <div className="text-xs text-ink">
+                <span className="font-code font-semibold">{p.activeFlag.redFlagNo}</span>
+                <span className="mx-2 text-ink-subtle">|</span>
+                <span>Initiator: <span className="font-medium">{p.activeFlag.raisedBy}</span> ({p.activeFlag.raisedByDepartment})</span>
+                <span className="mx-2 text-ink-subtle">→</span>
+                <span>Target: <span className="font-semibold text-warn-ink">{p.activeFlag.targetPerson}</span> ({p.activeFlag.targetDepartment})</span>
               </div>
 
-              <div className="flex items-center gap-2 bg-slate-900 text-white px-3 py-1.5 rounded-xl text-xs font-mono">
-                <Clock className="w-3.5 h-3.5 text-amber-400" />
-                <span>Time Gap (T0➔T1):</span>
-                <strong className="text-amber-400">
+              <Badge tone="warn">
+                <Clock className="w-3.5 h-3.5" />
+                <span className="font-code">
+                  Time gap (T0 → T1):{' '}
                   {computeTimeGapLabel(
                     p.activeFlag.raisedTimestamp || p.activeFlag.raisedDate,
                     p.containmentTimestamp.replace('T', ' ')
                   )}
-                </strong>
-              </div>
+                </span>
+              </Badge>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-2">
-                <div className="flex items-center justify-between text-xs font-mono">
-                  <span className="font-bold text-rose-700 uppercase">1. Initiator Point-of-Defect (T0)</span>
-                  <span className="text-xs text-slate-500">{p.activeFlag.raisedTimestamp || p.activeFlag.raisedDate}</span>
+              <Card padding="md" stripe="danger" className="space-y-2.5">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-semibold text-danger-ink">1. Initiator point of defect (T0)</span>
+                  <span className="text-xs font-code text-ink-muted">{p.activeFlag.raisedTimestamp || p.activeFlag.raisedDate}</span>
                 </div>
-                <div className="aspect-video bg-rose-50/30 rounded-xl overflow-hidden border border-rose-200 flex items-center justify-center">
+                <div className="aspect-video bg-sunken rounded-md overflow-hidden border border-line flex items-center justify-center">
                   {p.activeFlag.evidencePhoto ? (
                     <img crossOrigin="anonymous" src={p.activeFlag.evidencePhoto} alt="T0" className="w-full h-full object-contain" />
                   ) : (
-                    <span className="text-xs text-slate-400">No Photo</span>
+                    <span className="text-xs text-ink-subtle">No photo</span>
                   )}
                 </div>
-                <p className="text-xs text-slate-700 bg-slate-50 p-2 rounded-lg border border-slate-100">
-                  <strong>Defect:</strong> {p.activeFlag.redFlagDescription}
+                <p className="text-xs text-ink bg-sunken p-2.5 rounded border border-line">
+                  <span className="font-semibold">Defect:</span> {p.activeFlag.redFlagDescription}
                 </p>
-              </div>
+              </Card>
 
-              <div className="bg-white p-4 rounded-xl border-2 border-emerald-300 space-y-2">
-                <div className="flex items-center justify-between text-xs font-mono">
-                  <span className="font-bold text-emerald-700 uppercase">2. Target Containment Photo (T1) *</span>
-                  <span className="text-xs text-slate-500">{p.containmentTimestamp.replace('T', ' ')}</span>
+              <Card padding="md" stripe="ok" className="space-y-2.5">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-semibold text-ok-ink">2. Target containment photo (T1) *</span>
+                  <span className="text-xs font-code text-ink-muted">{p.containmentTimestamp.replace('T', ' ')}</span>
                 </div>
-                <div className="aspect-video bg-emerald-50/30 rounded-xl overflow-hidden border border-emerald-200 flex items-center justify-center">
+                <div className="aspect-video bg-sunken rounded-md overflow-hidden border border-line flex items-center justify-center">
                   <img crossOrigin="anonymous" src={p.photoAfter} alt="T1" className="w-full h-full object-contain" />
                 </div>
-                <div className="flex items-center space-x-2 pt-1">
-                  <button
-                    type="button"
-                    onClick={p.onOpenCamera}
-                    className="flex-1 flex items-center justify-center space-x-1.5 px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition cursor-pointer shadow-xs"
-                  >
-                    <Camera className="w-3.5 h-3.5" />
-                    <span>Capture Containment Photo</span>
-                  </button>
-                  <label className="flex-1 flex items-center justify-center space-x-1.5 px-3 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold transition cursor-pointer">
-                    <Upload className="w-3.5 h-3.5 text-slate-500" />
-                    <span>Upload Photo</span>
+                <div className="flex items-center gap-2 pt-1">
+                  <Button variant="primary" icon={Camera} onClick={p.onOpenCamera} className="flex-1">
+                    Capture containment photo
+                  </Button>
+                  <label className="flex-1 inline-flex items-center justify-center gap-1.5 h-[var(--control-h)] px-3 bg-surface hover:bg-sunken text-ink border border-line-strong rounded-md text-sm font-medium transition-colors cursor-pointer">
+                    <Upload className="w-4 h-4 text-ink-muted" />
+                    <span>Upload photo</span>
                     <input type="file" accept="image/*" onChange={p.onPhotoUpload} className="hidden" />
                   </label>
                 </div>
-              </div>
+              </Card>
             </div>
-          </div>
+          </Card>
 
-          <div className="bg-slate-50 border border-slate-200 rounded-2xl p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-              <h3 className="text-xs font-black uppercase text-slate-900 font-mono tracking-wider">
-                Immediate Containment Action &amp; Physical Quarantine Controls
+          <Card padding="md" className="bg-sunken space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
+              <h3 className="text-sm font-semibold text-ink">
+                Immediate containment action &amp; physical quarantine controls
               </h3>
-              <button
-                type="button"
-                onClick={p.loadContainmentPreset}
-                className="px-2.5 py-1 text-xs font-bold bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-lg transition cursor-pointer flex items-center gap-1"
-              >
-                <Sparkles className="w-3 h-3" />
-                <span>Auto-Fill Containment Preset</span>
-              </button>
+              <Button size="sm" variant="secondary" onClick={p.loadContainmentPreset}>
+                Load containment preset
+              </Button>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Target Person Executing *</label>
-                <input type="text" required value={p.targetActionBy} onChange={(e) => p.setTargetActionBy(e.target.value)} className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-900 outline-none" />
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Containment Time (T1) *</label>
-                <input type="datetime-local" value={p.containmentTimestamp} onChange={(e) => p.setContainmentTimestamp(e.target.value)} className="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-mono outline-none" />
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Quarantine Hold Tag No *</label>
-                <input type="text" required value={p.quarantineTagNo} onChange={(e) => p.setQuarantineTagNo(e.target.value)} className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-mono font-bold text-rose-700 outline-none" />
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Quarantine Bay / Cage *</label>
-                <input type="text" required value={p.quarantineLocation} onChange={(e) => p.setQuarantineLocation(e.target.value)} className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-medium outline-none" />
-              </div>
+              <Field label="Target person executing" required>
+                <Input type="text" required value={p.targetActionBy} onChange={(e) => p.setTargetActionBy(e.target.value)} />
+              </Field>
+              <Field label="Containment time (T1)" required>
+                <Input type="datetime-local" value={p.containmentTimestamp} onChange={(e) => p.setContainmentTimestamp(e.target.value)} className="font-code" />
+              </Field>
+              <Field label="Quarantine hold tag no" required>
+                <Input type="text" required value={p.quarantineTagNo} onChange={(e) => p.setQuarantineTagNo(e.target.value)} className="font-code" />
+              </Field>
+              <Field label="Quarantine bay / cage" required>
+                <Input type="text" required value={p.quarantineLocation} onChange={(e) => p.setQuarantineLocation(e.target.value)} />
+              </Field>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-2 border-t border-slate-200">
-              <div className="bg-rose-50/70 p-3 rounded-xl border border-rose-200">
-                <label className="block text-xs font-bold text-rose-800 uppercase mb-1">Suspect WIP Quarantined (Pcs) *</label>
-                <input type="number" min="0" value={p.suspectQtyQuarantined} onChange={(e) => p.setSuspectQtyQuarantined(parseInt(e.target.value) || 0)} className="w-full px-2.5 py-1.5 bg-white border border-rose-300 rounded text-sm font-mono font-black text-rose-700 outline-none" />
-              </div>
-              <div className="bg-white p-3 rounded-xl border border-slate-200">
-                <label className="block text-xs font-bold text-slate-600 uppercase mb-1">100% Sorting Inspected</label>
-                <input type="number" min="0" value={p.sortingQtyInspected} onChange={(e) => p.setSortingQtyInspected(parseInt(e.target.value) || 0)} className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-300 rounded text-sm font-mono font-bold text-slate-800 outline-none" />
-              </div>
-              <div className="bg-emerald-50/70 p-3 rounded-xl border border-emerald-200">
-                <label className="block text-xs font-bold text-emerald-800 uppercase mb-1">Sorting OK Released</label>
-                <input type="number" min="0" value={p.sortingQtyOk} onChange={(e) => p.setSortingQtyOk(parseInt(e.target.value) || 0)} className="w-full px-2.5 py-1.5 bg-white border border-emerald-300 rounded text-sm font-mono font-bold text-emerald-700 outline-none" />
-              </div>
-              <div className="bg-amber-50/70 p-3 rounded-xl border border-amber-200">
-                <label className="block text-xs font-bold text-amber-800 uppercase mb-1">Rejected / Scrap</label>
-                <input type="number" min="0" value={p.sortingQtyRejected} onChange={(e) => p.setSortingQtyRejected(parseInt(e.target.value) || 0)} className="w-full px-2.5 py-1.5 bg-white border border-amber-300 rounded text-sm font-mono font-bold text-amber-800 outline-none" />
-              </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-2 border-t border-line">
+              <Card padding="md" stripe="danger">
+                <Field label="Suspect WIP quarantined (pcs)" required>
+                  <Input type="number" min={0} value={p.suspectQtyQuarantined} onChange={(e) => p.setSuspectQtyQuarantined(parseInt(e.target.value) || 0)} className="font-code" />
+                </Field>
+              </Card>
+              <Card padding="md">
+                <Field label="100% sorting inspected">
+                  <Input type="number" min={0} value={p.sortingQtyInspected} onChange={(e) => p.setSortingQtyInspected(parseInt(e.target.value) || 0)} className="font-code" />
+                </Field>
+              </Card>
+              <Card padding="md" stripe="ok">
+                <Field label="Sorting OK released">
+                  <Input type="number" min={0} value={p.sortingQtyOk} onChange={(e) => p.setSortingQtyOk(parseInt(e.target.value) || 0)} className="font-code" />
+                </Field>
+              </Card>
+              <Card padding="md" stripe="warn">
+                <Field label="Rejected / scrap">
+                  <Input type="number" min={0} value={p.sortingQtyRejected} onChange={(e) => p.setSortingQtyRejected(parseInt(e.target.value) || 0)} className="font-code" />
+                </Field>
+              </Card>
             </div>
 
-            <div>
-              <label className="block text-xs font-bold text-slate-900 uppercase mb-1.5">Immediate Containment Action Description *</label>
-              <textarea
+            <Field label="Immediate containment action description" required>
+              <Textarea
                 required
                 rows={3}
                 value={p.containmentAction}
                 onChange={(e) => p.setContainmentAction(e.target.value)}
                 placeholder="Describe immediate physical containment: machine stop, boundary tagging, WIP quarantine bay placement, temporary sorting criteria..."
-                className="w-full p-3.5 bg-white border border-slate-300 rounded-xl text-xs font-medium outline-none focus:border-slate-900 leading-relaxed"
               />
-            </div>
-          </div>
+            </Field>
+          </Card>
 
           {p.error && (
-            <div className="p-3.5 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl flex items-center space-x-2">
-              <AlertTriangle className="w-4 h-4 shrink-0 text-rose-600" />
-              <span className="font-bold">{p.error}</span>
-            </div>
+            <Banner tone="danger" title="Containment validation error">
+              {p.error}
+            </Banner>
           )}
 
-          <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between pt-4 border-t border-slate-200 gap-3">
-            <button
-              type="button"
-              onClick={p.onBack}
-              className="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-50 transition cursor-pointer"
-            >
-              ← Back to Stage 1 (Initiator)
-            </button>
+          <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between pt-4 border-t border-line gap-3">
+            <Button variant="secondary" onClick={p.onBack}>
+              Back to Stage 1
+            </Button>
 
             {p.isTargetAuthorized ? (
               <div className="flex flex-wrap items-center gap-2">
                 {p.canSaveDraft && (
-                  <button
-                    type="button"
-                    disabled={p.isSavingDraft}
+                  <Button
+                    variant="secondary"
+                    icon={Save}
+                    loading={p.isSavingDraft}
                     onClick={p.onSaveDraft}
-                    className="px-4 py-2.5 rounded-xl border border-amber-400 bg-amber-50 hover:bg-amber-100 text-amber-950 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
                   >
-                    <Save className="w-4 h-4" />
-                    <span>{p.isSavingDraft ? 'Saving...' : 'Save Progress Draft'}</span>
-                  </button>
+                    {p.isSavingDraft ? 'Saving draft...' : 'Save progress draft'}
+                  </Button>
                 )}
-                <button
-                  type="submit"
-                  className="px-7 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-black shadow-md transition flex items-center justify-center space-x-2 cursor-pointer"
-                >
-                  <PackageCheck className="w-4 h-4" />
-                  <span>SUBMIT STAGE 2 CONTAINMENT &amp; ADVANCE TO STAGE 3 (ROOT CAUSE)</span>
-                </button>
+                <Button type="submit" variant="primary" icon={PackageCheck}>
+                  Submit Stage 2 containment
+                </Button>
               </div>
             ) : (
-              <div className="px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-300 text-slate-600 text-xs font-bold flex items-center gap-2">
-                <Lock className="w-4 h-4 text-slate-500" />
-                <span>Read-Only: Only the assigned Action Owner ({p.activeFlag.targetPerson}) can submit Stage 2 containment while Open.</span>
-              </div>
+              <Badge tone="neutral">
+                <Lock className="w-3.5 h-3.5" />
+                <span>Read-only: assigned Action Owner ({p.activeFlag.targetPerson}) submits Stage 2 while Open.</span>
+              </Badge>
             )}
           </div>
         </>
       ) : (
-        <div className="p-8 text-center text-slate-500 text-xs font-mono">
-          No Red Flag available. Raise a Red Flag in Stage 1 first.
-        </div>
+        <EmptyState
+          title="No Red Flag available"
+          body="Raise a Red Flag in Stage 1 first before logging containment."
+          action={<Button variant="secondary" onClick={p.onBack}>Go to Stage 1</Button>}
+        />
       )}
     </form>
   );

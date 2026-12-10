@@ -30,7 +30,6 @@ import {
   Upload,
   Download,
   Database,
-  Radio,
   X,
   Plus,
   Trash2,
@@ -1404,32 +1403,14 @@ export default function PpsrDashboard({
                 8D
               </div>
               <div>
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-xs font-mono font-black uppercase px-2.5 py-0.5 rounded-xs bg-[#051C2C] text-white tracking-wider">
-                    EXECUTIVE PPSR 8D ANALYTICS &amp; INSIGHTS
-                  </span>
-                  <span className="text-xs font-mono font-bold px-2 py-0.5 rounded-xs border bg-[#EFF6FF] text-[#005EB8] border-[#BFDBFE] flex items-center gap-1">
-                    <Database className="w-3 h-3" />
-                    <span>Pre-2026: Static Baseline ({pre2026Data.length} Yrs)</span>
-                  </span>
-                  <span className="text-xs font-mono font-bold px-2 py-0.5 rounded-xs border bg-[#F0FDFA] text-[#0F766E] border-[#99F6E4] flex items-center gap-1">
-                    <Radio className="w-3 h-3 animate-pulse text-[#0D9488]" />
-                    <span>2026+: Live DB ({liveReports.length} 8D Reports)</span>
-                  </span>
-                  {lastSynced && (
-                    <span className="text-xs font-mono font-medium text-slate-500 hidden sm:inline">
-                      Synced {lastSynced.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
-                    </span>
-                  )}
-                  {syncError && (
-                    <span className="text-xs font-mono font-bold text-rose-600">
-                      ({syncError})
-                    </span>
-                  )}
-                </div>
-                <h1 className={`text-base sm:text-xl font-black tracking-tight uppercase mt-0.5 ${darkTheme ? 'text-white' : 'text-[#051C2C]'}`}>
+                <h1 className={`text-base sm:text-xl font-black tracking-tight uppercase ${darkTheme ? 'text-white' : 'text-[#051C2C]'}`}>
                   PPSR 8D Problem Solving — Plant Toppers, YoY Baseline &amp; Root-Cause Drill-Down Suite
                 </h1>
+                {syncError && (
+                  <span className="text-xs font-mono font-bold text-rose-600">
+                    ({syncError})
+                  </span>
+                )}
               </div>
             </div>
 
@@ -1460,16 +1441,6 @@ export default function PpsrDashboard({
               >
                 <RefreshCw className={`w-3.5 h-3.5 text-[#0D9488] ${isLiveLoading ? 'animate-spin' : ''}`} />
                 <span>{isLiveLoading ? 'Syncing...' : 'Live Sync'}</span>
-              </button>
-
-              {/* Pre-2026 Historical Data Template & Upload Button */}
-              <button
-                type="button"
-                onClick={() => setShowTemplateModal(true)}
-                className="px-3.5 py-1.5 rounded-lg text-xs font-mono font-black bg-[#005EB8] hover:bg-[#004C97] text-white flex items-center gap-1.5 cursor-pointer transition shadow-xs"
-              >
-                <Upload className="w-3.5 h-3.5" />
-                <span>Pre-2026 Historical Data Template</span>
               </button>
 
               {/* Quick 1-Click CSV Download */}
@@ -1789,9 +1760,6 @@ export default function PpsrDashboard({
                   <h3 className={`text-base font-black font-mono mt-2 truncate ${darkTheme ? 'text-white' : 'text-[#051C2C]'}`} title={plantZoneToppers[0].plant}>
                     {plantZoneToppers[0].plant}
                   </h3>
-                  <p className={`text-xs font-medium ${darkTheme ? 'text-slate-400' : 'text-[#475569]'}`}>
-                    Highest 8D resolution volume ({plantZoneToppers[0].closed} closed) &amp; cost avoidance
-                  </p>
                 </div>
                 <div className="mt-3 pt-2 border-t border-slate-200/80 flex items-end justify-between font-mono">
                   <div>
@@ -1880,12 +1848,6 @@ export default function PpsrDashboard({
               <span className="text-2xl font-black font-mono tabular-nums">{totalCount}</span>
               <span className="text-xs font-mono font-bold text-[#0D9488] bg-[#F0FDFA] border border-[#99F6E4] px-1.5 py-0.5 rounded-xs">
                 {selectedStaticRow ? 'Static Yoy' : (selectedYear === 'ALL' ? 'Live DB' : selectedYear)}
-              </span>
-            </div>
-            <div className="mt-2 text-xs font-mono text-[#475569] flex justify-between">
-              <span>Pre-2026 Static:</span>
-              <span className="font-bold text-[#051C2C] dark:text-slate-200">
-                {pre2026Data.reduce((s, r) => s + r.totalClosed, 0)}
               </span>
             </div>
           </div>
@@ -2004,7 +1966,6 @@ export default function PpsrDashboard({
             className="lg:col-span-6"
             darkTheme={darkTheme}
             title="1. Year-on-Year 8D PPSRs Closed (Pre-2026 Static Baseline + Live DB)"
-            subtitle="Navy bars = Pre-2026 Static Template · Teal bar = Live Shopfloor Data from PostgreSQL"
             badge="HISTORICAL + LIVE YoY"
             accentColor="indigo"
             headerRight={
@@ -2146,7 +2107,6 @@ export default function PpsrDashboard({
             className="lg:col-span-6"
             darkTheme={darkTheme}
             title="2. Year-on-Year Post-8D Residual Defect Rejection % Benchmark"
-            subtitle="Comparing audited post-countermeasure defect % against the ≤ 0.50% World-Class Target"
             badge="DEFECT ELIMINATION"
             accentColor="sky"
             insightText={
@@ -2255,7 +2215,6 @@ export default function PpsrDashboard({
           <PowerBiVisualCard
             darkTheme={darkTheme}
             title={`3. Monthly PPSR Opened vs Closed (${monthlyOpenCloseStats.activeYear})`}
-            subtitle="Blue = PPSR Opened (Final Submission Date) · Teal = PPSR Closed (Committee Sign-Off Date) · Scoped by Plant, 6M & Leader"
             badge="OPENED VS CLOSED"
             accentColor="emerald"
             headerRight={
@@ -2470,7 +2429,6 @@ export default function PpsrDashboard({
               drillLevel === 2 ? `Components at ${drillStation}` :
               `Project Leaders on ${drillComponent}`
             })`}
-            subtitle="Click any bar to drill down: Plant → Line / Station → Product / Component → Project Leader"
             badge={`DRILL LEVEL ${drillLevel + 1}/4`}
             accentColor="sky"
             drillLevel={drillLevel}
@@ -2610,7 +2568,6 @@ export default function PpsrDashboard({
             className="lg:col-span-5"
             darkTheme={darkTheme}
             title="4. Multi-Dimensional Share (Plant · 6M Root Cause · 8D Status)"
-            subtitle="Click any slice or pill below to cross-filter the entire dashboard"
             badge="3-DONUT SUITE"
             accentColor="emerald"
             insightText="6M Ishikawa distribution reflects real non-empty causes logged across Machine, Method, Material, Man, Milieu & Measure."
@@ -2884,7 +2841,6 @@ export default function PpsrDashboard({
             className="lg:col-span-7"
             darkTheme={darkTheme}
             title="5. Project Leader 8D Toppers & Annualized Cost Savings Leaderboard"
-            subtitle="Click any leader bar to cross-filter the dashboard or inspect their full-screen dossier"
             badge="PROBLEM-SOLVER TOPPERS"
             accentColor="indigo"
             insightText={
@@ -3023,7 +2979,6 @@ export default function PpsrDashboard({
             className="lg:col-span-5"
             darkTheme={darkTheme}
             title="6. Problem-Solver Toppers Ranking Register"
-            subtitle="Click any row to filter or click 'Dossier' for full-screen portfolio"
             badge="RANKED REGISTER"
             accentColor="amber"
             insightText="Click 'Dossier' on any project leader row to inspect all their 8D reports in full screen."
@@ -3111,7 +3066,6 @@ export default function PpsrDashboard({
             className="lg:col-span-6"
             darkTheme={darkTheme}
             title="7. Interactive 8D Value & Root-Cause Decomposition Tree"
-            subtitle="Click any Plant Zone → Line / Station → 8D Sheet to trace Red-X root cause & savings"
             badge="DECOMPOSITION TREE"
             accentColor="indigo"
             insightText={
@@ -3235,7 +3189,6 @@ export default function PpsrDashboard({
             className="lg:col-span-6"
             darkTheme={darkTheme}
             title="8. Plant × 6M Root-Cause Matrix & Annualized Savings Data Bars"
-            subtitle="Click any Plant row to cross-filter the dashboard"
             badge="6M CROSS-TAB MATRIX"
             accentColor="emerald"
             insightText="Conditional heatmap reflects actual verified 6M Ishikawa root-cause distributions across each manufacturing unit."
@@ -3321,7 +3274,6 @@ export default function PpsrDashboard({
         <PowerBiVisualCard
           darkTheme={darkTheme}
           title="9. Live PPSR 8D Drill-Through Register (Click Any Row to Select or Inspect Full-Screen 8D Sheet)"
-          subtitle="Synchronized with all active filters, Toppers podium selections, and hierarchy drill paths"
           badge={`${filteredReports.length} LIVE 8D REPORTS`}
           accentColor="indigo"
           headerRight={

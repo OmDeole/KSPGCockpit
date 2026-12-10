@@ -509,10 +509,6 @@ export const MasterPortal: React.FC<MasterPortalProps> = ({
             <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
               Machine Checklist Configurator
             </h2>
-            <p className="text-sm text-slate-300 max-w-2xl leading-relaxed">
-              Assigned coordinator tool: Walk down to physical shopfloor machines, enter their specific TPM & Pokayoke
-              checklists, and attach authentic visual standard evidence stored directly in MinIO.
-            </p>
           </div>
 
           {/* Quick Action Badges */}
@@ -1102,7 +1098,6 @@ export const MasterPortal: React.FC<MasterPortalProps> = ({
                 </div>
                 <div>
                   <h3 className="font-bold text-slate-900 text-base">Add New Shopfloor Machine</h3>
-                  <p className="text-xs text-slate-500">Register physical machine to plant hierarchy</p>
                 </div>
               </div>
               <button

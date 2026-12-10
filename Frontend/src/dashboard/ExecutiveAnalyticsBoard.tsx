@@ -380,7 +380,6 @@ export default function ExecutiveAnalyticsBoard({ kaizens = [], onSelectKaizen }
         <div className="border-b border-lime-800/40 pb-3 flex items-center justify-between">
           <div>
             <h2 className="text-2xl font-black font-display text-white">Financial & Cultural Impact</h2>
-            <p className="text-xs text-lime-400 font-mono mt-0.5">Validated annual cost savings and cost avoidance trajectory</p>
           </div>
           <span className="px-3 py-1 bg-lime-950 text-lime-300 font-mono font-bold text-xs rounded-xl border border-lime-700">
             INR (₹) Total Savings (Closed Only)

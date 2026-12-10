@@ -691,9 +691,6 @@ export default function KaizenPresentationMode({
                       <UserCheck className="w-6 h-6 text-indigo-600" />
                       <span>Committee Decision & Official Sign-off</span>
                     </h3>
-                    <p className="text-xs text-slate-500 font-mono mt-0.5">
-                      Classify this shopfloor proposal and record official audit figures directly.
-                    </p>
                   </div>
 
                   {saveSuccessMsg && (

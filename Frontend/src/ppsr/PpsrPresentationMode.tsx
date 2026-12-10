@@ -717,9 +717,6 @@ export default function PpsrPresentationMode({
                     <AlertTriangle className="w-5 h-5 text-amber-600" />
                     <span>Emergency Containment Actions (ICA)</span>
                   </h3>
-                  <span className="text-xs font-mono font-bold text-slate-600">
-                    Immediate Sorting & Non-Conformity Controls
-                  </span>
                 </div>
 
                 <div className="overflow-x-auto border border-slate-200 rounded-xl">
@@ -914,9 +911,6 @@ export default function PpsrPresentationMode({
                     <CheckCircle2 className="w-5 h-5 text-emerald-600" />
                     <span>Permanent Corrective Actions (PCA Countermeasures)</span>
                   </h3>
-                  <span className="text-xs font-mono font-bold text-slate-600">
-                    Root Cause Elimination Roadmap
-                  </span>
                 </div>
 
                 <div className="overflow-x-auto border border-slate-200 rounded-xl">
@@ -1126,9 +1120,6 @@ export default function PpsrPresentationMode({
                     <Compass className="w-5 h-5 text-indigo-600" />
                     <span>Yokoten / Read-Across Horizontal Deployment</span>
                   </h3>
-                  <span className="text-xs font-mono font-bold text-slate-600">
-                    Deployment to Sister Lines & Complexes
-                  </span>
                 </div>
 
                 <div className="overflow-x-auto border border-slate-200 rounded-xl">
@@ -1176,9 +1167,6 @@ export default function PpsrPresentationMode({
                   <h3 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mt-1">
                     Steering Committee Review & Official Sign-off
                   </h3>
-                  <p className="text-sm font-medium text-slate-600 mt-1">
-                    Select official review decision. Requesting re-work will notify the initiator with notes to resolve before final closure.
-                  </p>
                 </div>
 
                 {/* DECISION ACTION BUTTONS */}

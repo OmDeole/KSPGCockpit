@@ -418,9 +418,6 @@ export const MotherQRLabelModal: React.FC<MotherQRLabelModalProps> = ({
                         <Tag className="w-4 h-4 text-blue-600" />
                         <span>Individual Finished Goods Serial QR Stickers</span>
                       </h4>
-                      <p className="text-xs text-slate-500">
-                        Printable adhesive part labels with unique serial IDs to affix onto each automotive component
-                      </p>
                     </div>
 
                     <button

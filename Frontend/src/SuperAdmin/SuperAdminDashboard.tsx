@@ -1167,7 +1167,6 @@ export default function SuperAdminDashboard({
         <div data-theme="control-room" className="mb-6">
           <PageHeader
             title="SuperAdmin Governance"
-            description="User accounts, module role assignments, and session audit logs."
           />
         </div>
         {/* Summary Error Banner with Retry */}
@@ -2342,9 +2341,6 @@ export default function SuperAdminDashboard({
                       Master Production Schedule (MPS) & Inventory Role Governance
                     </h2>
                   </div>
-                  <p style={{ fontSize: '0.85rem', color: '#94a3b8', margin: 0, maxWidth: '850px' }}>
-                    Assign users to functional roles across Demand Planning, Supply & Buyer Procurement, Shop Floor Execution, and Plant Management.
-                  </p>
                 </div>
 
                 {onNavigateToMps && (
@@ -2861,9 +2857,6 @@ export default function SuperAdminDashboard({
                       Daily Work Management (DWM) — Checklist Role Governance
                     </h2>
                   </div>
-                  <p style={{ fontSize: '0.85rem', color: '#94a3b8', margin: 0, maxWidth: '850px' }}>
-                    Assign users to functional roles across Coordinator (Full Access to all Master, Dashboard & Execution tabs) and Operator (Strictly limited to the Fill Checklist screen).
-                  </p>
                 </div>
 
                 {onNavigateToChecklist && (
@@ -3555,12 +3548,9 @@ export default function SuperAdminDashboard({
         {/* ── Tab 2: Role Matrix & Scopes ──────────────────────────────────── */}
         {activeTab === 'roles' && (
           <div style={{ backgroundColor: '#11192e', borderRadius: '1rem', border: '1px solid rgba(255, 255, 255, 0.08)', padding: '2rem' }}>
-            <h2 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#ffffff', marginBottom: '0.5rem' }}>
+            <h2 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#ffffff', marginBottom: '1.5rem' }}>
               Extensible Module RBAC & Mini-Factory Scoping Model
             </h2>
-            <p style={{ fontSize: '0.85rem', color: '#94a3b8', marginBottom: '2rem' }}>
-              Permissions are derived strictly from backend state. Each user has <strong>exactly one role per active module</strong> (Kaizen, 5S, PPSR, Safety Desk), scoped to their designated Mini-Factory.
-            </p>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.5rem' }}>
               {/* SuperAdmin Card */}
@@ -3871,7 +3861,6 @@ export default function SuperAdminDashboard({
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
               <div>
                 <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800, color: '#ffffff' }}>Create New Platform User</h3>
-                <p style={{ margin: '0.2rem 0 0 0', fontSize: '0.78rem', color: '#94a3b8' }}>Only username, employee ID and password are required. All other fields are optional.</p>
               </div>
               <button onClick={() => setShowCreateModal(false)} style={{ background: 'transparent', border: 'none', color: '#94a3b8', cursor: 'pointer', fontSize: '20px' }}>✕</button>
             </div>
@@ -4184,7 +4173,6 @@ export default function SuperAdminDashboard({
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
               <div>
                 <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800, color: '#ffffff' }}>Edit User: {selectedUser.username}</h3>
-                <p style={{ margin: '0.2rem 0 0 0', fontSize: '0.78rem', color: '#94a3b8' }}>Only modified fields are sent. Blank values remain unchanged.</p>
               </div>
               <button onClick={() => setShowEditModal(false)} style={{ background: 'transparent', border: 'none', color: '#94a3b8', cursor: 'pointer', fontSize: '20px' }}>✕</button>
             </div>
@@ -5057,9 +5045,6 @@ export default function SuperAdminDashboard({
                   <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800, color: '#ffffff' }}>
                     Assign MPS Role
                   </h3>
-                  <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
-                    Master Production Schedule & Inventory Role Mapping
-                  </div>
                 </div>
               </div>
               <button
@@ -5358,9 +5343,6 @@ export default function SuperAdminDashboard({
                   <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800, color: '#ffffff' }}>
                     Assign Checklist Role
                   </h3>
-                  <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
-                    Daily Work Management (DWM) Role-Based Access Control
-                  </div>
                 </div>
               </div>
               <button

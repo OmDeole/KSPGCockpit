@@ -1,5 +1,6 @@
 import React from 'react';
 import { Users, Target } from 'lucide-react';
+import { Badge, Card, Table, Td, Th, Tr } from '../../../../ui';
 
 interface TargetPersonStat {
   name: string;
@@ -31,99 +32,87 @@ export function RedFlagDashboardMatrix({
 }: RedFlagDashboardMatrixProps) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <div className="lg:col-span-6 bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-4">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-          <div className="flex items-center space-x-2">
-            <Users className="w-4 h-4 text-amber-600" />
-            <h3 className="text-xs font-black uppercase text-slate-900 tracking-wider font-mono">
-              Target Person Containment &amp; Response Scorecard
+      <Card padding="md" className="lg:col-span-6 space-y-4">
+        <div className="flex items-center justify-between border-b border-line pb-3">
+          <div className="flex items-center gap-2">
+            <Users className="w-4 h-4 text-warn" />
+            <h3 className="text-sm font-semibold text-ink">
+              Target person containment scorecard
             </h3>
           </div>
-          <span className="text-xs font-mono text-slate-500">
-            Responsibility of Target Person
-          </span>
+          <span className="text-xs text-ink-muted">Responsibility of target person</span>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-xs text-left border-collapse">
+          <Table>
             <thead>
-              <tr className="bg-slate-100 border-b border-slate-200 text-slate-700 font-mono text-xs uppercase">
-                <th className="p-2.5">Target Person &amp; Dept</th>
-                <th className="p-2.5 text-center">Assigned</th>
-                <th className="p-2.5 text-center">Contained (T1)</th>
-                <th className="p-2.5 text-center">QA Verified</th>
-                <th className="p-2.5 text-center">WIP Held</th>
-                <th className="p-2.5 text-right">Avg Time Gap</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {targetPersonStats.slice(0, 6).map(tp => (
-                <tr key={tp.name} className="hover:bg-slate-50">
-                  <td className="p-2.5">
-                    <span className="font-bold text-slate-900 block">{tp.name}</span>
-                    <span className="text-xs text-amber-700 font-mono font-semibold">{tp.dept}</span>
-                  </td>
-                  <td className="p-2.5 text-center font-mono font-bold text-slate-900">
-                    {tp.totalAssigned}
-                  </td>
-                  <td className="p-2.5 text-center font-mono">
-                    <span className="font-bold text-emerald-700">{tp.containedCount}</span>
-                    {tp.pendingContainment > 0 && (
-                      <span className="ml-1 text-xs bg-rose-100 text-rose-700 px-1 rounded font-bold">
-                        {tp.pendingContainment} Open
-                      </span>
-                    )}
-                  </td>
-                  <td className="p-2.5 text-center font-mono font-bold text-indigo-700">
-                    {tp.verifiedByQaCount}
-                  </td>
-                  <td className="p-2.5 text-center font-mono text-rose-700 font-bold">
-                    {tp.quarantinedPcs} pcs
-                  </td>
-                  <td className="p-2.5 text-right font-mono font-bold text-slate-800">
-                    {tp.avgGapMins > 0 ? `${tp.avgGapMins}m` : 'Pending'}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div className="lg:col-span-6 bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-4">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-          <div className="flex items-center space-x-2">
-            <Target className="w-4 h-4 text-rose-600" />
-            <h3 className="text-xs font-black uppercase text-slate-900 tracking-wider font-mono">
-              Initiator × Target Department Matrix (Anyone on Anyone)
-            </h3>
-          </div>
-          <span className="text-xs font-mono text-slate-400">
-            Click cell to filter pair
-          </span>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs text-left border-collapse">
-            <thead>
-              <tr className="bg-slate-100 border-b border-slate-200 text-slate-700 font-mono text-xs uppercase">
-                <th className="p-2 font-bold border-r border-slate-200">Initiator \ Target</th>
-                {departments.map(dept => (
-                  <th key={dept} className="p-2 font-bold text-center border-r border-slate-200 last:border-r-0">
-                    {dept.split(' ')[0]}
-                  </th>
-                ))}
-                <th className="p-2 font-bold text-center bg-slate-200">Total</th>
+              <tr className="bg-sunken border-b border-line text-ink font-semibold text-xs">
+                <Th>Target person &amp; dept</Th>
+                <Th numeric>Assigned</Th>
+                <Th numeric>Contained (T1)</Th>
+                <Th numeric>QA verified</Th>
+                <Th numeric>WIP held</Th>
+                <Th numeric>Avg gap</Th>
               </tr>
             </thead>
             <tbody>
-              {departments.map((origDept, idx) => {
+              {targetPersonStats.slice(0, 6).map(tp => (
+                <Tr key={tp.name} status={tp.pendingContainment > 0 ? 'warn' : undefined}>
+                  <Td>
+                    <span className="font-semibold text-ink block">{tp.name}</span>
+                    <span className="text-xs text-ink-muted">{tp.dept}</span>
+                  </Td>
+                  <Td numeric className="font-semibold text-ink">{tp.totalAssigned}</Td>
+                  <Td numeric>
+                    <span className="font-semibold text-ok-ink">{tp.containedCount}</span>
+                    {tp.pendingContainment > 0 && (
+                      <span className="ml-1.5 inline-block"><Badge tone="danger">{tp.pendingContainment} open</Badge></span>
+                    )}
+                  </Td>
+                  <Td numeric className="font-semibold text-brand-ink">{tp.verifiedByQaCount}</Td>
+                  <Td numeric className="font-semibold text-danger-ink">{tp.quarantinedPcs} pcs</Td>
+                  <Td numeric className="font-semibold text-ink">
+                    {tp.avgGapMins > 0 ? `${tp.avgGapMins}m` : 'Pending'}
+                  </Td>
+                </Tr>
+              ))}
+            </tbody>
+          </Table>
+        </div>
+      </Card>
+
+      <Card padding="md" className="lg:col-span-6 space-y-4">
+        <div className="flex items-center justify-between border-b border-line pb-3">
+          <div className="flex items-center gap-2">
+            <Target className="w-4 h-4 text-danger" />
+            <h3 className="text-sm font-semibold text-ink">
+              Initiator × Target department matrix
+            </h3>
+          </div>
+          <span className="text-xs text-ink-muted">Click cell to filter pair</span>
+        </div>
+
+        <div className="overflow-x-auto">
+          <Table>
+            <thead>
+              <tr className="bg-sunken border-b border-line text-ink font-semibold text-xs">
+                <Th className="border-r border-line">Initiator \ Target</Th>
+                {departments.map(dept => (
+                  <Th key={dept} className="text-center border-r border-line last:border-r-0">
+                    {dept.split(' ')[0]}
+                  </Th>
+                ))}
+                <Th className="text-center bg-sunken">Total</Th>
+              </tr>
+            </thead>
+            <tbody>
+              {departments.map((origDept) => {
                 const rowTotal = departments.reduce((sum, tgt) => sum + (crossMatrix[origDept]?.[tgt] || 0), 0);
                 return (
-                  <tr key={origDept} className={`border-b border-slate-100 ${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/40'}`}>
-                    <td className="p-2 font-bold text-slate-800 border-r border-slate-200 font-mono text-xs">
+                  <Tr key={origDept}>
+                    <Td className="font-semibold text-ink border-r border-line">
                       {origDept.split(' ')[0]}
-                    </td>
+                    </Td>
                     {departments.map(tgtDept => {
                       const count = crossMatrix[origDept]?.[tgtDept] || 0;
                       const isSelected = originatorDeptFilter === origDept && targetDeptFilter === tgtDept;
@@ -133,28 +122,28 @@ export function RedFlagDashboardMatrix({
                           onClick={() => {
                             if (count > 0) onSelectPair(origDept, tgtDept);
                           }}
-                          className={`p-2 text-center font-mono font-bold border-r border-slate-200 last:border-r-0 transition ${
+                          className={`p-2 text-center font-semibold border-r border-line last:border-r-0 tabular-nums transition ${
                             isSelected
-                              ? 'bg-rose-600 text-white cursor-pointer'
+                              ? 'bg-danger text-white cursor-pointer'
                               : count > 0
-                              ? 'bg-rose-50 text-rose-700 font-black hover:bg-rose-100 cursor-pointer'
-                              : 'text-slate-300'
+                              ? 'bg-danger-tint text-danger-ink hover:bg-danger/20 cursor-pointer'
+                              : 'text-ink-faint'
                           }`}
                         >
-                          {count > 0 ? count : '-'}
+                          {count > 0 ? count : '—'}
                         </td>
                       );
                     })}
-                    <td className="p-2 text-center font-mono font-black text-slate-900 bg-slate-100/60">
+                    <Td numeric className="font-semibold text-ink bg-sunken text-center">
                       {rowTotal}
-                    </td>
-                  </tr>
+                    </Td>
+                  </Tr>
                 );
               })}
             </tbody>
-          </table>
+          </Table>
         </div>
-      </div>
+      </Card>
     </div>
   );
 }

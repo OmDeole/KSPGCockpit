@@ -1,6 +1,14 @@
 import React from 'react';
 import { History, RotateCcw, UserPlus } from 'lucide-react';
 import { DepartmentLookup, EmployeeLookup, RedFlag, RedFlagAuditLogEntry, RedFlagComment } from '../../../../types';
+import { Badge, Banner, Button, Card, Dialog, EmptyState, Field, Input, Select, Spinner, Textarea } from '../../../../ui';
+
+function commentTone(type: RedFlagComment['commentType']): 'danger' | 'warn' | 'info' | 'ok' {
+  if (type === 'RETURN_FEEDBACK') return 'danger';
+  if (type === 'CLARIFICATION_REQUEST') return 'warn';
+  if (type === 'QUALITY_OBSERVATION') return 'info';
+  return 'ok';
+}
 
 export function RedFlagActionCommentsTab({
   redFlag,
@@ -29,84 +37,77 @@ export function RedFlagActionCommentsTab({
 }) {
   return (
     <div className="space-y-5">
-      <div className="p-3.5 bg-sky-50 border border-sky-200 rounded-lg flex items-center justify-between text-xs">
-        <div>
-          <strong className="text-sky-950 uppercase block font-bold">Workflow Comments, Observations &amp; Clarifications</strong>
-          <span className="text-sky-800">Initiators can reply to clarifications; Action Owners view QA return feedback; Quality Reviewers post verification observations.</span>
-        </div>
-        {redFlag.clarificationRequested && (
-          <span className="px-2.5 py-1 bg-amber-100 border border-amber-300 text-amber-900 rounded font-bold text-xs">
-            Clarification Requested
-          </span>
-        )}
-      </div>
+      <Banner
+        tone="info"
+        title="Workflow comments, observations & clarifications"
+        action={redFlag.clarificationRequested ? <Badge tone="warn">Clarification requested</Badge> : undefined}
+      >
+        Initiators can reply to clarifications, Action Owners view QA return feedback, and Quality Reviewers record verification notes.
+      </Banner>
 
       <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1">
         {commentsList.length === 0 ? (
-          <div className="p-6 text-center text-xs text-slate-500 border border-dashed border-slate-300 rounded-xl">
-            No comments or feedback remarks posted yet.
-          </div>
+          <EmptyState
+            title="No comments posted yet"
+            body="Add an observation, clarification request, or status note below."
+          />
         ) : (
           commentsList.map((c) => (
-            <div key={c.id} className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1">
-              <div className="flex items-center justify-between text-xs">
-                <div className="flex items-center gap-2">
-                  <span className="font-bold text-slate-900">{c.authorName}</span>
-                  <span className="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 font-mono text-xs">{c.authorRole}</span>
-                  <span className={`px-1.5 py-0.5 rounded font-bold text-xs ${
-                    c.commentType === 'RETURN_FEEDBACK' ? 'bg-rose-100 text-rose-800' :
-                    c.commentType === 'CLARIFICATION_REQUEST' ? 'bg-amber-100 text-amber-800' :
-                    c.commentType === 'QUALITY_OBSERVATION' ? 'bg-sky-100 text-sky-800' :
-                    'bg-emerald-100 text-emerald-800'
-                  }`}>
-                    {c.commentType.replace(/_/g, ' ')}
-                  </span>
+            <Card key={c.id} padding="md" className="bg-sunken space-y-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-semibold text-ink">{c.authorName}</span>
+                  <Badge tone="neutral">{c.authorRole}</Badge>
+                  <Badge tone={commentTone(c.commentType)}>{c.commentType.replace(/_/g, ' ')}</Badge>
                 </div>
-                <span className="text-slate-400 font-mono">{new Date(c.createdAt).toLocaleString()}</span>
+                <span className="text-ink-muted font-code">{new Date(c.createdAt).toLocaleString()}</span>
               </div>
-              <p className="text-xs text-slate-800 leading-relaxed">{c.body}</p>
-            </div>
+              <p className="text-xs text-ink leading-relaxed">{c.body}</p>
+            </Card>
           ))
         )}
       </div>
 
       {canComment && (
-        <form onSubmit={onPostComment} className="p-4 bg-white border border-slate-200 rounded-xl space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <label className="text-xs font-bold text-slate-800">Add Comment / Response</label>
-            <select
-              value={newCommentType}
-              onChange={(e) => setNewCommentType(e.target.value as RedFlagComment['commentType'])}
-              className="text-xs px-2.5 py-1 border border-slate-300 rounded bg-white font-semibold"
-            >
-              <option value="COMMENT">General Comment</option>
-              <option value="CLARIFICATION_RESPONSE">Clarification Response</option>
-              {(serverModuleRole === 'quality_reviewer' || isCoordinator) && (
-                <>
-                  <option value="QUALITY_OBSERVATION">Quality Observation</option>
-                  <option value="CLARIFICATION_REQUEST">Request Initiator / Owner Clarification</option>
-                </>
-              )}
-              {isCoordinator && <option value="COORDINATOR_NOTE">Coordinator Note</option>}
-            </select>
-          </div>
-          <textarea
-            rows={3}
-            value={newCommentBody}
-            onChange={(e) => setNewCommentBody(e.target.value)}
-            placeholder="Write your clarification, QA observation, or update..."
-            className="w-full text-xs p-2.5 border border-slate-300 rounded-lg outline-none focus:border-slate-900"
-          />
-          <div className="flex justify-end">
-            <button
-              type="submit"
-              disabled={isPostingComment || !newCommentBody.trim()}
-              className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-lg cursor-pointer disabled:opacity-50"
-            >
-              {isPostingComment ? 'Posting...' : 'Post Comment'}
-            </button>
-          </div>
-        </form>
+        <Card padding="md">
+          <form onSubmit={onPostComment} className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-sm font-semibold text-ink">Add comment / response</span>
+              <div className="w-64">
+                <Select
+                  value={newCommentType}
+                  onChange={(e) => setNewCommentType(e.target.value as RedFlagComment['commentType'])}
+                >
+                  <option value="COMMENT">General comment</option>
+                  <option value="CLARIFICATION_RESPONSE">Clarification response</option>
+                  {(serverModuleRole === 'quality_reviewer' || isCoordinator) && (
+                    <>
+                      <option value="QUALITY_OBSERVATION">Quality observation</option>
+                      <option value="CLARIFICATION_REQUEST">Request initiator / owner clarification</option>
+                    </>
+                  )}
+                  {isCoordinator && <option value="COORDINATOR_NOTE">Coordinator note</option>}
+                </Select>
+              </div>
+            </div>
+            <Textarea
+              rows={3}
+              value={newCommentBody}
+              onChange={(e) => setNewCommentBody(e.target.value)}
+              placeholder="Write your clarification, QA observation, or update..."
+            />
+            <div className="flex justify-end">
+              <Button
+                type="submit"
+                variant="primary"
+                loading={isPostingComment}
+                disabled={!newCommentBody.trim()}
+              >
+                {isPostingComment ? 'Posting...' : 'Post comment'}
+              </Button>
+            </div>
+          </form>
+        </Card>
       )}
     </div>
   );
@@ -158,85 +159,101 @@ export function RedFlagActionGovernanceTab({
   return (
     <div className="space-y-6">
       {canReassign && (
-        <div className="p-4 bg-white border border-slate-200 rounded-xl space-y-3">
-          <h4 className="text-xs font-bold text-slate-900 uppercase flex items-center gap-1.5">
-            <UserPlus className="w-4 h-4 text-rose-600" />
-            <span>Coordinator: Reassign Action Owner / Target Department</span>
+        <Card padding="md" stripe="danger" className="space-y-3">
+          <h4 className="text-sm font-semibold text-ink flex items-center gap-1.5">
+            <UserPlus className="w-4 h-4 text-danger" />
+            <span>Coordinator: Reassign action owner / target department</span>
           </h4>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-            <select value={reassignTargetDept} onChange={(e) => setReassignTargetDept(e.target.value)} className="px-2.5 py-2 border border-slate-300 rounded-lg bg-white">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <Select value={reassignTargetDept} onChange={(e) => setReassignTargetDept(e.target.value)}>
               <option value="">Keep current department ({redFlag.targetDepartment})</option>
-              {departments.filter(d => d.canBeTarget !== false).map((d) => (
+              {departments.filter((d) => d.canBeTarget !== false).map((d) => (
                 <option key={d.id} value={d.id}>{d.name}</option>
               ))}
-            </select>
-            <select value={reassignTargetPerson} onChange={(e) => setReassignTargetPerson(e.target.value)} className="px-2.5 py-2 border border-slate-300 rounded-lg bg-white">
-              <option value="">Select new Action Owner...</option>
+            </Select>
+            <Select value={reassignTargetPerson} onChange={(e) => setReassignTargetPerson(e.target.value)}>
+              <option value="">Select new action owner...</option>
               {employees.map((emp) => (
                 <option key={emp.id} value={emp.id}>{emp.label} ({emp.department})</option>
               ))}
-            </select>
-            <input type="text" value={reassignReason} onChange={(e) => setReassignReason(e.target.value)} placeholder="Reassignment reason (audit logged)" className="px-2.5 py-2 border border-slate-300 rounded-lg" />
+            </Select>
+            <Input
+              type="text"
+              value={reassignReason}
+              onChange={(e) => setReassignReason(e.target.value)}
+              placeholder="Reassignment reason (audit logged)"
+            />
           </div>
           <div className="flex justify-end">
-            <button type="button" onClick={onCoordinatorReassign} className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-lg cursor-pointer">
-              Confirm Reassignment
-            </button>
+            <Button variant="danger" onClick={onCoordinatorReassign}>
+              Confirm reassignment
+            </Button>
           </div>
-        </div>
+        </Card>
       )}
 
       {canReopen && (
-        <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl space-y-3">
-          <h4 className="text-xs font-bold text-amber-950 uppercase flex items-center gap-1.5">
-            <RotateCcw className="w-4 h-4 text-amber-700" />
-            <span>Coordinator: Authorize Record Reopen (Requires Reason)</span>
+        <Card padding="md" stripe="warn" className="space-y-3">
+          <h4 className="text-sm font-semibold text-ink flex items-center gap-1.5">
+            <RotateCcw className="w-4 h-4 text-warn" />
+            <span>Coordinator: Authorize record reopen (reason required)</span>
           </h4>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-            <select value={reopenTargetStatus} onChange={(e) => setReopenTargetStatus(e.target.value)} className="px-2.5 py-2 border border-amber-300 rounded-lg bg-white font-semibold">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <Select value={reopenTargetStatus} onChange={(e) => setReopenTargetStatus(e.target.value)}>
               <option value="Open">Reopen to Stage 1/2 (Open)</option>
               <option value="Contained">Reopen to Contained</option>
               <option value="In-Progress">Reopen to In-Progress (Stage 3)</option>
-            </select>
-            <input type="text" value={reopenReason} onChange={(e) => setReopenReason(e.target.value)} placeholder="Mandatory justification reason for reopening..." className="md:col-span-2 px-2.5 py-2 border border-amber-300 rounded-lg bg-white" />
+            </Select>
+            <div className="md:col-span-2">
+              <Input
+                type="text"
+                value={reopenReason}
+                onChange={(e) => setReopenReason(e.target.value)}
+                placeholder="Mandatory justification reason for reopening..."
+              />
+            </div>
           </div>
           <div className="flex justify-end">
-            <button type="button" onClick={onCoordinatorReopen} className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-lg cursor-pointer">
-              Authorize Reopen
-            </button>
+            <Button variant="primary" onClick={onCoordinatorReopen}>
+              Authorize reopen
+            </Button>
           </div>
-        </div>
+        </Card>
       )}
 
       {canViewAuditLogs && (
-        <div className="p-4 bg-white border border-slate-200 rounded-xl space-y-3">
-          <h4 className="text-xs font-bold text-slate-900 uppercase flex items-center gap-1.5">
-            <History className="w-4 h-4 text-slate-700" />
-            <span>Red Flag Audit Trail ({auditLogs.length})</span>
+        <Card padding="md" className="space-y-3">
+          <h4 className="text-sm font-semibold text-ink flex items-center gap-1.5">
+            <History className="w-4 h-4 text-ink-muted" />
+            <span>Red Flag audit trail ({auditLogs.length})</span>
           </h4>
           {loadingAuditLogs ? (
-            <div className="text-xs text-slate-500 p-4">Loading audit history...</div>
-          ) : auditLogs.length === 0 ? (
-            <div className="text-xs text-slate-500 p-4 border border-dashed border-slate-200 rounded-lg">
-              No audit log entries recorded for this record.
+            <div className="flex items-center gap-2 text-xs text-ink-muted p-4">
+              <Spinner />
+              <span>Loading audit history...</span>
             </div>
+          ) : auditLogs.length === 0 ? (
+            <EmptyState
+              title="No audit history recorded"
+              body="Workflow state changes, reassignments, and sign-offs appear here automatically."
+            />
           ) : (
-            <div className="max-h-64 overflow-y-auto divide-y divide-slate-100 border border-slate-200 rounded-lg">
+            <div className="max-h-64 overflow-y-auto divide-y divide-line border border-line rounded-md">
               {auditLogs.map((log) => (
                 <div key={log.id} className="p-2.5 text-xs flex items-start justify-between gap-3">
-                  <div>
-                    <span className="font-mono font-bold text-slate-900">{log.action}</span>
-                    <span className="text-slate-500 ml-2">by <strong>{log.actorName}</strong></span>
+                  <div className="min-w-0">
+                    <span className="font-code font-semibold text-ink">{log.action}</span>
+                    <span className="text-ink-muted ml-2">by <span className="font-medium text-ink">{log.actorName}</span></span>
                     {log.changes && Object.keys(log.changes).length > 0 && (
-                      <pre className="text-xs text-slate-600 bg-slate-50 p-1.5 rounded mt-1 overflow-x-auto">{JSON.stringify(log.changes)}</pre>
+                      <pre className="text-xs font-code text-ink-muted bg-sunken p-1.5 rounded mt-1 overflow-x-auto">{JSON.stringify(log.changes)}</pre>
                     )}
                   </div>
-                  <span className="text-xs font-mono text-slate-400 shrink-0">{new Date(log.at).toLocaleString()}</span>
+                  <span className="text-xs font-code text-ink-muted shrink-0">{new Date(log.at).toLocaleString()}</span>
                 </div>
               ))}
             </div>
           )}
-        </div>
+        </Card>
       )}
     </div>
   );
@@ -254,32 +271,35 @@ export function RedFlagEarlyClosureModal({
   onConfirm: () => void;
 }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-      <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
-        <div className="flex items-center justify-between pb-2 border-b border-slate-200">
-          <h3 className="text-sm font-bold text-slate-900 uppercase">Authorize Early Closure</h3>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-700">✕</button>
-        </div>
-        <p className="text-xs text-slate-600">
-          IATF rule requires keeping the point OPEN until 3-month (90 days) sustenance is achieved with zero recurrence.
-          As <strong>Plant Head</strong>, please provide the formal justification reason for authorizing early closure:
-        </p>
-        <textarea
-          value={reasonInput}
-          onChange={(e) => setReasonInput(e.target.value)}
-          placeholder="Enter formal justification (e.g. Line discontinued, permanent tooling redesign with zero recurrence)..."
-          rows={4}
-          className="w-full text-xs p-3 border border-slate-300 rounded-xl outline-none focus:border-slate-900"
-        />
-        <div className="flex items-center justify-end gap-2 pt-2">
-          <button type="button" onClick={onClose} className="px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 rounded-lg">
+    <Dialog
+      open={true}
+      onClose={onClose}
+      title="Authorize early closure"
+      size="sm"
+      footer={
+        <div className="flex items-center justify-end gap-2">
+          <Button variant="secondary" onClick={onClose}>
             Cancel
-          </button>
-          <button type="button" onClick={onConfirm} className="px-4 py-2 text-xs font-bold text-white bg-purple-700 hover:bg-purple-800 rounded-lg">
-            Confirm Early Closure
-          </button>
+          </Button>
+          <Button variant="danger" onClick={onConfirm}>
+            Confirm early closure
+          </Button>
         </div>
+      }
+    >
+      <div className="space-y-4">
+        <p className="text-sm text-ink-muted">
+          IATF rules require keeping this Red Flag Open until 3-month (90 days) sustenance is verified with zero recurrence. Provide formal justification as Plant Head to authorize early closure:
+        </p>
+        <Field label="Formal justification reason" required>
+          <Textarea
+            value={reasonInput}
+            onChange={(e) => setReasonInput(e.target.value)}
+            placeholder="Enter formal justification (e.g. Line discontinued, permanent tooling redesign with zero recurrence)..."
+            rows={4}
+          />
+        </Field>
       </div>
-    </div>
+    </Dialog>
   );
 }

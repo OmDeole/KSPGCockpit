@@ -971,7 +971,6 @@ export default function PpsrSystem({
     >
       <PageHeader
         title="PPSR 8D Problem Solving"
-        description="8D containment, root-cause investigation, committee review, and read-across."
         actions={
           canAccessPpsrTab(resolvedRole, 'initiate') && currentTab !== 'initiate' ? (
             <Button variant="primary" size="sm" onClick={() => handleSetTab('initiate')}>
@@ -1439,9 +1438,6 @@ export default function PpsrSystem({
                       <h4 className="text-xs font-black text-slate-800 uppercase tracking-widest font-mono flex items-center gap-1.5">
                         <span>📊 Step 1.1: Initial Problem Evidence Options</span>
                       </h4>
-                      <p className="text-xs text-slate-500 mt-0.5 font-mono">
-                        Choose between entering initial defect trend data (generates initial baseline graph) or uploading photo evidence.
-                      </p>
                     </div>
 
                     {/* TWO OPTION TOGGLE */}
@@ -1481,7 +1477,6 @@ export default function PpsrSystem({
                             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                             <span>Option 1: Initial Defect Data Input</span>
                           </span>
-                          <p className="text-xs text-slate-500 mt-0.5">Input dates/days and defect counts. The baseline graph below updates automatically.</p>
                         </div>
                         <button
                           type="button"
@@ -1546,9 +1541,6 @@ export default function PpsrSystem({
                           <span className="text-xs font-black uppercase text-slate-700 font-mono tracking-wider flex items-center space-x-1">
                             <TrendingDown className="w-3.5 h-3.5 text-emerald-600" />
                             <span>Initial Defect Baseline Chart (Generated Graph)</span>
-                          </span>
-                          <span className="text-xs font-mono text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                            Real-time Plot ({initialDefectTrendData.length} stages)
                           </span>
                         </div>
 
@@ -1737,7 +1729,6 @@ export default function PpsrSystem({
                     </div>
                     <div>
                       <h4 className="text-xs font-black text-slate-800 uppercase tracking-widest font-mono">Step 2: Temporary Containment Actions</h4>
-                      <p className="text-xs text-slate-400 mt-0.5">Protect the customer or downstream operations within 24 hours of discovery.</p>
                     </div>
                   </div>
                   <button
@@ -1839,9 +1830,6 @@ export default function PpsrSystem({
                     <h4 className="text-xs font-black text-violet-700 uppercase tracking-widest font-mono flex items-center gap-2">
                       <span>🎯 Step 3.1: Cause Localization Methodology Selection</span>
                     </h4>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                      Choose between the classical <strong>Ishikawa (6M) Fishbone</strong> or the structured <strong>PSQ (Problem Solving Question) Project Definition Elimination Tree</strong> to isolate the Big X.
-                    </p>
                   </div>
 
                   {/* Approach Switcher */}
@@ -2240,7 +2228,6 @@ export default function PpsrSystem({
                     </div>
                     <div>
                       <h4 className="text-xs font-black text-slate-800 uppercase tracking-widest font-mono">Step 4.1: Permanent Corrective Actions</h4>
-                      <p className="text-xs text-slate-400 mt-0.5">Eliminate the technical and systemic root cause permanently.</p>
                     </div>
                   </div>
                   <button
@@ -2337,9 +2324,6 @@ export default function PpsrSystem({
                     <h4 className="text-xs font-black text-slate-800 uppercase tracking-widest font-mono flex items-center gap-1.5">
                       <span>📊 Step 4.2: Evidence & Verification Options</span>
                     </h4>
-                    <p className="text-xs text-slate-500 mt-0.5 font-mono">
-                      Choose between entering defect reduction data (generates trend graph) or uploading photo evidence.
-                    </p>
                   </div>
 
                   {/* TWO OPTION TOGGLE */}
@@ -2390,7 +2374,6 @@ export default function PpsrSystem({
                           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                           <span>Option 1: Defect Trend Data Input</span>
                         </span>
-                        <p className="text-xs text-slate-500 mt-0.5">Input dates/days and defect counts. The trend graph below updates automatically.</p>
                       </div>
                       <button
                         type="button"
@@ -2455,9 +2438,6 @@ export default function PpsrSystem({
                         <span className="text-xs font-black uppercase text-slate-700 font-mono tracking-wider flex items-center space-x-1">
                           <TrendingDown className="w-3.5 h-3.5 text-emerald-600" />
                           <span>Defect Reduction Trend Chart (Generated Graph)</span>
-                        </span>
-                        <span className="text-xs font-mono text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                          Real-time Plot ({defectTrendData.length} stages)
                         </span>
                       </div>
 
@@ -2576,7 +2556,6 @@ export default function PpsrSystem({
                     </div>
                     <div>
                       <h4 className="text-xs font-black text-slate-800 uppercase tracking-widest font-mono">Step 5.1: Standardization Measures (SOPs, control plans)</h4>
-                      <p className="text-xs text-slate-400 mt-0.5">Locks standard practices to prevent relapse.</p>
                     </div>
                   </div>
                   <button
@@ -2658,7 +2637,6 @@ export default function PpsrSystem({
                     </div>
                     <div>
                       <h4 className="text-xs font-black text-slate-800 uppercase tracking-widest font-mono">Step 5.2: Read Across (Lessons Shared)</h4>
-                      <p className="text-xs text-slate-400 mt-0.5">Shares the lesson learned across other parallel lines, plants, or machinery.</p>
                     </div>
                   </div>
                   <button

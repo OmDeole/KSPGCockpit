@@ -449,7 +449,6 @@ export default function PpsrReviewBoard({
               <h3 className="text-sm font-black uppercase tracking-tight font-mono text-slate-800 flex items-center gap-2">
                 <span>📋 BE PPSR Master Register & Decision Tracker</span>
               </h3>
-              <p className="text-xs text-slate-400 font-medium">Click "Review Decision" to open steering committee audit modal, record approvals, or update metrics.</p>
             </div>
             <span className="text-xs font-bold font-mono text-slate-500">
               Showing {filteredReports.length} of {reports.length} records
@@ -1079,7 +1078,6 @@ export default function PpsrReviewBoard({
               <h3 className="text-sm font-black uppercase tracking-tight font-mono text-slate-800 flex items-center gap-2">
                 <span>🤝 Steering Committee Review Meeting Minutes</span>
               </h3>
-              <p className="text-xs text-slate-400 font-medium">Log and track daily/weekly PPSR sprint minutes, reviewed items, and immediate CFT decisions.</p>
             </div>
             <button
               onClick={() => setShowAddMeeting(true)}

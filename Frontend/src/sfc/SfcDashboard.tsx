@@ -505,9 +505,6 @@ export default function SfcDashboard({
             <h1 className="text-2xl md:text-4xl font-black text-[#F2F2F2] font-['Hanken_Grotesk'] tracking-tight">
               Shop Floor Control (SFC) Intelligence
             </h1>
-            <p className="text-[#F2F2F2]/70 text-sm mt-1 max-w-2xl leading-relaxed">
-              Real-time operational workspace for continuous kaizen improvements, root-cause 8D problem solving, 5S workplace audits, immediate quality red flags, and zero-harm safety tracking.
-            </p>
           </div>
 
           <div className="flex items-center gap-3">
@@ -527,7 +524,6 @@ export default function SfcDashboard({
         <div data-theme="control-room" className="max-w-[1240px] w-full mb-6">
           <PageHeader
             title="Shop Floor Control"
-            description="Kaizen, PPSR 8D, 5S auditing, red flags, and EHS safety workspace."
           />
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-[1240px] w-full mb-8">
@@ -614,9 +610,6 @@ export default function SfcDashboard({
               <h3 className="text-xl md:text-2xl font-black font-['Hanken_Grotesk'] tracking-tight text-[#F2F2F2]">
                 🏆 Monthly Evaluation &amp; Committee Voting Terminal
               </h3>
-              <p className="text-xs md:text-sm text-[#F2F2F2]/80 leading-relaxed font-sans">
-                Cross-Functional Team (CFT) monthly meeting where all approved Kaizens and closed PPSR problem-solving reports are evaluated. Committee members cast votes to decide the <strong>Top 3 Best Kaizens</strong> and <strong>Top 3 Best PPSRs</strong> for monthly trophies and recognition.
-              </p>
             </div>
 
             <button
@@ -713,9 +706,6 @@ export default function SfcDashboard({
               </button>
             </div>
             <div className="py-4 space-y-3 text-sm text-[#F2F2F2]/80 leading-relaxed font-sans">
-              <p>
-                The <strong className="text-[#F2F2F2]">Shop Floor Control (SFC)</strong> ecosystem provides 5 interconnected manufacturing execution apps:
-              </p>
               <ul className="list-disc list-inside space-y-2 text-xs font-mono bg-[#0E1626]/80 p-3.5 rounded-2xl border border-[#F2F2F2]/10 text-[#F2F2F2]/90">
                 <li>
                   <strong className="text-emerald-400">Kaizen:</strong> Continuous improvement suggestions, financial savings tracking, and committee audits.

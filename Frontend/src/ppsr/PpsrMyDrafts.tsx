@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { PpsrReport } from '../types';
-import { Search, FileEdit, Trash2, Clock, ArrowRight, AlertCircle, PlusCircle } from 'lucide-react';
+import { Search, FileEdit, Trash2, Clock, ArrowRight, PlusCircle } from 'lucide-react';
 
 interface PpsrMyDraftsProps {
   drafts: PpsrReport[];
@@ -78,9 +78,6 @@ export default function PpsrMyDrafts({
             <h2 className="text-xl font-black text-slate-900 leading-tight">
               My Saved PPSR Drafts
             </h2>
-            <p className="text-xs text-slate-500 mt-1 max-w-xl">
-              Continue working on your saved problem-solving reports. Drafts are kept securely until you're ready to submit. Only submitted reports appear in the Committee Review Board.
-            </p>
           </div>
           <button
             onClick={onStartNew}
@@ -225,16 +222,6 @@ export default function PpsrMyDrafts({
               </div>
             );
           })}
-        </div>
-      )}
-
-      {/* Info note */}
-      {drafts.length > 0 && (
-        <div className="flex items-start space-x-2 bg-blue-50 border border-blue-200 rounded-xl p-3 text-xs text-blue-700">
-          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-          <p>
-            <strong>Note:</strong> Drafts are only visible to you. They will appear in the Committee Review Board and PPSR Register only after you submit (Compile & Initiate) the report.
-          </p>
         </div>
       )}
     </div>

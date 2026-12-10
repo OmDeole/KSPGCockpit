@@ -7,3 +7,4 @@ modules/landing
 modules/cft
 modules/dwm
 modules/safety
+modules/redflag

@@ -319,7 +319,6 @@ export default function ChecklistModule({
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-4">
             <PageHeader
               title="Machine Checklists"
-              description="Daily operator machine checks, deviation logging, and plant readiness."
             />
           </div>
           {currentView === 'dashboard' ? (

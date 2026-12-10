@@ -560,9 +560,6 @@ export const Actor2Dispatch: React.FC = () => {
                     {readyBoxes.length} Available
                   </span>
                 </h3>
-                <p className="text-xs text-slate-500">
-                  Select available boxes to marry with current invoice or scan barcode.
-                </p>
               </div>
 
               <div className="flex items-center gap-2">
@@ -679,7 +676,6 @@ export const Actor2Dispatch: React.FC = () => {
                   {dispatches.length} Logs
                 </span>
               </h3>
-              <span className="text-xs text-slate-400">SAP & Marriage Audit</span>
             </div>
 
             {dispatches.length === 0 ? (
@@ -781,9 +777,6 @@ export const Actor2Dispatch: React.FC = () => {
                   <Table className="w-4 h-4 text-indigo-600" />
                   <span>{isGerman ? 'Status-basierte Tabellenansicht' : 'Status-Based Tabular Traceability View'}</span>
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Workflow: 1. In Warehouse &rarr; 2. In Transit / Delivered to Customer (Direct Sale) | Intercompany: Intransit / Sister Concern Warehouse &rarr; In Transit / Delivered to Customer
-                </p>
               </div>
 
               {/* Search Bar */}
@@ -869,9 +862,6 @@ export const Actor2Dispatch: React.FC = () => {
                     {filteredBoxes.length} Boxes Listed
                   </span>
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  KSPG Automotive India Pvt. Ltd. (Takwe Plant) &bull; Live Status Audit
-                </p>
               </div>
 
               <button
@@ -983,7 +973,6 @@ export const Actor2Dispatch: React.FC = () => {
                   {dispatches.length} Batches
                 </span>
               </h3>
-              <span className="text-xs text-slate-400">VDA-Compliant Packing Logs</span>
             </div>
 
             {dispatches.length === 0 ? (
@@ -1067,7 +1056,6 @@ export const Actor2Dispatch: React.FC = () => {
         onClose={() => setIsScannerOpen(false)}
         onScan={(boxId) => handleScanBox(boxId)}
         title="Scan Mother Box QR Code"
-        subtitle="For dispatch marriage with customer and SAP invoice"
         placeholder="BOX-YYYYMMDD-PART-XXX"
         suggestedValues={readyBoxes.map((b) => b.id)}
       />

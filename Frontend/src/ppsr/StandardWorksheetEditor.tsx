@@ -13,7 +13,6 @@ import {
   FileText,
   Target,
   RefreshCw,
-  Info,
   Check,
   Flame,
   ArrowRight
@@ -267,21 +266,6 @@ export const StandardWorksheetEditor: React.FC<StandardWorksheetEditorProps> = (
           <span>{successMessage}</span>
         </div>
       )}
-
-      {/* Guide Banner */}
-      <div className="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3 text-xs text-indigo-950 font-mono flex items-start gap-2.5">
-        <Info className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" />
-        <div className="space-y-1">
-          <p className="font-bold">
-            💡 <strong>How Standard Worksheet Drives the Elimination Tree:</strong>
-          </p>
-          <p className="text-slate-600">
-            Fill the standard process operations, tolerances, and BOB (Good) vs WOW (Bad) observations. 
-            Mark non-contributing rows as <strong>&quot;Eliminated ❌&quot;</strong> and the root cause element as <strong>&quot;Target Red X 🎯&quot;</strong>. 
-            The system automatically constructs <strong>Stage 0 (ΔM Measurement)</strong>, <strong>Stage 1 (Process vs Parts)</strong>, and <strong>Stage 2 (Child Parts Swap Tree)</strong>.
-          </p>
-        </div>
-      </div>
 
       {/* Standard Worksheet Table */}
       <div className="border border-slate-300 rounded-2xl overflow-hidden bg-white shadow-xs">

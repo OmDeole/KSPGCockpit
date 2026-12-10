@@ -83,13 +83,13 @@ export function SfcPowerBiDrillCharts({
   const topGroup = drillChartData[0];
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
       <PowerBiVisualCard
         className="lg:col-span-8"
         darkTheme={darkTheme}
-        title={`Hierarchical Drill-Down by ${currentDimensionLabel}`}
+        title={`Hierarchical drill-down by ${currentDimensionLabel}`}
         subtitle={`Click any bar to drill down (${level1Label} → ${level2Label} → ${level3Label} → Owner)`}
-        badge={`LEVEL ${drillLevel + 1}/4`}
+        badge={`Level ${drillLevel + 1} / 4`}
         accentColor={accentColor}
         drillLevel={drillLevel}
         maxDrillLevel={3}
@@ -101,10 +101,10 @@ export function SfcPowerBiDrillCharts({
         onToggleDrillMode={onToggleDrillMode}
         insightText={
           topGroup
-            ? `Topper ${currentDimensionLabel}: "${topGroup.name}" leads with ${topGroup.count} records (${topGroup.cumulativePct}% cumulative share).`
+            ? `Top ${currentDimensionLabel}: "${topGroup.name}" with ${topGroup.count} records (${topGroup.cumulativePct}% cumulative share).`
             : 'No records match current filter.'
         }
-        insightHighlight={`${activeRecordsCount} Records Active`}
+        insightHighlight={`${activeRecordsCount} active`}
       >
         {(isExpanded) => (
           <div className={isExpanded ? 'flex-1 min-h-[520px] h-full w-full' : 'h-64 w-full'}>
@@ -120,16 +120,15 @@ export function SfcPowerBiDrillCharts({
               >
                 <CartesianGrid
                   strokeDasharray="3 3"
-                  stroke={darkTheme ? '#1e293b' : '#E2E8F0'}
+                  stroke="var(--color-line)"
                   vertical={false}
                 />
                 <XAxis
                   dataKey="name"
                   tick={{
-                    fontSize: isExpanded ? 13 : 10,
-                    fontFamily: 'monospace',
-                    fontWeight: 700,
-                    fill: darkTheme ? '#cbd5e1' : '#051C2C'
+                    fontSize: isExpanded ? 13 : 12,
+                    fontWeight: 500,
+                    fill: 'var(--color-ink)'
                   }}
                   interval={0}
                   angle={drillChartData.length > 5 ? -15 : 0}
@@ -139,9 +138,8 @@ export function SfcPowerBiDrillCharts({
                 <YAxis
                   yAxisId="left"
                   tick={{
-                    fontSize: isExpanded ? 13 : 10,
-                    fontFamily: 'monospace',
-                    fill: darkTheme ? '#94a3b8' : '#475569'
+                    fontSize: isExpanded ? 13 : 12,
+                    fill: 'var(--color-ink-muted)'
                   }}
                   allowDecimals={false}
                 />
@@ -151,9 +149,8 @@ export function SfcPowerBiDrillCharts({
                   domain={[0, 100]}
                   tickFormatter={(v) => `${v}%`}
                   tick={{
-                    fontSize: isExpanded ? 13 : 10,
-                    fontFamily: 'monospace',
-                    fill: '#D97706'
+                    fontSize: isExpanded ? 13 : 12,
+                    fill: 'var(--color-warn)'
                   }}
                 />
                 <Tooltip
@@ -161,36 +158,36 @@ export function SfcPowerBiDrillCharts({
                     if (!active || !payload || !payload.length) return null;
                     const d = payload[0].payload;
                     return (
-                      <div className="bg-[#051C2C] text-white p-3.5 rounded-xl border border-slate-700 shadow-xl text-xs font-mono space-y-1">
-                        <div className="font-black text-sky-300 border-b border-slate-700 pb-1">
+                      <div className="bg-surface text-ink p-3 rounded-lg border border-line shadow-raised text-xs space-y-1">
+                        <div className="font-semibold text-ink border-b border-line pb-1">
                           {d.name}
                         </div>
                         <div className="flex justify-between gap-4">
-                          <span className="text-slate-300">Total Count:</span>
-                          <span className="font-bold tabular-nums">{d.count}</span>
+                          <span className="text-ink-muted">Total count:</span>
+                          <span className="font-semibold tabular-nums">{d.count}</span>
                         </div>
                         <div className="flex justify-between gap-4">
-                          <span className="text-emerald-400">Completed:</span>
-                          <span className="font-bold tabular-nums">{d.completed}</span>
+                          <span className="text-ok-ink">Completed:</span>
+                          <span className="font-semibold tabular-nums">{d.completed}</span>
                         </div>
                         <div className="flex justify-between gap-4">
-                          <span className="text-amber-400">Open / In-Prog:</span>
-                          <span className="font-bold tabular-nums">{d.inProgress + d.open}</span>
+                          <span className="text-warn-ink">Open / In-progress:</span>
+                          <span className="font-semibold tabular-nums">{d.inProgress + d.open}</span>
                         </div>
-                        <div className="flex justify-between gap-4 border-t border-slate-700 pt-1">
-                          <span className="text-sky-300">{metricLabel}:</span>
-                          <span className="font-bold tabular-nums">{metricFormatter(d.metricDisplay)}</span>
+                        <div className="flex justify-between gap-4 border-t border-line pt-1">
+                          <span className="text-brand-ink">{metricLabel}:</span>
+                          <span className="font-semibold tabular-nums">{metricFormatter(d.metricDisplay)}</span>
                         </div>
                       </div>
                     );
                   }}
                 />
-                <ReferenceLine yAxisId="right" y={80} stroke="#D97706" strokeDasharray="4 4" />
+                <ReferenceLine yAxisId="right" y={80} stroke="var(--color-warn)" strokeDasharray="4 4" />
                 <Bar
                   yAxisId="left"
                   dataKey="count"
                   name="Total Count"
-                  fill="#005EB8"
+                  fill="var(--color-brand)"
                   maxBarSize={isExpanded ? 96 : 52}
                   radius={[5, 5, 0, 0]}
                   cursor="pointer"
@@ -206,10 +203,9 @@ export function SfcPowerBiDrillCharts({
                     dataKey="count"
                     position="top"
                     style={{
-                      fill: darkTheme ? '#ffffff' : '#051C2C',
-                      fontSize: isExpanded ? 15 : 11,
-                      fontWeight: 900,
-                      fontFamily: 'monospace'
+                      fill: 'var(--color-ink)',
+                      fontSize: isExpanded ? 14 : 12,
+                      fontWeight: 600
                     }}
                   />
                 </Bar>
@@ -218,9 +214,9 @@ export function SfcPowerBiDrillCharts({
                   type="monotone"
                   dataKey="cumulativePct"
                   name="Pareto Cumulative %"
-                  stroke="#D97706"
+                  stroke="var(--color-warn)"
                   strokeWidth={isExpanded ? 3.5 : 2.5}
-                  dot={{ r: isExpanded ? 6 : 4, fill: '#D97706', stroke: '#ffffff', strokeWidth: 2 }}
+                  dot={{ r: isExpanded ? 6 : 4, fill: 'var(--color-warn)', stroke: 'var(--color-surface)', strokeWidth: 2 }}
                 />
               </ComposedChart>
             </ResponsiveContainer>
@@ -231,11 +227,11 @@ export function SfcPowerBiDrillCharts({
       <PowerBiVisualCard
         className="lg:col-span-4"
         darkTheme={darkTheme}
-        title={`${level3Label} Share`}
-        badge="SHARE + MATRIX"
+        title={`${level3Label} share`}
+        badge="Share"
         accentColor="emerald"
-        insightText={`Click any ${level3Label} row to filter the entire analytics board.`}
-        insightHighlight={`${categoryBreakdown.length} Segments`}
+        insightText={`Click any ${level3Label} row to filter the analytics board.`}
+        insightHighlight={`${categoryBreakdown.length} segments`}
       >
         {(isExpanded) => (
           <div className={isExpanded ? 'flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch h-full' : 'space-y-3 flex-1 flex flex-col justify-between'}>
@@ -284,27 +280,20 @@ export function SfcPowerBiDrillCharts({
                     type="button"
                     onClick={() => onToggleL3(cat.name)}
                     className={`w-full flex items-center justify-between ${
-                      isExpanded ? 'px-4 py-3 rounded-xl text-sm' : 'px-2.5 py-1 rounded text-xs'
-                    } font-mono transition cursor-pointer border ${
+                      isExpanded ? 'px-4 py-3 rounded-lg text-sm' : 'px-2.5 py-1.5 rounded-md text-xs'
+                    } transition cursor-pointer border ${
                       isSelected
-                        ? 'bg-[#051C2C] text-white border-[#051C2C] font-black'
-                        : darkTheme
-                        ? 'bg-[#0b1728] hover:bg-slate-800 text-slate-200 border-slate-800'
-                        : 'bg-[#F8FAFC] hover:bg-slate-100 text-[#051C2C] border-[#E2E8F0]'
+                        ? 'bg-brand-tint text-brand-ink border-brand font-semibold'
+                        : 'bg-sunken hover:bg-surface text-ink border-line'
                     }`}
                   >
                     <div className="flex items-center gap-2 truncate">
-                      <span className={`${isExpanded ? 'w-3.5 h-3.5' : 'w-2.5 h-2.5'} rounded-xs shrink-0`} style={{ backgroundColor: cat.color }} />
-                      <span className="truncate font-bold">{cat.name}</span>
+                      <span className={`${isExpanded ? 'w-3 h-3' : 'w-2.5 h-2.5'} rounded-xs shrink-0`} style={{ backgroundColor: cat.color }} />
+                      <span className="truncate font-medium">{cat.name}</span>
                     </div>
                     <div className="flex items-center gap-2 shrink-0 tabular-nums">
-                      {isExpanded && (
-                        <div className="w-24 h-2 bg-slate-200 rounded-full overflow-hidden hidden sm:block">
-                          <div className="h-full rounded-full" style={{ width: `${cat.pct}%`, backgroundColor: cat.color }} />
-                        </div>
-                      )}
-                      <span className="font-black">{cat.count}</span>
-                      <span className="text-xs opacity-75">({cat.pct}%)</span>
+                      <span className="font-semibold">{cat.count}</span>
+                      <span className="text-xs text-ink-muted">({cat.pct}%)</span>
                     </div>
                   </button>
                 );

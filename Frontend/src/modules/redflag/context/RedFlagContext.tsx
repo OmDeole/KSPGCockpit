@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from 'react';
+import { X } from 'lucide-react';
 import {
   RedFlag,
   RedFlagComment,
@@ -6,6 +7,7 @@ import {
   UserMe,
   LookupsResponse,
 } from '../../../types';
+import { Banner, Button } from '../../../ui';
 import * as api from '../api/redflags';
 
 export interface RedFlagActions {
@@ -408,15 +410,14 @@ export function RedFlagProvider({
       }}
     >
       {conflictNotification && (
-        <div className="fixed top-4 right-4 z-50 bg-amber-600 text-white px-4 py-3 rounded-lg shadow-lg flex items-center gap-3 animate-bounce">
-          <span className="font-bold">⚠️ Warning:</span>
-          <span>{conflictNotification}</span>
-          <button
-            onClick={() => setConflictNotification(null)}
-            className="ml-2 font-black cursor-pointer text-white hover:text-amber-200"
+        <div className="fixed top-4 right-4 z-50 max-w-md">
+          <Banner
+            tone="warn"
+            title="Conflict warning"
+            action={<Button size="sm" variant="ghost" icon={X} onClick={() => setConflictNotification(null)} />}
           >
-            ✕
-          </button>
+            {conflictNotification}
+          </Banner>
         </div>
       )}
       {children}

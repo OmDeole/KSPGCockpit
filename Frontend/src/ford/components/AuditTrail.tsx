@@ -216,9 +216,6 @@ export const AuditTrail: React.FC = () => {
                 COMPLIANT
               </span>
             </h4>
-            <p className="text-xs text-slate-300 mt-0.5">
-              Immutable digital ledger of all workflow actions, package scans, and dispatch lifecycle transitions
-            </p>
           </div>
         </div>
 

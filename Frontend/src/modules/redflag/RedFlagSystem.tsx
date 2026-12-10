@@ -11,17 +11,8 @@ import ErrorBoundary from './components/common/ErrorBoundary';
 import RedFlagPresentationMode from './components/RedFlagPresentationMode';
 import { RedFlagTrackerTab } from './components/RedFlagTrackerTab';
 import { RedFlagSustenanceTab } from './components/RedFlagSustenanceTab';
-import { Button, PageHeader } from '../../ui';
-import {
-  Plus,
-  X,
-  Download,
-  LayoutDashboard,
-  Tv,
-  PlusCircle,
-  ClipboardList,
-  Calendar
-} from 'lucide-react';
+import { Button, Dialog, PageHeader, Select, Tabs } from '../../ui';
+import { Plus, Download } from 'lucide-react';
 
 interface RedFlagSystemProps {
   redFlags: RedFlag[];
@@ -183,24 +174,37 @@ export default function RedFlagSystem({
   const underSustenanceCount = safeFlags.filter(r => r.status === 'Under-Sustenance' || (r.sustenanceStartDate && !r.sustenanceAchieved)).length;
   const closedCount = safeFlags.filter(r => r.status === 'Closed' && r.sustenanceAchieved).length;
 
+  const handleTabChange = (nextTab: string) => {
+    if (nextTab === 'form') {
+      setFormWorkflowStage(
+        canRaiseRedFlag ? 'initiator' : effectiveModuleRole === 'quality_reviewer' ? 'quality' : 'containment'
+      );
+    } else if (nextTab === 'presentation' && !presentingFlag && redFlags.length > 0) {
+      setPresentingFlag(redFlags[0]);
+    }
+    setActiveTab(nextTab as typeof activeTab);
+  };
+
   return (
-    <div className="space-y-6 font-sans text-slate-900 animate-fade-in px-4 sm:px-6 lg:px-8 py-5 sm:py-6 bg-slate-50/50 min-h-screen">
+    <div className="space-y-6 px-4 sm:px-6 lg:px-8 pt-4 pb-8 min-h-screen bg-canvas text-ink">
       <PageHeader
-        title="Red Flag Incident Tracker"
+        title="Red Flag incident tracker"
+        description="Shop floor quality red-flag containment, 5-Why CAPA, and 90-day sustenance verification."
         actions={
-          <>
+          <div className="flex flex-wrap items-center gap-2">
             {showDevRoleSwitch && (
-              <select
-                value={currentRole}
-                onChange={(e) => setCurrentRole(e.target.value as RedFlagRole)}
-                className="h-[var(--control-h)] rounded-md border border-control bg-surface px-2.5 text-xs font-medium text-ink cursor-pointer"
-                title="Switch active role preview in Dev mode"
-              >
-                <option value="Initiator">Initiator (Stage 1 Raising)</option>
-                <option value="Target Person">Action Owner (Stage 2 &amp; 3)</option>
-                <option value="Quality Custodian">Quality Reviewer (Stage 4 &amp; 3M)</option>
-                <option value="Plant Head">Red Flag Coordinator (Full Access)</option>
-              </select>
+              <div className="w-52">
+                <Select
+                  value={currentRole}
+                  onChange={(e) => setCurrentRole(e.target.value as RedFlagRole)}
+                  title="Switch active role preview in dev mode"
+                >
+                  <option value="Initiator">Initiator (Stage 1)</option>
+                  <option value="Target Person">Action owner (Stage 2 &amp; 3)</option>
+                  <option value="Quality Custodian">Quality reviewer (Stage 4)</option>
+                  <option value="Plant Head">Coordinator (Full access)</option>
+                </Select>
+              </div>
             )}
             <Button variant="secondary" size="sm" icon={Download} onClick={exportToCSV}>
               Export CSV
@@ -218,77 +222,24 @@ export default function RedFlagSystem({
                 Raise stage 1 red flag
               </Button>
             )}
-          </>
+          </div>
         }
       />
 
-      <div className="flex items-center gap-1 border-b border-slate-200 pt-1 overflow-x-auto scrollbar-none bg-white px-3 rounded-lg shadow-2xs">
-        <button
-          onClick={() => setActiveTab('dashboard')}
-          className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer flex items-center space-x-1.5 shrink-0 ${
-            activeTab === 'dashboard' ? 'border-indigo-600 text-indigo-700 bg-indigo-50/40' : 'border-transparent text-slate-500 hover:text-slate-800'
-          }`}
-        >
-          <LayoutDashboard className="w-3.5 h-3.5 text-indigo-500" />
-          <span>1. Dashboard (Matrix)</span>
-        </button>
-
-        <button
-          onClick={() => {
-            setFormWorkflowStage(
-              canRaiseRedFlag ? 'initiator' : effectiveModuleRole === 'quality_reviewer' ? 'quality' : 'containment'
-            );
-            setActiveTab('form');
-          }}
-          className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer flex items-center space-x-1.5 shrink-0 ${
-            activeTab === 'form' ? 'border-rose-600 text-rose-700 bg-rose-50/40' : 'border-transparent text-slate-500 hover:text-slate-800'
-          }`}
-        >
-          <PlusCircle className="w-3.5 h-3.5 text-rose-500" />
-          <span>2. 4-Stage Workflow Forms</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('tracker')}
-          className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer flex items-center space-x-1.5 shrink-0 ${
-            activeTab === 'tracker' ? 'border-slate-900 text-slate-900 bg-slate-50' : 'border-transparent text-slate-500 hover:text-slate-800'
-          }`}
-        >
-          <ClipboardList className="w-3.5 h-3.5 text-slate-600" />
-          <span>3. Master Tracker ({filteredFlags.length})</span>
-        </button>
-
-        <button
-          onClick={() => {
-            if (!presentingFlag && redFlags.length > 0) setPresentingFlag(redFlags[0]);
-            setActiveTab('presentation');
-          }}
-          className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer flex items-center space-x-1.5 shrink-0 ${
-            activeTab === 'presentation' ? 'border-indigo-600 text-indigo-700 bg-indigo-50/40' : 'border-transparent text-slate-500 hover:text-slate-800'
-          }`}
-        >
-          <Tv className="w-3.5 h-3.5 text-indigo-500" />
-          <span>4. Presentation Mode (4 Stages)</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('other')}
-          className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer flex items-center space-x-1.5 shrink-0 ${
-            activeTab === 'other' ? 'border-emerald-600 text-emerald-700 bg-emerald-50/40' : 'border-transparent text-slate-500 hover:text-slate-800'
-          }`}
-        >
-          <Calendar className="w-3.5 h-3.5 text-emerald-500" />
-          <span>5. More / Sustenance &amp; Print</span>
-          {underSustenanceCount > 0 && (
-            <span className="text-xs font-mono font-bold text-amber-700 bg-amber-100 px-1.5 py-0.2 rounded ml-1">
-              {underSustenanceCount} Open
-            </span>
-          )}
-        </button>
-      </div>
+      <Tabs
+        value={activeTab}
+        onChange={handleTabChange}
+        tabs={[
+          { id: 'dashboard', label: 'Dashboard matrix' },
+          { id: 'form', label: '4-Stage workflow forms' },
+          { id: 'tracker', label: 'Master tracker', count: filteredFlags.length },
+          { id: 'presentation', label: 'Presentation mode' },
+          { id: 'other', label: 'Sustenance & print', count: underSustenanceCount > 0 ? underSustenanceCount : undefined },
+        ]}
+      />
 
       {activeTab === 'dashboard' && (
-        <ErrorBoundary fallbackTitle="Red Flag Dashboard View">
+        <ErrorBoundary fallbackTitle="Red Flag dashboard view">
           <RedFlagDashboard
             redFlags={redFlags}
             onSelectRedFlag={(rf) => setSelectedFlagForAction(rf)}
@@ -434,27 +385,13 @@ export default function RedFlagSystem({
         <RedFlagPrintSheet redFlag={flagToPrint} onClose={() => setFlagToPrint(null)} />
       )}
 
-      {previewPhoto && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-xs p-4 cursor-pointer"
-          onClick={() => setPreviewPhoto(null)}
-        >
-          <div className="relative max-w-2xl max-h-[90vh] bg-white rounded-lg p-2 overflow-hidden shadow-2xl">
-            <img
-              crossOrigin="anonymous"
-              src={previewPhoto}
-              alt="Evidence zoom"
-              className="max-h-[80vh] w-auto mx-auto object-contain rounded"
-            />
-            <button
-              onClick={() => setPreviewPhoto(null)}
-              className="absolute top-3 right-3 bg-slate-900/80 text-white rounded-full p-1.5 hover:bg-black"
-            >
-              <X className="w-5 h-5" />
-            </button>
+      <Dialog open={Boolean(previewPhoto)} onClose={() => setPreviewPhoto(null)} title="Evidence preview" size="lg">
+        {previewPhoto && (
+          <div className="flex justify-center p-2 bg-sunken rounded-md border border-line">
+            <img crossOrigin="anonymous" src={previewPhoto} alt="Evidence zoom" className="max-h-[75vh] w-auto object-contain rounded" />
           </div>
-        </div>
-      )}
+        )}
+      </Dialog>
     </div>
   );
 }

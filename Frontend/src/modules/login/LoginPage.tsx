@@ -105,9 +105,6 @@ export default function LoginPage({ onLoginSuccess }: LoginPageProps) {
           <div className="border-b border-line pb-4">
             <p className="text-xs font-medium text-ink-muted">KSPG Cockpit</p>
             <h1 className="text-xl font-semibold text-ink mt-0.5">Sign in to operations</h1>
-            <p className="text-sm text-ink-muted mt-1">
-              Enter your operator ID or plant username to open your assigned modules.
-            </p>
           </div>
 
           {errorMessage && <Banner tone="danger">{errorMessage}</Banner>}
@@ -174,10 +171,6 @@ export default function LoginPage({ onLoginSuccess }: LoginPageProps) {
             </Button>
           </form>
         </Card>
-
-        <p className="text-center text-xs text-ink-muted">
-          Internal KSPG plant operations system. Contact your plant administrator if you need module access.
-        </p>
       </div>
 
       <ForcePasswordDialog

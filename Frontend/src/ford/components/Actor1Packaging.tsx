@@ -517,9 +517,6 @@ export const Actor1Packaging: React.FC = () => {
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
                   2. Scan Finished Goods QR Codes into Box
                 </h3>
-                <p className="text-xs text-slate-600">
-                  Scan {boxCapacity} product items to reach packing capacity and trigger Mother QR label generation
-                </p>
               </div>
 
               {/* Progress counter pill */}
@@ -816,13 +813,7 @@ export const Actor1Packaging: React.FC = () => {
                       <h4 className="text-sm font-extrabold text-emerald-950">
                         Box Packing Capacity Reached ({boxCapacity}/{boxCapacity} PCS)!
                       </h4>
-                      <span className="px-2 py-0.5 rounded text-xs font-bold bg-emerald-200 text-emerald-900">
-                        READY TO PRINT
-                      </span>
                     </div>
-                    <p className="text-xs text-emerald-800 mt-0.5">
-                      Generate box-level Mother QR code and produce printable labels (carton label + unique serial ID stickers).
-                    </p>
                   </div>
                 </div>
 
@@ -867,9 +858,6 @@ export const Actor1Packaging: React.FC = () => {
                 <h3 className="text-sm font-bold text-slate-900">
                   Master Box Inventory & Lifecycle Register (Tabular View)
                 </h3>
-                <p className="text-xs text-slate-500">
-                  Categorized strictly by lifecycle status: In Warehouse ➔ Intransit / Sister Concern Warehouse ➔ In Transit / Delivered to Customer.
-                </p>
               </div>
 
               <button

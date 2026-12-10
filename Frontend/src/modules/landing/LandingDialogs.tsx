@@ -48,9 +48,6 @@ export function HelpDialog({
       footer={<Button variant="primary" onClick={onClose}>Close guide</Button>}
     >
       <div className="space-y-3 max-w-prose">
-        <p className="text-sm text-ink-muted">
-          Use KSPG Cockpit to open plant operations modules assigned to your role:
-        </p>
         <dl className="space-y-2.5 text-sm">
           <div>
             <dt className="font-semibold text-ink">Shop Floor Control (SFC)</dt>
@@ -77,9 +74,6 @@ export function HelpDialog({
             </dd>
           </div>
         </dl>
-        <p className="text-xs text-ink-muted pt-1">
-          Select Cockpit in the top bar from any workspace to return to this launcher.
-        </p>
       </div>
     </Dialog>
   );

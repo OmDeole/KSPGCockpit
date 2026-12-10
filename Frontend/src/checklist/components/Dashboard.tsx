@@ -204,9 +204,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
               <Layers className="w-5 h-5 text-sky-600" />
               Station Status Matrix — {currentLine.name}
             </h3>
-            <p className="text-xs text-slate-500">
-              Real-time monitoring of all station checklists & Pokayoke error-proofing for {currentMf.name}
-            </p>
           </div>
         </div>
 
@@ -307,9 +304,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
               <AlertTriangle className="w-5 h-5 text-rose-600" />
               Reaction Plan & Countermeasure Log (Plant-Wide)
             </h3>
-            <p className="text-xs text-slate-500">
-              Live log of all out-of-standard points and Pokayoke failures requiring station stop & corrective action
-            </p>
           </div>
           <span className="text-xs font-mono bg-rose-50 text-rose-700 border border-rose-200 px-3 py-1 rounded-lg">
             {allDeviations.length} Deviations Recorded

@@ -158,9 +158,6 @@ export const DatalogicScannerDiagnosticsModal: React.FC = () => {
                   GD4500 Corded
                 </span>
               </div>
-              <p className="text-xs text-slate-400">
-                End-to-End Automotive 2D Barcode & QR Code Integration Hub
-              </p>
             </div>
           </div>
 
@@ -293,10 +290,6 @@ export const DatalogicScannerDiagnosticsModal: React.FC = () => {
                       <Sparkles className="w-4 h-4 text-emerald-600" />
                       <span>Ready for Physical Datalogic Gryphon GD4500 Scanning</span>
                     </h3>
-                    <p className="text-xs text-emerald-800 mt-1 leading-relaxed">
-                      Point your corded <strong>Datalogic Gryphon GD4500</strong> imager directly at any of the 2D codes below and pull the trigger.
-                      The scanner will illuminate with its red aimer, decode the symbol, project the green spot, and feed the data instantly into the Ford Traceability engine.
-                    </p>
                   </div>
                   <div className="text-right shrink-0">
                     <span className="text-xs font-mono text-emerald-700 block">

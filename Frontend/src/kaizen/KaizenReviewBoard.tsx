@@ -213,9 +213,6 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
           <h2 className="text-base sm:text-lg font-black tracking-wide uppercase font-mono mt-1 text-slate-100 flex items-center space-x-2">
             <span>👥 Kaizen Committee Review & Audit Portal</span>
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5 max-w-2xl">
-            Evaluate PQCDSM metrics, audit cost savings (₹), assign Kaizen vs Good Point status, and execute 5M/Safety impact closures.
-          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
@@ -801,7 +798,6 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
               <div className="md:col-span-5 border-r-2 border-slate-900 p-4">
                 <div className="flex items-center justify-between mb-2">
                   <h4 className="text-xs font-black text-red-800 uppercase font-mono">📷 PHOTO : BEFORE IMPROVEMENT</h4>
-                  <span className="text-xs text-indigo-600 font-mono font-bold">🔍 Click photo to Zoom</span>
                 </div>
                 <div
                   onClick={() => setFullViewPhoto({
@@ -834,7 +830,6 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
               <div className="md:col-span-4 border-r-2 border-slate-900 p-4">
                 <div className="flex items-center justify-between mb-2">
                   <h4 className="text-xs font-black text-emerald-800 uppercase font-mono">📷 PHOTO : AFTER IMPROVEMENT</h4>
-                  <span className="text-xs text-indigo-600 font-mono font-bold">🔍 Click photo to Zoom</span>
                 </div>
                 <div
                   onClick={() => setFullViewPhoto({
@@ -928,7 +923,6 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
           <div className="bg-slate-900 text-white p-5 rounded-2xl flex items-center justify-between no-print max-w-5xl mx-auto border border-slate-800 shadow-md">
             <div>
               <h4 className="text-sm font-bold text-slate-100">Committee Review & Audit Status</h4>
-              <p className="text-xs text-slate-400">Classify as Kaizen or Good Point, set cost savings (₹), and log remarks.</p>
             </div>
             {selectedKaizen.status !== 'Pending' ? (
               <div className="px-5 py-2.5 bg-slate-800 text-slate-300 border border-slate-700 font-black rounded-xl text-xs flex items-center space-x-2 font-mono">
@@ -1089,7 +1083,6 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
               <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 flex items-center justify-between">
                 <div>
                   <span className="text-slate-300 font-bold block">5M & Safety Impact Assessment</span>
-                  <p className="text-xs text-slate-400">Manage 5M changes, Safety, PFD/PFMEA updates & assign helpers.</p>
                 </div>
                 <button
                   type="button"

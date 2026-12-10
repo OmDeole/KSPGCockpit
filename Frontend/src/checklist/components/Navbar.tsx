@@ -52,9 +52,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               <h1 className="font-bold text-slate-900 text-sm sm:text-lg tracking-tight leading-tight">
                 TPM Smart Verify
               </h1>
-              <p className="text-xs sm:text-xs text-slate-500 hidden sm:block">
-                Digital Shopfloor Verification
-              </p>
             </div>
           </div>
 

@@ -298,9 +298,6 @@ export const CoordinatorAdmin: React.FC<CoordinatorAdminProps> = ({
             <ShieldCheck className="w-6 h-6 text-violet-600" />
             Coordinator Audit Portal
           </h2>
-          <p className="text-sm text-slate-500 mt-1">
-            Per-employee audit matrix, evidence inspection, and compliance reporting
-          </p>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">

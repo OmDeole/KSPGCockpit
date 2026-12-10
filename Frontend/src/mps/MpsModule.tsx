@@ -324,7 +324,7 @@ export default function MpsModule({
           setWeeks(items.map(dtoToFrontend));
         }
       })
-      .catch(() => {});
+      .catch(() => { });
 
     // Hydrate monthly plans from API
     monthlyPlanService.getMonthlyPlans()
@@ -333,7 +333,7 @@ export default function MpsModule({
           setMonthlyPlans(plans);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
 
     // Hydrate MB51 transactions from API
     mb51Service.getTransactions()
@@ -342,7 +342,7 @@ export default function MpsModule({
           setMb51List(txs);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
 
     // Hydrate stock report from API
     stockService.getStockReport()
@@ -365,7 +365,7 @@ export default function MpsModule({
           }
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   // Weeks for the UI: dynamically computed standard 4-week split if month not in weeks
@@ -391,7 +391,7 @@ export default function MpsModule({
             });
           }
         })
-        .catch(() => {});
+        .catch(() => { });
     }
   }, [selectedMonth, weeks]);
 
@@ -639,7 +639,7 @@ export default function MpsModule({
           <div className="w-full space-y-3 max-w-[100vw]">
             <PageHeader
               title={getActiveViewTitle()}
-              description="Weekly MRP, BOM supply risk, vendor schedules, and line capacity."
+              description=" "
             />
             {activeSubView === 'supply_chain_one_pager' && (
               <SupplyChainCriticalMaterialOnePager

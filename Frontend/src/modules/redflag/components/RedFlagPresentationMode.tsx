@@ -1,19 +1,17 @@
-import React, { useState, useEffect } from 'react';
-import { RedFlag, RedFlagRole } from '../../../types';
+import React, { useEffect, useState } from 'react';
 import {
   Camera,
-  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Download,
-  Printer,
-  Loader2,
   Layers,
-  UserCheck,
   PackageCheck,
-  PanelLeftOpen
+  PanelLeftOpen,
+  Printer,
+  UserCheck
 } from 'lucide-react';
-import { PhotoZoomModal } from '../../../ui';
+import { RedFlag, RedFlagRole } from '../../../types';
+import { Badge, Banner, Button, PhotoZoomModal, Select } from '../../../ui';
 import { useRedFlag } from '../context/RedFlagContext';
 import { downloadElementAsPdf, triggerA4Print } from '../../../lib/pdfExporter';
 import { RedFlagPresentationSidebar } from './presentation/RedFlagPresentationSidebar';
@@ -38,10 +36,10 @@ interface RedFlagPresentationModeProps {
 }
 
 const REDFLAG_STAGES = [
-  { id: 1, stageNumber: 'Stage 1', title: '1. Initiator Form', subtitle: 'Point-of-Defect & Problem Anomaly (T0 Photo)', role: 'Initiator (Originator)', icon: Camera, color: 'rose' },
-  { id: 2, stageNumber: 'Stage 2', title: '2. Containment Action', subtitle: 'Immediate Quarantine & Containment Photo (T1 Photo)', role: 'Target Person', icon: PackageCheck, color: 'amber' },
-  { id: 3, stageNumber: 'Stage 3', title: '3. Root Cause & Permanent Action', subtitle: '5-Why RCA, CAPA & Engineering Standardization', role: 'Target Person / CFT', icon: Layers, color: 'indigo' },
-  { id: 4, stageNumber: 'Stage 4', title: '4. Quality Verification', subtitle: 'QA Custodian Approval & 3-Month Sustenance Audits', role: 'Quality Custodian', icon: UserCheck, color: 'emerald' }
+  { id: 1, stageNumber: 'Stage 1', title: '1. Initiator form', subtitle: 'Point-of-defect & problem anomaly (T0 photo)', role: 'Initiator (Originator)', icon: Camera },
+  { id: 2, stageNumber: 'Stage 2', title: '2. Containment action', subtitle: 'Immediate quarantine & containment photo (T1 photo)', role: 'Target Person', icon: PackageCheck },
+  { id: 3, stageNumber: 'Stage 3', title: '3. Root cause & permanent action', subtitle: '5-Why RCA, CAPA & engineering standardization', role: 'Target Person / CFT', icon: Layers },
+  { id: 4, stageNumber: 'Stage 4', title: '4. Quality verification', subtitle: 'QA custodian approval & 3-month sustenance audits', role: 'Quality Custodian', icon: UserCheck }
 ];
 
 export default function RedFlagPresentationMode({
@@ -98,8 +96,8 @@ export default function RedFlagPresentationMode({
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowRight' && currentStep < 4) setCurrentStep(prev => prev + 1);
-      else if (e.key === 'ArrowLeft' && currentStep > 1) setCurrentStep(prev => prev - 1);
+      if (e.key === 'ArrowRight' && currentStep < 4) setCurrentStep((prev) => prev + 1);
+      else if (e.key === 'ArrowLeft' && currentStep > 1) setCurrentStep((prev) => prev - 1);
       else if (e.key === 'Escape') {
         if (zoomedPhoto) setZoomedPhoto(null);
         else onClose();
@@ -131,9 +129,13 @@ export default function RedFlagPresentationMode({
 
   const handleVerifyContainment = async () => {
     try {
-      const updated = await actions.approveContainment(redFlag.id, qaNotes || 'Immediate containment and physical quarantine verified on shopfloor.', redFlag.rowVersion);
+      const updated = await actions.approveContainment(
+        redFlag.id,
+        qaNotes || 'Immediate containment and physical quarantine verified on shopfloor.',
+        redFlag.rowVersion
+      );
       updateFlag(redFlag.id, updated);
-      setActionSuccessMsg('Containment & Quarantine Approved by Quality Custodian');
+      setActionSuccessMsg('Containment and quarantine approved by Quality Custodian.');
       setTimeout(() => setActionSuccessMsg(''), 3000);
     } catch (err: any) {
       setActionSuccessMsg(`Error: ${err.message || 'Containment verification failed.'}`);
@@ -143,9 +145,13 @@ export default function RedFlagPresentationMode({
 
   const handleStartSustenance = async () => {
     try {
-      const updated = await actions.startSustenance(redFlag.id, { notes: qaNotes || 'CAPA verified. Initiated 90-day 3-Month Sustenance watch period. Point kept OPEN.' }, redFlag.rowVersion);
+      const updated = await actions.startSustenance(
+        redFlag.id,
+        { notes: qaNotes || 'CAPA verified. Initiated 90-day 3-Month Sustenance watch period. Point kept OPEN.' },
+        redFlag.rowVersion
+      );
       updateFlag(redFlag.id, updated);
-      setActionSuccessMsg('3-Month Sustenance Initiated — Point Kept OPEN for 90 Days');
+      setActionSuccessMsg('3-Month Sustenance initiated. Incident remains Open for 90 days.');
       setTimeout(() => setActionSuccessMsg(''), 3000);
     } catch (err: any) {
       setActionSuccessMsg(`Error: ${err.message || 'Failed to start sustenance.'}`);
@@ -155,12 +161,17 @@ export default function RedFlagPresentationMode({
 
   const handleUpdateMonthAudit = async (month: 1 | 2 | 3, status: 'Passed' | 'Recurrence Detected') => {
     try {
-      const updated = await actions.logAudit(redFlag.id, month, {
-        status,
-        observations: `Month ${month} Sustenance check ${status}. Audited by Quality Custodian.`
-      }, redFlag.rowVersion);
+      const updated = await actions.logAudit(
+        redFlag.id,
+        month,
+        {
+          status,
+          observations: `Month ${month} Sustenance check ${status}. Audited by Quality Custodian.`
+        },
+        redFlag.rowVersion
+      );
       updateFlag(redFlag.id, updated);
-      setActionSuccessMsg(`Month ${month} Audit Logged: ${status}`);
+      setActionSuccessMsg(`Month ${month} audit logged: ${status}.`);
       setTimeout(() => setActionSuccessMsg(''), 3000);
     } catch (err: any) {
       setActionSuccessMsg(`Error: ${err.message || 'Audit logging failed.'}`);
@@ -168,10 +179,13 @@ export default function RedFlagPresentationMode({
     }
   };
 
-  const currentRedFlagIndex = flags.findIndex(r => r.id === redFlag.id);
+  const currentRedFlagIndex = flags.findIndex((r) => r.id === redFlag.id);
 
   return (
-    <div className="fixed inset-0 bg-slate-900/90 backdrop-blur-md text-slate-900 z-[9999] flex flex-col md:flex-row overflow-hidden animate-fade-in font-sans">
+    <div
+      data-theme="control-room"
+      className="fixed inset-0 bg-canvas text-ink z-50 flex flex-col md:flex-row overflow-hidden font-sans"
+    >
       {!isLeftPanelHidden && (
         <RedFlagPresentationSidebar
           redFlag={redFlag}
@@ -190,98 +204,101 @@ export default function RedFlagPresentationMode({
         />
       )}
 
-      <div className="flex-1 flex flex-col overflow-hidden bg-slate-100">
-        <div className="bg-white border-b border-slate-300 px-6 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 shrink-0 shadow-xs">
+      <div className="flex-1 flex flex-col overflow-hidden bg-canvas">
+        <div className="bg-surface border-b border-line px-6 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 shrink-0">
           <div>
-            <div className="flex items-center space-x-2 flex-wrap gap-1">
+            <div className="flex items-center flex-wrap gap-2">
               {isLeftPanelHidden && (
-                <button
-                  type="button"
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  icon={PanelLeftOpen}
                   onClick={() => setIsLeftPanelHidden(false)}
-                  className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer mr-1"
-                  title="Show Left Slides & Queue Window"
+                  title="Show left slides and queue panel"
                 >
-                  <PanelLeftOpen className="w-4 h-4 text-rose-600" />
-                  <span>Show Left Panel</span>
-                </button>
+                  Show panel
+                </Button>
               )}
-              <span className="text-xs font-black font-mono text-rose-700 bg-rose-100 border border-rose-200 px-2.5 py-0.5 rounded-md uppercase tracking-wider">
-                STAGE {currentStep} OF 4
-              </span>
-              <span className="text-xs font-mono font-bold text-slate-500">
+              <Badge tone="danger">
+                <span className="font-code">Stage {currentStep} of 4</span>
+              </Badge>
+              <span className="text-xs font-code text-ink-muted">
                 SFC / QA / RF-01 Presentation
               </span>
 
               {showDevRoleSwitch && (
-                <div className="flex items-center space-x-1.5 ml-2 bg-slate-100 px-2 py-0.5 rounded-lg border border-slate-200">
-                  <span className="text-xs font-mono uppercase text-slate-500 font-bold">Role:</span>
-                  <select
-                    value={activeRole}
-                    onChange={(e) => handleRoleChange(e.target.value as RedFlagRole)}
-                    className="text-xs font-bold bg-transparent border-none outline-none text-slate-900 cursor-pointer"
-                  >
-                    <option value="Initiator">Initiator (Originator)</option>
-                    <option value="Target Person">Action Owner (Assignee)</option>
-                    <option value="Quality Custodian">Quality Reviewer (QA)</option>
-                    <option value="Plant Head">Coordinator (Full Access)</option>
-                  </select>
+                <div className="flex items-center gap-1.5 ml-2">
+                  <span className="text-xs text-ink-muted">Role:</span>
+                  <div className="w-48">
+                    <Select
+                      value={activeRole}
+                      onChange={(e) => handleRoleChange(e.target.value as RedFlagRole)}
+                    >
+                      <option value="Initiator">Initiator (Originator)</option>
+                      <option value="Target Person">Action Owner (Assignee)</option>
+                      <option value="Quality Custodian">Quality Reviewer (QA)</option>
+                      <option value="Plant Head">Coordinator (Full Access)</option>
+                    </Select>
+                  </div>
                 </div>
               )}
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mt-1">
+            <h1 className="text-xl sm:text-2xl font-semibold text-ink mt-1.5">
               {REDFLAG_STAGES[currentStep - 1].title}
             </h1>
-            <p className="text-sm font-medium text-slate-600 mt-0.5">
+            <p className="text-sm text-ink-muted mt-0.5">
               {REDFLAG_STAGES[currentStep - 1].subtitle}
             </p>
           </div>
 
-          <div className="flex items-center space-x-2 shrink-0 flex-wrap gap-2">
-            <button
-              type="button"
-              disabled={isPdfExporting}
+          <div className="flex items-center flex-wrap gap-2 shrink-0">
+            <Button
+              size="sm"
+              variant="secondary"
+              icon={Download}
+              loading={isPdfExporting}
               onClick={handleDownloadPdf}
-              className="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white rounded-xl text-xs font-extrabold uppercase tracking-wider font-mono shadow-md cursor-pointer transition flex items-center space-x-1.5"
             >
-              {isPdfExporting ? <><Loader2 className="w-4 h-4 animate-spin" /><span>PDF...</span></> : <><Download className="w-4 h-4" /><span>Download PDF</span></>}
-            </button>
+              {isPdfExporting ? 'Exporting PDF...' : 'Download PDF'}
+            </Button>
 
-            <button
-              type="button"
+            <Button
+              size="sm"
+              variant="secondary"
+              icon={Printer}
               onClick={() => triggerA4Print('redflag-presentation-slide', `Red Flag Slide - ${redFlag.redFlagNo}`)}
-              className="px-3 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-extrabold uppercase tracking-wider font-mono shadow-md cursor-pointer transition flex items-center space-x-1.5"
             >
-              <Printer className="w-4 h-4 text-amber-400" />
-              <span>Print A4</span>
-            </button>
+              Print A4
+            </Button>
 
-            <button
-              type="button"
+            <Button
+              size="sm"
+              variant="secondary"
+              icon={ChevronLeft}
               disabled={currentStep === 1}
-              onClick={() => setCurrentStep(prev => Math.max(1, prev - 1))}
-              className="px-3 py-2 bg-white hover:bg-slate-100 active:scale-95 disabled:opacity-40 rounded-xl text-slate-800 border border-slate-300 font-bold text-xs transition cursor-pointer flex items-center space-x-1 shadow-xs"
+              onClick={() => setCurrentStep((prev) => Math.max(1, prev - 1))}
             >
-              <ChevronLeft className="w-4 h-4 text-rose-600" />
-              <span>Prev</span>
-            </button>
+              Previous slide
+            </Button>
 
-            <button
-              type="button"
+            <Button
+              size="sm"
+              variant="primary"
               disabled={currentStep === 4}
-              onClick={() => setCurrentStep(prev => Math.min(4, prev + 1))}
-              className="px-4 py-2 bg-rose-600 hover:bg-rose-700 active:scale-95 disabled:opacity-40 rounded-xl text-white font-black text-xs transition cursor-pointer flex items-center space-x-1 shadow-md shadow-rose-200"
+              onClick={() => setCurrentStep((prev) => Math.min(4, prev + 1))}
             >
-              <span>Next</span>
-              <ChevronRight className="w-4 h-4 text-white" />
-            </button>
+              <span>Next slide</span>
+              <ChevronRight className="w-4 h-4" />
+            </Button>
           </div>
         </div>
 
         {actionSuccessMsg && (
-          <div className="mx-6 mt-3 p-3 bg-emerald-50 border border-emerald-300 text-emerald-900 rounded-xl text-xs font-bold flex items-center gap-2 animate-fade-in shadow-xs">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-            <span>{actionSuccessMsg}</span>
+          <div className="mx-6 mt-3">
+            <Banner tone={actionSuccessMsg.startsWith('Error:') ? 'danger' : 'ok'}>
+              {actionSuccessMsg}
+            </Banner>
           </div>
         )}
 

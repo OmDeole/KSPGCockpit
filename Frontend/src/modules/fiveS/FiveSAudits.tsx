@@ -92,7 +92,6 @@ export default function FiveSAudits({
     <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 py-6 space-y-6" id="fives-module">
       <PageHeader
         title="5S workplace audits"
-        description="Audit scores for sort, set in order, shine, standardize and sustain."
         actions={
           <Button variant="primary" icon={Plus} onClick={openDialog}>
             Record 5S audit
@@ -152,7 +151,6 @@ export default function FiveSAudits({
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_14rem] items-start">
         <Card>
           <h2 className="text-base font-semibold text-ink">5S methodology</h2>
-          <p className="text-sm text-ink-muted mt-0.5">The standard every audit area is scored against.</p>
           <dl className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {STANDARD.map((s) => (
               <div key={s.name}>

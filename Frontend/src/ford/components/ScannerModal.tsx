@@ -22,7 +22,7 @@ export const ScannerModal: React.FC<ScannerModalProps> = ({
   onClose,
   onScan,
   title = 'Connect Scanner / Scan QR Code',
-  subtitle = 'Supports live camera, hardware USB/Bluetooth barcode scanner, or manual input',
+  subtitle,
   placeholder = 'Scan or type QR / Serial Code...',
   suggestedValues = [],
   expectedFormat,
@@ -194,7 +194,7 @@ export const ScannerModal: React.FC<ScannerModalProps> = ({
             </div>
             <div>
               <h3 className="text-base font-semibold text-slate-900">{title}</h3>
-              <p className="text-xs text-slate-500">{subtitle}</p>
+              {subtitle && <p className="text-xs text-slate-500">{subtitle}</p>}
             </div>
           </div>
           <button
@@ -260,12 +260,9 @@ export const ScannerModal: React.FC<ScannerModalProps> = ({
             <form onSubmit={handleSubmitManual} className="space-y-4">
               <div className="p-3 bg-emerald-50/90 border border-emerald-200 rounded-lg text-xs text-emerald-950 flex items-start justify-between gap-3">
                 <div>
-                  <p className="font-bold mb-0.5 flex items-center gap-1.5 text-emerald-900">
+                  <p className="font-bold flex items-center gap-1.5 text-emerald-900">
                     <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
                     <span>Datalogic Gryphon™ 4500 Scanner Ready</span>
-                  </p>
-                  <p className="text-emerald-800 text-xs leading-relaxed">
-                    Point your corded <strong>Datalogic GD4500</strong> 2D handheld imager at the code. High-speed USB Wedge and WebSerial are active with auto-capture and AIM ID filtering.
                   </p>
                 </div>
                 <button

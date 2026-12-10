@@ -1,5 +1,6 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
+import { Button, Card } from '../../../../ui';
 
 interface Props {
   children: ReactNode;
@@ -14,14 +15,11 @@ interface State {
 }
 
 export class ErrorBoundary extends Component<Props, State> {
-  constructor(props: Props) {
-    super(props);
-    this.state = {
-      hasError: false,
-      error: null,
-      errorInfo: null,
-    };
-  }
+  state: State = {
+    hasError: false,
+    error: null,
+    errorInfo: null,
+  };
 
   static getDerivedStateFromError(error: Error): State {
     return { hasError: true, error, errorInfo: null };
@@ -29,65 +27,61 @@ export class ErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error('ErrorBoundary caught an unhandled error:', error, errorInfo);
-    this.setState({ errorInfo });
+    (this as any).setState({ errorInfo });
   }
 
   handleReset = () => {
-    this.setState({ hasError: false, error: null, errorInfo: null });
-    if (this.props.onReset) {
-      this.props.onReset();
+    (this as any).setState({ hasError: false, error: null, errorInfo: null });
+    const props = (this as any).props as Props;
+    if (props.onReset) {
+      props.onReset();
     }
   };
 
   render() {
-    if (this.state.hasError) {
+    const props = (this as any).props as Props;
+    const state = this.state;
+
+    if (state.hasError) {
       return (
-        <div className="p-8 m-4 bg-rose-50 border-2 border-rose-200 rounded-2xl text-slate-800 shadow-sm max-w-2xl mx-auto">
-          <div className="flex items-center gap-3 text-rose-700 mb-4">
-            <AlertTriangle className="w-8 h-8 flex-shrink-0 animate-bounce" />
+        <Card className="p-6 m-4 max-w-2xl mx-auto space-y-4" stripe="danger">
+          <div className="flex items-center gap-3 text-danger-ink">
+            <AlertTriangle className="w-6 h-6 shrink-0" />
             <div>
-              <h2 className="text-lg font-black tracking-tight">
-                {this.props.fallbackTitle || 'Red Flag View Encountered an Issue'}
+              <h2 className="text-base font-semibold text-ink">
+                {props.fallbackTitle || 'Red Flag view encountered an issue'}
               </h2>
-              <p className="text-xs text-rose-600 font-mono">
+              <p className="text-xs text-ink-muted">
                 The component encountered an unexpected error while rendering.
               </p>
             </div>
           </div>
 
-          <div className="p-4 bg-white/80 rounded-xl border border-rose-100 font-mono text-xs text-slate-700 mb-4 overflow-auto max-h-48">
-            <div className="font-bold text-rose-800 mb-1">
-              {this.state.error?.name}: {this.state.error?.message}
+          <div className="p-3 bg-sunken rounded-md border border-line text-xs text-ink overflow-auto max-h-48">
+            <div className="font-semibold text-danger-ink mb-1">
+              {state.error?.name}: {state.error?.message}
             </div>
-            {this.state.errorInfo?.componentStack && (
-              <pre className="text-xs text-slate-500 whitespace-pre-wrap leading-tight mt-2">
-                {this.state.errorInfo.componentStack.trim()}
+            {state.errorInfo?.componentStack && (
+              <pre className="text-xs text-ink-muted whitespace-pre-wrap leading-tight mt-2 font-code">
+                {state.errorInfo.componentStack.trim()}
               </pre>
             )}
           </div>
 
-          <div className="flex items-center gap-3">
-            <button
-              onClick={this.handleReset}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition shadow-sm cursor-pointer"
-            >
-              <RefreshCw className="w-4 h-4" />
-              Try Again
-            </button>
-            <button
-              onClick={() => window.location.reload()}
-              className="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl text-xs font-bold transition cursor-pointer"
-            >
-              Reload Page
-            </button>
+          <div className="flex items-center gap-2">
+            <Button type="button" variant="danger" size="sm" icon={RefreshCw} onClick={this.handleReset}>
+              Try again
+            </Button>
+            <Button type="button" variant="secondary" size="sm" onClick={() => window.location.reload()}>
+              Reload page
+            </Button>
           </div>
-        </div>
+        </Card>
       );
     }
 
-    return this.props.children;
+    return props.children;
   }
 }
 
 export default ErrorBoundary;
-

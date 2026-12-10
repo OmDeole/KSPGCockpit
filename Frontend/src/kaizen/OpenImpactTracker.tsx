@@ -184,9 +184,6 @@ export default function OpenImpactTracker({
             <h1 className="text-xl font-black font-display text-white mt-0.5">
               Open Impact Points & Action Closures
             </h1>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Track, assign, and verify 5M (Man, Machine, Material, Method, Measurement), Safety & Horizontal Deployment impact items derived from Kaizens.
-            </p>
           </div>
         </div>
 

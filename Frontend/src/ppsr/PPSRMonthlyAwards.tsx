@@ -357,9 +357,6 @@ export default function PpsrMonthlyAwards({
                             <h2 className="text-lg sm:text-xl font-black uppercase tracking-tight text-white mt-0.5">
                                 Monthly Best PPSR Awards &amp; CFT Scoring Matrix
                             </h2>
-                            <p className="text-xs text-slate-400">
-                                Rate and celebrate closed Practical Problem Solving Reports (PPSR) with real-time scoring, Red X root cause verification, and official certificate generation.
-                            </p>
                         </div>
                     </div>
 
@@ -431,9 +428,6 @@ export default function PpsrMonthlyAwards({
                             <h3 className="text-sm font-black uppercase text-slate-900 font-mono">
                                 PPSR CFT Committee Attendance ({presentMemberIds.length}/{cftMembers.length} Present)
                             </h3>
-                            <p className="text-xs text-slate-500 font-mono">
-                                Click any member badge to toggle their attendance for this scoring session.
-                            </p>
                         </div>
                     </div>
 
@@ -546,9 +540,6 @@ export default function PpsrMonthlyAwards({
                         <h3 className="text-sm sm:text-base font-black uppercase text-slate-900 font-mono flex items-center gap-2">
                             <span>📊 PPSR CFT Member Scoring Matrix ({filteredPpsrs.length} Projects)</span>
                         </h3>
-                        <p className="text-xs text-slate-500 font-mono">
-                            Score each PPSR from 1 to 5 stars. Ratings immediately update the winners leaderboard below.
-                        </p>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
@@ -710,9 +701,6 @@ export default function PpsrMonthlyAwards({
                         <h3 className="text-base font-black uppercase text-slate-900 font-mono">
                             Monthly PPSR Category Winners &amp; Certificate Generation
                         </h3>
-                        <p className="text-xs text-slate-500 font-mono">
-                            Computed from the active CFT review matrix for {selectedMonth} {selectedYear}. Click "Generate Certificate" to print or save official certificate.
-                        </p>
                     </div>
                 </div>
 

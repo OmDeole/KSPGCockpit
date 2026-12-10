@@ -31,7 +31,6 @@ import {
   Upload,
   Download,
   Database,
-  Radio,
   X,
   Plus,
   Trash2,
@@ -1072,25 +1071,7 @@ export default function Dashboard({
                 SFC
               </div>
               <div>
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-xs font-mono font-black uppercase px-2.5 py-0.5 rounded-xs bg-[#051C2C] text-white tracking-wider">
-                    EXECUTIVE KAIZEN ANALYTICS &amp; INSIGHTS
-                  </span>
-                  <span className="text-xs font-mono font-bold px-2 py-0.5 rounded-xs border bg-[#EFF6FF] text-[#005EB8] border-[#BFDBFE] flex items-center gap-1">
-                    <Database className="w-3 h-3" />
-                    <span>Pre-2026: Hardcoded Baseline ({pre2026Data.length} Yrs)</span>
-                  </span>
-                  <span className="text-xs font-mono font-bold px-2 py-0.5 rounded-xs border bg-[#F0FDFA] text-[#0F766E] border-[#99F6E4] flex items-center gap-1">
-                    <Radio className="w-3 h-3 animate-pulse text-[#0D9488]" />
-                    <span>2026+: Live Real-Time DB ({liveKaizens.length} Sheets)</span>
-                  </span>
-                  {lastSynced && (
-                    <span className="text-xs font-mono font-medium text-slate-500 dark:text-slate-400 hidden sm:inline">
-                      Synced {lastSynced.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
-                    </span>
-                  )}
-                </div>
-                <h1 className={`text-base sm:text-xl font-black tracking-tight uppercase mt-0.5 ${darkTheme ? 'text-white' : 'text-[#051C2C]'}`}>
+                <h1 className={`text-base sm:text-xl font-black tracking-tight uppercase ${darkTheme ? 'text-white' : 'text-[#051C2C]'}`}>
                   Kaizen Continuous Improvement — Plant Toppers, YoY Baseline &amp; Drill-Down Suite
                 </h1>
               </div>
@@ -1119,16 +1100,6 @@ export default function Dashboard({
               >
                 <RefreshCw className={`w-3.5 h-3.5 text-[#0D9488] ${isLiveLoading ? 'animate-spin' : ''}`} />
                 <span>{isLiveLoading ? 'Syncing...' : 'Live Sync'}</span>
-              </button>
-
-              {/* Pre-2026 Historical Data Template & Upload Button */}
-              <button
-                type="button"
-                onClick={() => setShowTemplateModal(true)}
-                className="px-3.5 py-1.5 rounded-lg text-xs font-mono font-black bg-[#005EB8] hover:bg-[#004C97] text-white flex items-center gap-1.5 cursor-pointer transition shadow-xs"
-              >
-                <Upload className="w-3.5 h-3.5" />
-                <span>Pre-2026 Historical Data Template</span>
               </button>
 
               {/* Quick 1-Click CSV Download */}
@@ -1409,9 +1380,6 @@ export default function Dashboard({
                   <h3 className={`text-base font-black font-mono mt-2 ${darkTheme ? 'text-white' : 'text-[#051C2C]'}`}>
                     {minifactoryToppers[0].dept} Champion
                   </h3>
-                  <p className={`text-xs font-medium ${darkTheme ? 'text-slate-400' : 'text-[#475569]'}`}>
-                    Highest density &amp; verified savings across plant zones
-                  </p>
                 </div>
                 <div className="mt-3 pt-2 border-t border-slate-200/80 flex items-end justify-between font-mono">
                   <div>
@@ -1502,12 +1470,6 @@ export default function Dashboard({
               <span className="text-2xl font-black font-mono tabular-nums">{totalCount}</span>
               <span className="text-xs font-mono font-bold text-[#0D9488] bg-[#F0FDFA] border border-[#99F6E4] px-1.5 py-0.5 rounded-xs">
                 Live 2026
-              </span>
-            </div>
-            <div className="mt-2 text-xs font-mono text-[#475569] flex justify-between">
-              <span>Pre-2026 Static:</span>
-              <span className="font-bold text-[#051C2C]">
-                {pre2026Data.reduce((s, r) => s + r.totalImplemented, 0)}
               </span>
             </div>
           </div>
@@ -1613,7 +1575,6 @@ export default function Dashboard({
             className="lg:col-span-6"
             darkTheme={darkTheme}
             title="1. Year-on-Year Kaizens Implemented (Pre-2026 Static Baseline + 2026 Live)"
-            subtitle="Navy bars = Pre-2026 Static Template Data · Teal bar = 2026 Live Shopfloor Data"
             badge="HISTORICAL + LIVE YoY"
             accentColor="indigo"
             headerRight={
@@ -1748,7 +1709,6 @@ export default function Dashboard({
             className="lg:col-span-6"
             darkTheme={darkTheme}
             title="2. Year-on-Year Kaizen Density per Employee (2021–2025 Static + 2026 Live)"
-            subtitle="Benchmarking employee participation density against the 1.50 World-Class Target"
             badge="DENSITY PER EMPLOYEE"
             accentColor="sky"
             insightText="Plant crossed the 1.50 Kaizens/Employee world-class threshold in 2025 and maintains strong momentum in 2026."
@@ -1855,7 +1815,6 @@ export default function Dashboard({
               drillLevel === 2 ? `Stations in ${drillArea}` :
               `Contributors on ${drillMachine}`
             })`}
-            subtitle="Click any bar to drill down: Minifactory → Production Line → Machine/Station → Employee"
             badge={`DRILL LEVEL ${drillLevel + 1}/4`}
             accentColor="sky"
             drillLevel={drillLevel}
@@ -1989,7 +1948,6 @@ export default function Dashboard({
             className="lg:col-span-5"
             darkTheme={darkTheme}
             title="4. Multi-Dimensional Share (Minifactory · PQCDSM · Status)"
-            subtitle="Click any slice or pill below to cross-filter the entire dashboard"
             badge="3-DONUT SUITE"
             accentColor="emerald"
             insightText="Balanced PQCDSM distribution across Quality, Productivity, Cost, and Safety pillars."
@@ -2262,7 +2220,6 @@ export default function Dashboard({
             className="lg:col-span-7"
             darkTheme={darkTheme}
             title="5. Employee-Wise Kaizen Toppers & Cost Savings Leaderboard"
-            subtitle="Click any employee bar to cross-filter the dashboard or inspect their full-screen dossier"
             badge="EMPLOYEE TOPPERS"
             accentColor="indigo"
             insightText={
@@ -2395,7 +2352,6 @@ export default function Dashboard({
             className="lg:col-span-5"
             darkTheme={darkTheme}
             title="6. Employee Toppers Ranking Register"
-            subtitle="Click any row to filter or click 'Dossier' for full-screen portfolio"
             badge="RANKED REGISTER"
             accentColor="amber"
             insightText="Click 'Dossier' on any operator row to inspect all their submitted Kaizen sheets in full screen."
@@ -2476,7 +2432,6 @@ export default function Dashboard({
             className="lg:col-span-6"
             darkTheme={darkTheme}
             title="7. Interactive Value & Root-Cause Decomposition Tree"
-            subtitle="Click any Minifactory → Production Area → Station to trace Kaizen ROI & open sheets"
             badge="DECOMPOSITION TREE"
             accentColor="indigo"
             insightText={`Tracing ${activeDecompDept} → ${activeDecompArea || 'All Areas'} (${decompMachines.length} sheets).`}
@@ -2591,7 +2546,6 @@ export default function Dashboard({
             className="lg:col-span-6"
             darkTheme={darkTheme}
             title="8. Department × PQCDSM Impact Matrix & Savings Data Bars"
-            subtitle="Click any Department row to cross-filter the dashboard"
             badge="CROSS-TAB MATRIX"
             accentColor="emerald"
             insightText="Conditional heatmap highlights pillar concentration across each manufacturing unit."
@@ -2670,7 +2624,6 @@ export default function Dashboard({
         <PowerBiVisualCard
           darkTheme={darkTheme}
           title="9. Live 2026 Kaizen Drill-Through Register (Click Any Row for Full-Screen Kaizen Sheet)"
-          subtitle="Synchronized with all active filters, Toppers podium selections, and hierarchy drill paths"
           badge={`${filteredKaizens.length} LIVE SHEETS`}
           accentColor="indigo"
         >
