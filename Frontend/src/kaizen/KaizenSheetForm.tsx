@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Kaizen } from '../types';
 import { Upload, HelpCircle, Check, Eye, Trash2, Camera, Save, Send, Clock, FileEdit, AlertCircle, Clipboard } from 'lucide-react';
-import CameraModal from '../shared/components/CameraModal';
+import { CameraModal } from '../ui';
 
 interface KaizenSheetFormProps {
   initialData?: Kaizen | null;
@@ -751,10 +751,6 @@ export default function KaizenSheetForm({
                 <span>📸 BEFORE & AFTER VISUAL PROOF DOCUMENTATION</span>
                 <span className="text-red-500 font-bold text-sm">*</span>
               </h3>
-              <span className="hidden sm:inline-flex items-center gap-1 text-xs font-medium text-slate-500 bg-slate-200/70 px-2 py-0.5 rounded">
-                <Clipboard className="w-3 h-3 text-indigo-600" />
-                Paste images with <kbd className="px-1 py-0.5 text-xs font-mono bg-white rounded border border-slate-300 font-bold">Ctrl+V</kbd>
-              </span>
             </div>
             <span className="text-xs font-bold text-red-700 bg-red-100 border border-red-200 px-2.5 py-0.5 rounded-full font-mono uppercase tracking-wider">
               Compulsory Photos Required

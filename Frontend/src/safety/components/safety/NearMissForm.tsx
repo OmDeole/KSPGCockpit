@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { NearMissReport } from '../../types';
 import { Camera, Upload, Check, AlertTriangle, ShieldAlert, X } from 'lucide-react';
-import CameraModal from '../CameraModal';
+import { CameraModal } from '../../../ui';
 
 interface NearMissFormProps {
   onAddNearMiss: (nm: Partial<NearMissReport>) => Promise<void>;

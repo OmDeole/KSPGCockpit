@@ -26,7 +26,7 @@ import {
   MessageSquare,
   RotateCcw
 } from 'lucide-react';
-import CameraModal from './CameraModal';
+import { CameraModal } from '../../ui';
 import { useRedFlag, useRedFlagLookups } from '../context/RedFlagContext';
 import * as api from '../api/redflags';
 import { getUser } from '../../lib/auth';
@@ -805,9 +805,6 @@ export default function RedFlagSheetForm({
                 SFC / QA / RF-01
               </span>
             </div>
-            <p className="text-xs text-slate-400 font-mono mt-1">
-              Stage 1: Initiator ➔ Stage 2: Containment Action ➔ Stage 3: Root Cause &amp; CAPA ➔ Stage 4: Quality Verification
-            </p>
           </div>
         </div>
 
@@ -979,9 +976,6 @@ export default function RedFlagSheetForm({
                 <span className="font-black text-rose-950 uppercase tracking-wide block">
                   Stage 1: Initiator Form (Defect Anomaly &amp; Point-of-Defect Photo T0)
                 </span>
-                <p className="text-rose-800 leading-relaxed">
-                  Anyone can raise on anyone. As the <strong>Initiator</strong>, log the non-conformance, upload the compulsory <strong>Point-of-Defect Photo (T0)</strong>, and assign the <strong>Target Person</strong>. Containment actions and after photos are deferred to Stage 2.
-                </p>
               </div>
             </div>
 
@@ -1010,7 +1004,6 @@ export default function RedFlagSheetForm({
               <h3 className="text-xs font-black uppercase text-slate-900 font-mono tracking-wider">
                 1. Initiator (Raised By) &amp; Target Person (Raised On — Responsible for Stage 2)
               </h3>
-              <span className="text-xs font-mono text-slate-500">Anyone On Anyone Rule</span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -1339,9 +1332,6 @@ export default function RedFlagSheetForm({
                 <PackageCheck className="w-5 h-5 text-amber-700" />
                 <span>Stage 2: Immediate Containment &amp; Quarantine Controls Form</span>
               </span>
-              <p className="text-xs text-amber-900 leading-relaxed">
-                Executed by <strong>Target Person</strong>. Take immediate containment action, isolate suspect WIP in Red Hold Bay, and capture <strong>Containment Photo (T1)</strong> to capture the time gap.
-              </p>
             </div>
 
             <div className="min-w-[280px]">
@@ -1632,9 +1622,6 @@ export default function RedFlagSheetForm({
                 <Layers className="w-5 h-5 text-indigo-700" />
                 <span>Stage 3: 5-Why Root Cause &amp; Permanent Action Taken (CAPA)</span>
               </span>
-              <p className="text-xs text-indigo-900 leading-relaxed">
-                Executed by <strong>Target Person / Cross-Functional Team</strong>. Conduct drill-down 5-Why RCA, deploy systematic permanent poka-yoke countermeasure, and complete engineering standardization.
-              </p>
             </div>
 
             <button
@@ -1823,9 +1810,6 @@ export default function RedFlagSheetForm({
                 <UserCheck className="w-5 h-5 text-emerald-700" />
                 <span>Stage 4: Quality Custodian Verification &amp; 3-Month Sustenance Form</span>
               </span>
-              <p className="text-xs text-emerald-900 leading-relaxed">
-                QA serves as official Custodian. Verify T0 vs T1 photos, approve containment &amp; CAPA, and govern the mandatory 3-month (30/60/90-day) zero-recurrence sustenance window.
-              </p>
             </div>
 
             <div className="min-w-[280px]">

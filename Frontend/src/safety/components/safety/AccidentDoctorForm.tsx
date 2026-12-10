@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { AccidentReport } from '../../types';
 import { Camera, Upload, Check, Stethoscope, AlertOctagon, X, UserCheck, HeartPulse } from 'lucide-react';
-import CameraModal from '../CameraModal';
+import { CameraModal } from '../../../ui';
 
 interface AccidentDoctorFormProps {
   onAddAccident: (acc: Partial<AccidentReport>) => Promise<void>;

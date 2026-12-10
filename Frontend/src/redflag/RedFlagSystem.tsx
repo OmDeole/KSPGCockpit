@@ -2,7 +2,6 @@ import React, { useState, useMemo } from 'react';
 import { RedFlag, RedFlagRole } from '../types';
 import { getUser } from '../lib/auth';
 import { RoleCategory, getUserRedFlagRole, getRedFlagRoleBadge } from '../lib/rbac';
-import CameraModal from './components/CameraModal';
 import { useRedFlag } from './context/RedFlagContext';
 import RedFlagActionModal from './components/RedFlagActionModal';
 import RedFlagPrintSheet from './components/RedFlagPrintSheet';
@@ -454,7 +453,6 @@ export default function RedFlagSystem({
     <div className="space-y-6 font-sans text-slate-900 animate-fade-in px-4 sm:px-6 lg:px-8 py-5 sm:py-6 bg-slate-50/50 min-h-screen">
       <PageHeader
         title="Red Flag Incident Tracker"
-        description="Shop floor quality escalation, containment, root cause, and 90-day sustenance."
         actions={
           <>
             {showDevRoleSwitch && (
@@ -646,19 +644,11 @@ export default function RedFlagSystem({
       {/* TAB 5: OTHER / 3-MONTH SUSTENANCE MONITOR & PRINT */}
       {activeTab === 'other' && (
         <div className="space-y-4">
-          <div className="bg-white p-5 border border-slate-200 rounded-xl space-y-2">
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wide flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-emerald-600" />
-                <span>3-Month Sustenance Tracking Engine</span>
-              </h2>
-              <span className="text-xs font-mono bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded font-bold">
-                IATF 16949 Sustenance Rule
-              </span>
-            </div>
-            <p className="text-xs text-slate-500 leading-relaxed">
-              Every Red Flag remains in <strong>OPEN status</strong> after immediate containment and CAPA until 90 continuous days pass without recurrence. Audits must be logged at 30, 60, and 90-day intervals by the QA Custodian.
-            </p>
+          <div className="bg-white p-5 border border-slate-200 rounded-xl">
+            <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wide flex items-center gap-2">
+              <Calendar className="w-4 h-4 text-emerald-600" />
+              <span>3-Month Sustenance Tracking Engine</span>
+            </h2>
           </div>
 
           <div className="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">

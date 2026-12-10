@@ -8,7 +8,7 @@ import {
   DeviationLog,
   LocationCoords,
 } from '../types';
-import { CameraModal } from './CameraModal';
+import { CameraModal } from '../../ui';
 import { DeviationModal } from './DeviationModal';
 import { requestCurrentLocation, formatTimestamp } from '../utils/geolocation';
 import {
@@ -1204,7 +1204,6 @@ export const OperatorChecklist: React.FC<OperatorChecklistProps> = ({
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
                 <h3 className="text-base font-black text-slate-900">Station & Operator Setup</h3>
-                <p className="text-xs text-slate-500">Configure station for inspection</p>
               </div>
               <button
                 type="button"

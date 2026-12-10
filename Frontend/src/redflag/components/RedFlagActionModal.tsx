@@ -4,7 +4,6 @@ import {
   CheckCircle, 
   AlertTriangle, 
   Clock, 
-  ShieldAlert, 
   FileText, 
   Sparkles, 
   Tag, 
@@ -17,7 +16,6 @@ import {
   HelpCircle,
   UserCheck,
   Zap,
-  Calendar,
   Save,
   RotateCcw,
   Tv,
@@ -27,7 +25,7 @@ import {
   UserPlus
 } from 'lucide-react';
 import { RedFlag, RedFlagComment, RedFlagAuditLogEntry, MonthSustenanceCheck, RedFlagRole } from '../../types';
-import CameraModal from './CameraModal';
+import { CameraModal } from '../../ui';
 import { useRedFlag, useRedFlagLookups } from '../context/RedFlagContext';
 import * as api from '../api/redflags';
 import { getUser } from '../../lib/auth';
@@ -688,19 +686,6 @@ export default function RedFlagActionModal({
           {/* TAB 1: Anomaly Details & Anyone-on-Anyone Matrix */}
           {activeTab === 'details' && (
             <div className="space-y-6">
-              
-              {/* Custodian & Originator Context Notice */}
-              <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg flex items-start gap-3">
-                <ShieldAlert className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
-                <div className="text-xs space-y-0.5">
-                  <p className="font-bold text-slate-800">
-                    SFC Governance: Anyone can raise a Red Flag on any department. QA is the custodian.
-                  </p>
-                  <p className="text-slate-600">
-                    The Originator registers the observation; QA Custodian oversees containment, cross-functional root cause analysis, and ensures point remains OPEN until 3-month sustenance is verified.
-                  </p>
-                </div>
-              </div>
 
               {/* Originator vs Target Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 border border-slate-200 p-4 rounded-lg bg-white">
@@ -783,7 +768,6 @@ export default function RedFlagActionModal({
                     onChange={(e) => setFormData({ ...formData, qaCustodian: e.target.value })}
                     className="w-full text-xs px-2.5 py-1.5 border border-rose-300 rounded focus:border-rose-900 outline-none bg-white font-semibold"
                   />
-                  <p className="text-xs text-rose-700 mt-1">QA Custodian monitors sustenance checks and signs final closure.</p>
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-rose-900 uppercase mb-1">
@@ -1124,13 +1108,6 @@ export default function RedFlagActionModal({
           {/* TAB 3: Cross-Module Escalations (PPSR / Kaizen / 5S) */}
           {activeTab === 'escalation' && (
             <div className="space-y-6">
-              <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg text-xs space-y-1">
-                <span className="font-bold text-slate-800 block">Cross-Module Integration Engine:</span>
-                <p className="text-slate-600">
-                  Instead of disconnected silos, systemic red flags can spawn an 8D PPSR problem-solving project, generate a Kaizen poka-yoke sheet, or link to a 5S contamination/holding tag without double entry.
-                </p>
-              </div>
-
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 
                 {/* 1. Escalate to PPSR (8D) */}
@@ -1140,9 +1117,6 @@ export default function RedFlagActionModal({
                       8D
                     </div>
                     <h4 className="text-xs font-bold text-slate-900">PPSR (8D Problem Solving)</h4>
-                    <p className="text-xs text-slate-600 mt-1">
-                      For chronic, high-cost, or critical defects requiring full 8D team facilitation and root cause analysis.
-                    </p>
                   </div>
                   <div>
                     {redFlag.linkedPpsrId ? (
@@ -1180,9 +1154,6 @@ export default function RedFlagActionModal({
                       KZ
                     </div>
                     <h4 className="text-xs font-bold text-slate-900">Kaizen Improvement Sheet</h4>
-                    <p className="text-xs text-slate-600 mt-1">
-                      To design out the defect through shopfloor Poka-Yoke, jig modification, or error-proofing countermeasure.
-                    </p>
                   </div>
                   <div>
                     {redFlag.linkedKaizenId ? (
@@ -1220,9 +1191,6 @@ export default function RedFlagActionModal({
                       5S
                     </div>
                     <h4 className="text-xs font-bold text-slate-900">5S Red Tag / SOC Log</h4>
-                    <p className="text-xs text-slate-600 mt-1">
-                      If caused by workplace clutter, machine oil/coolant mist leakages, or source of contamination.
-                    </p>
                   </div>
                   <div>
                     {redFlag.linkedFiveSRedTagId ? (
@@ -1393,19 +1361,6 @@ export default function RedFlagActionModal({
           {/* TAB 5: 3-Month Sustenance Tracking & QA Custodian Closure */}
           {activeTab === 'sustenance' && (
             <div className="space-y-6">
-
-              {/* Notice Banner */}
-              <div className="p-3.5 bg-emerald-50 border-2 border-emerald-600 rounded-lg flex items-start gap-3">
-                <Calendar className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" />
-                <div className="text-xs space-y-1">
-                  <p className="font-bold text-emerald-950 uppercase tracking-wide">
-                    Mandatory Rule: Keep Red Flag Point OPEN until 3-Month Sustenance is Achieved
-                  </p>
-                  <p className="text-emerald-900 leading-relaxed">
-                    IATF 16949 &amp; Shop Floor Control standard dictates that corrective actions cannot be closed immediately. The incident must remain <strong>OPEN under Sustenance</strong> for 90 days. QA Custodian conducts audits at Month 1 (30 days), Month 2 (60 days), and Month 3 (90 days). Final closure is permitted <em>only</em> when Month 3 verifies zero recurrence.
-                  </p>
-                </div>
-              </div>
 
               {/* Sustenance Initiation */}
               {!formData.sustenanceStartDate ? (

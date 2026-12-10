@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { SafetyObservation } from '../../types';
 import { Camera, Upload, Check, AlertTriangle, ShieldCheck, X } from 'lucide-react';
-import CameraModal from '../CameraModal';
+import { CameraModal } from '../../../ui';
 
 interface SafetyObservationFormProps {
   onAddObservation: (obs: Partial<SafetyObservation>) => Promise<void>;
