@@ -8,3 +8,4 @@ modules/cft
 modules/dwm
 modules/safety
 modules/redflag
+modules/kaizen

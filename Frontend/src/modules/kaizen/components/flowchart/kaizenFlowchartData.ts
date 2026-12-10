@@ -6,7 +6,7 @@ export interface FlowchartNode {
   title: string;
   subtitle: string;
   role: string;
-  roleBg: string;
+  roleTone: 'ok' | 'info' | 'warn' | 'danger' | 'neutral';
   description: string;
   keyInputs: string[];
   keyOutputs: string[];
@@ -22,65 +22,65 @@ export const FLOWCHART_NODES: FlowchartNode[] = [
     id: 'start',
     nodeCode: 'Start',
     type: 'terminal',
-    title: 'START: Idea Identification & Gemba Walk',
-    subtitle: 'Shopfloor Workstation Inspection',
+    title: 'START: Idea identification & Gemba walk',
+    subtitle: 'Shopfloor workstation inspection',
     role: 'Shopfloor Operator / Technician',
-    roleBg: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+    roleTone: 'ok',
     description: 'Shopfloor employee identifies an operational bottleneck, safety hazard, quality defect, or waste (Muda) at their workstation.',
-    keyInputs: ['Observed Waste or Defect', 'Before Photos', 'PQCDSM Tagging'],
-    keyOutputs: ['Identified Kaizen Idea']
+    keyInputs: ['Observed waste or defect', 'Before photos', 'PQCDSM tagging'],
+    keyOutputs: ['Identified Kaizen idea']
   },
   {
     id: 'process-1',
     nodeCode: 'Step1',
     type: 'process',
     stepNumber: 'STEP 1',
-    title: '1. Log Kaizen Idea & Draft Sheet',
-    subtitle: 'Digitize on Shopfloor Portal',
+    title: '1. Log Kaizen idea & draft sheet',
+    subtitle: 'Digitize on shopfloor portal',
     role: 'Operator / Kaizen Initiator',
-    roleBg: 'bg-sky-100 text-sky-800 border-sky-300',
+    roleTone: 'info',
     description: 'Log initial problem statement, 5-Why root cause analysis, and assigned Minifactory tag into the digital system.',
-    keyInputs: ['5-Why Root Cause', 'Minifactory Tag', 'Problem Statement'],
-    keyOutputs: ['Draft Kaizen Record (KZ-2026-XXX)']
+    keyInputs: ['5-Why root cause', 'Minifactory tag', 'Problem statement'],
+    keyOutputs: ['Draft Kaizen record (KZ-2026-XXX)']
   },
   {
     id: 'doc-1',
     nodeCode: 'Doc1',
     type: 'document',
-    title: '📄 Document: A4/A3 Kaizen Sheet',
-    subtitle: 'Digital Artifact Generated',
+    title: 'Document: A4/A3 Kaizen sheet',
+    subtitle: 'Digital artifact generated',
     role: 'System Document',
-    roleBg: 'bg-amber-100 text-amber-800 border-amber-300',
+    roleTone: 'warn',
     description: 'Official A4/A3 standardized printable Kaizen sheet generated with Before/After photos and cost impact.',
-    keyInputs: ['System Form Data'],
-    keyOutputs: ['Printable Kaizen Sheet']
+    keyInputs: ['System form data'],
+    keyOutputs: ['Printable Kaizen sheet']
   },
   {
     id: 'process-2',
     nodeCode: 'Step2',
     type: 'process',
     stepNumber: 'STEP 2',
-    title: '2. Execute Physical Countermeasure',
-    subtitle: 'Direct Shopfloor Implementation',
+    title: '2. Execute physical countermeasure',
+    subtitle: 'Direct shopfloor implementation',
     role: 'Initiator & Maintenance Team',
-    roleBg: 'bg-blue-100 text-blue-800 border-blue-300',
+    roleTone: 'info',
     description: 'Fabricate low-cost jig, install poka-yoke guide, re-arrange 5S layout, or tweak machine parameters.',
-    keyInputs: ['Maintenance Tooling Support', 'In-house Materials'],
-    keyOutputs: ['Implemented Physical Kaizen', 'After Implementation Photo']
+    keyInputs: ['Maintenance tooling support', 'In-house materials'],
+    keyOutputs: ['Implemented physical Kaizen', 'After implementation photo']
   },
   {
     id: 'decision-1',
     nodeCode: 'Dec1',
     type: 'decision',
-    title: 'Is Improvement Physically Verified & Safe?',
-    subtitle: 'Line Leader Supervisor Checkpoint',
+    title: 'Is improvement physically verified & safe?',
+    subtitle: 'Line leader supervisor checkpoint',
     role: 'Line Supervisor',
-    roleBg: 'bg-purple-100 text-purple-800 border-purple-300',
+    roleTone: 'info',
     description: 'Supervisor physically inspects the workstation to ensure safety compliance, operational validity, and zero quality risk.',
-    keyInputs: ['Implemented Kaizen', 'Workstation Visit'],
-    keyOutputs: ['Supervisor Physical Sign-off'],
-    yesLabel: 'YES: Verified & Safe',
-    noLabel: 'NO: Refine Action',
+    keyInputs: ['Implemented Kaizen', 'Workstation visit'],
+    keyOutputs: ['Supervisor physical sign-off'],
+    yesLabel: 'YES: Verified & safe',
+    noLabel: 'NO: Refine action',
     yesTarget: 'db-register',
     noTarget: 'process-2'
   },
@@ -88,40 +88,40 @@ export const FLOWCHART_NODES: FlowchartNode[] = [
     id: 'db-register',
     nodeCode: 'DB',
     type: 'database',
-    title: '🗄️ Database: Kaizen Master Register DB',
-    subtitle: 'Central Storage System',
+    title: 'Database: Kaizen master register DB',
+    subtitle: 'Central storage system',
     role: 'Master Database Register',
-    roleBg: 'bg-slate-100 text-slate-800 border-slate-300',
+    roleTone: 'neutral',
     description: 'Kaizen record is indexed in the master database and flagged for monthly Cross-Functional Team (CFT) board review.',
-    keyInputs: ['Verified Kaizen Record'],
-    keyOutputs: ['Indexed in CFT Master Register Board']
+    keyInputs: ['Verified Kaizen record'],
+    keyOutputs: ['Indexed in CFT master register board']
   },
   {
     id: 'process-3',
     nodeCode: 'Step3',
     type: 'process',
     stepNumber: 'STEP 3',
-    title: '3. CFT Committee Review & Star Scoring',
-    subtitle: 'Monthly Cross-Functional Evaluation',
+    title: '3. CFT committee review & star scoring',
+    subtitle: 'Monthly cross-functional evaluation',
     role: 'CFT Committee Board',
-    roleBg: 'bg-amber-100 text-amber-800 border-amber-300',
+    roleTone: 'warn',
     description: 'CFT members (Quality, Production, Maintenance) evaluate the Kaizen on 1-5 star criteria and audit cost savings.',
-    keyInputs: ['Master Board Record', 'Cost Audit Verification'],
-    keyOutputs: ['Cumulative CFT Score (1-25 Stars)']
+    keyInputs: ['Master board record', 'Cost audit verification'],
+    keyOutputs: ['Cumulative CFT score (1-25 stars)']
   },
   {
     id: 'decision-2',
     nodeCode: 'Dec2',
     type: 'decision',
-    title: 'CFT Score Approved & Savings Audited?',
-    subtitle: 'Committee Threshold Gate (> 15 Stars)',
+    title: 'CFT score approved & savings audited?',
+    subtitle: 'Committee threshold gate (> 15 stars)',
     role: 'Committee Board Lead',
-    roleBg: 'bg-indigo-100 text-indigo-800 border-indigo-300',
-    description: 'Check if total score meets minimum threshold (>15 Stars) and savings are verified for official approval.',
-    keyInputs: ['CFT Committee Evaluation'],
-    keyOutputs: ['Status Classification'],
+    roleTone: 'info',
+    description: 'Check if total score meets minimum threshold (>15 stars) and savings are verified for official approval.',
+    keyInputs: ['CFT committee evaluation'],
+    keyOutputs: ['Status classification'],
     yesLabel: 'YES: Approved',
-    noLabel: 'NO: Rejected / Feedback',
+    noLabel: 'NO: Rejected / feedback',
     yesTarget: 'process-impact',
     noTarget: 'end-reject'
   },
@@ -131,96 +131,96 @@ export const FLOWCHART_NODES: FlowchartNode[] = [
     type: 'impact',
     stepNumber: 'STEP 4',
     isImpactPoint: true,
-    title: '4. 💥 5M & Process Impact Assessment',
-    subtitle: 'Process Safety, PFD & PFMEA Audit',
+    title: '4. 5M & process impact assessment',
+    subtitle: 'Process safety, PFD & PFMEA audit',
     role: 'CFT Lead & Quality/Safety Specialist',
-    roleBg: 'bg-rose-100 text-rose-800 border-rose-300 font-bold',
+    roleTone: 'danger',
     description: 'Perform mandatory 5M (Man, Machine, Material, Method, Measurement) change verification, Safety EHS risk check, Process Flow Diagram (PFD) revision, and PFMEA failure mode RPN score update.',
-    keyInputs: ['CFT Approved Kaizen', '5M / Safety / PFD / PFMEA Audit Check'],
-    keyOutputs: ['Completed 5M Process Impact Assessment Sheet', 'PFMEA & Safety SOP Sign-off']
+    keyInputs: ['CFT approved Kaizen', '5M / Safety / PFD / PFMEA audit check'],
+    keyOutputs: ['Completed 5M process impact assessment sheet', 'PFMEA & safety SOP sign-off']
   },
   {
     id: 'doc-impact',
     nodeCode: 'DocImpact',
     type: 'document',
-    title: '📄 Document: 5M Impact Sign-Off Sheet',
-    subtitle: 'Mandatory Compliance Record',
+    title: 'Document: 5M impact sign-off sheet',
+    subtitle: 'Mandatory compliance record',
     role: 'Quality & EHS Compliance',
-    roleBg: 'bg-amber-100 text-amber-800 border-amber-300',
+    roleTone: 'warn',
     description: 'Single-sheet formal document containing 5M, Safety, PFD, and PFMEA signed evidence and resource allocations.',
-    keyInputs: ['5M Assessment Data'],
-    keyOutputs: ['Signed Process Impact Document']
+    keyInputs: ['5M assessment data'],
+    keyOutputs: ['Signed process impact document']
   },
   {
     id: 'process-4',
     nodeCode: 'Step4',
     type: 'process',
     stepNumber: 'STEP 5',
-    title: '5. Horizontal Deployment & Standardization',
-    subtitle: 'Replication Across Sister Plant Lines',
+    title: '5. Horizontal deployment & standardization',
+    subtitle: 'Replication across sister plant lines',
     role: 'Quality Engineering & Process Lead',
-    roleBg: 'bg-indigo-100 text-indigo-800 border-indigo-300',
+    roleTone: 'info',
     description: 'Replicate proven Kaizen to sister machines/lines. Update Standard Operating Procedures (SOP), Work Instructions (WI), and PM logs.',
-    keyInputs: ['Approved Kaizen Standard', 'Sister Machine Matrix'],
-    keyOutputs: ['Standardized Operating Procedure (SOP)']
+    keyInputs: ['Approved Kaizen standard', 'Sister machine matrix'],
+    keyOutputs: ['Standardized operating procedure (SOP)']
   },
   {
     id: 'process-5',
     nodeCode: 'Step5',
     type: 'process',
     stepNumber: 'STEP 6',
-    title: '6. Monthly Best Kaizen Award Recognition',
-    subtitle: 'Plant Head & Management Award',
+    title: '6. Monthly best Kaizen award recognition',
+    subtitle: 'Plant Head & management award',
     role: 'Plant Management & Operations Head',
-    roleBg: 'bg-amber-100 text-amber-900 border-amber-300',
+    roleTone: 'warn',
     description: 'Top-scoring Kaizens in each Minifactory earn Monthly Best Awards, Certificate of Excellence, and monetary incentives.',
-    keyInputs: ['Final Winner Ranking'],
-    keyOutputs: ['Printed Excellence Certificate', 'Reward Handover', 'Wall of Fame Post']
+    keyInputs: ['Final winner ranking'],
+    keyOutputs: ['Printed excellence certificate', 'Reward handover', 'Wall of Fame post']
   },
   {
     id: 'end-success',
     nodeCode: 'EndSuccess',
     type: 'terminal',
-    title: 'END: Standardized Lean Culture Sustained',
-    subtitle: 'Continuous Improvement Cycle Complete',
+    title: 'END: Standardized lean culture sustained',
+    subtitle: 'Continuous improvement cycle complete',
     role: 'Plant Operations Culture',
-    roleBg: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+    roleTone: 'ok',
     description: 'The improvement is locked into daily operations as standard practice.',
-    keyInputs: ['Standardized Process'],
-    keyOutputs: ['Sustained Lean Culture']
+    keyInputs: ['Standardized process'],
+    keyOutputs: ['Sustained lean culture']
   },
   {
     id: 'end-reject',
     nodeCode: 'EndReject',
     type: 'terminal',
-    title: 'END (Rejected): Feedback Logged',
-    subtitle: 'Return to Initiator with Guidance',
+    title: 'END (Rejected): Feedback logged',
+    subtitle: 'Return to initiator with guidance',
     role: 'Committee Feedback',
-    roleBg: 'bg-rose-100 text-rose-800 border-rose-300',
+    roleTone: 'danger',
     description: 'Kaizen is closed with explanatory feedback to help the initiator improve future submissions.',
-    keyInputs: ['Committee Feedback Note'],
-    keyOutputs: ['Closed with Explanation']
+    keyInputs: ['Committee feedback note'],
+    keyOutputs: ['Closed with explanation']
   }
 ];
 
 export const MERMAID_DIAGRAM_CODE = `graph TD
-    Start([🚀 START: Idea Identification & Gemba Walk]) --> Step1[1. Log Kaizen Idea & Draft Sheet]
-    Step1 -.-> Doc1[/📄 Document: Kaizen Sheet KZ-2026/]
+    Start([START: Idea Identification & Gemba Walk]) --> Step1[1. Log Kaizen Idea & Draft Sheet]
+    Step1 -.-> Doc1[/Document: Kaizen Sheet KZ-2026/]
     Step1 --> Step2[2. Execute Physical Countermeasure]
     Step2 --> Dec1{Is Improvement Verified & Safe?}
-    Dec1 -- ❌ NO: Refine Action --> Step2
-    Dec1 -- ✅ YES: Verified --> DB[(🗄️ Database: Kaizen Master Register)]
+    Dec1 -- NO: Refine Action --> Step2
+    Dec1 -- YES: Verified --> DB[(Database: Kaizen Master Register)]
     DB --> Step3[3. CFT Committee Review & Star Scoring]
     Step3 --> Dec2{CFT Score Approved >15 Stars?}
-    Dec2 -- ❌ NO: Rejected --> EndReject([⛔ END: Closed with Feedback])
-    Dec2 -- ✅ YES: Approved --> Impact[💥 4. 5M & Process Impact Assessment]
-    Impact -.-> DocImpact[/📄 Document: 5M Impact Sign-Off Sheet/]
+    Dec2 -- NO: Rejected --> EndReject([END: Closed with Feedback])
+    Dec2 -- YES: Approved --> Impact[4. 5M & Process Impact Assessment]
+    Impact -.-> DocImpact[/Document: 5M Impact Sign-Off Sheet/]
     Impact --> Step4[5. Horizontal Deployment & Standardization]
     Step4 --> Step5[6. Monthly Best Kaizen Award Recognition]
-    Step5 --> EndSuccess([🏆 END: Standardized Lean Culture Sustained])
-    
-    style Impact fill:#fff1f2,stroke:#f43f5e,stroke-width:3px,color:#881337
-    style Start fill:#ecfdf5,stroke:#10b981,stroke-width:2px,color:#064e3b
-    style EndSuccess fill:#ecfdf5,stroke:#10b981,stroke-width:2px,color:#064e3b
-    style Dec1 fill:#faf5ff,stroke:#a855f7,stroke-width:2px,color:#581c87
-    style Dec2 fill:#eef2ff,stroke:#6366f1,stroke-width:2px,color:#312e81`;
+    Step5 --> EndSuccess([END: Standardized Lean Culture Sustained])
+
+    style Impact fill:rgb(255,241,242),stroke:rgb(244,63,94),stroke-width:3px,color:rgb(136,19,55)
+    style Start fill:rgb(236,253,245),stroke:rgb(16,185,129),stroke-width:2px,color:rgb(6,78,59)
+    style EndSuccess fill:rgb(236,253,245),stroke:rgb(16,185,129),stroke-width:2px,color:rgb(6,78,59)
+    style Dec1 fill:rgb(250,245,255),stroke:rgb(168,85,247),stroke-width:2px,color:rgb(88,28,135)
+    style Dec2 fill:rgb(238,242,255),stroke:rgb(99,102,241),stroke-width:2px,color:rgb(49,46,129)`;

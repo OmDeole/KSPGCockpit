@@ -1,6 +1,7 @@
 import React from 'react';
-import { Plus, X } from 'lucide-react';
-import { Kaizen, OpenImpactAction } from '../../../../types';
+import { OpenImpactAction, Kaizen } from '../../../../types';
+import { Badge, Button, Card, Dialog, Field, Input, Select, Textarea } from '../../../../ui';
+import { cx } from '../../../../lib/cx';
 
 interface OpenImpactCreateModalProps {
   kaizens: Kaizen[];
@@ -24,158 +25,107 @@ interface OpenImpactCreateModalProps {
 
 export function OpenImpactCreateModal(p: OpenImpactCreateModalProps) {
   return (
-    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-3xl w-full max-w-xl shadow-2xl border border-slate-200 overflow-hidden animate-fade-in">
-        <div className="bg-slate-900 text-white px-6 py-4 flex items-center justify-between border-b border-slate-800">
-          <div className="flex items-center space-x-2">
-            <Plus className="w-5 h-5 text-emerald-400" />
-            <h3 className="font-mono text-xs font-bold text-white uppercase">
-              Log New Open Impact Action Item
-            </h3>
-          </div>
-          <button onClick={p.onClose} className="text-slate-400 hover:text-white p-1">
-            <X className="w-5 h-5" />
-          </button>
+    <Dialog
+      open={true}
+      onClose={p.onClose}
+      title="Log new open impact action item"
+      size="md"
+    >
+      <form onSubmit={p.onCreate} className="space-y-4">
+        <Field label="Link to Kaizen sheet (optional)">
+          <Select
+            value={p.selectedKaizenSrNo}
+            onChange={(e) => {
+              p.setSelectedKaizenSrNo(e.target.value);
+              const k = p.kaizens.find((item) => item.srNo === e.target.value);
+              if (k) {
+                p.setNewTitle(k.title);
+                p.setNewDept(k.minifactory || 'MF1');
+              }
+            }}
+          >
+            <option value="">-- Standalone shopfloor action --</option>
+            {p.kaizens.map((k) => (
+              <option key={k.id} value={k.srNo}>
+                [{k.srNo}] {k.title} ({k.minifactory})
+              </option>
+            ))}
+          </Select>
+        </Field>
+
+        <Field label="Action ref / title">
+          <Input
+            type="text"
+            value={p.newTitle}
+            onChange={(e) => p.setNewTitle(e.target.value)}
+            placeholder="e.g. Standardize O-ring torque fitting SOP"
+          />
+        </Field>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <Field label="Department">
+            <Select value={p.newDept} onChange={(e) => p.setNewDept(e.target.value)}>
+              <option value="MF1">MF1 (Vacuum Pump)</option>
+              <option value="MF2">MF2 (EGR Line)</option>
+              <option value="MF3">MF3 (BPV Sensors)</option>
+              <option value="Machining">Machining Shop</option>
+              <option value="Quality">Quality Assurance</option>
+              <option value="Maintenance">Maintenance</option>
+            </Select>
+          </Field>
+
+          <Field label="5M impact category">
+            <Select
+              value={p.newCategory}
+              onChange={(e) => p.setNewCategory(e.target.value as OpenImpactAction['category'])}
+            >
+              <option value="Man">Man</option>
+              <option value="Machine">Machine</option>
+              <option value="Material">Material</option>
+              <option value="Method">Method</option>
+              <option value="Measurement">Measurement</option>
+              <option value="Safety">Safety</option>
+              <option value="Horizontal Deployment">Horizontal Deployment</option>
+            </Select>
+          </Field>
         </div>
 
-        <form onSubmit={p.onCreate} className="p-6 space-y-4 font-sans text-xs">
-          <div>
-            <label className="block text-xs font-bold font-mono text-slate-700 uppercase mb-1">
-              Link to Kaizen Sheet (Optional):
-            </label>
-            <select
-              value={p.selectedKaizenSrNo}
-              onChange={(e) => {
-                p.setSelectedKaizenSrNo(e.target.value);
-                const k = p.kaizens.find(item => item.srNo === e.target.value);
-                if (k) {
-                  p.setNewTitle(k.title);
-                  p.setNewDept(k.minifactory || 'MF1');
-                }
-              }}
-              className="w-full bg-slate-50 border border-slate-300 text-slate-900 py-2 px-3 rounded-xl font-mono text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
-            >
-              <option value="">-- Standalone Shopfloor Action --</option>
-              {p.kaizens.map(k => (
-                <option key={k.id} value={k.srNo}>
-                  [{k.srNo}] {k.title} ({k.minifactory})
-                </option>
-              ))}
-            </select>
-          </div>
+        <Field label="Open impact point / action required" required>
+          <Textarea
+            required
+            rows={3}
+            value={p.newDescription}
+            onChange={(e) => p.setNewDescription(e.target.value)}
+            placeholder="Describe the action item required for 5M impact or horizontal deployment..."
+          />
+        </Field>
 
-          <div>
-            <label className="block text-xs font-bold font-mono text-slate-700 uppercase mb-1">
-              Action Ref / Title:
-            </label>
-            <input
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <Field label="Assigned owner">
+            <Input
               type="text"
-              value={p.newTitle}
-              onChange={(e) => p.setNewTitle(e.target.value)}
-              placeholder="e.g. Standardize O-ring torque fitting SOP"
-              className="w-full bg-slate-50 border border-slate-300 text-slate-900 py-2 px-3 rounded-xl font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              value={p.newOwner}
+              onChange={(e) => p.setNewOwner(e.target.value)}
+              placeholder="e.g. Rahul Sharma (ITI Operator)"
             />
-          </div>
+          </Field>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-bold font-mono text-slate-700 uppercase mb-1">
-                Department:
-              </label>
-              <select
-                value={p.newDept}
-                onChange={(e) => p.setNewDept(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-300 text-slate-900 py-2 px-3 rounded-xl font-mono font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
-              >
-                <option value="MF1">MF1 (Vacuum Pump)</option>
-                <option value="MF2">MF2 (EGR Line)</option>
-                <option value="MF3">MF3 (BPV Sensors)</option>
-                <option value="Machining">Machining Shop</option>
-                <option value="Quality">Quality Assurance</option>
-                <option value="Maintenance">Maintenance</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold font-mono text-slate-700 uppercase mb-1">
-                5M Impact Category:
-              </label>
-              <select
-                value={p.newCategory}
-                onChange={(e) => p.setNewCategory(e.target.value as OpenImpactAction['category'])}
-                className="w-full bg-slate-50 border border-slate-300 text-slate-900 py-2 px-3 rounded-xl font-mono font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
-              >
-                <option value="Man">Man</option>
-                <option value="Machine">Machine</option>
-                <option value="Material">Material</option>
-                <option value="Method">Method</option>
-                <option value="Measurement">Measurement</option>
-                <option value="Safety">Safety</option>
-                <option value="Horizontal Deployment">Horizontal Deployment</option>
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-bold font-mono text-slate-700 uppercase mb-1">
-              Open Impact Point / Action Required: *
-            </label>
-            <textarea
-              required
-              rows={3}
-              value={p.newDescription}
-              onChange={(e) => p.setNewDescription(e.target.value)}
-              placeholder="Describe the action item required for 5M impact or horizontal deployment..."
-              className="w-full bg-slate-50 border border-slate-300 text-slate-900 py-2 px-3 rounded-xl font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          <Field label="Target date">
+            <Input
+              type="date"
+              value={p.newTargetDate}
+              onChange={(e) => p.setNewTargetDate(e.target.value)}
+              className="font-code"
             />
-          </div>
+          </Field>
+        </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-bold font-mono text-slate-700 uppercase mb-1">
-                Assigned Owner:
-              </label>
-              <input
-                type="text"
-                value={p.newOwner}
-                onChange={(e) => p.setNewOwner(e.target.value)}
-                placeholder="e.g. Rahul Sharma (ITI Operator)"
-                className="w-full bg-slate-50 border border-slate-300 text-slate-900 py-2 px-3 rounded-xl font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold font-mono text-slate-700 uppercase mb-1">
-                Target Date:
-              </label>
-              <input
-                type="date"
-                value={p.newTargetDate}
-                onChange={(e) => p.setNewTargetDate(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-300 text-slate-900 py-2 px-3 rounded-xl font-mono font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
-            </div>
-          </div>
-
-          <div className="pt-4 border-t border-slate-200 flex items-center justify-end space-x-3">
-            <button
-              type="button"
-              onClick={p.onClose}
-              className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-mono text-xs font-bold rounded-xl"
-            >
-              Cancel
-            </button>
-
-            <button
-              type="submit"
-              className="px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white font-mono text-xs font-bold rounded-xl shadow-md cursor-pointer"
-            >
-              Save Action Item
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <div className="pt-4 border-t border-line flex items-center justify-end gap-2">
+          <Button variant="secondary" onClick={p.onClose}>Cancel</Button>
+          <Button type="submit" variant="primary">Save action item</Button>
+        </div>
+      </form>
+    </Dialog>
   );
 }
 
@@ -193,97 +143,76 @@ interface OpenImpactEditModalProps {
 
 export function OpenImpactEditModal(p: OpenImpactEditModalProps) {
   return (
-    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-3xl w-full max-w-xl shadow-2xl border border-slate-200 overflow-hidden animate-fade-in">
-        <div className="bg-slate-900 text-white px-6 py-4 flex items-center justify-between border-b border-slate-800">
-          <div>
-            <span className="text-xs font-mono text-amber-400 font-bold block">
-              REF: {p.editItem.kaizenSrNo} • {p.editItem.department}
-            </span>
-            <h3 className="font-mono text-xs font-bold text-white uppercase mt-0.5">
-              Update Action Taken & Closure Verification
-            </h3>
-          </div>
-          <button onClick={p.onClose} className="text-slate-400 hover:text-white p-1">
-            <X className="w-5 h-5" />
-          </button>
+    <Dialog
+      open={true}
+      onClose={p.onClose}
+      title="Update action taken & closure verification"
+      size="md"
+    >
+      <form onSubmit={p.onSaveEdit} className="space-y-4">
+        <div className="flex items-center gap-2">
+          <Badge tone="neutral">
+            <span className="font-code">{p.editItem.kaizenSrNo}</span>
+          </Badge>
+          <Badge tone="neutral">{p.editItem.department}</Badge>
         </div>
 
-        <form onSubmit={p.onSaveEdit} className="p-6 space-y-4 font-sans text-xs">
-          <div className="bg-slate-50 p-3 rounded-2xl border border-slate-200 space-y-1">
-            <span className="text-xs font-mono font-bold text-slate-400 uppercase block">Impact Description:</span>
-            <p className="font-bold text-slate-900">{p.editItem.impactDescription}</p>
-            <div className="text-xs font-mono text-slate-500 pt-1">
-              Assigned Owner: <strong className="text-slate-800">{p.editItem.assignedOwner}</strong> | Target: <strong className="text-slate-800">{p.editItem.targetDate}</strong>
-            </div>
+        <Card padding="md" className="bg-sunken space-y-1.5">
+          <span className="text-xs text-ink-muted block">Impact description:</span>
+          <p className="font-semibold text-sm text-ink">{p.editItem.impactDescription}</p>
+          <div className="text-xs text-ink-muted pt-1">
+            Assigned owner: <span className="font-semibold text-ink">{p.editItem.assignedOwner}</span> · Target:{' '}
+            <span className="font-code text-ink">{p.editItem.targetDate}</span>
           </div>
+        </Card>
 
-          <div>
-            <label className="block text-xs font-bold font-mono text-slate-700 uppercase mb-1">
-              Update Closure Status:
-            </label>
-            <div className="grid grid-cols-3 gap-2 font-mono">
-              {(['Open', 'In Progress', 'Closed'] as const).map(st => (
+        <div className="space-y-1.5">
+          <span className="text-sm font-medium text-ink block">Update closure status:</span>
+          <div className="grid grid-cols-3 gap-2">
+            {(['Open', 'In Progress', 'Closed'] as const).map((st) => {
+              const selected = p.closureStatus === st;
+              return (
                 <button
                   key={st}
                   type="button"
                   onClick={() => p.setClosureStatus(st)}
-                  className={`py-2 rounded-xl text-xs font-black transition cursor-pointer border ${
-                    p.closureStatus === st
-                      ? 'bg-slate-900 text-amber-400 border-slate-800 shadow-sm'
-                      : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'
-                  }`}
+                  className={cx(
+                    'py-2 rounded-md text-xs font-semibold transition-colors cursor-pointer border',
+                    selected
+                      ? 'bg-brand-tint text-brand-ink border-brand'
+                      : 'bg-sunken text-ink-muted border-line hover:text-ink'
+                  )}
                 >
                   {st}
                 </button>
-              ))}
-            </div>
+              );
+            })}
           </div>
+        </div>
 
-          <div>
-            <label className="block text-xs font-bold font-mono text-slate-700 uppercase mb-1">
-              Action Taken & Implementation Details:
-            </label>
-            <textarea
-              rows={3}
-              value={p.closureActionTaken}
-              onChange={(e) => p.setClosureActionTaken(e.target.value)}
-              placeholder="Describe exact physical/documentation actions completed to close this impact item..."
-              className="w-full bg-slate-50 border border-slate-300 text-slate-900 py-2 px-3 rounded-xl font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            />
-          </div>
+        <Field label="Action taken & implementation details">
+          <Textarea
+            rows={3}
+            value={p.closureActionTaken}
+            onChange={(e) => p.setClosureActionTaken(e.target.value)}
+            placeholder="Describe exact physical/documentation actions completed to close this impact item..."
+          />
+        </Field>
 
-          <div>
-            <label className="block text-xs font-bold font-mono text-slate-700 uppercase mb-1">
-              Verified By (Auditor / Supervisor):
-            </label>
-            <input
-              type="text"
-              value={p.closureVerifiedBy}
-              onChange={(e) => p.setClosureVerifiedBy(e.target.value)}
-              placeholder="e.g. Amit Mehta (Kaizen Lead)"
-              className="w-full bg-slate-50 border border-slate-300 text-slate-900 py-2 px-3 rounded-xl font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            />
-          </div>
+        <Field label="Verified by (auditor / supervisor)">
+          <Input
+            type="text"
+            value={p.closureVerifiedBy}
+            onChange={(e) => p.setClosureVerifiedBy(e.target.value)}
+            placeholder="e.g. Amit Mehta (Kaizen Lead)"
+          />
+        </Field>
 
-          <div className="pt-4 border-t border-slate-200 flex items-center justify-end space-x-3">
-            <button
-              type="button"
-              onClick={p.onClose}
-              className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-mono text-xs font-bold rounded-xl"
-            >
-              Cancel
-            </button>
-
-            <button
-              type="submit"
-              className="px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-mono text-xs font-bold rounded-xl shadow-md cursor-pointer"
-            >
-              Save Closure Details
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <div className="pt-4 border-t border-line flex items-center justify-end gap-2">
+          <Button variant="secondary" onClick={p.onClose}>Cancel</Button>
+          <Button type="submit" variant="primary">Save closure details</Button>
+        </div>
+      </form>
+    </Dialog>
   );
 }

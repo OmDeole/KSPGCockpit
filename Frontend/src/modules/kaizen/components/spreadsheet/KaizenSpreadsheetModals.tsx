@@ -1,7 +1,9 @@
 import React from 'react';
-import { Save, Trophy, UserCheck, X } from 'lucide-react';
+import { Check, Save, Trophy, UserCheck } from 'lucide-react';
 import { Kaizen } from '../../../../types';
-import { formatIndianRupees } from '../../../../utils';
+import { formatIndianRupees } from '../../../../lib/format';
+import { Badge, Button, Card, Dialog, Field, Input, Select, Textarea } from '../../../../ui';
+import { cx } from '../../../../lib/cx';
 
 export function KaizenSpreadsheetReviewModal({
   kaizen,
@@ -37,145 +39,109 @@ export function KaizenSpreadsheetReviewModal({
   onSave: () => void;
 }) {
   return (
-    <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade-in">
-      <div className="bg-slate-900 text-white border border-slate-800 rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-5 relative">
-        <button
-          onClick={onClose}
-          className="absolute top-4 right-4 text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition"
-        >
-          <X className="w-5 h-5" />
-        </button>
-
-        <div className="flex items-center space-x-3">
-          <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-400">
-            <UserCheck className="w-5 h-5" />
+    <Dialog
+      open={true}
+      onClose={onClose}
+      title={`Committee review & audit (${kaizen.srNo})`}
+      size="md"
+      footer={
+        <div className="flex items-center justify-end gap-2">
+          <Button variant="secondary" onClick={onClose}>Cancel</Button>
+          <Button variant="primary" icon={Save} onClick={onSave}>
+            {reviewSavedMessage ? 'Decision saved' : 'Save decision'}
+          </Button>
+        </div>
+      }
+    >
+      <div className="space-y-4">
+        <div className="flex items-center gap-3 pb-3 border-b border-line">
+          <div className="p-2 rounded-md bg-warn-tint text-warn-ink border border-warn shrink-0">
+            <UserCheck className="w-4 h-4" />
           </div>
-          <div>
-            <span className="text-xs font-mono font-bold text-amber-400 uppercase tracking-widest">
-              Committee Review & Audit ({kaizen.srNo})
-            </span>
-            <h3 className="text-base font-bold text-slate-100 leading-snug">
-              {kaizen.title}
-            </h3>
+          <div className="min-w-0">
+            <span className="text-xs font-code text-ink-muted block">{kaizen.srNo}</span>
+            <h3 className="text-sm font-semibold text-ink truncate">{kaizen.title}</h3>
           </div>
         </div>
 
-        <div className="space-y-4 text-xs font-sans">
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <label className="text-xs font-mono text-slate-400 uppercase font-bold">
-                Kaizen Classification
-              </label>
-              <select
-                value={reviewClassification}
-                onChange={(e) => setReviewClassification(e.target.value as any)}
-                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-100"
-              >
-                <option value="Kaizen">🏆 Kaizen (High Benefit)</option>
-                <option value="Good Point">💡 Good Point (Standard)</option>
-                <option value="Pending">⏳ Pending Review</option>
-                <option value="None">❌ None / Rejected</option>
-              </select>
-            </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <Field label="Kaizen classification">
+            <Select
+              value={reviewClassification}
+              onChange={(e) => setReviewClassification(e.target.value as any)}
+            >
+              <option value="Kaizen">Kaizen (High benefit)</option>
+              <option value="Good Point">Good Point (Standard)</option>
+              <option value="Pending">Pending review</option>
+              <option value="None">None / Rejected</option>
+            </Select>
+          </Field>
 
-            <div className="space-y-1">
-              <label className="text-xs font-mono text-slate-400 uppercase font-bold">
-                Approval Status
-              </label>
-              <select
-                value={reviewStatus}
-                onChange={(e) => setReviewStatus(e.target.value as any)}
-                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-100"
-              >
-                <option value="Approved">✅ Approved</option>
-                <option value="Good Point">💡 Good Point</option>
-                <option value="Pending">⏳ Pending</option>
-                <option value="Rejected">❌ Rejected</option>
-              </select>
-            </div>
-          </div>
+          <Field label="Approval status">
+            <Select
+              value={reviewStatus}
+              onChange={(e) => setReviewStatus(e.target.value as any)}
+            >
+              <option value="Approved">Approved</option>
+              <option value="Good Point">Good Point</option>
+              <option value="Pending">Pending</option>
+              <option value="Rejected">Rejected</option>
+            </Select>
+          </Field>
+        </div>
 
-          <div className="space-y-1">
-            <label className="text-xs font-mono text-slate-400 uppercase font-bold">
-              Audited Annual Cost Savings (₹)
-            </label>
-            <input
-              type="number"
-              value={reviewCostSave}
-              onChange={(e) => setReviewCostSave(Number(e.target.value))}
-              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono font-bold text-emerald-400"
-              placeholder="e.g. 85000"
-            />
-          </div>
+        <Field label="Audited annual cost savings (₹)">
+          <Input
+            type="number"
+            value={reviewCostSave}
+            onChange={(e) => setReviewCostSave(Number(e.target.value))}
+            placeholder="e.g. 85000"
+            className="font-code"
+          />
+        </Field>
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-mono text-slate-400 uppercase font-bold">
-              PQCDSM Benefit Areas
-            </label>
-            <div className="grid grid-cols-6 gap-1.5 font-mono">
-              {(['p', 'q', 'c', 'd', 's', 'm'] as const).map(key => (
+        <div className="space-y-1.5">
+          <span className="text-sm font-medium text-ink block">PQCDSM benefit areas</span>
+          <div className="grid grid-cols-6 gap-1.5">
+            {(['p', 'q', 'c', 'd', 's', 'm'] as const).map((key) => {
+              const active = reviewBenefits[key];
+              return (
                 <button
                   key={key}
                   type="button"
                   onClick={() => setReviewBenefits({ ...reviewBenefits, [key]: !reviewBenefits[key] })}
-                  className={`py-2 rounded-lg text-center font-black uppercase transition border ${
-                    reviewBenefits[key]
-                      ? 'bg-emerald-500 text-slate-950 border-emerald-400 shadow-xs'
-                      : 'bg-slate-950 text-slate-500 border-slate-800 hover:border-slate-700'
-                  }`}
+                  className={cx(
+                    'py-2 rounded-md text-center text-xs font-semibold font-code transition-colors border cursor-pointer flex items-center justify-center gap-1',
+                    active
+                      ? 'bg-brand-tint text-brand-ink border-brand'
+                      : 'bg-sunken text-ink-muted border-line hover:text-ink'
+                  )}
                 >
-                  {key}
+                  <span>{key.toUpperCase()}</span>
+                  {active && <Check className="w-3 h-3" />}
                 </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-1">
-            <label className="text-xs font-mono text-slate-400 uppercase font-bold">
-              Committee Remark & Guidance
-            </label>
-            <textarea
-              rows={2}
-              value={reviewRemark}
-              onChange={(e) => setReviewRemark(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200"
-              placeholder="Enter audit notes or feedback..."
-            />
-          </div>
-
-          <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 flex items-center justify-between">
-            <div>
-              <span className="text-slate-300 font-bold block">5M & Safety Impact Assessment</span>
-            </div>
-            <button
-              type="button"
-              onClick={onOpenImpactModal}
-              className="px-3 py-1.5 bg-amber-500 text-slate-950 rounded-lg text-xs font-black uppercase hover:bg-amber-400 transition"
-            >
-              Configure
-            </button>
+              );
+            })}
           </div>
         </div>
 
-        <div className="pt-2 flex items-center justify-end space-x-3 border-t border-slate-800">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold transition"
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            onClick={onSave}
-            className="px-5 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black rounded-xl text-xs transition flex items-center space-x-1.5 shadow-md cursor-pointer"
-          >
-            <Save className="w-4 h-4" />
-            <span>{reviewSavedMessage ? '✓ Decision Saved!' : 'Save Decision'}</span>
-          </button>
-        </div>
+        <Field label="Committee remark & guidance">
+          <Textarea
+            rows={2}
+            value={reviewRemark}
+            onChange={(e) => setReviewRemark(e.target.value)}
+            placeholder="Enter audit notes or feedback..."
+          />
+        </Field>
+
+        <Card padding="md" className="bg-sunken flex items-center justify-between gap-3">
+          <span className="text-xs font-medium text-ink">5M &amp; safety impact assessment</span>
+          <Button size="sm" variant="secondary" onClick={onOpenImpactModal}>
+            Configure impact
+          </Button>
+        </Card>
       </div>
-    </div>
+    </Dialog>
   );
 }
 
@@ -198,132 +164,85 @@ export function KaizenCftVoteModal({
   onClose: () => void;
   onVote: () => void;
 }) {
+  const ranks: { rank: 1 | 2 | 3; label: string; points: string }[] = [
+    { rank: 1, label: '1st rank', points: '3 points' },
+    { rank: 2, label: '2nd rank', points: '2 points' },
+    { rank: 3, label: '3rd rank', points: '1 point' }
+  ];
+
   return (
-    <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade-in">
-      <div className="bg-slate-900 text-white border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-5 relative">
-        <button
-          onClick={onClose}
-          className="absolute top-4 right-4 text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition"
-        >
-          <X className="w-5 h-5" />
-        </button>
-
-        <div className="flex items-center space-x-3">
-          <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-400">
-            <Trophy className="w-5 h-5" />
-          </div>
-          <div>
-            <span className="text-xs font-mono font-bold text-amber-400 uppercase tracking-widest">
-              CFT Monthly Best Kaizen Award Vote
-            </span>
-            <h3 className="text-base font-bold text-slate-100 leading-snug">
-              {kaizen.title}
-            </h3>
-          </div>
+    <Dialog
+      open={true}
+      onClose={onClose}
+      title="CFT monthly best Kaizen award vote"
+      size="sm"
+      footer={
+        <div className="flex items-center justify-end gap-2">
+          <Button variant="secondary" onClick={onClose}>Cancel</Button>
+          <Button variant="primary" icon={Trophy} onClick={onVote}>
+            {voteSavedMessage ? 'Vote logged' : 'Submit vote'}
+          </Button>
+        </div>
+      }
+    >
+      <div className="space-y-4">
+        <div className="flex items-center gap-3 pb-2 border-b border-line">
+          <Badge tone="warn">Award</Badge>
+          <h3 className="text-sm font-semibold text-ink leading-snug">{kaizen.title}</h3>
         </div>
 
-        <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 text-xs space-y-1">
-          <div className="flex justify-between text-slate-400">
-            <span>Logged By:</span>
-            <strong className="text-slate-200">{kaizen.ideaBy}</strong>
+        <Card padding="md" className="bg-sunken text-xs space-y-1.5">
+          <div className="flex justify-between gap-2">
+            <span className="text-ink-muted">Logged by:</span>
+            <span className="font-semibold text-ink">{kaizen.ideaBy}</span>
           </div>
-          <div className="flex justify-between text-slate-400">
-            <span>Minifactory:</span>
-            <strong className="text-slate-200">{kaizen.minifactory}</strong>
+          <div className="flex justify-between gap-2">
+            <span className="text-ink-muted">Minifactory:</span>
+            <span className="font-semibold text-ink">{kaizen.minifactory}</span>
           </div>
-          <div className="flex justify-between text-slate-400">
-            <span>Annual Cost Saving:</span>
-            <strong className="text-emerald-400 font-mono">{formatIndianRupees(kaizen.costSave)}</strong>
+          <div className="flex justify-between gap-2">
+            <span className="text-ink-muted">Annual cost saving:</span>
+            <span className="font-code font-semibold text-ok-ink">{formatIndianRupees(kaizen.costSave)}</span>
           </div>
-        </div>
+        </Card>
 
-        <div className="space-y-4 text-xs font-sans">
-          <div className="space-y-1">
-            <label className="text-xs font-mono text-slate-400 uppercase font-bold">
-              Select CFT Voting Member
-            </label>
-            <select
-              value={selectedVoter}
-              onChange={(e) => setSelectedVoter(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-100"
-            >
-              <option value="Amit Mehta (Kaizen & Quality Lead)">Amit Mehta (Kaizen & Quality Lead)</option>
-              <option value="Rajesh Patil (Plant Supervisor)">Rajesh Patil (Plant Supervisor)</option>
-              <option value="Sunita Rao (Quality Lead)">Sunita Rao (Quality Lead)</option>
-              <option value="Arjun Mehra (Automation Lead)">Arjun Mehra (Automation Lead)</option>
-              <option value="Vijay Deshmukh (Area Leader)">Vijay Deshmukh (Area Leader)</option>
-              <option value="Sanjay Patil (Safety Specialist)">Sanjay Patil (Safety Specialist)</option>
-            </select>
+        <Field label="Select CFT voting member">
+          <Select value={selectedVoter} onChange={(e) => setSelectedVoter(e.target.value)}>
+            <option value="Amit Mehta (Kaizen & Quality Lead)">Amit Mehta (Kaizen &amp; Quality Lead)</option>
+            <option value="Rajesh Patil (Plant Supervisor)">Rajesh Patil (Plant Supervisor)</option>
+            <option value="Sunita Rao (Quality Lead)">Sunita Rao (Quality Lead)</option>
+            <option value="Arjun Mehra (Automation Lead)">Arjun Mehra (Automation Lead)</option>
+            <option value="Vijay Deshmukh (Area Leader)">Vijay Deshmukh (Area Leader)</option>
+            <option value="Sanjay Patil (Safety Specialist)">Sanjay Patil (Safety Specialist)</option>
+          </Select>
+        </Field>
+
+        <div className="space-y-1.5">
+          <span className="text-sm font-medium text-ink block">Assign rank / points for this Kaizen</span>
+          <div className="grid grid-cols-3 gap-2">
+            {ranks.map((r) => {
+              const selected = voteRank === r.rank;
+              return (
+                <button
+                  key={r.rank}
+                  type="button"
+                  onClick={() => setVoteRank(r.rank)}
+                  className={cx(
+                    'p-3 rounded-lg border text-center flex flex-col items-center gap-1 transition-colors cursor-pointer',
+                    selected
+                      ? 'bg-brand-tint border-brand text-brand-ink'
+                      : 'bg-surface border-line text-ink-muted hover:bg-sunken hover:text-ink'
+                  )}
+                >
+                  <Trophy className={cx('w-4 h-4', selected ? 'text-brand-ink' : 'text-ink-subtle')} />
+                  <span className="text-xs font-semibold">{r.label}</span>
+                  <span className="text-xs font-code">{r.points}</span>
+                </button>
+              );
+            })}
           </div>
-
-          <div className="space-y-1.5">
-            <label className="text-xs font-mono text-slate-400 uppercase font-bold">
-              Assign Rank / Points for this Kaizen
-            </label>
-            <div className="grid grid-cols-3 gap-2">
-              <button
-                type="button"
-                onClick={() => setVoteRank(1)}
-                className={`p-3 rounded-xl border text-center font-bold flex flex-col items-center space-y-1 transition cursor-pointer ${
-                  voteRank === 1
-                    ? 'bg-amber-500/20 border-amber-400 text-amber-300 ring-2 ring-amber-400/50'
-                    : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-700'
-                }`}
-              >
-                <span className="text-lg">🥇</span>
-                <span className="text-xs font-extrabold">1st Rank</span>
-                <span className="text-xs font-mono text-amber-400">3 Points</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setVoteRank(2)}
-                className={`p-3 rounded-xl border text-center font-bold flex flex-col items-center space-y-1 transition cursor-pointer ${
-                  voteRank === 2
-                    ? 'bg-slate-300/20 border-slate-200 text-slate-100 ring-2 ring-slate-200/50'
-                    : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-700'
-                }`}
-              >
-                <span className="text-lg">🥈</span>
-                <span className="text-xs font-extrabold">2nd Rank</span>
-                <span className="text-xs font-mono text-slate-300">2 Points</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setVoteRank(3)}
-                className={`p-3 rounded-xl border text-center font-bold flex flex-col items-center space-y-1 transition cursor-pointer ${
-                  voteRank === 3
-                    ? 'bg-amber-700/20 border-amber-600 text-amber-400 ring-2 ring-amber-600/50'
-                    : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-700'
-                }`}
-              >
-                <span className="text-lg">🥉</span>
-                <span className="text-xs font-extrabold">3rd Rank</span>
-                <span className="text-xs font-mono text-amber-600">1 Point</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div className="pt-2 flex items-center justify-end space-x-3 border-t border-slate-800">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold transition"
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            onClick={onVote}
-            className="px-5 py-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black rounded-xl text-xs transition flex items-center space-x-1.5 shadow-md cursor-pointer"
-          >
-            <Trophy className="w-4 h-4" />
-            <span>{voteSavedMessage ? '✓ Vote Logged!' : 'Submit Vote'}</span>
-          </button>
         </div>
       </div>
-    </div>
+    </Dialog>
   );
 }

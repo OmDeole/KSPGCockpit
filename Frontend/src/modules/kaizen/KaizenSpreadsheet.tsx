@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
+import { Download, Eye, Maximize2, Search, ShieldCheck, Trophy, UserCheck } from 'lucide-react';
 import { Kaizen } from '../../types';
-import { Search, Download, Eye, ShieldCheck, Maximize2, UserCheck, Trophy } from 'lucide-react';
-import { formatIndianRupees } from '../../utils';
+import { formatIndianRupees } from '../../lib/format';
+import { Badge, Button, Card, Input, Select, Table, TableEmpty, Td, Th, Tr } from '../../ui';
 import KaizenImpactModal from './KaizenImpactModal';
 import KaizenPresentationMode from './KaizenPresentationMode';
 import { KaizenSpreadsheetReviewModal, KaizenCftVoteModal } from './components/spreadsheet/KaizenSpreadsheetModals';
@@ -11,6 +12,19 @@ interface KaizenSpreadsheetProps {
   kaizens: Kaizen[];
   onSelectKaizen: (k: Kaizen) => void;
   onUpdateKaizen?: (id: string, updatedFields: Partial<Kaizen>) => void;
+}
+
+function rowStripe(k: Kaizen): 'ok' | 'danger' | 'warn' | undefined {
+  if (k.status === 'Rejected') return 'danger';
+  if (k.status === 'Pending') return 'warn';
+  if (k.status === 'Approved' || k.status === 'Good Point') return 'ok';
+  return undefined;
+}
+
+function statusTone(status: string): 'ok' | 'danger' | 'warn' | 'neutral' {
+  if (status === 'Approved' || status === 'Good Point') return 'ok';
+  if (status === 'Rejected') return 'danger';
+  return 'warn';
 }
 
 export default function KaizenSpreadsheet({ kaizens, onSelectKaizen, onUpdateKaizen }: KaizenSpreadsheetProps) {
@@ -67,7 +81,7 @@ export default function KaizenSpreadsheet({ kaizens, onSelectKaizen, onUpdateKai
   const handleCastCftVote = () => {
     if (!cftVoteKaizen || !onUpdateKaizen) return;
     const currentVotes = cftVoteKaizen.cftVotes || [];
-    const existingIndex = currentVotes.findIndex(v => v.voterName === selectedVoter);
+    const existingIndex = currentVotes.findIndex((v) => v.voterName === selectedVoter);
     const updatedVotes = [...currentVotes];
     if (existingIndex >= 0) {
       updatedVotes[existingIndex] = { voterName: selectedVoter, rank: voteRank };
@@ -83,7 +97,7 @@ export default function KaizenSpreadsheet({ kaizens, onSelectKaizen, onUpdateKai
     }, 1200);
   };
 
-  const filteredKaizens = kaizens.filter(k => {
+  const filteredKaizens = kaizens.filter((k) => {
     const q = search.toLowerCase();
     const matchesSearch =
       (k.title || '').toLowerCase().includes(q) ||
@@ -114,7 +128,7 @@ export default function KaizenSpreadsheet({ kaizens, onSelectKaizen, onUpdateKai
       'Benefits in PQCDSM', 'IDEA By', 'Implemented -By', 'Status', 'Kaizen / Good Point', 'Remark'
     ];
 
-    const rows = filteredKaizens.map(k => [
+    const rows = filteredKaizens.map((k) => [
       k.srNo, k.month, k.suggestionDate, `"${k.title.replace(/"/g, '""')}"`,
       `"${k.problemBefore.replace(/"/g, '""')}"`, `"${k.counterMeasureAfter.replace(/"/g, '""')}"`,
       k.location, k.machine, k.implementedBy || k.ideaBy, k.closingTargetDate, k.implementedDate,
@@ -123,7 +137,7 @@ export default function KaizenSpreadsheet({ kaizens, onSelectKaizen, onUpdateKai
     ]);
 
     const csvContent = 'data:text/csv;charset=utf-8,'
-      + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+      + [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
 
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement('a');
@@ -136,247 +150,187 @@ export default function KaizenSpreadsheet({ kaizens, onSelectKaizen, onUpdateKai
 
   return (
     <div className="space-y-4">
-      <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-2xs">
+      <Card padding="md" className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
-          <input
+          <Search className="w-4 h-4 text-ink-subtle absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-slate-800 focus:bg-white transition"
-            placeholder="Search Serial No, title, operators, problem details..."
+            className="pl-9"
+            placeholder="Search serial no, title, operators, problem details..."
           />
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div>
-            <select
-              value={filterMinifactory}
-              onChange={(e) => setFilterMinifactory(e.target.value)}
-              className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-700"
-            >
-              <option value="All">🏭 All Minifactories</option>
+          <div className="w-40">
+            <Select value={filterMinifactory} onChange={(e) => setFilterMinifactory(e.target.value)}>
+              <option value="All">All minifactories</option>
               <option value="MF1">MF1</option>
               <option value="MF2">MF2</option>
               <option value="MF3">MF3</option>
               <option value="Machining">Machining</option>
-            </select>
+            </Select>
           </div>
 
-          <div>
-            <select
-              value={filterStatus}
-              onChange={(e) => setFilterStatus(e.target.value)}
-              className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-700"
-            >
-              <option value="All">🚦 All Statuses</option>
+          <div className="w-36">
+            <Select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)}>
+              <option value="All">All statuses</option>
               <option value="Pending">Pending</option>
               <option value="Approved">Approved</option>
               <option value="Good Point">Good Point</option>
               <option value="Rejected">Rejected</option>
-            </select>
+            </Select>
           </div>
 
-          <div>
-            <select
-              value={filterClassification}
-              onChange={(e) => setFilterClassification(e.target.value)}
-              className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-700"
-            >
-              <option value="All">🏆 All Decisions</option>
-              <option value="Kaizen">Kaizen Only</option>
-              <option value="Good Point">Good Point Only</option>
-              <option value="Pending">Pending Review</option>
-            </select>
+          <div className="w-40">
+            <Select value={filterClassification} onChange={(e) => setFilterClassification(e.target.value)}>
+              <option value="All">All decisions</option>
+              <option value="Kaizen">Kaizen only</option>
+              <option value="Good Point">Good Point only</option>
+              <option value="Pending">Pending review</option>
+            </Select>
           </div>
 
-          <button
-            type="button"
-            onClick={handleExportCSV}
-            className="flex items-center space-x-1.5 px-3 py-1.5 bg-slate-900 text-white hover:bg-slate-800 rounded-lg text-xs font-bold transition shadow-xs cursor-pointer ml-auto md:ml-0"
-          >
-            <Download className="w-3.5 h-3.5 text-slate-300" />
-            <span>Export Excel</span>
-          </button>
+          <Button variant="secondary" icon={Download} onClick={handleExportCSV}>
+            Export CSV
+          </Button>
         </div>
-      </div>
+      </Card>
 
-      <div className="bg-white border border-slate-250 rounded-2xl shadow-sm overflow-hidden">
-        <div className="hidden md:block overflow-x-auto">
-          <table className="w-full text-xs text-left border-collapse font-sans min-w-[1950px]">
+      <Card padding="none" className="overflow-hidden">
+        <div className="hidden md:block">
+          <Table stickyFirstColumn className="min-w-[1950px]">
             <thead>
-              <tr className="bg-[#3b82f6] text-white border-b border-slate-300 font-semibold tracking-wider">
-                <th className="px-3 py-2.5 border-r border-slate-300 w-[240px] bg-amber-400 text-slate-950 font-black text-center sticky left-0 z-10 shadow-xs">
-                  ⚡ Tabular Actions (Blowup / Slides / Review / Award)
-                </th>
-                <th className="px-3 py-2.5 border-r border-slate-300 w-[100px]">Kaizen SR. No</th>
-                <th className="px-2 py-2.5 border-r border-slate-300 w-[60px]">Month</th>
-                <th className="px-3 py-2.5 border-r border-slate-300 w-[90px]">Suggestion date</th>
-                <th className="px-3 py-2.5 border-r border-slate-300 w-[160px]">Idea / Kaizen</th>
-                <th className="px-3 py-2.5 border-r border-slate-300 w-[200px]">Problem/ Before Status</th>
-                <th className="px-3 py-2.5 border-r border-slate-300 w-[200px]">Counter Measure / After</th>
-                <th className="px-3 py-2.5 border-r border-slate-300 w-[100px]">Location</th>
-                <th className="px-3 py-2.5 border-r border-slate-300 w-[100px]">Station</th>
-                <th className="px-3 py-2.5 border-r border-slate-300 w-[100px]">Responsibility</th>
-                <th className="px-3 py-2.5 border-r border-slate-300 w-[90px]">Closing target date</th>
-                <th className="px-3 py-2.5 border-r border-slate-300 w-[90px]">Implemented date</th>
-                <th className="px-3 py-2.5 border-r border-slate-300 w-[110px]">Manufactory</th>
-                <th className="px-3 py-2.5 border-r border-slate-300 w-[100px]">Cost save (₹)</th>
-                <th className="px-3 py-2.5 border-r border-slate-300 w-[100px]">Benefits (PQCDSM)</th>
-                <th className="px-3 py-2.5 border-r border-slate-300 w-[100px]">IDEA By</th>
-                <th className="px-3 py-2.5 border-r border-slate-300 w-[100px]">Implemented-By</th>
-                <th className="px-3 py-2.5 border-r border-slate-300 w-[80px]">Status</th>
-                <th className="px-3 py-2.5 border-r border-slate-300 bg-[#fef08a] text-amber-900 font-extrabold w-[110px]">Kaizen / Good Point</th>
-                <th className="px-3 py-2.5 border-r border-slate-300 w-[140px]">5M / Safety / PFD Impact</th>
-                <th className="px-3 py-2.5 w-[160px]">Remark</th>
+              <tr>
+                <Th className="w-[260px] text-center sticky left-0 z-10 bg-sunken">Tabular actions</Th>
+                <Th className="w-[105px]">Kaizen sr. no</Th>
+                <Th className="w-[70px]">Month</Th>
+                <Th className="w-[95px]">Suggestion date</Th>
+                <Th className="w-[170px]">Idea / Kaizen</Th>
+                <Th className="w-[210px]">Problem / before status</Th>
+                <Th className="w-[210px]">Counter measure / after</Th>
+                <Th className="w-[105px]">Location</Th>
+                <Th className="w-[105px]">Station</Th>
+                <Th className="w-[110px]">Responsibility</Th>
+                <Th className="w-[95px]">Closing target date</Th>
+                <Th className="w-[95px]">Implemented date</Th>
+                <Th className="w-[110px]">Minifactory</Th>
+                <Th numeric className="w-[105px]">Cost save (₹)</Th>
+                <Th className="w-[105px]">Benefits (PQCDSM)</Th>
+                <Th className="w-[105px]">Idea by</Th>
+                <Th className="w-[105px]">Implemented by</Th>
+                <Th className="w-[90px] text-center">Status</Th>
+                <Th className="w-[120px] text-center">Classification</Th>
+                <Th className="w-[150px] text-center">5M / safety impact</Th>
+                <Th className="w-[160px]">Remark</Th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200">
+            <tbody>
               {filteredKaizens.length === 0 ? (
-                <tr>
-                  <td colSpan={21} className="px-6 py-12 text-center text-slate-400 font-medium text-xs bg-slate-50">
-                    No matching Kaizen entries found in database records.
-                  </td>
-                </tr>
+                <TableEmpty colSpan={21}>
+                  No matching Kaizen entries found in database records.
+                </TableEmpty>
               ) : (
                 filteredKaizens.map((k) => (
-                  <tr
+                  <Tr
                     key={k.id}
+                    status={rowStripe(k)}
                     onClick={() => onSelectKaizen(k)}
-                    className="hover:bg-slate-50 cursor-pointer transition-colors group"
+                    className="cursor-pointer"
                   >
-                    <td
-                      className="px-2 py-2 border-r border-slate-200 text-center bg-white group-hover:bg-slate-50 sticky left-0 z-10 shadow-xs"
+                    <Td
+                      className="sticky left-0 z-10 bg-surface"
                       onClick={(e) => e.stopPropagation()}
                     >
-                      <div className="flex items-center justify-center space-x-1">
-                        <button
-                          type="button"
+                      <div className="flex items-center justify-center gap-1">
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          icon={Eye}
                           onClick={() => onSelectKaizen(k)}
-                          title="Open Blowup Inspection Form"
-                          className="px-2 py-1 bg-slate-900 hover:bg-slate-800 text-white rounded-md text-xs font-bold transition flex items-center space-x-1 border border-slate-800 cursor-pointer"
+                          title="Open blowup inspection form"
                         >
-                          <Eye className="w-3 h-3 text-amber-400" />
-                          <span>Blowup</span>
-                        </button>
-
-                        <button
-                          type="button"
+                          Blowup
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          icon={Maximize2}
                           onClick={() => setPresentationKaizen(k)}
-                          title="Launch Fullscreen Presentation Mode"
-                          className="px-2 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded-md text-xs font-bold transition flex items-center space-x-1 cursor-pointer"
+                          title="Launch presentation mode"
                         >
-                          <Maximize2 className="w-3 h-3" />
-                          <span>Slides</span>
-                        </button>
-
-                        <button
-                          type="button"
+                          Slides
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="primary"
+                          icon={UserCheck}
                           onClick={() => openCommitteeReviewModal(k)}
-                          title="Conduct Committee Review & Decision"
-                          className="px-2 py-1 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-md text-xs font-black transition flex items-center space-x-1 cursor-pointer"
+                          title="Conduct committee review & decision"
                         >
-                          <UserCheck className="w-3 h-3" />
-                          <span>Review</span>
-                        </button>
-
-                        <button
-                          type="button"
+                          Review
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          icon={Trophy}
                           onClick={() => setCftVoteKaizen(k)}
-                          title="Cast CFT Monthly Best Award Vote"
-                          className="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-md text-xs font-extrabold transition flex items-center space-x-1 cursor-pointer"
+                          title="Cast CFT monthly best award vote"
                         >
-                          <Trophy className="w-3 h-3 text-amber-300" />
-                          <span>Vote</span>
-                        </button>
+                          Vote
+                        </Button>
                       </div>
-                    </td>
+                    </Td>
 
-                    <td className="px-3 py-2 border-r border-slate-200 font-mono font-bold text-slate-900 bg-slate-50/50">
-                      {k.srNo}
-                    </td>
-                    <td className="px-2 py-2 border-r border-slate-200 text-slate-500 font-medium">{k.month}</td>
-                    <td className="px-3 py-2 border-r border-slate-200 font-mono text-slate-600">{k.suggestionDate}</td>
-                    <td className="px-3 py-2 border-r border-slate-200 font-bold text-slate-800">{k.title}</td>
-                    <td className="px-3 py-2 border-r border-slate-200 text-slate-600 line-clamp-2 min-h-[40px] whitespace-pre-wrap leading-tight">
-                      {k.problemBefore}
-                    </td>
-                    <td className="px-3 py-2 border-r border-slate-200 text-slate-600 line-clamp-2 min-h-[40px] whitespace-pre-wrap leading-tight">
-                      {k.counterMeasureAfter}
-                    </td>
-                    <td className="px-3 py-2 border-r border-slate-200 text-slate-600 font-medium">{k.location}</td>
-                    <td className="px-3 py-2 border-r border-slate-200 text-slate-600">{k.machine}</td>
-                    <td className="px-3 py-2 border-r border-slate-200 text-slate-700 truncate max-w-[100px]">
-                      {k.implementedBy || k.ideaBy}
-                    </td>
-                    <td className="px-3 py-2 border-r border-slate-200 font-mono text-slate-500">{k.closingTargetDate}</td>
-                    <td className="px-3 py-2 border-r border-slate-200 font-mono text-slate-500">{k.implementedDate}</td>
-                    <td className="px-3 py-2 border-r border-slate-200 font-semibold text-slate-700">{k.minifactory}</td>
-                    <td className="px-3 py-2 border-r border-slate-200 font-mono font-bold text-slate-900 text-right pr-4">
+                    <Td className="font-code font-semibold text-ink">{k.srNo}</Td>
+                    <Td className="text-ink-muted">{k.month}</Td>
+                    <Td className="font-code text-ink-muted">{k.suggestionDate}</Td>
+                    <Td className="font-semibold text-ink">{k.title}</Td>
+                    <Td className="text-ink-muted max-w-[210px] truncate">{k.problemBefore}</Td>
+                    <Td className="text-ink-muted max-w-[210px] truncate">{k.counterMeasureAfter}</Td>
+                    <Td className="text-ink-muted">{k.location}</Td>
+                    <Td className="text-ink-muted">{k.machine}</Td>
+                    <Td className="text-ink truncate max-w-[110px]">{k.implementedBy || k.ideaBy}</Td>
+                    <Td className="font-code text-ink-muted">{k.closingTargetDate}</Td>
+                    <Td className="font-code text-ink-muted">{k.implementedDate}</Td>
+                    <Td className="font-medium text-ink">{k.minifactory}</Td>
+                    <Td numeric className="font-code font-semibold text-ink">
                       {k.costSave > 0 ? formatIndianRupees(k.costSave) : '-'}
-                    </td>
-                    <td className="px-3 py-2 border-r border-slate-200">
-                      <span className="bg-slate-100 text-slate-800 px-1.5 py-0.5 rounded text-xs font-black font-mono">
-                        {getPQCDSMString(k.benefits)}
-                      </span>
-                    </td>
-                    <td className="px-3 py-2 border-r border-slate-200 text-slate-500 font-medium">{k.ideaBy}</td>
-                    <td className="px-3 py-2 border-r border-slate-200 text-slate-500 truncate max-w-[100px]">{k.implementedBy}</td>
-                    <td className="px-3 py-2 border-r border-slate-200 text-center">
-                      <span className={`inline-block px-2 py-0.5 rounded-xs text-xs font-extrabold uppercase font-mono ${
-                        k.status === 'Approved'
-                          ? 'bg-emerald-100 text-emerald-800'
-                          : k.status === 'Good Point'
-                          ? 'bg-emerald-50 text-emerald-700'
-                          : k.status === 'Rejected'
-                          ? 'bg-red-100 text-red-800'
-                          : 'bg-amber-100 text-amber-800'
-                      }`}>
-                        {k.status}
-                      </span>
-                    </td>
-                    <td className="px-3 py-2 border-r border-slate-200 bg-[#fef9c3] font-bold text-center">
-                      <span className={`inline-block px-2 py-0.5 rounded text-xs font-black uppercase font-mono tracking-wide ${
-                        k.classification === 'Kaizen'
-                          ? 'bg-emerald-600 text-white'
-                          : k.classification === 'Good Point'
-                          ? 'bg-amber-500 text-white'
-                          : k.classification === 'None'
-                          ? 'bg-red-600 text-white'
-                          : 'bg-slate-200 text-slate-500'
-                      }`}>
+                    </Td>
+                    <Td>
+                      <Badge tone="neutral">
+                        <span className="font-code">{getPQCDSMString(k.benefits)}</span>
+                      </Badge>
+                    </Td>
+                    <Td className="text-ink-muted">{k.ideaBy}</Td>
+                    <Td className="text-ink-muted truncate max-w-[105px]">{k.implementedBy}</Td>
+                    <Td className="text-center">
+                      <Badge tone={statusTone(k.status)}>{k.status}</Badge>
+                    </Td>
+                    <Td className="text-center">
+                      <Badge tone={k.classification === 'Kaizen' ? 'ok' : k.classification === 'Good Point' ? 'warn' : k.classification === 'None' ? 'danger' : 'neutral'}>
                         {k.classification}
-                      </span>
-                    </td>
-                    <td
-                      className="px-2 py-2 border-r border-slate-200 text-center"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <button
-                        type="button"
+                      </Badge>
+                    </Td>
+                    <Td className="text-center" onClick={(e) => e.stopPropagation()}>
+                      <Button
+                        size="sm"
+                        variant={k.impactAssessment?.overallClosureStatus === 'Fully Closed' ? 'secondary' : 'ghost'}
+                        icon={ShieldCheck}
                         onClick={() => setImpactModalKaizen(k)}
-                        className={`w-full px-2 py-1 rounded-lg text-xs font-mono font-extrabold uppercase transition border flex items-center justify-center space-x-1 cursor-pointer ${
-                          k.impactAssessment?.overallClosureStatus === 'Fully Closed'
-                            ? 'bg-emerald-100 text-emerald-800 border-emerald-300 hover:bg-emerald-200'
-                            : k.impactAssessment?.overallClosureStatus === 'Actions Allocated'
-                            ? 'bg-indigo-100 text-indigo-800 border-indigo-300 hover:bg-indigo-200'
-                            : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200'
-                        }`}
                       >
-                        <ShieldCheck className="w-3 h-3 text-amber-500" />
-                        <span>
-                          {k.impactAssessment?.overallClosureStatus === 'Fully Closed'
-                            ? '✓ Fully Closed'
-                            : k.impactAssessment?.overallClosureStatus || '⚡ 5M Impacts'}
-                        </span>
-                      </button>
-                    </td>
-                    <td className="px-3 py-2 text-slate-500 italic max-w-[160px] truncate">{k.remark || '-'}</td>
-                  </tr>
+                        {k.impactAssessment?.overallClosureStatus === 'Fully Closed'
+                          ? 'Closed'
+                          : k.impactAssessment?.overallClosureStatus || '5M impacts'}
+                      </Button>
+                    </Td>
+                    <Td className="text-ink-muted italic max-w-[160px] truncate">{k.remark || '-'}</Td>
+                  </Tr>
                 ))
               )}
             </tbody>
-          </table>
+          </Table>
         </div>
 
         <KaizenSpreadsheetMobileCards
@@ -389,7 +343,7 @@ export default function KaizenSpreadsheet({ kaizens, onSelectKaizen, onUpdateKai
           onOpenCommitteeReview={openCommitteeReviewModal}
           onOpenCftVote={(k) => setCftVoteKaizen(k)}
         />
-      </div>
+      </Card>
 
       {presentationKaizen && (
         <KaizenPresentationMode
@@ -400,7 +354,7 @@ export default function KaizenSpreadsheet({ kaizens, onSelectKaizen, onUpdateKai
             if (onUpdateKaizen) onUpdateKaizen(id, updatedFields);
           }}
           onSelectKaizen={(id) => {
-            const found = kaizens.find(item => item.id === id);
+            const found = kaizens.find((item) => item.id === id);
             if (found) setPresentationKaizen(found);
           }}
         />

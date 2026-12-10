@@ -8,7 +8,7 @@ import OpenImpactTracker from './OpenImpactTracker';
 import KaizenProcessFlowchart from './KaizenProcessFlowchart';
 import MyDrafts from './MyDrafts';
 import AccessDenied from '../../shared/components/AccessDenied';
-import { Button, PageHeader } from '../../ui';
+import { Button, Card, PageHeader } from '../../ui';
 import { Kaizen, PpsrReport, OpenImpactAction, UserPersona } from '../../types';
 import { RoleCategory, KaizenSubTab, canAccessTab } from '../../lib/rbac';
 
@@ -57,14 +57,13 @@ export default function KaizenModule({
   onSelectKaizen,
   handleSetPersona
 }: KaizenModuleProps) {
-  // If activeTab is forbidden for current role, show AccessDenied immediately
   if (!canAccessTab(userRole, 'kaizen', activeTab)) {
     const tabLabels: Record<string, string> = {
-      'form': 'Log New Kaizen',
-      'drafts': 'My Drafts',
-      'committee': 'Committee Review',
+      form: 'Log New Kaizen',
+      drafts: 'My Drafts',
+      committee: 'Committee Review',
       'impact-tracker': 'Impact Point & Closure',
-      'list': 'Spreadsheet Register',
+      list: 'Spreadsheet Register',
     };
     return (
       <AccessDenied
@@ -80,7 +79,7 @@ export default function KaizenModule({
     <div className="space-y-1">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
         <PageHeader
-          title="Kaizen Tracker"
+          title="Kaizen tracker"
           description="Continuous improvement suggestions, committee review, and verified savings."
           actions={
             canAccessTab(userRole, 'kaizen', 'form') && activeTab !== 'form' ? (
@@ -91,6 +90,7 @@ export default function KaizenModule({
           }
         />
       </div>
+
       {activeTab === 'dashboard' && (
         <Dashboard
           kaizens={kaizens}
@@ -127,14 +127,14 @@ export default function KaizenModule({
 
       {activeTab === 'list' && (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
-          <div className="bg-white border border-slate-200 p-5 rounded-2xl">
-            <h2 className="text-sm font-black text-slate-800 uppercase tracking-wide font-mono mb-1">
-              📋 Kaizen Spreadsheet Register
+          <Card padding="md">
+            <h2 className="text-sm font-semibold text-ink mb-1">
+              Kaizen spreadsheet register
             </h2>
-            <p className="text-xs text-slate-400 font-medium">
-              Click on any entry row to inspect, print, or review its complete Kaizen sheet.
+            <p className="text-xs text-ink-muted">
+              Click any row to inspect, print, or review its complete Kaizen sheet.
             </p>
-          </div>
+          </Card>
           <KaizenSpreadsheet
             kaizens={kaizens}
             onSelectKaizen={onSelectKaizen}

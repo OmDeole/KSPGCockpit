@@ -1,18 +1,17 @@
 import React, { useState } from 'react';
-import { Kaizen, KaizenImpactAssessment, ImpactItem, AllocatedResource } from '../../types';
 import {
-  ShieldCheck,
-  Settings,
-  FileText,
-  CheckCircle2,
-  X,
-  ClipboardList,
   ArrowLeft,
-  Printer,
+  ClipboardList,
   Download,
-  Loader2
+  FileText,
+  Printer,
+  Settings,
+  ShieldCheck,
+  X
 } from 'lucide-react';
+import { Kaizen, KaizenImpactAssessment, ImpactItem, AllocatedResource } from '../../types';
 import { downloadElementAsPdf, triggerA4Print } from '../../lib/pdfExporter';
+import { Banner, Button, Card } from '../../ui';
 import { KaizenImpactSheetBody } from './components/impact/KaizenImpactSheetBody';
 
 interface KaizenImpactModalProps {
@@ -75,7 +74,7 @@ export default function KaizenImpactModal({
   };
 
   const toggleRequired = (key: 'fiveMChange' | 'safetyImpact' | 'pfdUpdate' | 'pfmeaUpdate') => {
-    setImpactData(prev => {
+    setImpactData((prev) => {
       const item = prev[key];
       const newRequired = !item.required;
       return {
@@ -93,12 +92,9 @@ export default function KaizenImpactModal({
     key: 'fiveMChange' | 'safetyImpact' | 'pfdUpdate' | 'pfmeaUpdate',
     fields: Partial<ImpactItem>
   ) => {
-    setImpactData(prev => ({
+    setImpactData((prev) => ({
       ...prev,
-      [key]: {
-        ...prev[key],
-        ...fields
-      }
+      [key]: { ...prev[key], ...fields }
     }));
   };
 
@@ -110,7 +106,7 @@ export default function KaizenImpactModal({
       role: newResourceRole.trim(),
       taskAssigned: newResourceTask.trim()
     };
-    setImpactData(prev => ({
+    setImpactData((prev) => ({
       ...prev,
       allocatedResources: [...prev.allocatedResources, newRes]
     }));
@@ -119,9 +115,9 @@ export default function KaizenImpactModal({
   };
 
   const handleRemoveResource = (id: string) => {
-    setImpactData(prev => ({
+    setImpactData((prev) => ({
       ...prev,
-      allocatedResources: prev.allocatedResources.filter(r => r.id !== id)
+      allocatedResources: prev.allocatedResources.filter((r) => r.id !== id)
     }));
   };
 
@@ -132,7 +128,7 @@ export default function KaizenImpactModal({
       completedBy: currentWorker,
       completedDate: today
     });
-    showToast(`Marked ${key.toUpperCase()} as COMPLETED by ${currentWorker}`);
+    showToast(`Marked ${key.toUpperCase()} as completed by ${currentWorker}`);
   };
 
   const handleSaveAssessment = () => {
@@ -144,10 +140,8 @@ export default function KaizenImpactModal({
       overallClosureStatus: impactData.overallClosureStatus === 'Fully Closed' ? 'Fully Closed' : 'Actions Allocated'
     };
 
-    onUpdateKaizen(kaizen.id, {
-      impactAssessment: updated
-    });
-    showToast(`Review decisions & resource allocations saved for Kaizen ${kaizen.srNo}!`);
+    onUpdateKaizen(kaizen.id, { impactAssessment: updated });
+    showToast(`Review decisions and resource allocations saved for Kaizen ${kaizen.srNo}.`);
   };
 
   const handleSubmitFinalClosure = () => {
@@ -160,10 +154,8 @@ export default function KaizenImpactModal({
       closureRemarks: `All 5M, Safety, PFD, and PFMEA impacts fully audited and completed by ${currentWorker}.`
     };
 
-    onUpdateKaizen(kaizen.id, {
-      impactAssessment: updated
-    });
-    showToast(`🏆 Kaizen ${kaizen.srNo} Process Impact Closure successfully submitted and finalized!`);
+    onUpdateKaizen(kaizen.id, { impactAssessment: updated });
+    showToast(`Kaizen ${kaizen.srNo} process impact closure submitted.`);
     setTimeout(() => onClose(), 1200);
   };
 
@@ -178,75 +170,53 @@ export default function KaizenImpactModal({
   };
 
   const items = [
-    { key: 'fiveMChange' as const, label: '5M Changes (Man, Machine, Material, Method, Measurement)', icon: Settings, color: 'text-amber-500' },
-    { key: 'safetyImpact' as const, label: 'Safety & EHS Risk Evaluation', icon: ShieldCheck, color: 'text-emerald-500' },
-    { key: 'pfdUpdate' as const, label: 'Process Flow Diagram (PFD) Revision', icon: FileText, color: 'text-indigo-500' },
-    { key: 'pfmeaUpdate' as const, label: 'PFMEA RPN Score & Failure Mode Update', icon: ClipboardList, color: 'text-violet-500' }
+    { key: 'fiveMChange' as const, label: '5M changes (Man, Machine, Material, Method, Measurement)', icon: Settings },
+    { key: 'safetyImpact' as const, label: 'Safety & EHS risk evaluation', icon: ShieldCheck },
+    { key: 'pfdUpdate' as const, label: 'Process flow diagram (PFD) revision', icon: FileText },
+    { key: 'pfmeaUpdate' as const, label: 'PFMEA RPN score & failure mode update', icon: ClipboardList }
   ];
 
-  const totalRequired = items.filter(i => impactData[i.key].required).length;
-  const totalCompleted = items.filter(i => impactData[i.key].required && impactData[i.key].status === 'Completed').length;
+  const totalRequired = items.filter((i) => impactData[i.key].required).length;
+  const totalCompleted = items.filter((i) => impactData[i.key].required && impactData[i.key].status === 'Completed').length;
   const isAllCompleted = totalRequired > 0 && totalCompleted === totalRequired;
 
   return (
-    <div className="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-[9999] flex items-start justify-center p-2 sm:p-4 md:p-6 overflow-y-auto">
-      <div className="bg-slate-100 rounded-3xl max-w-5xl w-full p-4 sm:p-6 md:p-8 shadow-2xl border border-slate-300 relative space-y-6 my-4 text-slate-900 animate-fade-in">
+    <div className="fixed inset-0 bg-ink/75 z-50 flex items-start justify-center p-2 sm:p-4 md:p-6 overflow-y-auto">
+      <div className="bg-canvas rounded-lg max-w-5xl w-full p-4 sm:p-6 md:p-8 border border-line relative space-y-6 my-4 text-ink">
         {toastMsg && (
-          <div className="fixed top-6 left-1/2 -translate-x-1/2 z-[10000] bg-slate-900 text-emerald-400 border border-emerald-500 px-5 py-3 rounded-2xl shadow-2xl flex items-center space-x-2.5 text-xs font-bold font-mono animate-bounce">
-            <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-            <span>{toastMsg}</span>
+          <div className="fixed top-6 left-1/2 -translate-x-1/2 z-50 max-w-md w-full px-4">
+            <Banner tone="ok">{toastMsg}</Banner>
           </div>
         )}
 
-        <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-mono font-bold text-xs rounded-xl shadow-md transition flex items-center space-x-2.5 cursor-pointer border border-slate-700 shrink-0"
-          >
-            <ArrowLeft className="w-4 h-4 text-amber-400" />
-            <span>← Back to Committee Review</span>
-          </button>
+        <Card padding="md" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <Button size="sm" variant="secondary" icon={ArrowLeft} onClick={onClose}>
+            Back to committee review
+          </Button>
 
-          <div className="flex items-center space-x-2 flex-wrap justify-end">
-            <button
-              type="button"
-              disabled={isPdfExporting}
+          <div className="flex items-center gap-2 flex-wrap justify-end">
+            <Button
+              size="sm"
+              variant="secondary"
+              icon={Download}
+              loading={isPdfExporting}
               onClick={handleDownloadPdf}
-              className="px-3.5 py-2 bg-violet-700 hover:bg-violet-600 active:scale-95 text-white font-mono font-bold text-xs rounded-xl shadow-xs transition flex items-center space-x-2 cursor-pointer border border-violet-500"
             >
-              {isPdfExporting ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Generating A4 PDF...</span>
-                </>
-              ) : (
-                <>
-                  <Download className="w-4 h-4 text-violet-200" />
-                  <span>Download A4 PDF</span>
-                </>
-              )}
-            </button>
+              {isPdfExporting ? 'Generating A4 PDF...' : 'Download A4 PDF'}
+            </Button>
 
-            <button
-              type="button"
+            <Button
+              size="sm"
+              variant="primary"
+              icon={Printer}
               onClick={() => triggerA4Print('fivem-impact-sheet-container', `5M Impact Sheet - ${kaizen.srNo}`)}
-              className="px-3.5 py-2 bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-mono font-black text-xs rounded-xl shadow-xs transition flex items-center space-x-2 cursor-pointer border border-amber-300"
             >
-              <Printer className="w-4 h-4" />
-              <span>PRINT A4 SHEET</span>
-            </button>
+              Print A4 sheet
+            </Button>
 
-            <button
-              type="button"
-              onClick={onClose}
-              className="p-2 bg-slate-100 hover:bg-slate-200 text-slate-500 rounded-xl transition cursor-pointer"
-              title="Close modal"
-            >
-              <X className="w-5 h-5" />
-            </button>
+            <Button size="sm" variant="ghost" icon={X} onClick={onClose} title="Close modal" />
           </div>
-        </div>
+        </Card>
 
         <KaizenImpactSheetBody
           kaizen={kaizen}
@@ -273,16 +243,10 @@ export default function KaizenImpactModal({
         />
 
         <div className="flex items-center justify-between pt-2">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-mono font-bold text-xs rounded-xl shadow-md transition flex items-center space-x-2.5 cursor-pointer border border-slate-700"
-          >
-            <ArrowLeft className="w-4 h-4 text-amber-400" />
-            <span>← Back to Committee Review</span>
-          </button>
-
-          <span className="text-xs text-slate-500 font-mono">
+          <Button size="sm" variant="secondary" icon={ArrowLeft} onClick={onClose}>
+            Back to committee review
+          </Button>
+          <span className="text-xs text-ink-muted font-code">
             Document ID: {kaizen.srNo}
           </span>
         </div>

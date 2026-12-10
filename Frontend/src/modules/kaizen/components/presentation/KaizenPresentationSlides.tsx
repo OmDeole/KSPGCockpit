@@ -1,17 +1,20 @@
 import React from 'react';
 import {
-  Award,
-  Lightbulb,
-  XCircle,
   AlertCircle,
+  Award,
+  Check,
   CheckCircle2,
-  Save,
-  IndianRupee,
   FileText,
-  ZoomIn,
-  UserCheck
+  IndianRupee,
+  Lightbulb,
+  Save,
+  UserCheck,
+  XCircle,
+  ZoomIn
 } from 'lucide-react';
 import { Kaizen } from '../../../../types';
+import { Badge, Button, Card, Field, Input, Textarea } from '../../../../ui';
+import { cx } from '../../../../lib/cx';
 
 export function KaizenSlide1Before({
   kaizen,
@@ -21,78 +24,76 @@ export function KaizenSlide1Before({
   onZoomPhoto: (target: { url: string; title: string }) => void;
 }) {
   return (
-    <div className="space-y-6 animate-fade-in max-w-5xl mx-auto">
-      <div className="bg-white border border-slate-300 rounded-2xl p-5 shadow-sm grid grid-cols-2 md:grid-cols-4 gap-4 text-sm font-mono">
+    <div className="space-y-6 max-w-5xl mx-auto">
+      <Card padding="md" className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div>
-          <span className="text-slate-500 block text-xs uppercase font-bold">Kaizen Title</span>
-          <span className="font-bold text-slate-900 text-base">{kaizen.title}</span>
+          <span className="text-ink-muted block text-xs">Kaizen title</span>
+          <span className="font-semibold text-ink text-base block mt-0.5">{kaizen.title}</span>
         </div>
         <div>
-          <span className="text-slate-500 block text-xs uppercase font-bold">Suggested By</span>
-          <span className="font-bold text-slate-900 text-base">{kaizen.ideaBy}</span>
+          <span className="text-ink-muted block text-xs">Suggested by</span>
+          <span className="font-semibold text-ink text-base block mt-0.5">{kaizen.ideaBy}</span>
         </div>
         <div>
-          <span className="text-slate-500 block text-xs uppercase font-bold">Location / Machine</span>
-          <span className="font-bold text-slate-900 text-base">{kaizen.location} - {kaizen.machine}</span>
+          <span className="text-ink-muted block text-xs">Location / machine</span>
+          <span className="font-semibold text-ink text-base block mt-0.5">{kaizen.location} - {kaizen.machine}</span>
         </div>
         <div>
-          <span className="text-slate-500 block text-xs uppercase font-bold">Suggestion Date</span>
-          <span className="font-bold text-slate-900 text-base">{kaizen.suggestionDate || kaizen.createdAt}</span>
+          <span className="text-ink-muted block text-xs">Suggestion date</span>
+          <span className="font-semibold font-code text-ink text-base block mt-0.5">{kaizen.suggestionDate || kaizen.createdAt}</span>
         </div>
-      </div>
+      </Card>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-white border border-slate-300 rounded-2xl p-6 shadow-sm flex flex-col justify-between space-y-4">
+        <Card padding="md" stripe="danger" className="flex flex-col justify-between space-y-4">
           <div>
-            <h3 className="text-sm font-black uppercase tracking-wider text-red-800 font-mono flex items-center space-x-2 border-b border-slate-200 pb-3">
-              <FileText className="w-5 h-5 text-red-600" />
-              <span>Problem Before Improvement</span>
+            <h3 className="text-sm font-semibold text-danger-ink flex items-center gap-2 border-b border-line pb-3">
+              <FileText className="w-4 h-4 text-danger" />
+              <span>Problem before improvement</span>
             </h3>
-            <p className="mt-4 text-base sm:text-lg font-medium text-slate-900 leading-relaxed bg-red-50/50 p-5 rounded-xl border border-red-100">
+            <p className="mt-4 text-base font-medium text-ink leading-relaxed bg-sunken p-4 rounded-md border border-line">
               {kaizen.problemBefore || 'No problem before detailed.'}
             </p>
           </div>
 
-          <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs font-mono space-y-1">
-            <span className="text-slate-500 block font-bold uppercase">Prepared By:</span>
-            <span className="font-bold text-slate-800 text-sm">{kaizen.preparedBy || kaizen.ideaBy}</span>
+          <div className="bg-sunken p-3.5 rounded-md border border-line text-xs space-y-1">
+            <span className="text-ink-muted block">Prepared by:</span>
+            <span className="font-semibold text-ink text-sm">{kaizen.preparedBy || kaizen.ideaBy}</span>
           </div>
-        </div>
+        </Card>
 
-        <div className="bg-white border border-slate-300 rounded-2xl p-6 shadow-sm space-y-3 flex flex-col justify-between">
-          <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-            <h3 className="text-sm font-black uppercase tracking-wider text-slate-800 font-mono">
-              🔴 Photo Before (Defect Condition)
-            </h3>
+        <Card padding="md" stripe="danger" className="space-y-3 flex flex-col justify-between">
+          <div className="flex items-center justify-between border-b border-line pb-3 gap-2">
+            <Badge tone="danger" dot>Photo before (defect condition)</Badge>
             {kaizen.photoBeforeUrl && (
-              <button
-                type="button"
+              <Button
+                size="sm"
+                variant="secondary"
+                icon={ZoomIn}
                 onClick={() => onZoomPhoto({ url: kaizen.photoBeforeUrl!, title: `BEFORE: ${kaizen.title}` })}
-                className="p-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-mono font-bold transition flex items-center space-x-1 cursor-pointer"
               >
-                <ZoomIn className="w-4 h-4" />
-                <span>Enlarge</span>
-              </button>
+                Enlarge photo
+              </Button>
             )}
           </div>
 
           <div
             onClick={() => kaizen.photoBeforeUrl && onZoomPhoto({ url: kaizen.photoBeforeUrl, title: `BEFORE IMPROVEMENT: ${kaizen.title}` })}
-            className="bg-slate-50 p-2 rounded-xl border border-slate-200 aspect-video flex items-center justify-center overflow-hidden cursor-pointer group relative hover:border-indigo-400 transition"
+            className="bg-sunken p-2 rounded-md border border-line aspect-video flex items-center justify-center overflow-hidden cursor-pointer group relative hover:border-brand transition-colors"
           >
             {kaizen.photoBeforeUrl ? (
               <>
-                <img src={kaizen.photoBeforeUrl} alt="Photo Before" className="max-h-full max-w-full object-contain rounded-lg group-hover:scale-102 transition-transform" referrerPolicy="no-referrer" />
-                <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white font-mono text-xs font-bold space-x-1">
+                <img src={kaizen.photoBeforeUrl} alt="Photo before" className="max-h-full max-w-full object-contain rounded" referrerPolicy="no-referrer" />
+                <div className="absolute inset-0 bg-ink/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-medium gap-1.5">
                   <ZoomIn className="w-4 h-4" />
-                  <span>Click to Zoom High-Res</span>
+                  <span>Click to zoom</span>
                 </div>
               </>
             ) : (
-              <span className="text-slate-400 text-sm italic">No photo before uploaded</span>
+              <span className="text-ink-subtle text-sm italic">No photo before uploaded</span>
             )}
           </div>
-        </div>
+        </Card>
       </div>
     </div>
   );
@@ -106,65 +107,63 @@ export function KaizenSlide2After({
   onZoomPhoto: (target: { url: string; title: string }) => void;
 }) {
   return (
-    <div className="space-y-6 animate-fade-in max-w-5xl mx-auto">
+    <div className="space-y-6 max-w-5xl mx-auto">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-white border border-slate-300 rounded-2xl p-6 shadow-sm flex flex-col justify-between space-y-4">
+        <Card padding="md" stripe="ok" className="flex flex-col justify-between space-y-4">
           <div>
-            <h3 className="text-sm font-black uppercase tracking-wider text-emerald-800 font-mono flex items-center space-x-2 border-b border-slate-200 pb-3">
-              <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-              <span>Countermeasure / Improvement Action</span>
+            <h3 className="text-sm font-semibold text-ok-ink flex items-center gap-2 border-b border-line pb-3">
+              <CheckCircle2 className="w-4 h-4 text-ok" />
+              <span>Countermeasure / improvement action</span>
             </h3>
-            <p className="mt-4 text-base sm:text-lg font-medium text-slate-900 leading-relaxed bg-emerald-50/50 p-5 rounded-xl border border-emerald-100">
+            <p className="mt-4 text-base font-medium text-ink leading-relaxed bg-sunken p-4 rounded-md border border-line">
               {kaizen.counterMeasureAfter || 'No countermeasure detailed.'}
             </p>
           </div>
 
-          <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs font-mono space-y-2">
-            <div className="flex justify-between">
-              <span className="text-slate-500 font-bold">Implemented By:</span>
-              <span className="font-bold text-slate-900">{kaizen.implementedBy || kaizen.ideaBy}</span>
+          <div className="bg-sunken p-3.5 rounded-md border border-line text-xs space-y-1.5">
+            <div className="flex justify-between gap-2">
+              <span className="text-ink-muted">Implemented by:</span>
+              <span className="font-semibold text-ink">{kaizen.implementedBy || kaizen.ideaBy}</span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-slate-500 font-bold">Implemented Date:</span>
-              <span className="font-bold text-slate-900">{kaizen.implementedDate || 'Completed'}</span>
+            <div className="flex justify-between gap-2">
+              <span className="text-ink-muted">Implemented date:</span>
+              <span className="font-code font-semibold text-ink">{kaizen.implementedDate || 'Completed'}</span>
             </div>
           </div>
-        </div>
+        </Card>
 
-        <div className="bg-white border border-slate-300 rounded-2xl p-6 shadow-sm space-y-3 flex flex-col justify-between">
-          <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-            <h3 className="text-sm font-black uppercase tracking-wider text-emerald-800 font-mono">
-              🟢 Photo After (Improved Condition)
-            </h3>
+        <Card padding="md" stripe="ok" className="space-y-3 flex flex-col justify-between">
+          <div className="flex items-center justify-between border-b border-line pb-3 gap-2">
+            <Badge tone="ok" dot>Photo after (improved condition)</Badge>
             {kaizen.photoAfterUrl && (
-              <button
-                type="button"
+              <Button
+                size="sm"
+                variant="secondary"
+                icon={ZoomIn}
                 onClick={() => onZoomPhoto({ url: kaizen.photoAfterUrl!, title: `AFTER: ${kaizen.title}` })}
-                className="p-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-mono font-bold transition flex items-center space-x-1 cursor-pointer"
               >
-                <ZoomIn className="w-4 h-4" />
-                <span>Enlarge</span>
-              </button>
+                Enlarge photo
+              </Button>
             )}
           </div>
 
           <div
             onClick={() => kaizen.photoAfterUrl && onZoomPhoto({ url: kaizen.photoAfterUrl, title: `AFTER IMPROVEMENT: ${kaizen.title}` })}
-            className="bg-slate-50 p-2 rounded-xl border border-slate-200 aspect-video flex items-center justify-center overflow-hidden cursor-pointer group relative hover:border-emerald-400 transition"
+            className="bg-sunken p-2 rounded-md border border-line aspect-video flex items-center justify-center overflow-hidden cursor-pointer group relative hover:border-ok transition-colors"
           >
             {kaizen.photoAfterUrl ? (
               <>
-                <img src={kaizen.photoAfterUrl} alt="Photo After" className="max-h-full max-w-full object-contain rounded-lg group-hover:scale-102 transition-transform" referrerPolicy="no-referrer" />
-                <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white font-mono text-xs font-bold space-x-1">
+                <img src={kaizen.photoAfterUrl} alt="Photo after" className="max-h-full max-w-full object-contain rounded" referrerPolicy="no-referrer" />
+                <div className="absolute inset-0 bg-ink/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-medium gap-1.5">
                   <ZoomIn className="w-4 h-4" />
-                  <span>Click to Zoom High-Res</span>
+                  <span>Click to zoom</span>
                 </div>
               </>
             ) : (
-              <span className="text-slate-400 text-sm italic">No photo after uploaded</span>
+              <span className="text-ink-subtle text-sm italic">No photo after uploaded</span>
             )}
           </div>
-        </div>
+        </Card>
       </div>
     </div>
   );
@@ -182,39 +181,39 @@ export function KaizenSlide3Impact({
   onToggleBenefit: (key: 'p' | 'q' | 'c' | 'd' | 's' | 'm') => void;
 }) {
   return (
-    <div className="space-y-6 animate-fade-in max-w-5xl mx-auto">
-      <div className="bg-gradient-to-r from-emerald-600 to-teal-700 text-white rounded-2xl p-6 shadow-md flex flex-col sm:flex-row items-center justify-between gap-4">
+    <div className="space-y-6 max-w-5xl mx-auto">
+      <Card padding="md" stripe="ok" className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span className="text-xs font-mono font-bold text-emerald-100 uppercase tracking-widest block">
-            Verified Annual Cost Savings
+          <span className="text-xs font-medium text-ok-ink block">
+            Verified annual cost savings
           </span>
-          <div className="text-4xl sm:text-5xl font-black font-mono mt-1 flex items-center">
-            <IndianRupee className="w-10 h-10 mr-1 text-emerald-200" />
+          <div className="text-3xl sm:text-4xl font-semibold font-code text-ink mt-1 flex items-center gap-1 tabular-nums">
+            <IndianRupee className="w-7 h-7 text-ok" />
             <span>{(costSave || kaizen.costSave || 0).toLocaleString('en-IN')}</span>
-            <span className="text-lg text-emerald-200 ml-2 font-normal">/ year</span>
+            <span className="text-base text-ink-muted font-normal ml-1">/ year</span>
           </div>
         </div>
 
-        <div className="bg-white/10 backdrop-blur-md p-4 rounded-xl border border-white/20 text-xs font-mono text-white text-right space-y-1">
-          <div>Minifactory: <span className="font-bold">{kaizen.minifactory}</span></div>
-          <div>Area: <span className="font-bold">{kaizen.area || kaizen.location}</span></div>
-        </div>
-      </div>
+        <Card padding="md" className="bg-sunken text-xs space-y-1 text-right">
+          <div>Minifactory: <span className="font-semibold text-ink">{kaizen.minifactory}</span></div>
+          <div>Area: <span className="font-semibold text-ink">{kaizen.area || kaizen.location}</span></div>
+        </Card>
+      </Card>
 
-      <div className="bg-white border border-slate-300 rounded-2xl p-6 shadow-sm space-y-4">
-        <h3 className="text-sm font-black uppercase tracking-wider text-indigo-800 font-mono flex items-center space-x-2 border-b border-slate-200 pb-3">
-          <Award className="w-5 h-5 text-indigo-600" />
-          <span>PQCDSM Benefit Categories Verified</span>
+      <Card padding="md" className="space-y-4">
+        <h3 className="text-sm font-semibold text-ink flex items-center gap-2 border-b border-line pb-3">
+          <Award className="w-4 h-4 text-brand" />
+          <span>PQCDSM benefit categories verified</span>
         </h3>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
           {[
-            { key: 'p' as const, label: 'P - Productivity', color: 'bg-blue-50 text-blue-900 border-blue-200' },
-            { key: 'q' as const, label: 'Q - Quality', color: 'bg-emerald-50 text-emerald-900 border-emerald-200' },
-            { key: 'c' as const, label: 'C - Cost', color: 'bg-amber-50 text-amber-900 border-amber-200' },
-            { key: 'd' as const, label: 'D - Delivery', color: 'bg-indigo-50 text-indigo-900 border-indigo-200' },
-            { key: 's' as const, label: 'S - Safety', color: 'bg-red-50 text-red-900 border-red-200' },
-            { key: 'm' as const, label: 'M - Morale', color: 'bg-purple-50 text-purple-900 border-purple-200' },
+            { key: 'p' as const, label: 'P - Productivity' },
+            { key: 'q' as const, label: 'Q - Quality' },
+            { key: 'c' as const, label: 'C - Cost' },
+            { key: 'd' as const, label: 'D - Delivery' },
+            { key: 's' as const, label: 'S - Safety' },
+            { key: 'm' as const, label: 'M - Morale' },
           ].map((m) => {
             const active = benefits[m.key];
             return (
@@ -222,30 +221,31 @@ export function KaizenSlide3Impact({
                 key={m.key}
                 type="button"
                 onClick={() => onToggleBenefit(m.key)}
-                className={`p-4 rounded-xl border font-mono font-bold text-xs transition text-center cursor-pointer flex flex-col items-center justify-center space-y-2 ${
+                className={cx(
+                  'p-4 rounded-lg border text-xs font-medium transition-colors text-center cursor-pointer flex flex-col items-center justify-center gap-2',
                   active
-                    ? `${m.color} shadow-sm ring-2 ring-indigo-500`
-                    : 'bg-slate-50 text-slate-400 border-slate-200 opacity-60'
-                }`}
+                    ? 'bg-brand-tint border-brand text-brand-ink font-semibold'
+                    : 'bg-sunken text-ink-muted border-line hover:text-ink'
+                )}
               >
-                <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs ${active ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-500'}`}>
-                  {active ? '✓' : ''}
+                <div className={cx('w-6 h-6 rounded flex items-center justify-center', active ? 'bg-brand text-white' : 'bg-surface text-ink-subtle border border-line')}>
+                  {active ? <Check className="w-3.5 h-3.5" /> : null}
                 </div>
                 <span>{m.label}</span>
               </button>
             );
           })}
         </div>
-      </div>
+      </Card>
 
-      <div className="bg-white border border-slate-300 rounded-2xl p-6 shadow-sm space-y-2">
-        <h3 className="text-sm font-black uppercase tracking-wider text-slate-800 font-mono">
-          Result / Quantitative Impact Summary
+      <Card padding="md" className="space-y-2">
+        <h3 className="text-sm font-semibold text-ink">
+          Result / quantitative impact summary
         </h3>
-        <p className="text-base text-slate-800 font-medium bg-slate-50 p-4 rounded-xl border border-slate-200">
+        <p className="text-sm text-ink bg-sunken p-4 rounded-md border border-line">
           {kaizen.result || 'No specific outcome summary documented.'}
         </p>
-      </div>
+      </Card>
     </div>
   );
 }
@@ -282,161 +282,106 @@ export function KaizenSlide4Review({
   onSaveDecision: (e?: React.FormEvent) => void;
 }) {
   return (
-    <div className="space-y-6 animate-fade-in max-w-5xl mx-auto">
-      <div className="bg-white border border-slate-300 rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
-        <div className="border-b border-slate-200 pb-4 flex items-center justify-between">
-          <div>
-            <h3 className="text-base font-black uppercase tracking-wider text-indigo-900 font-mono flex items-center space-x-2">
-              <UserCheck className="w-6 h-6 text-indigo-600" />
-              <span>Committee Decision & Official Sign-off</span>
-            </h3>
-          </div>
+    <div className="space-y-6 max-w-5xl mx-auto">
+      <Card padding="md" className="space-y-6">
+        <div className="border-b border-line pb-4 flex items-center justify-between gap-2">
+          <h3 className="text-base font-semibold text-ink flex items-center gap-2">
+            <UserCheck className="w-5 h-5 text-brand" />
+            <span>Committee decision &amp; official sign-off</span>
+          </h3>
 
-          {saveSuccessMsg && (
-            <span className="px-3 py-1 bg-emerald-100 text-emerald-800 font-mono font-bold text-xs rounded-lg animate-fade-in border border-emerald-300">
-              ✓ {saveSuccessMsg}
-            </span>
-          )}
+          {saveSuccessMsg && <Badge tone="ok">{saveSuccessMsg}</Badge>}
         </div>
 
         <form onSubmit={onSaveDecision} className="space-y-6">
-          <div>
-            <label className="block text-xs font-bold font-mono text-slate-700 uppercase tracking-wide mb-2">
-              1. Classification Decision
-            </label>
+          <div className="space-y-2">
+            <span className="text-sm font-medium text-ink block">1. Classification decision</span>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <button
-                type="button"
+              <Button
+                variant={classification === 'Kaizen' ? 'primary' : 'secondary'}
+                icon={Award}
                 onClick={() => {
                   setClassification('Kaizen');
                   setStatus('Approved');
                 }}
-                className={`p-4 rounded-xl border text-sm font-black font-mono transition cursor-pointer flex items-center justify-center space-x-2 ${
-                  classification === 'Kaizen'
-                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-md'
-                    : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-emerald-50'
-                }`}
               >
-                <Award className="w-5 h-5" />
-                <span>🏆 KAIZEN</span>
-              </button>
-
-              <button
-                type="button"
+                Kaizen
+              </Button>
+              <Button
+                variant={classification === 'Good Point' ? 'primary' : 'secondary'}
+                icon={Lightbulb}
                 onClick={() => {
                   setClassification('Good Point');
                   setStatus('Good Point');
                 }}
-                className={`p-4 rounded-xl border text-sm font-black font-mono transition cursor-pointer flex items-center justify-center space-x-2 ${
-                  classification === 'Good Point'
-                    ? 'bg-amber-500 text-slate-950 border-amber-500 shadow-md'
-                    : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-amber-50'
-                }`}
               >
-                <Lightbulb className="w-5 h-5" />
-                <span>💡 GOOD POINT</span>
-              </button>
-
-              <button
-                type="button"
+                Good point
+              </Button>
+              <Button
+                variant={status === 'Rejected' ? 'danger' : 'secondary'}
+                icon={XCircle}
                 onClick={() => {
                   setClassification('None');
                   setStatus('Rejected');
                 }}
-                className={`p-4 rounded-xl border text-sm font-bold font-mono transition cursor-pointer flex items-center justify-center space-x-2 ${
-                  status === 'Rejected'
-                    ? 'bg-red-600 text-white border-red-600 shadow-xs'
-                    : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-red-50'
-                }`}
               >
-                <XCircle className="w-5 h-5" />
-                <span>❌ REJECT</span>
-              </button>
-
-              <button
-                type="button"
+                Reject
+              </Button>
+              <Button
+                variant={status === 'Pending' ? 'primary' : 'secondary'}
+                icon={AlertCircle}
                 onClick={() => {
                   setClassification('Pending');
                   setStatus('Pending');
                 }}
-                className={`p-4 rounded-xl border text-sm font-bold font-mono transition cursor-pointer flex items-center justify-center space-x-2 ${
-                  status === 'Pending'
-                    ? 'bg-slate-700 text-white border-slate-700 shadow-xs'
-                    : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100'
-                }`}
               >
-                <AlertCircle className="w-5 h-5" />
-                <span>⏳ HOLD</span>
-              </button>
+                Hold
+              </Button>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-              <label className="block text-xs font-bold font-mono text-slate-700 uppercase tracking-wide mb-1">
-                Audited Cost Savings (₹ / year)
-              </label>
-              <div className="relative">
-                <IndianRupee className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
-                <input
-                  type="number"
-                  value={costSave}
-                  onChange={(e) => setCostSave(Number(e.target.value))}
-                  placeholder="0"
-                  className="w-full bg-white border border-slate-300 rounded-xl pl-9 pr-3 py-2 text-base font-mono font-bold text-slate-900 focus:border-indigo-600 focus:outline-none"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold font-mono text-slate-700 uppercase tracking-wide mb-1">
-                Approved By (Supervisor)
-              </label>
-              <input
+            <Field label="Audited cost savings (₹ / year)">
+              <Input
+                type="number"
+                value={costSave}
+                onChange={(e) => setCostSave(Number(e.target.value))}
+                placeholder="0"
+                className="font-code"
+              />
+            </Field>
+            <Field label="Approved by (supervisor)">
+              <Input
                 type="text"
                 value={approvedBy}
                 onChange={(e) => setApprovedBy(e.target.value)}
-                placeholder="Supervisor Name"
-                className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-900 focus:border-indigo-600 focus:outline-none"
+                placeholder="Supervisor name"
               />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold font-mono text-slate-700 uppercase tracking-wide mb-1">
-                Verified By (Kaizen Lead)
-              </label>
-              <input
+            </Field>
+            <Field label="Verified by (Kaizen lead)">
+              <Input
                 type="text"
                 value={verifiedBy}
                 onChange={(e) => setVerifiedBy(e.target.value)}
-                placeholder="Kaizen Lead Name"
-                className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-900 focus:border-indigo-600 focus:outline-none"
+                placeholder="Kaizen lead name"
               />
-            </div>
+            </Field>
           </div>
 
-          <div>
-            <label className="block text-xs font-bold font-mono text-slate-700 uppercase tracking-wide mb-1">
-              Committee Review Remarks & Feedback
-            </label>
-            <textarea
+          <Field label="Committee review remarks & feedback">
+            <Textarea
               rows={3}
               value={remark}
               onChange={(e) => setRemark(e.target.value)}
               placeholder="Add official notes, commendations, or required changes..."
-              className="w-full bg-white border border-slate-300 rounded-xl p-3 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none"
             />
-          </div>
+          </Field>
 
-          <button
-            type="submit"
-            className="w-full py-3 bg-gradient-to-r from-indigo-600 to-violet-700 hover:from-indigo-700 hover:to-violet-800 text-white font-black text-sm rounded-xl font-mono uppercase tracking-wider transition cursor-pointer flex items-center justify-center space-x-2 shadow-md shadow-indigo-200"
-          >
-            <Save className="w-5 h-5" />
-            <span>Save Official Committee Review Decision</span>
-          </button>
+          <Button type="submit" variant="primary" icon={Save} className="w-full">
+            Save official committee review decision
+          </Button>
         </form>
-      </div>
+      </Card>
     </div>
   );
 }

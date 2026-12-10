@@ -1,6 +1,8 @@
 import React from 'react';
-import { Save, UserCheck, X } from 'lucide-react';
+import { Check, Save, UserCheck } from 'lucide-react';
 import { Kaizen } from '../../../../types';
+import { Button, Card, Dialog, Field, Input, Select, Textarea } from '../../../../ui';
+import { cx } from '../../../../lib/cx';
 
 export function KaizenReviewAuditModal({
   kaizen,
@@ -44,165 +46,111 @@ export function KaizenReviewAuditModal({
   onSave: () => void;
 }) {
   return (
-    <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade-in">
-      <div className="bg-slate-900 text-white border border-slate-800 rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-5 relative max-h-[90vh] overflow-y-auto">
-        <button
-          onClick={onClose}
-          className="absolute top-4 right-4 text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition"
-        >
-          <X className="w-5 h-5" />
-        </button>
-
-        <div className="flex items-center space-x-3">
-          <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-400">
-            <UserCheck className="w-5 h-5" />
+    <Dialog
+      open={true}
+      onClose={onClose}
+      title={`Committee review & audit (${kaizen.srNo})`}
+      size="md"
+      footer={
+        <div className="flex items-center justify-end gap-2">
+          <Button variant="secondary" onClick={onClose}>Cancel</Button>
+          <Button variant="primary" icon={Save} onClick={onSave}>
+            {successMessage ? 'Decision saved' : 'Save decision'}
+          </Button>
+        </div>
+      }
+    >
+      <div className="space-y-4">
+        <div className="flex items-center gap-3 pb-3 border-b border-line">
+          <div className="p-2 rounded-md bg-warn-tint text-warn-ink border border-warn shrink-0">
+            <UserCheck className="w-4 h-4" />
           </div>
-          <div>
-            <span className="text-xs font-mono font-bold text-amber-400 uppercase tracking-widest">
-              Committee Review & Audit ({kaizen.srNo})
-            </span>
-            <h3 className="text-base font-bold text-slate-100 leading-snug">
-              {kaizen.title}
-            </h3>
+          <div className="min-w-0">
+            <span className="text-xs font-code text-ink-muted block">{kaizen.srNo}</span>
+            <h3 className="text-sm font-semibold text-ink truncate">{kaizen.title}</h3>
           </div>
         </div>
 
-        <div className="space-y-4 text-xs font-sans">
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <label className="text-xs font-mono text-slate-400 uppercase font-bold">
-                Kaizen Classification
-              </label>
-              <select
-                value={classification}
-                onChange={(e) => setClassification(e.target.value as any)}
-                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-100"
-              >
-                <option value="Kaizen">🏆 Kaizen (High Benefit)</option>
-                <option value="Good Point">💡 Good Point (Standard)</option>
-                <option value="Pending">⏳ Pending Review</option>
-                <option value="None">❌ None / Rejected</option>
-              </select>
-            </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <Field label="Kaizen classification">
+            <Select value={classification} onChange={(e) => setClassification(e.target.value as any)}>
+              <option value="Kaizen">Kaizen (High benefit)</option>
+              <option value="Good Point">Good Point (Standard)</option>
+              <option value="Pending">Pending review</option>
+              <option value="None">None / Rejected</option>
+            </Select>
+          </Field>
 
-            <div className="space-y-1">
-              <label className="text-xs font-mono text-slate-400 uppercase font-bold">
-                Approval Status
-              </label>
-              <select
-                value={status}
-                onChange={(e) => setStatus(e.target.value as any)}
-                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-100"
-              >
-                <option value="Approved">✅ Approved</option>
-                <option value="Good Point">💡 Good Point</option>
-                <option value="Pending">⏳ Pending</option>
-                <option value="Rejected">❌ Rejected</option>
-              </select>
-            </div>
-          </div>
+          <Field label="Approval status">
+            <Select value={status} onChange={(e) => setStatus(e.target.value as any)}>
+              <option value="Approved">Approved</option>
+              <option value="Good Point">Good Point</option>
+              <option value="Pending">Pending</option>
+              <option value="Rejected">Rejected</option>
+            </Select>
+          </Field>
+        </div>
 
-          <div className="space-y-1">
-            <label className="text-xs font-mono text-slate-400 uppercase font-bold">
-              Audited Annual Cost Savings (₹)
-            </label>
-            <input
-              type="number"
-              value={costSave}
-              onChange={(e) => setCostSave(Number(e.target.value))}
-              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono font-bold text-emerald-400"
-              placeholder="e.g. 85000"
-            />
-          </div>
+        <Field label="Audited annual cost savings (₹)">
+          <Input
+            type="number"
+            value={costSave}
+            onChange={(e) => setCostSave(Number(e.target.value))}
+            placeholder="e.g. 85000"
+            className="font-code"
+          />
+        </Field>
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-mono text-slate-400 uppercase font-bold">
-              PQCDSM Benefit Areas
-            </label>
-            <div className="grid grid-cols-6 gap-1.5 font-mono">
-              {(['p', 'q', 'c', 'd', 's', 'm'] as const).map(key => (
+        <div className="space-y-1.5">
+          <span className="text-sm font-medium text-ink block">PQCDSM benefit areas</span>
+          <div className="grid grid-cols-6 gap-1.5">
+            {(['p', 'q', 'c', 'd', 's', 'm'] as const).map((key) => {
+              const active = benefits[key];
+              return (
                 <button
                   key={key}
                   type="button"
                   onClick={() => setBenefits({ ...benefits, [key]: !benefits[key] })}
-                  className={`py-2 rounded-lg text-center font-black uppercase transition border ${
-                    benefits[key]
-                      ? 'bg-emerald-500 text-slate-950 border-emerald-400 shadow-xs'
-                      : 'bg-slate-950 text-slate-500 border-slate-800 hover:border-slate-700'
-                  }`}
+                  className={cx(
+                    'py-2 rounded-md text-center text-xs font-semibold font-code transition-colors border cursor-pointer flex items-center justify-center gap-1',
+                    active
+                      ? 'bg-brand-tint text-brand-ink border-brand'
+                      : 'bg-sunken text-ink-muted border-line hover:text-ink'
+                  )}
                 >
-                  {key}
+                  <span>{key.toUpperCase()}</span>
+                  {active && <Check className="w-3 h-3" />}
                 </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <label className="text-xs font-mono text-slate-400 uppercase font-bold">Verified Sign-off</label>
-              <input
-                type="text"
-                value={verifiedBy}
-                onChange={(e) => setVerifiedBy(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-slate-200"
-              />
-            </div>
-            <div className="space-y-1">
-              <label className="text-xs font-mono text-slate-400 uppercase font-bold">Approved Sign-off</label>
-              <input
-                type="text"
-                value={approvedBy}
-                onChange={(e) => setApprovedBy(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-slate-200"
-              />
-            </div>
-          </div>
-
-          <div className="space-y-1">
-            <label className="text-xs font-mono text-slate-400 uppercase font-bold">
-              Committee Remark & Guidance
-            </label>
-            <textarea
-              rows={2}
-              value={remark}
-              onChange={(e) => setRemark(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200"
-              placeholder="Enter audit notes or feedback..."
-            />
-          </div>
-
-          <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 flex items-center justify-between">
-            <div>
-              <span className="text-slate-300 font-bold block">5M & Safety Impact Assessment</span>
-            </div>
-            <button
-              type="button"
-              onClick={onOpenImpactModal}
-              className="px-3 py-1.5 bg-amber-500 text-slate-950 rounded-lg text-xs font-black uppercase hover:bg-amber-400 transition"
-            >
-              Configure
-            </button>
+              );
+            })}
           </div>
         </div>
 
-        <div className="pt-2 flex items-center justify-end space-x-3 border-t border-slate-800">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold transition"
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            onClick={onSave}
-            className="px-5 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black rounded-xl text-xs transition flex items-center space-x-1.5 shadow-md cursor-pointer"
-          >
-            <Save className="w-4 h-4" />
-            <span>{successMessage ? '✓ Decision Saved!' : 'Save Decision'}</span>
-          </button>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <Field label="Verified sign-off">
+            <Input type="text" value={verifiedBy} onChange={(e) => setVerifiedBy(e.target.value)} />
+          </Field>
+          <Field label="Approved sign-off">
+            <Input type="text" value={approvedBy} onChange={(e) => setApprovedBy(e.target.value)} />
+          </Field>
         </div>
+
+        <Field label="Committee remark & guidance">
+          <Textarea
+            rows={2}
+            value={remark}
+            onChange={(e) => setRemark(e.target.value)}
+            placeholder="Enter audit notes or feedback..."
+          />
+        </Field>
+
+        <Card padding="md" className="bg-sunken flex items-center justify-between gap-3">
+          <span className="text-xs font-medium text-ink">5M &amp; safety impact assessment</span>
+          <Button size="sm" variant="secondary" onClick={onOpenImpactModal}>
+            Configure impact
+          </Button>
+        </Card>
       </div>
-    </div>
+    </Dialog>
   );
 }

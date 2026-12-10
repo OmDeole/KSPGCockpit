@@ -1,17 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+import { CheckCircle2, Compass, FileText, LayoutList, Search, X } from 'lucide-react';
 import { Kaizen } from '../../types';
-import {
-  CheckCircle2,
-  AlertCircle,
-  FileText,
-  X,
-  Compass,
-  Search,
-  LayoutList
-} from 'lucide-react';
+import { Badge, Button, Card, EmptyState, Field, Input, PhotoZoomModal, Select } from '../../ui';
 import KaizenPresentationMode from './KaizenPresentationMode';
 import KaizenImpactModal from './KaizenImpactModal';
-import { PhotoZoomModal } from '../../ui';
 import { downloadElementAsPdf } from '../../lib/pdfExporter';
 import { KaizenReviewTable } from './components/review/KaizenReviewTable';
 import { KaizenReviewA3Sheet } from './components/review/KaizenReviewA3Sheet';
@@ -53,7 +45,7 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
   const [benefits, setBenefits] = useState({ p: false, q: false, c: false, d: false, s: false, m: false });
   const [isPdfExporting, setIsPdfExporting] = useState(false);
 
-  const selectedKaizen = kaizens.find(k => String(k.id) === String(selectedId)) || kaizens[0];
+  const selectedKaizen = kaizens.find((k) => String(k.id) === String(selectedId)) || kaizens[0];
 
   const handleDownloadPdf = async () => {
     if (!selectedKaizen) return;
@@ -85,15 +77,13 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setFullViewPhoto(null);
-      }
+      if (e.key === 'Escape') setFullViewPhoto(null);
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  const uniqueMonths = Array.from(new Set(kaizens.map(k => {
+  const uniqueMonths = Array.from(new Set(kaizens.map((k) => {
     if (k.month) return k.month;
     if (k.suggestionDate) {
       const d = new Date(k.suggestionDate);
@@ -104,9 +94,9 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
     return '';
   }).filter(Boolean)));
 
-  const uniqueMinifactories = Array.from(new Set(kaizens.map(k => k.minifactory).filter(Boolean)));
+  const uniqueMinifactories = Array.from(new Set(kaizens.map((k) => k.minifactory).filter(Boolean)));
 
-  const filteredKaizens = kaizens.filter(k => {
+  const filteredKaizens = kaizens.filter((k) => {
     const q = searchQuery.toLowerCase();
     const matchesSearch = searchQuery === '' ||
       (k.srNo || '').toLowerCase().includes(q) ||
@@ -156,7 +146,7 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
       benefits
     });
 
-    setSuccessMessage(`Decision logged for Kaizen ${reviewModalKaizen.srNo}!`);
+    setSuccessMessage(`Decision logged for Kaizen ${reviewModalKaizen.srNo}.`);
     setTimeout(() => {
       setSuccessMessage(null);
       setReviewModalKaizen(null);
@@ -165,96 +155,89 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
 
   if (kaizens.length === 0) {
     return (
-      <div className="bg-slate-50 border border-slate-200 rounded-2xl p-12 text-center text-slate-500 max-w-2xl mx-auto my-12 font-medium">
-        <AlertCircle className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-        No Kaizen reports are available to review. Switch to the Operator tab to log ideas first!
+      <div className="max-w-2xl mx-auto my-12 px-4">
+        <EmptyState
+          title="No Kaizen reports available to review"
+          body="Switch to the Initiator form tab to log Kaizen ideas first."
+        />
       </div>
     );
   }
 
-  const pendingList = kaizens.filter(k => k.status === 'Pending');
-  const approvedList = kaizens.filter(k => k.status === 'Approved' || k.status === 'Good Point');
+  const pendingList = kaizens.filter((k) => k.status === 'Pending');
+  const approvedList = kaizens.filter((k) => k.status === 'Approved' || k.status === 'Good Point');
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
-      <div className="bg-slate-900 text-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <Card padding="md" className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center space-x-2">
-            <span className="bg-amber-500/20 text-amber-400 border border-amber-500/30 font-mono text-xs font-black uppercase px-2 py-0.5 rounded-md">
-              CFT Committee Board
-            </span>
-            <span className="text-xs text-slate-400 font-mono">
-              Total Logged: {kaizens.length}
+          <div className="flex items-center gap-2">
+            <Badge tone="warn">CFT committee board</Badge>
+            <span className="text-xs font-code text-ink-muted">
+              Total logged: {kaizens.length}
             </span>
           </div>
-          <h2 className="text-base sm:text-lg font-black tracking-wide uppercase font-mono mt-1 text-slate-100 flex items-center space-x-2">
-            <span>👥 Kaizen Committee Review & Audit Portal</span>
+          <h2 className="text-base sm:text-lg font-semibold mt-1 text-ink">
+            Kaizen committee review &amp; audit portal
           </h2>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <div className="bg-slate-950 p-1 rounded-xl border border-slate-800 flex items-center space-x-1">
-            <button
-              type="button"
+          <div className="bg-sunken p-1 rounded-md border border-line flex items-center gap-1">
+            <Button
+              size="sm"
+              variant={viewMode === 'table' ? 'primary' : 'ghost'}
+              icon={LayoutList}
               onClick={() => setViewMode('table')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold font-mono transition flex items-center space-x-1.5 cursor-pointer ${
-                viewMode === 'table'
-                  ? 'bg-amber-500 text-slate-950 font-black shadow-sm'
-                  : 'text-slate-400 hover:text-white'
-              }`}
             >
-              <LayoutList className="w-4 h-4" />
-              <span>Tabular Review</span>
-            </button>
+              Tabular review
+            </Button>
 
-            <button
-              type="button"
+            <Button
+              size="sm"
+              variant={viewMode === 'a3' ? 'primary' : 'ghost'}
+              icon={FileText}
               onClick={() => setViewMode('a3')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold font-mono transition flex items-center space-x-1.5 cursor-pointer ${
-                viewMode === 'a3'
-                  ? 'bg-indigo-600 text-white font-bold shadow-sm'
-                  : 'text-slate-400 hover:text-white'
-              }`}
             >
-              <FileText className="w-4 h-4" />
-              <span>A3 Paper View</span>
-            </button>
+              A3 paper view
+            </Button>
           </div>
 
           {selectedKaizen && (
-            <button
-              type="button"
+            <Button
+              size="sm"
+              variant="secondary"
+              icon={Compass}
               onClick={() => setPresentingKaizen(selectedKaizen)}
-              className="px-3.5 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-95 text-white text-xs font-bold font-mono rounded-xl transition duration-200 flex items-center space-x-1.5 border border-emerald-500 shadow-sm cursor-pointer"
             >
-              <Compass className="w-4 h-4 text-emerald-200" />
-              <span>PRESENTATION MODE</span>
-            </button>
+              Presentation mode
+            </Button>
           )}
 
-          <div className="flex items-center space-x-1.5 bg-slate-950 px-3 py-2 rounded-xl border border-slate-800 text-xs font-mono font-bold text-amber-400">
-            <CheckCircle2 className="w-4 h-4 text-amber-400" />
-            <span>{pendingList.length} PENDING</span>
-          </div>
+          <Badge tone="warn">
+            <CheckCircle2 className="w-3.5 h-3.5" />
+            <span className="font-code">{pendingList.length} pending</span>
+          </Badge>
         </div>
-      </div>
+      </Card>
 
-      <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-3">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <Card padding="md" className="space-y-3">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
           <div className="relative flex-1">
-            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-ink-subtle pointer-events-none" />
+            <Input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Filter by SR No, Title, Creator name, Location..."
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-2 text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition"
+              placeholder="Filter by SR no, title, creator name, location..."
+              className="pl-9 pr-8"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink-subtle hover:text-ink p-0.5 cursor-pointer"
+                title="Clear search"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -262,73 +245,55 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <div className="space-y-1">
-              <label className="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider block">Status</label>
-              <select
-                value={filterStatus}
-                onChange={(e) => setFilterStatus(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-700 focus:outline-none focus:border-amber-500"
-              >
-                <option value="All">All Statuses ({kaizens.length})</option>
-                <option value="Pending">⏳ Pending ({pendingList.length})</option>
-                <option value="Approved">✅ Approved ({approvedList.length})</option>
-                <option value="Good Point">💡 Good Point</option>
-                <option value="Rejected">❌ Rejected</option>
-              </select>
-            </div>
+            <Field label="Status">
+              <Select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)}>
+                <option value="All">All statuses ({kaizens.length})</option>
+                <option value="Pending">Pending ({pendingList.length})</option>
+                <option value="Approved">Approved ({approvedList.length})</option>
+                <option value="Good Point">Good Point</option>
+                <option value="Rejected">Rejected</option>
+              </Select>
+            </Field>
 
-            <div className="space-y-1">
-              <label className="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider block">Month / Date</label>
-              <select
-                value={filterMonth}
-                onChange={(e) => setFilterMonth(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-700 focus:outline-none focus:border-amber-500"
-              >
-                <option value="All">All Months</option>
-                {uniqueMonths.map(m => (
+            <Field label="Month / date">
+              <Select value={filterMonth} onChange={(e) => setFilterMonth(e.target.value)}>
+                <option value="All">All months</option>
+                {uniqueMonths.map((m) => (
                   <option key={m} value={m}>{m}</option>
                 ))}
-              </select>
-            </div>
+              </Select>
+            </Field>
 
-            <div className="space-y-1">
-              <label className="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider block">Minifactory</label>
-              <select
-                value={filterMinifactory}
-                onChange={(e) => setFilterMinifactory(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-700 focus:outline-none focus:border-amber-500"
-              >
-                <option value="All">All Minifactories</option>
-                {uniqueMinifactories.map(mf => (
+            <Field label="Minifactory">
+              <Select value={filterMinifactory} onChange={(e) => setFilterMinifactory(e.target.value)}>
+                <option value="All">All minifactories</option>
+                {uniqueMinifactories.map((mf) => (
                   <option key={mf} value={mf}>{mf}</option>
                 ))}
-              </select>
-            </div>
+              </Select>
+            </Field>
 
-            <div className="space-y-1">
-              <label className="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider block">Classification</label>
-              <select
-                value={filterClassification}
-                onChange={(e) => setFilterClassification(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-700 focus:outline-none focus:border-amber-500"
-              >
-                <option value="All">All Classifications</option>
-                <option value="Kaizen">🏆 Kaizen</option>
-                <option value="Good Point">💡 Good Point</option>
-                <option value="Pending">⏳ Pending</option>
-                <option value="None">❌ None / Rejected</option>
-              </select>
-            </div>
+            <Field label="Classification">
+              <Select value={filterClassification} onChange={(e) => setFilterClassification(e.target.value)}>
+                <option value="All">All classifications</option>
+                <option value="Kaizen">Kaizen</option>
+                <option value="Good Point">Good Point</option>
+                <option value="Pending">Pending</option>
+                <option value="None">None / Rejected</option>
+              </Select>
+            </Field>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 text-xs font-mono text-slate-500">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-line text-xs text-ink-muted">
           <div>
-            Showing <strong className="text-slate-900">{filteredKaizens.length}</strong> of <strong className="text-slate-900">{kaizens.length}</strong> Kaizens in committee queue
+            Showing <span className="font-semibold text-ink tabular-nums">{filteredKaizens.length}</span> of{' '}
+            <span className="font-semibold text-ink tabular-nums">{kaizens.length}</span> Kaizens in committee queue
           </div>
           {(searchQuery || filterStatus !== 'All' || filterMonth !== 'All' || filterMinifactory !== 'All' || filterClassification !== 'All') && (
-            <button
-              type="button"
+            <Button
+              size="sm"
+              variant="ghost"
               onClick={() => {
                 setSearchQuery('');
                 setFilterStatus('All');
@@ -336,13 +301,12 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
                 setFilterMinifactory('All');
                 setFilterClassification('All');
               }}
-              className="text-amber-600 hover:text-amber-700 font-bold underline cursor-pointer"
             >
-              Reset All Filters
-            </button>
+              Reset all filters
+            </Button>
           )}
         </div>
-      </div>
+      </Card>
 
       {viewMode === 'table' && (
         <KaizenReviewTable
@@ -415,7 +379,7 @@ export default function KaizenReviewBoard({ kaizens, onUpdateKaizen }: KaizenRev
           onClose={() => setPresentingKaizen(null)}
           onUpdateKaizen={onUpdateKaizen}
           onSelectKaizen={(id) => {
-            const found = kaizens.find(k => k.id === id);
+            const found = kaizens.find((k) => k.id === id);
             if (found) {
               setSelectedId(id);
               setPresentingKaizen(found);

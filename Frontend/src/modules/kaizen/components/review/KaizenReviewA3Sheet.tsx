@@ -1,16 +1,17 @@
 import React from 'react';
 import {
+  Check,
   CheckCircle2,
   ChevronLeft,
   Compass,
   Download,
-  Loader2,
   Printer,
   UserCheck,
   ZoomIn
 } from 'lucide-react';
 import { Kaizen } from '../../../../types';
-import { formatIndianRupees } from '../../../../utils';
+import { formatIndianRupees } from '../../../../lib/format';
+import { Badge, Button, Card, Select } from '../../../../ui';
 
 export function KaizenReviewA3Sheet({
   kaizens,
@@ -38,250 +39,210 @@ export function KaizenReviewA3Sheet({
   onOpenReviewModal: () => void;
 }) {
   return (
-    <div className="space-y-4 animate-fade-in font-sans">
-      {/* A3 DEDICATED ACTION BAR */}
-      <div className="bg-slate-900 text-white p-4 rounded-2xl shadow-md border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-3 no-print">
-        <div className="flex items-center space-x-3">
-          <button
-            type="button"
-            onClick={onReturnToTable}
-            className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-bold font-mono transition flex items-center space-x-1.5 cursor-pointer border border-slate-700"
-          >
-            <ChevronLeft className="w-4 h-4 text-amber-400" />
-            <span>Return to Audit Table</span>
-          </button>
+    <div className="space-y-4 font-sans">
+      <Card padding="md" className="flex flex-col md:flex-row md:items-center justify-between gap-3 no-print">
+        <div className="flex items-center gap-3">
+          <Button size="sm" variant="secondary" icon={ChevronLeft} onClick={onReturnToTable}>
+            Back to audit table
+          </Button>
           <div>
-            <span className="text-xs font-mono uppercase font-black text-amber-400 tracking-wider block">
-              📄 Pure A3 Paper Output View
-            </span>
-            <span className="text-xs sm:text-sm font-bold font-mono text-white">
+            <Badge tone="info">A3 paper output view</Badge>
+            <span className="text-xs sm:text-sm font-semibold font-code text-ink block mt-0.5">
               [{selectedKaizen.srNo}] {selectedKaizen.title}
             </span>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center space-x-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
-            <span className="text-xs font-mono text-slate-400 uppercase font-bold px-2">Select:</span>
-            <select
-              value={selectedId}
-              onChange={(e) => setSelectedId(e.target.value)}
-              className="bg-slate-900 text-slate-100 text-xs font-bold font-mono py-1 px-2.5 rounded-lg border border-slate-700 focus:outline-none"
-            >
-              {kaizens.map(k => (
+          <div className="w-60">
+            <Select value={selectedId} onChange={(e) => setSelectedId(e.target.value)}>
+              {kaizens.map((k) => (
                 <option key={k.id} value={k.id}>
-                  {k.srNo} - {k.title.length > 32 ? k.title.substring(0, 32) + '...' : k.title}
+                  {k.srNo} - {k.title.length > 32 ? `${k.title.substring(0, 32)}...` : k.title}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
 
-          <button
-            type="button"
-            disabled={isPdfExporting}
+          <Button
+            size="sm"
+            variant="secondary"
+            icon={Download}
+            loading={isPdfExporting}
             onClick={onDownloadPdf}
-            className="px-4 py-2.5 bg-violet-600 hover:bg-violet-500 active:scale-95 disabled:opacity-50 text-white font-extrabold text-xs rounded-xl shadow-md transition flex items-center space-x-2 font-mono uppercase tracking-wider cursor-pointer border border-violet-400"
           >
-            {isPdfExporting ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Generating A4 PDF...</span>
-              </>
-            ) : (
-              <>
-                <Download className="w-4 h-4 text-violet-200" />
-                <span>Download A4 PDF</span>
-              </>
-            )}
-          </button>
+            {isPdfExporting ? 'Generating A4 PDF...' : 'Download A4 PDF'}
+          </Button>
 
-          <button
-            type="button"
-            disabled={isPdfExporting}
+          <Button
+            size="sm"
+            variant="primary"
+            icon={Printer}
+            loading={isPdfExporting}
             onClick={onDownloadA3Pdf}
-            className="px-5 py-2.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 active:scale-95 disabled:opacity-50 text-slate-950 font-black text-xs rounded-xl shadow-md transition flex items-center space-x-2 font-mono uppercase tracking-wider cursor-pointer border border-amber-300"
-            title="Save specific A3 Kaizen Sheet as PDF"
+            title="Save specific A3 Kaizen sheet as PDF"
           >
-            {isPdfExporting ? (
-              <>
-                <Loader2 className="w-4.5 h-4.5 animate-spin" />
-                <span>SAVING A3 PDF...</span>
-              </>
-            ) : (
-              <>
-                <Printer className="w-4.5 h-4.5" />
-                <span>PRINT / SAVE A3 PDF</span>
-              </>
-            )}
-          </button>
+            {isPdfExporting ? 'Saving A3 PDF...' : 'Print / save A3 PDF'}
+          </Button>
 
-          <button
-            type="button"
-            onClick={onOpenPresentation}
-            className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl transition flex items-center space-x-1.5 font-mono cursor-pointer shadow-xs"
-          >
-            <Compass className="w-4 h-4 text-emerald-200" />
-            <span>Slides</span>
-          </button>
+          <Button size="sm" variant="secondary" icon={Compass} onClick={onOpenPresentation}>
+            Slides
+          </Button>
         </div>
-      </div>
+      </Card>
 
       {/* THE CLEAN A3 DOCUMENT PAPER SHEET */}
       <div
         id="a3-paper-document"
-        className="bg-white border-2 border-slate-900 rounded-2xl shadow-xl overflow-hidden p-6 max-w-5xl mx-auto space-y-0 text-slate-900 font-sans"
+        className="bg-surface border border-line-strong rounded-lg overflow-hidden p-6 max-w-5xl mx-auto space-y-0 text-ink font-sans"
       >
-        <div className="border-b-2 border-slate-900 bg-white p-4 text-center">
-          <h1 className="text-2xl font-black tracking-widest text-slate-950 border-b border-slate-200 pb-1 uppercase font-mono">
-            KAIZEN SHEET
+        <div className="border-b border-line-strong bg-surface p-4 text-center">
+          <h1 className="text-2xl font-semibold text-ink border-b border-line pb-1">
+            Kaizen Sheet
           </h1>
-          <p className="text-xs font-black text-slate-600 uppercase tracking-widest font-mono mt-1">
-            (CONTINUOUS IMPROVEMENT FORM)
+          <p className="text-xs font-medium text-ink-muted mt-1">
+            Continuous Improvement Form
           </p>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 border-b-2 border-slate-900 text-xs font-mono">
-          <div className="border-r border-b md:border-b-0 border-slate-900 p-3">
-            <span className="text-slate-500 block uppercase font-bold text-xs">Created by:</span>
-            <span className="font-black text-slate-900 truncate block text-xs">{selectedKaizen.ideaBy}</span>
+        <div className="grid grid-cols-2 md:grid-cols-4 border-b border-line-strong text-xs">
+          <div className="border-r border-b md:border-b-0 border-line-strong p-3">
+            <span className="text-ink-muted block">Created by:</span>
+            <span className="font-semibold text-ink truncate block">{selectedKaizen.ideaBy}</span>
           </div>
-          <div className="border-r border-b md:border-b-0 border-slate-900 p-3">
-            <span className="text-slate-500 block uppercase font-bold text-xs">Approved by:</span>
-            <span className="font-bold text-slate-800 truncate block text-xs">{selectedKaizen.approvedBy || 'NOT DECIDED YET'}</span>
+          <div className="border-r border-b md:border-b-0 border-line-strong p-3">
+            <span className="text-ink-muted block">Approved by:</span>
+            <span className="font-medium text-ink truncate block">{selectedKaizen.approvedBy || 'Not decided yet'}</span>
           </div>
-          <div className="border-r border-slate-900 p-3">
-            <span className="text-slate-500 block uppercase font-bold text-xs">Document ID:</span>
-            <span className="font-black text-slate-950 block text-xs">{selectedKaizen.srNo}</span>
+          <div className="border-r border-line-strong p-3">
+            <span className="text-ink-muted block">Document ID:</span>
+            <span className="font-code font-semibold text-ink block">{selectedKaizen.srNo}</span>
           </div>
-          <div className="p-3 bg-slate-50">
-            <span className="text-slate-500 block uppercase font-bold text-xs">Version - Status:</span>
-            <span className={`font-black block uppercase text-xs ${selectedKaizen.status === 'Pending' ? 'text-amber-600' : 'text-emerald-700'}`}>
+          <div className="p-3 bg-sunken">
+            <span className="text-ink-muted block">Version - status:</span>
+            <span className={`font-semibold font-code block ${selectedKaizen.status === 'Pending' ? 'text-warn-ink' : 'text-ok-ink'}`}>
               V1.0 - {selectedKaizen.status}
             </span>
           </div>
         </div>
 
-        <div className="p-4 bg-slate-100 border-b-2 border-slate-900">
-          <span className="text-xs font-mono font-bold text-slate-500 uppercase tracking-widest block">Kaizen Theme Title:</span>
-          <h2 className="text-base font-black text-slate-900 font-mono mt-0.5">{selectedKaizen.title}</h2>
+        <div className="p-4 bg-sunken border-b border-line-strong">
+          <span className="text-xs font-medium text-ink-muted block">Kaizen theme title:</span>
+          <h2 className="text-base font-semibold text-ink mt-0.5">{selectedKaizen.title}</h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-12 border-b-2 border-slate-900">
-          <div className="md:col-span-5 border-r-2 border-slate-900 p-4 space-y-2">
-            <h3 className="text-xs font-black text-red-900 border-b border-red-200 pb-1 uppercase font-mono">
-              Problem / Before Status :
+        <div className="grid grid-cols-1 md:grid-cols-12 border-b border-line-strong">
+          <div className="md:col-span-5 border-r border-line-strong p-4 space-y-2">
+            <h3 className="text-xs font-semibold text-danger-ink border-b border-line pb-1">
+              Problem / before status:
             </h3>
-            <p className="text-xs text-slate-800 leading-relaxed min-h-28 font-medium whitespace-pre-line bg-red-50/40 p-3 rounded-lg border border-red-100">
+            <p className="text-xs text-ink leading-relaxed min-h-28 whitespace-pre-line bg-danger-tint p-3 rounded-md border border-line">
               {selectedKaizen.problemBefore}
             </p>
           </div>
 
-          <div className="md:col-span-4 border-r-2 border-slate-900 p-4 space-y-2 bg-emerald-50/20">
-            <h3 className="text-xs font-black text-emerald-900 border-b border-emerald-200 pb-1 uppercase font-mono">
-              Counter Measure / After Improvement :
+          <div className="md:col-span-4 border-r border-line-strong p-4 space-y-2 bg-ok-tint/30">
+            <h3 className="text-xs font-semibold text-ok-ink border-b border-line pb-1">
+              Counter measure / after improvement:
             </h3>
-            <p className="text-xs text-slate-800 leading-relaxed min-h-28 font-medium whitespace-pre-line bg-emerald-50/60 p-3 rounded-lg border border-emerald-100">
+            <p className="text-xs text-ink leading-relaxed min-h-28 whitespace-pre-line bg-ok-tint p-3 rounded-md border border-line">
               {selectedKaizen.counterMeasureAfter}
             </p>
           </div>
 
-          <div className="md:col-span-3 p-3 bg-slate-50 text-xs space-y-2.5 font-mono">
-            <h4 className="font-bold border-b border-slate-300 pb-1 text-xs text-slate-700 uppercase">
-              Area of Implementation:
+          <div className="md:col-span-3 p-3 bg-sunken text-xs space-y-2.5">
+            <h4 className="font-semibold border-b border-line pb-1 text-xs text-ink">
+              Area of implementation:
             </h4>
             <div>
-              <span className="text-slate-400 uppercase font-bold block text-xs">Minifactory:</span>
-              <span className="text-slate-900 font-bold text-xs">{selectedKaizen.minifactory}</span>
+              <span className="text-ink-muted block">Minifactory:</span>
+              <span className="text-ink font-semibold">{selectedKaizen.minifactory}</span>
             </div>
             <div>
-              <span className="text-slate-400 uppercase font-bold block text-xs">Location:</span>
-              <span className="text-slate-800 font-bold">{selectedKaizen.location}</span>
+              <span className="text-ink-muted block">Location:</span>
+              <span className="text-ink font-medium">{selectedKaizen.location}</span>
             </div>
             <div>
-              <span className="text-slate-400 uppercase font-bold block text-xs">Machine / Station:</span>
-              <span className="text-slate-800 font-bold">{selectedKaizen.machine}</span>
+              <span className="text-ink-muted block">Machine / station:</span>
+              <span className="text-ink font-medium">{selectedKaizen.machine}</span>
             </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-12 border-b-2 border-slate-900">
-          <div className="md:col-span-5 border-r-2 border-slate-900 p-4">
-            <div className="flex items-center justify-between mb-2">
-              <h4 className="text-xs font-black text-red-800 uppercase font-mono">📷 PHOTO : BEFORE IMPROVEMENT</h4>
-            </div>
+        <div className="grid grid-cols-1 md:grid-cols-12 border-b border-line-strong">
+          <div className="md:col-span-5 border-r border-line-strong p-4">
+            <h4 className="text-xs font-semibold text-danger-ink mb-2">Photo: Before improvement</h4>
             <div
               onClick={() => onZoomPhoto({
                 type: 'before',
                 url: selectedKaizen.photoBeforeUrl || '',
                 title: `BEFORE IMPROVEMENT: ${selectedKaizen.title}`
               })}
-              className="bg-slate-50 rounded-xl aspect-video flex items-center justify-center p-1.5 border border-slate-300 overflow-hidden cursor-pointer group relative hover:border-indigo-500 transition shadow-inner"
+              className="bg-sunken rounded-md aspect-video flex items-center justify-center p-1.5 border border-line overflow-hidden cursor-pointer group relative hover:border-brand transition-colors"
             >
               {selectedKaizen.photoBeforeUrl ? (
                 <>
                   <img
                     src={selectedKaizen.photoBeforeUrl}
                     alt="Before"
-                    className="max-h-full max-w-full object-contain rounded-lg group-hover:scale-102 transition-transform"
+                    className="max-h-full max-w-full object-contain rounded"
                     referrerPolicy="no-referrer"
                   />
-                  <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white font-mono text-xs font-bold space-x-1">
+                  <div className="absolute inset-0 bg-ink/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-medium gap-1.5">
                     <ZoomIn className="w-4 h-4" />
-                    <span>Enlarge & Zoom Photo</span>
+                    <span>Enlarge &amp; zoom photo</span>
                   </div>
                 </>
               ) : (
-                <span className="text-slate-400 text-xs italic font-mono">No photo before recorded</span>
+                <span className="text-ink-subtle text-xs italic">No photo before recorded</span>
               )}
             </div>
           </div>
 
-          <div className="md:col-span-4 border-r-2 border-slate-900 p-4">
-            <div className="flex items-center justify-between mb-2">
-              <h4 className="text-xs font-black text-emerald-800 uppercase font-mono">📷 PHOTO : AFTER IMPROVEMENT</h4>
-            </div>
+          <div className="md:col-span-4 border-r border-line-strong p-4">
+            <h4 className="text-xs font-semibold text-ok-ink mb-2">Photo: After improvement</h4>
             <div
               onClick={() => onZoomPhoto({
                 type: 'after',
                 url: selectedKaizen.photoAfterUrl || '',
                 title: `AFTER IMPROVEMENT: ${selectedKaizen.title}`
               })}
-              className="bg-slate-50 rounded-xl aspect-video flex items-center justify-center p-1.5 border border-slate-300 overflow-hidden cursor-pointer group relative hover:border-emerald-500 transition shadow-inner"
+              className="bg-sunken rounded-md aspect-video flex items-center justify-center p-1.5 border border-line overflow-hidden cursor-pointer group relative hover:border-ok transition-colors"
             >
               {selectedKaizen.photoAfterUrl ? (
                 <>
                   <img
                     src={selectedKaizen.photoAfterUrl}
                     alt="After"
-                    className="max-h-full max-w-full object-contain rounded-lg group-hover:scale-102 transition-transform"
+                    className="max-h-full max-w-full object-contain rounded"
                     referrerPolicy="no-referrer"
                   />
-                  <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white font-mono text-xs font-bold space-x-1">
+                  <div className="absolute inset-0 bg-ink/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-medium gap-1.5">
                     <ZoomIn className="w-4 h-4" />
-                    <span>Enlarge & Zoom Photo</span>
+                    <span>Enlarge &amp; zoom photo</span>
                   </div>
                 </>
               ) : (
-                <span className="text-slate-400 text-xs italic font-mono">No photo after recorded</span>
+                <span className="text-ink-subtle text-xs italic">No photo after recorded</span>
               )}
             </div>
           </div>
 
-          <div className="md:col-span-3 p-4 bg-slate-50 font-mono flex flex-col justify-between">
+          <div className="md:col-span-3 p-4 bg-sunken flex flex-col justify-between">
             <div>
-              <h4 className="text-xs font-black text-slate-800 uppercase border-b border-slate-300 pb-1 mb-3">
-                PQCDSM Benefits Metric:
+              <h4 className="text-xs font-semibold text-ink border-b border-line pb-1 mb-3">
+                PQCDSM benefits metric:
               </h4>
-              <div className="grid grid-cols-6 gap-1 text-center font-bold">
-                {(['p', 'q', 'c', 'd', 's', 'm'] as const).map(key => {
+              <div className="grid grid-cols-6 gap-1 text-center font-semibold">
+                {(['p', 'q', 'c', 'd', 's', 'm'] as const).map((key) => {
                   const active = selectedKaizen.benefits?.[key];
                   return (
                     <div key={key}>
-                      <div className="text-xs uppercase text-slate-500">{key}</div>
-                      <div className={`mt-1 border text-xs py-1 rounded font-black ${
-                        active ? 'bg-slate-900 border-slate-900 text-emerald-400' : 'border-slate-300 text-slate-300 bg-white'
+                      <div className="text-xs font-code text-ink-muted">{key.toUpperCase()}</div>
+                      <div className={`mt-1 border text-xs py-1 rounded-sm flex items-center justify-center ${
+                        active ? 'bg-brand-tint border-brand text-brand-ink' : 'border-line text-ink-subtle bg-surface'
                       }`}>
-                        {active ? '✓' : '-'}
+                        {active ? <Check className="w-3 h-3" /> : '-'}
                       </div>
                     </div>
                   );
@@ -289,61 +250,54 @@ export function KaizenReviewA3Sheet({
               </div>
             </div>
 
-            <div className="mt-4 pt-3 border-t border-slate-200">
-              <span className="text-xs uppercase font-bold text-slate-500 block">Audited Annual Savings:</span>
-              <span className="text-sm font-black text-emerald-700 font-mono">
+            <div className="mt-4 pt-3 border-t border-line">
+              <span className="text-xs font-medium text-ink-muted block">Audited annual savings:</span>
+              <span className="text-sm font-semibold text-ok-ink font-code tabular-nums">
                 {selectedKaizen.costSave ? formatIndianRupees(selectedKaizen.costSave) : '₹ 0 / year'}
               </span>
             </div>
           </div>
         </div>
 
-        <div className="p-4 bg-slate-50 text-xs grid grid-cols-1 md:grid-cols-12 gap-4">
+        <div className="p-4 bg-sunken text-xs grid grid-cols-1 md:grid-cols-12 gap-4">
           <div className="md:col-span-8">
-            <span className="font-black text-slate-800 uppercase font-mono block mb-1">Outcome & Result Summary:</span>
-            <p className="text-slate-800 leading-relaxed font-sans font-medium whitespace-pre-line bg-white p-3 rounded-lg border border-slate-200">
+            <span className="font-semibold text-ink block mb-1">Outcome &amp; result summary:</span>
+            <p className="text-ink leading-relaxed whitespace-pre-line bg-surface p-3 rounded-md border border-line">
               {selectedKaizen.result || 'Continuous improvement implemented on shopfloor with verified standards.'}
             </p>
           </div>
 
-          <div className="md:col-span-4 border-l border-slate-200 pl-4 space-y-2 font-mono text-xs">
-            <span className="font-bold text-slate-700 uppercase block border-b border-slate-200 pb-1">Sign-Offs:</span>
-            <div className="flex justify-between">
-              <span className="text-slate-500">Prepared By:</span>
-              <span className="font-bold text-slate-900">{selectedKaizen.preparedBy || selectedKaizen.ideaBy}</span>
+          <div className="md:col-span-4 border-l border-line pl-4 space-y-2 text-xs">
+            <span className="font-semibold text-ink block border-b border-line pb-1">Sign-offs:</span>
+            <div className="flex justify-between gap-2">
+              <span className="text-ink-muted">Prepared by:</span>
+              <span className="font-medium text-ink">{selectedKaizen.preparedBy || selectedKaizen.ideaBy}</span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-slate-500">Approved By:</span>
-              <span className="font-bold text-slate-900">{selectedKaizen.approvedBy || 'Pending'}</span>
+            <div className="flex justify-between gap-2">
+              <span className="text-ink-muted">Approved by:</span>
+              <span className="font-medium text-ink">{selectedKaizen.approvedBy || 'Pending'}</span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-slate-500">Verified By:</span>
-              <span className="font-bold text-slate-900">{selectedKaizen.verifiedBy || 'Pending'}</span>
+            <div className="flex justify-between gap-2">
+              <span className="text-ink-muted">Verified by:</span>
+              <span className="font-medium text-ink">{selectedKaizen.verifiedBy || 'Pending'}</span>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="bg-slate-900 text-white p-5 rounded-2xl flex items-center justify-between no-print max-w-5xl mx-auto border border-slate-800 shadow-md">
-        <div>
-          <h4 className="text-sm font-bold text-slate-100">Committee Review & Audit Status</h4>
-        </div>
+      <Card padding="md" className="flex items-center justify-between no-print max-w-5xl mx-auto">
+        <h4 className="text-sm font-semibold text-ink">Committee review &amp; audit status</h4>
         {selectedKaizen.status !== 'Pending' ? (
-          <div className="px-5 py-2.5 bg-slate-800 text-slate-300 border border-slate-700 font-black rounded-xl text-xs flex items-center space-x-2 font-mono">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-            <span>REVIEW COMPLETED ({selectedKaizen.status})</span>
-          </div>
+          <Badge tone="ok">
+            <CheckCircle2 className="w-4 h-4" />
+            <span>Review completed ({selectedKaizen.status})</span>
+          </Badge>
         ) : (
-          <button
-            type="button"
-            onClick={onOpenReviewModal}
-            className="px-5 py-2.5 bg-amber-500 text-slate-950 font-black rounded-xl text-xs hover:bg-amber-400 transition cursor-pointer flex items-center space-x-1.5 shadow-md"
-          >
-            <UserCheck className="w-4 h-4" />
-            <span>REVIEW & AUDIT THIS KAIZEN</span>
-          </button>
+          <Button variant="primary" icon={UserCheck} onClick={onOpenReviewModal}>
+            Review &amp; audit Kaizen
+          </Button>
         )}
-      </div>
+      </Card>
     </div>
   );
 }

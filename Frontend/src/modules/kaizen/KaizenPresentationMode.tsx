@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+import { ChevronLeft, ChevronRight, Download, Printer } from 'lucide-react';
 import { Kaizen } from '../../types';
-import { ChevronLeft, ChevronRight, Download, Printer, Loader2 } from 'lucide-react';
-import { PhotoZoomModal } from '../../ui';
+import { Badge, Button, PhotoZoomModal } from '../../ui';
 import { downloadElementAsPdf, triggerA4Print } from '../../lib/pdfExporter';
 import { KaizenPresentationSidebar } from './components/presentation/KaizenPresentationSidebar';
 import {
@@ -20,10 +20,10 @@ interface KaizenPresentationModeProps {
 }
 
 const STEPS = [
-  { id: 1, title: '1. Problem & Before State', subtitle: 'Shopfloor Defect & Baseline Photo' },
-  { id: 2, title: '2. Countermeasure & After State', subtitle: 'Implemented Action & Post Photo' },
-  { id: 3, title: '3. PQCDSM & Financial Impact', subtitle: '6-Pillar Metrics & Cost Savings' },
-  { id: 4, title: '4. Committee Review & Sign-Off', subtitle: 'Classification, Remarks & Approval' }
+  { id: 1, title: '1. Problem & before state', subtitle: 'Shopfloor defect & baseline photo' },
+  { id: 2, title: '2. Countermeasure & after state', subtitle: 'Implemented action & post photo' },
+  { id: 3, title: '3. PQCDSM & financial impact', subtitle: '6-pillar metrics & cost savings' },
+  { id: 4, title: '4. Committee review & sign-off', subtitle: 'Classification, remarks & approval' }
 ];
 
 export default function KaizenPresentationMode({
@@ -70,9 +70,9 @@ export default function KaizenPresentationMode({
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'ArrowRight' && currentStep < 4) {
-        setCurrentStep(prev => prev + 1);
+        setCurrentStep((prev) => prev + 1);
       } else if (e.key === 'ArrowLeft' && currentStep > 1) {
-        setCurrentStep(prev => prev - 1);
+        setCurrentStep((prev) => prev - 1);
       } else if (e.key === 'Escape') {
         if (zoomedPhoto) setZoomedPhoto(null);
         else onClose();
@@ -99,14 +99,17 @@ export default function KaizenPresentationMode({
       benefits
     });
 
-    setSaveSuccessMsg(`Decision Saved: ${classification}`);
+    setSaveSuccessMsg(`Decision saved: ${classification}`);
     setTimeout(() => setSaveSuccessMsg(''), 3000);
   };
 
-  const currentKaizenIndex = allKaizens.findIndex(k => k.id === kaizen.id);
+  const currentKaizenIndex = allKaizens.findIndex((k) => k.id === kaizen.id);
 
   return (
-    <div className="fixed inset-0 bg-slate-100 text-slate-900 z-[9999] flex flex-col md:flex-row overflow-hidden animate-fade-in font-sans">
+    <div
+      data-theme="control-room"
+      className="fixed inset-0 bg-canvas text-ink z-50 flex flex-col md:flex-row overflow-hidden font-sans"
+    >
       <KaizenPresentationSidebar
         kaizen={kaizen}
         allKaizens={allKaizens}
@@ -126,73 +129,64 @@ export default function KaizenPresentationMode({
         onClose={onClose}
       />
 
-      <div className="flex-1 flex flex-col overflow-hidden bg-slate-100">
-        <div className="bg-white border-b border-slate-300 px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0 shadow-xs">
+      <div className="flex-1 flex flex-col overflow-hidden bg-canvas">
+        <div className="bg-surface border-b border-line px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
           <div>
-            <div className="flex items-center space-x-2">
-              <span className="text-xs font-black font-mono text-indigo-700 bg-indigo-100 border border-indigo-200 px-2.5 py-0.5 rounded-md uppercase tracking-wider">
-                SLIDE 0{currentStep} OF 4
-              </span>
-              <span className="text-xs font-mono font-bold text-slate-500">
-                Kaizen Review Presentation
+            <div className="flex items-center gap-2">
+              <Badge tone="info">
+                <span className="font-code">Slide {currentStep} of 4</span>
+              </Badge>
+              <span className="text-xs font-code text-ink-muted">
+                Kaizen review presentation
               </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mt-1">
+            <h1 className="text-xl sm:text-2xl font-semibold text-ink mt-1.5">
               {STEPS[currentStep - 1].title}
             </h1>
-            <p className="text-sm font-medium text-slate-600 mt-0.5">
+            <p className="text-sm text-ink-muted mt-0.5">
               {STEPS[currentStep - 1].subtitle}
             </p>
           </div>
 
-          <div className="flex items-center space-x-2 shrink-0">
-            <button
-              type="button"
-              disabled={isPdfExporting}
+          <div className="flex items-center flex-wrap gap-2 shrink-0">
+            <Button
+              size="sm"
+              variant="secondary"
+              icon={Download}
+              loading={isPdfExporting}
               onClick={handleDownloadPdf}
-              className="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white rounded-xl text-xs font-extrabold uppercase tracking-wider font-mono shadow-md cursor-pointer transition flex items-center space-x-1.5"
             >
-              {isPdfExporting ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>PDF...</span>
-                </>
-              ) : (
-                <>
-                  <Download className="w-4 h-4" />
-                  <span>Download PDF</span>
-                </>
-              )}
-            </button>
+              {isPdfExporting ? 'Exporting PDF...' : 'Download PDF'}
+            </Button>
 
-            <button
-              type="button"
+            <Button
+              size="sm"
+              variant="secondary"
+              icon={Printer}
               onClick={() => triggerA4Print('kaizen-presentation-slide', `Kaizen Slide - ${kaizen.srNo}`)}
-              className="px-3 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-extrabold uppercase tracking-wider font-mono shadow-md cursor-pointer transition flex items-center space-x-1.5"
             >
-              <Printer className="w-4 h-4 text-amber-400" />
-              <span>Print A4</span>
-            </button>
+              Print A4
+            </Button>
 
-            <button
-              type="button"
+            <Button
+              size="sm"
+              variant="secondary"
+              icon={ChevronLeft}
               disabled={currentStep === 1}
-              onClick={() => setCurrentStep(prev => Math.max(1, prev - 1))}
-              className="px-3 py-2 bg-white hover:bg-slate-100 active:scale-95 disabled:opacity-40 rounded-xl text-slate-800 border border-slate-300 font-bold text-xs transition cursor-pointer flex items-center space-x-1 shadow-xs"
+              onClick={() => setCurrentStep((prev) => Math.max(1, prev - 1))}
             >
-              <ChevronLeft className="w-4 h-4 text-indigo-600" />
-              <span>Prev</span>
-            </button>
+              Previous slide
+            </Button>
 
-            <button
-              type="button"
+            <Button
+              size="sm"
+              variant="primary"
               disabled={currentStep === 4}
-              onClick={() => setCurrentStep(prev => Math.min(4, prev + 1))}
-              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 active:scale-95 disabled:opacity-40 rounded-xl text-white font-black text-xs transition cursor-pointer flex items-center space-x-1 shadow-md shadow-indigo-200"
+              onClick={() => setCurrentStep((prev) => Math.min(4, prev + 1))}
             >
-              <span>Next</span>
-              <ChevronRight className="w-4 h-4 text-white" />
-            </button>
+              <span>Next slide</span>
+              <ChevronRight className="w-4 h-4" />
+            </Button>
           </div>
         </div>
 
@@ -204,7 +198,7 @@ export default function KaizenPresentationMode({
               kaizen={kaizen}
               costSave={costSave}
               benefits={benefits}
-              onToggleBenefit={(key) => setBenefits(prev => ({ ...prev, [key]: !prev[key] }))}
+              onToggleBenefit={(key) => setBenefits((prev) => ({ ...prev, [key]: !prev[key] }))}
             />
           )}
           {currentStep === 4 && (

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Printer, Download, Info, Flame, Code, Layers, Copy, Check } from 'lucide-react';
+import { Check, Code, Copy, Download, Flame, Info, Layers, Printer } from 'lucide-react';
 import { downloadElementAsPdf, triggerA4Print } from '../../lib/pdfExporter';
+import { Badge, Button, Card } from '../../ui';
 import { FLOWCHART_NODES, MERMAID_DIAGRAM_CODE } from './components/flowchart/kaizenFlowchartData';
 import { KaizenFlowchartCanvas } from './components/flowchart/KaizenFlowchartCanvas';
 
@@ -13,7 +14,7 @@ export default function KaizenProcessFlowchart() {
   const [activeTab, setActiveTab] = useState<'visual' | 'code'>('visual');
   const [copiedCode, setCopiedCode] = useState(false);
 
-  const selectedNode = FLOWCHART_NODES.find(n => n.id === selectedNodeId) || FLOWCHART_NODES[0];
+  const selectedNode = FLOWCHART_NODES.find((n) => n.id === selectedNodeId) || FLOWCHART_NODES[0];
 
   const handleDownloadPdf = async () => {
     setIsPdfExporting(true);
@@ -33,150 +34,123 @@ export default function KaizenProcessFlowchart() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-      <div className="bg-slate-950 text-white border border-slate-800 rounded-3xl p-6 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center space-x-3">
-          <div className="p-3 bg-indigo-500/20 text-indigo-400 rounded-2xl border border-indigo-500/30">
-            <Layers className="w-7 h-7" />
+      <Card padding="md" className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="p-2.5 bg-brand-tint text-brand-ink rounded-md border border-brand shrink-0">
+            <Layers className="w-5 h-5" />
           </div>
           <div>
-            <div className="flex items-center space-x-2">
-              <span className="text-xs font-mono font-black uppercase text-amber-400 bg-amber-500/10 px-2.5 py-0.5 rounded border border-amber-500/20">
-                MERMAID DIAGRAM ARCHITECTURE
-              </span>
-              <span className="text-xs font-mono font-black uppercase text-rose-400 bg-rose-500/10 px-2.5 py-0.5 rounded border border-rose-500/20">
-                INCLUDES 5M IMPACT POINT
-              </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge tone="info">Mermaid diagram architecture</Badge>
+              <Badge tone="danger">Includes 5M impact point</Badge>
             </div>
-            <h1 className="text-2xl font-black font-display text-white mt-0.5">
-              Standard Kaizen Process Flowchart
+            <h1 className="text-lg sm:text-xl font-semibold text-ink mt-1">
+              Standard Kaizen process flowchart
             </h1>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Professional Mermaid-style workflow mapping from Idea Generation to 5M Impact Assessment, Standardization, and Awards.
+            <p className="text-xs text-ink-muted mt-0.5">
+              End-to-end workflow mapping from idea generation to 5M impact assessment, standardization, and awards.
             </p>
           </div>
         </div>
 
-        <div className="flex items-center space-x-2.5 shrink-0 flex-wrap">
-          <div className="bg-slate-900 p-1 rounded-2xl border border-slate-800 flex items-center space-x-1">
-            <button
-              type="button"
+        <div className="flex items-center gap-2 shrink-0 flex-wrap">
+          <div className="bg-sunken p-1 rounded-md border border-line flex items-center gap-1">
+            <Button
+              size="sm"
+              variant={activeTab === 'visual' ? 'primary' : 'ghost'}
+              icon={Layers}
               onClick={() => setActiveTab('visual')}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-mono font-bold transition cursor-pointer flex items-center space-x-1.5 ${
-                activeTab === 'visual'
-                  ? 'bg-amber-500 text-slate-950 shadow-sm'
-                  : 'text-slate-400 hover:text-white'
-              }`}
             >
-              <Layers className="w-3.5 h-3.5" />
-              <span>Visual Diagram</span>
-            </button>
-            <button
-              type="button"
+              Visual diagram
+            </Button>
+            <Button
+              size="sm"
+              variant={activeTab === 'code' ? 'primary' : 'ghost'}
+              icon={Code}
               onClick={() => setActiveTab('code')}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-mono font-bold transition cursor-pointer flex items-center space-x-1.5 ${
-                activeTab === 'code'
-                  ? 'bg-amber-500 text-slate-950 shadow-sm'
-                  : 'text-slate-400 hover:text-white'
-              }`}
             >
-              <Code className="w-3.5 h-3.5" />
-              <span>Mermaid Source</span>
-            </button>
+              Mermaid source
+            </Button>
           </div>
 
-          <button
-            type="button"
-            disabled={isPdfExporting}
+          <Button
+            size="sm"
+            variant="secondary"
+            icon={Download}
+            loading={isPdfExporting}
             onClick={handleDownloadPdf}
-            className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-mono font-black text-xs rounded-xl shadow-md transition flex items-center space-x-1.5 cursor-pointer border border-emerald-400"
           >
-            <Download className="w-4 h-4" />
-            <span>{isPdfExporting ? 'Generating A4 PDF...' : 'Download A4 PDF'}</span>
-          </button>
+            {isPdfExporting ? 'Generating A4 PDF...' : 'Download A4 PDF'}
+          </Button>
 
-          <button
-            type="button"
+          <Button
+            size="sm"
+            variant="primary"
+            icon={Printer}
             onClick={() => triggerA4Print('kaizen-flowchart-canvas', 'Kaizen End-to-End Standard Flowchart')}
-            className="px-3.5 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-mono font-black text-xs rounded-xl shadow-md transition flex items-center space-x-1.5 cursor-pointer border border-amber-300"
           >
-            <Printer className="w-4 h-4" />
-            <span>Print A4</span>
-          </button>
+            Print A4
+          </Button>
         </div>
-      </div>
+      </Card>
 
-      <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs font-mono text-xs flex flex-wrap items-center justify-between gap-3">
-        <span className="font-black text-slate-900 uppercase flex items-center space-x-1.5">
-          <Info className="w-4 h-4 text-indigo-600" />
-          <span>Mermaid Diagram Shape Key:</span>
+      <Card padding="md" className="text-xs flex flex-wrap items-center justify-between gap-3">
+        <span className="font-semibold text-ink flex items-center gap-1.5">
+          <Info className="w-4 h-4 text-brand" />
+          <span>Mermaid diagram shape key:</span>
         </span>
 
-        <div className="flex flex-wrap items-center gap-4 text-xs">
-          <div className="flex items-center space-x-1.5">
-            <div className="px-2 py-0.5 rounded-full bg-emerald-100 border-2 border-emerald-500 text-xs font-black text-emerald-800">
-              Start / End
-            </div>
-            <span className="text-slate-600 font-semibold">Terminal</span>
+        <div className="flex flex-wrap items-center gap-3 text-xs">
+          <div className="flex items-center gap-1.5">
+            <Badge tone="ok">Start / End</Badge>
+            <span className="text-ink-muted">Terminal</span>
           </div>
-
-          <div className="flex items-center space-x-1.5">
-            <div className="px-2 py-0.5 bg-sky-100 border-2 border-sky-500 rounded text-xs font-black text-sky-800">
-              Process
-            </div>
-            <span className="text-slate-600 font-semibold">Action Step</span>
+          <div className="flex items-center gap-1.5">
+            <Badge tone="info">Process</Badge>
+            <span className="text-ink-muted">Action step</span>
           </div>
-
-          <div className="flex items-center space-x-1.5">
-            <div className="px-2 py-0.5 bg-purple-100 border-2 border-purple-500 rounded text-xs font-black text-purple-800">
-              &#123; Decision &#125;
-            </div>
-            <span className="text-slate-600 font-semibold">Gate Check</span>
+          <div className="flex items-center gap-1.5">
+            <Badge tone="neutral">&#123; Decision &#125;</Badge>
+            <span className="text-ink-muted">Gate check</span>
           </div>
-
-          <div className="flex items-center space-x-1.5">
-            <div className="px-2 py-0.5 bg-rose-100 border-2 border-rose-500 rounded text-xs font-black text-rose-800 flex items-center space-x-0.5">
-              <Flame className="w-2.5 h-2.5 text-rose-600" />
-              <span>5M Impact</span>
-            </div>
-            <span className="text-slate-800 font-black">Process Impact Point</span>
+          <div className="flex items-center gap-1.5">
+            <Badge tone="danger">
+              <Flame className="w-3 h-3" />
+              <span>5M impact</span>
+            </Badge>
+            <span className="text-ink font-medium">Process impact point</span>
           </div>
-
-          <div className="flex items-center space-x-1.5">
-            <div className="px-2 py-0.5 bg-amber-100 border-2 border-amber-500 rounded-tr-md text-xs font-black text-amber-800">
-              Document
-            </div>
-            <span className="text-slate-600 font-semibold">Sheet Output</span>
+          <div className="flex items-center gap-1.5">
+            <Badge tone="warn">Document</Badge>
+            <span className="text-ink-muted">Sheet output</span>
           </div>
-
-          <div className="flex items-center space-x-1.5">
-            <div className="px-2 py-0.5 bg-slate-100 border-2 border-slate-600 rounded text-xs font-black text-slate-800">
-              [( Database )]
-            </div>
-            <span className="text-slate-600 font-semibold">Master DB</span>
+          <div className="flex items-center gap-1.5">
+            <Badge tone="neutral">[( Database )]</Badge>
+            <span className="text-ink-muted">Master DB</span>
           </div>
         </div>
-      </div>
+      </Card>
 
       {activeTab === 'code' ? (
-        <div className="bg-slate-950 border border-slate-800 rounded-3xl p-6 shadow-xl space-y-4 text-white font-mono">
-          <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-            <div className="flex items-center space-x-2">
-              <Code className="w-5 h-5 text-amber-400" />
-              <h3 className="text-sm font-bold text-white uppercase tracking-wide">
-                Native Mermaid.js Flowchart Source Code (.mmd)
+        <div data-theme="control-room" className="bg-canvas border border-line rounded-lg p-6 space-y-4 text-ink">
+          <div className="flex items-center justify-between border-b border-line pb-3 gap-2">
+            <div className="flex items-center gap-2">
+              <Code className="w-4 h-4 text-warn" />
+              <h3 className="text-sm font-semibold text-ink">
+                Native Mermaid.js flowchart source code (.mmd)
               </h3>
             </div>
-            <button
-              type="button"
+            <Button
+              size="sm"
+              variant="secondary"
+              icon={copiedCode ? Check : Copy}
               onClick={handleCopyCode}
-              className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 cursor-pointer"
             >
-              {copiedCode ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
-              <span>{copiedCode ? 'Copied to Clipboard!' : 'Copy Mermaid Code'}</span>
-            </button>
+              {copiedCode ? 'Copied to clipboard' : 'Copy Mermaid code'}
+            </Button>
           </div>
 
-          <pre className="bg-slate-900 p-5 rounded-2xl border border-slate-800 text-xs text-amber-200 overflow-x-auto leading-relaxed">
+          <pre className="bg-sunken p-5 rounded-md border border-line text-xs font-code text-ink overflow-x-auto leading-relaxed">
             {MERMAID_DIAGRAM_CODE}
           </pre>
         </div>
