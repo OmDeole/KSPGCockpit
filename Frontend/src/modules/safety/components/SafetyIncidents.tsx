@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ShieldAlert } from 'lucide-react';
-import { Badge, Banner, Button, PageHeader } from '../../ui';
+import { Badge, Banner, Button, PageHeader } from '../../../ui';
 import { SafetyIncident, SafetyRole, UserPersona } from '../types';
 import { useSafetyData } from '../hooks/useSafetyData';
 import PresentationModeView from './common/PresentationModeView';

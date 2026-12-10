@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { authFetch } from '../../lib/auth';
+import { authFetch } from '../../../lib/auth';
 import {
   AccidentReport,
   NearMissReport,

@@ -9,7 +9,7 @@ import {
   SafetyReviewDecision,
   SafetyRole,
 } from '../../types';
-import { Badge, Banner, Button, Card, EmptyState, Table, Td, Th, Tr } from '../../../ui';
+import { Badge, Banner, Button, Card, EmptyState, Table, Td, Th, Tr } from '../../../../ui';
 import {
   GovernanceQueueItem,
   GovernanceRecordKind,

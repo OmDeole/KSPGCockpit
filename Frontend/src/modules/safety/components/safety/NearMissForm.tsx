@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { NearMissReport } from '../../types';
 import { Check, X } from 'lucide-react';
-import { CameraModal } from '../../../ui';
-import { nearMissPresets } from '../../../lib/safetyPresets';
+import { CameraModal } from '../../../../ui';
+import { nearMissPresets } from '../../../../lib/safetyPresets';
 import SafetyPhotoCaptureGrid from './SafetyPhotoCaptureGrid';
 
 interface NearMissFormProps {

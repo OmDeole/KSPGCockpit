@@ -1,6 +1,6 @@
 import React from 'react';
 import { IshikawaCausesData } from './AccidentFishboneDiagram';
-import { Card } from '../../../ui';
+import { Card } from '../../../../ui';
 
 export const EHS_CATEGORY_OPTIONS: Record<keyof IshikawaCausesData, string[]> = {
   ppe: [

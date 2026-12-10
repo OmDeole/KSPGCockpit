@@ -535,7 +535,7 @@ export type {
   AccidentIshikawaCauses,
   AccidentCorrectiveAction,
   AccidentReport
-} from './safety/types';
+} from './modules/safety/types';
 
 export interface PpsrReport {
   id: string;

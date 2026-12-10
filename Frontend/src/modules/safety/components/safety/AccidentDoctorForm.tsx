@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { AccidentReport } from '../../types';
 import { Check, X } from 'lucide-react';
-import { CameraModal } from '../../../ui';
-import { accidentPresets } from '../../../lib/safetyPresets';
+import { CameraModal } from '../../../../ui';
+import { accidentPresets } from '../../../../lib/safetyPresets';
 import AccidentDoctorClinicalSection from './AccidentDoctorClinicalSection';
 import SafetyPhotoCaptureGrid from './SafetyPhotoCaptureGrid';
 

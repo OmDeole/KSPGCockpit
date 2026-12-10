@@ -1,8 +1,8 @@
 import React from 'react';
 import SafetyIncidents, { SafetyViewType } from './components/SafetyIncidents';
 import { SafetyIncident, SafetyRole, UserPersona } from './types';
-import { isAuthenticated, getUser } from '../lib/auth';
-import { RoleCategory, getUserModuleRole } from '../lib/rbac';
+import { isAuthenticated, getUser } from '../../lib/auth';
+import { RoleCategory, getUserModuleRole } from '../../lib/rbac';
 import { Lock, ShieldAlert, LogIn } from 'lucide-react';
 
 interface SafetyModuleProps {

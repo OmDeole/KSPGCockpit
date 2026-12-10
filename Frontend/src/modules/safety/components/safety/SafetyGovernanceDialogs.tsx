@@ -1,5 +1,5 @@
 import React from 'react';
-import { Button, Dialog, Field, Input, Select, Textarea } from '../../../ui';
+import { Button, Dialog, Field, Input, Select, Textarea } from '../../../../ui';
 import { SafetyAuditLog, SafetyCommitteePolicy, SafetyReviewDecision } from '../../types';
 
 export type GovernanceRecordKind = 'observation' | 'nearmiss' | 'accident';

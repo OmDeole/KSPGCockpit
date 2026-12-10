@@ -22,7 +22,7 @@ const SfcDashboard = lazy(() => import('./sfc/SfcDashboard'));
 const KaizenModule = lazy(() => import('./kaizen/KaizenModule'));
 const RedFlagModule = lazy(() => import('./redflag/RedFlagModule'));
 const FiveSModule = lazy(() => import('./modules/fiveS/FiveSModule'));
-const SafetyModule = lazy(() => import('./safety/SafetyModule'));
+const SafetyModule = lazy(() => import('./modules/safety/SafetyModule'));
 const PpsrModule = lazy(() => import('./ppsr/PpsrModule'));
 const CftAwardsModule = lazy(() => import('./modules/cft/CftAwardsModule'));
 
