@@ -1,8 +1,7 @@
-import React from 'react';
+import { canAccessTab, type RoleCategory } from '../../lib/rbac';
+import AccessDenied from '../../shared/components/AccessDenied';
+import type { Kaizen, PpsrReport } from '../../types';
 import CftMonthlyAwards from './CftMonthlyAwards';
-import AccessDenied from '../shared/components/AccessDenied';
-import { Kaizen, PpsrReport } from '../types';
-import { RoleCategory, canAccessTab } from '../lib/rbac';
 
 interface CftAwardsModuleProps {
   kaizens: Kaizen[];
@@ -21,9 +20,8 @@ export default function CftAwardsModule({
   onUpdateKaizen,
   onUpdatePpsrReport,
   onNavigateHome = () => {},
-  onNavigateKaizen = () => {}
+  onNavigateKaizen = () => {},
 }: CftAwardsModuleProps) {
-  // If role is not authorized (only Super Admin and Kaizen Coordinator are allowed)
   if (!canAccessTab(userRole, 'cft-awards')) {
     return (
       <AccessDenied

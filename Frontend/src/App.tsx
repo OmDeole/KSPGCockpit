@@ -24,7 +24,7 @@ const RedFlagModule = lazy(() => import('./redflag/RedFlagModule'));
 const FiveSModule = lazy(() => import('./modules/fiveS/FiveSModule'));
 const SafetyModule = lazy(() => import('./safety/SafetyModule'));
 const PpsrModule = lazy(() => import('./ppsr/PpsrModule'));
-const CftAwardsModule = lazy(() => import('./cft/CftAwardsModule'));
+const CftAwardsModule = lazy(() => import('./modules/cft/CftAwardsModule'));
 
 const VALID_MODULES = ['global-dashboard', 'kaizen', 'redflag', 'fives', 'safety', 'ppsr', 'cft-awards'] as const;
 

@@ -3,7 +3,7 @@ import Dashboard from '../dashboard/Dashboard';
 import KaizenSheetForm from './KaizenSheetForm';
 import KaizenReviewBoard from './KaizenReviewBoard';
 import KaizenSpreadsheet from './KaizenSpreadsheet';
-import CftMonthlyAwards from '../cft/CftMonthlyAwards';
+import CftMonthlyAwards from '../modules/cft/CftMonthlyAwards';
 import OpenImpactTracker from './OpenImpactTracker';
 import KaizenProcessFlowchart from './KaizenProcessFlowchart';
 import MyDrafts from './MyDrafts';
